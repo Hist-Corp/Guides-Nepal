@@ -25,10 +25,13 @@ logger = logging.getLogger(__name__)
 def _daily_reset_loop() -> None:
     """Background thread: reset booked_capacity to 0 for all guides once per
     24-hour cycle so booking slots refresh automatically every day."""
+    from app.core.time import NEPAL_TZ
+
     while True:
         try:
-            now = datetime.now(timezone.utc)
-            # Compute seconds until next midnight UTC.
+            # The business day is the Nepal calendar day, not UTC: run at local
+            # midnight so a same-day booking is never reset mid-trip.
+            now = datetime.now(NEPAL_TZ)
             next_midnight = (now + timedelta(days=1)).replace(
                 hour=0, minute=0, second=0, microsecond=0
             )
@@ -137,10 +140,6 @@ def ensure_database_schema() -> None:
     try:
         Base.metadata.create_all(bind=engine)
         inspector = inspect(engine)
-        booking_columns = {column["name"] for column in inspector.get_columns("bookings")}
-        if "guide_user_id" not in booking_columns:
-            with engine.begin() as connection:
-                connection.execute(text("ALTER TABLE bookings ADD COLUMN guide_user_id INTEGER"))
         # Add credential-lifecycle columns to guide_applications if missing
         # (mirrors the host_applications columns so guides can be approved
         # and provisioned a login account by a regional head/admin).
@@ -167,8 +166,16 @@ def ensure_database_schema() -> None:
             from app.models.guide_listing import GuideListing
             db = SessionLocal()
             try:
+                from app.core.time import today_local
+
                 listings = db.query(GuideListing).filter(GuideListing.is_active.is_(True)).all()
-                today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+                local_today = today_local()
+                today = datetime(
+                    local_today.year,
+                    local_today.month,
+                    local_today.day,
+                    tzinfo=timezone.utc,
+                )
                 for listing in listings:
                     existing = (
                         db.query(GuideDailyCapacity)

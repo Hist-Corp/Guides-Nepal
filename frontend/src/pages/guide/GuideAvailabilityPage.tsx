@@ -257,6 +257,28 @@ const GuideAvailabilityPage: React.FC = () => {
     stageAll(dates, 'unavailable');
   };
 
+  const openWeekends = () => {
+    const dates = Object.values(days)
+      .filter((day) => {
+        if (day.date < today || day.status !== 'unavailable') return false;
+        const d = new Date(day.date + 'T00:00:00').getDay();
+        return d === 0 || d === 6;
+      })
+      .map((day) => day.date);
+    stageAll(dates, 'available');
+  };
+
+  const openWeekdays = () => {
+    const dates = Object.values(days)
+      .filter((day) => {
+        if (day.date < today || day.status !== 'unavailable') return false;
+        const d = new Date(day.date + 'T00:00:00').getDay();
+        return d >= 1 && d <= 5;
+      })
+      .map((day) => day.date);
+    stageAll(dates, 'available');
+  };
+
   const cells = useMemo(() => {
     const offset = startOfMonth(anchor).getDay();
     const total = endOfMonth(anchor).getDate();
@@ -453,6 +475,22 @@ const GuideAvailabilityPage: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50"
             >
               <Lock className="h-4 w-4" /> Close open dates
+            </button>
+            <button
+              type="button"
+              onClick={openWeekends}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+            >
+              <Unlock className="h-4 w-4" /> Open weekends
+            </button>
+            <button
+              type="button"
+              onClick={openWeekdays}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+            >
+              <Unlock className="h-4 w-4" /> Open weekdays
             </button>
             {saving && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
           </div>

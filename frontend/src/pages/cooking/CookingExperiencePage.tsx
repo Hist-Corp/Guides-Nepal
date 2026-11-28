@@ -362,6 +362,7 @@ const CookingExperiencePage: React.FC = () => {
       price: total,
       image: data.heroImage,
       status: 'upcoming',
+      startTime: bookingTime,
       guideId: selectedGuide?.id,
       guideName: selectedGuide?.name,
     });
@@ -403,6 +404,7 @@ const CookingExperiencePage: React.FC = () => {
         price: total,
         image: data.heroImage,
         status: 'upcoming',
+      startTime: bookingTime,
         guideId: selectedGuide.id,
         guideName: selectedGuide.name,
       });
@@ -476,11 +478,9 @@ const CookingExperiencePage: React.FC = () => {
     return 1;
   };
 
-  const cleaningFee = 15;
-  const serviceFee = 0;
   const days = getDaysDifference();
   const subtotal = pricePerPerson * guestCount * days;
-  const total = subtotal + cleaningFee + serviceFee;
+  const total = subtotal;
 
   if (!data) {
     return (
@@ -901,7 +901,6 @@ const CookingExperiencePage: React.FC = () => {
                             Cleaning fee
                           </span>
                           <span>
-                            <Price amount={cleaningFee} />
                           </span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600">
@@ -909,7 +908,6 @@ const CookingExperiencePage: React.FC = () => {
                             Service fee
                           </span>
                           <span>
-                            <Price amount={serviceFee} />
                           </span>
                         </div>
                         <div className="flex justify-between text-base font-bold text-gray-900 pt-4 border-t border-gray-100">
@@ -1293,8 +1291,6 @@ const CookingExperiencePage: React.FC = () => {
             setSheetError(null);
           }}
           pricePerPerson={pricePerPerson}
-          cleaningFee={cleaningFee}
-          serviceFee={serviceFee}
           rating={data.rating || 0}
           reviews={data.reviews || 124}
           accentClass="bg-[#ffba0a] hover:bg-[#ffba0a]"

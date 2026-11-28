@@ -956,7 +956,7 @@ const ExperiencePage: React.FC = () => {
   // Never leave the guest picker above the remaining slots.
   useEffect(() => {
     if (slotsLeft !== null && guests > slotsLeft) {
-      setGuests(Math.max(1, Math.min(slotsLeft, 20)));
+      setGuests(Math.max(1, Math.min(slotsLeft, 50)));
     }
   }, [slotsLeft, guests]);
 
@@ -980,6 +980,7 @@ const ExperiencePage: React.FC = () => {
       price: unitPrice,
       image: experience.images[0],
       status: 'upcoming',
+      startTime: bookingTime,
       ...(selectedGuide ? { guideId: selectedGuide.id, guideName: selectedGuide.name } : {}),
     }, {
       // Keep the traveller in the confirmation dialog: the refusal is shown

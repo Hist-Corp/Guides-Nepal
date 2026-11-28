@@ -9,6 +9,7 @@ import CmsEditMode from './components/common/CmsEditMode';
 import CmsPreviewBridge from './components/CmsPreviewBridge';
 import { GlobalImageFallback } from './components/common/GlobalImageFallback';
 import { CurrencyProvider } from './contexts/CurrencyContext';
+import { ToastProvider } from './contexts/ToastContext';
 import { CartProvider } from './contexts/CartContext';
 import { useUIStore } from './store/uiStore';
 import { flushPendingSubmissions } from './services/publicApi';
@@ -122,7 +123,8 @@ function App() {
     typeof window !== 'undefined' && window.location.search.includes('cms-preview=1');
 
   return (
-    <CurrencyProvider>
+    <ToastProvider>
+      <CurrencyProvider>
       <CartProvider>
         <SkipLink />
       <Router>
@@ -305,7 +307,8 @@ function App() {
           <Analytics />
         </Router>
       </CartProvider>
-    </CurrencyProvider>
+      </CurrencyProvider>
+      </ToastProvider>
   );
 }
 

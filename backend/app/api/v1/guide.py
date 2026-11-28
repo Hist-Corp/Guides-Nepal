@@ -76,9 +76,11 @@ def guide_bookings(
     return [
         {
             "id": booking.id,
+            "experience_id": booking.experience_id,
             "experience_title": booking.experience_title,
             "city": booking.city,
             "date": booking.date,
+            "checkout": booking.checkout,
             "guests": booking.guests,
             "price": booking.price,
             "image": booking.image,
@@ -180,7 +182,10 @@ def guide_decide_booking(
 ) -> dict:
     """Accept / reject / complete a booking assigned to the signed-in guide."""
     booking = BookingService(db).decide_booking(
-        int(guide.id), booking_id, (payload or {}).get("status")
+        int(guide.id),
+        booking_id,
+        (payload or {}).get("status"),
+        (payload or {}).get("reason") if isinstance(payload, dict) else None,
     )
     value = booking.status.value if hasattr(booking.status, "value") else booking.status
     return {"id": booking.id, "status": value}

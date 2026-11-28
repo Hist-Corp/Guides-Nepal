@@ -1,16 +1,8 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import date, datetime
-from enum import Enum
 
-
-class BookingStatus(str, Enum):
-    upcoming = "upcoming"
-    accepted = "accepted"
-    rejected = "rejected"
-    completed = "completed"
-    cancelled = "cancelled"
-    archived = "archived"
+from app.core.enums import BookingStatus
 
 
 class GuidePortfolio(BaseModel):
@@ -43,16 +35,31 @@ class BookingBase(BaseModel):
     # Check-out day for a multi-night stay; every night in the range must be
     # opened by the guide. Omitted (or equal to ``date``) for a single day.
     checkout: Optional[date] = None
-    guests: int
+    guests: int = Field(ge=1, le=50)
     price: float
+    # Server-computed total for the stay (unit price * guests), in `currency`.
+    total_price: Optional[float] = None
+    currency: Optional[str] = "EUR"
     image: Optional[str] = None
+    # Optional traveller-selected start time (HH:MM).
+    start_time: Optional[str] = Field(default=None, pattern=r"^\d{2}:\d{2}$")
+    # Optional traveller notes and a snapshot of their contact phone.
+    notes: Optional[str] = None
+    contact_phone: Optional[str] = None
+    cancellation_reason: Optional[str] = None
     # Backend user id of the guide/host the traveler selected. When omitted the
     # booking falls back to the default bookable guide account.
     guide_id: Optional[int] = None
+    # Idempotency key supplied by the client (e.g. the browser's UUID).  Two
+    # requests with the same ``(user, client_reference)`` return the same
+    # booking instead of creating a duplicate.
+    client_reference: Optional[str] = Field(default=None, max_length=64)
 
 
 class BookingCreate(BookingBase):
-    pass
+    # Optional quote id from POST /bookings/quote; when present and valid
+    # the reservation uses its server-validated price instead of re-checking.
+    quote_id: Optional[str] = None
 
 
 class BookingUpdate(BaseModel):

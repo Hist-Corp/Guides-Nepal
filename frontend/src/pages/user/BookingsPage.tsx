@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { useBookingStore } from '../../store/bookingStore';
@@ -18,11 +18,18 @@ import { Link } from 'react-router-dom';
 import { formatDate } from '../../utils/date';
 
 const BookingsPage: React.FC = () => {
-  const { bookings, cancelBooking } = useBookingStore();
+  const { bookings, cancelBooking, hydrateBookings } = useBookingStore();
+  useEffect(() => {
+    void hydrateBookings?.();
+  }, [hydrateBookings]);
   const [activeTab, setActiveTab] = useState<'upcoming' | 'archived'>('upcoming');
 
-  const upcomingBookings = bookings.filter((b) => b.status === 'upcoming');
-  const archivedBookings = bookings.filter((b) => b.status !== 'upcoming');
+  const upcomingBookings = bookings.filter(
+    (b) => b.status === 'upcoming' || b.status === 'accepted'
+  );
+  const archivedBookings = bookings.filter(
+    (b) => b.status !== 'upcoming' && b.status !== 'accepted'
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex flex-col font-sans">
@@ -116,7 +123,10 @@ const BookingsPage: React.FC = () => {
                           <span className="font-medium">{booking.city}</span>
                         </div>
                         <span className="font-bold text-primary text-lg">
-                          <Price amount={booking.price * booking.guests} />
+                          <Price
+                            amount={booking.totalPrice ?? booking.price * booking.guests}
+                            fromCurrency={booking.currency ?? 'EUR'}
+                          />
                         </span>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-500">
@@ -206,7 +216,7 @@ const BookingsPage: React.FC = () => {
                     <div
                       className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${booking.status === 'cancelled' ? 'bg-red-500 text-white' : 'bg-gray-700 text-white'}`}
                     >
-                      {booking.status === 'cancelled' ? 'Cancelled' : 'Completed'}
+                      {booking.status === 'cancelled' ? 'Cancelled' : booking.status === 'rejected' ? 'Declined' : booking.status === 'completed' ? 'Completed' : booking.status === 'archived' ? 'Archived' : 'Past'}
                     </div>
                   </div>
                   <div className="p-4 flex items-center justify-between">
@@ -223,7 +233,10 @@ const BookingsPage: React.FC = () => {
                       </span>
                     </div>
                     <span className="font-bold text-gray-400 text-sm">
-                      <Price amount={booking.price * booking.guests} />
+                      <Price
+                        amount={booking.totalPrice ?? booking.price * booking.guests}
+                        fromCurrency={booking.currency ?? 'EUR'}
+                      />
                     </span>
                   </div>
                 </div>

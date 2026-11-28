@@ -21,7 +21,7 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
   open: boolean;
   onClose: () => void;
   pricePerPerson: number;
-  /** Fee lines for the price breakdown (defaults mirror the desktop booking card). */
+  /** Deprecated fee lines (no longer displayed; kept for backwards compat). */
   cleaningFee?: number;
   serviceFee?: number;
   rating?: number;
@@ -61,8 +61,8 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
   open,
   onClose,
   pricePerPerson,
-  cleaningFee = 15,
-  serviceFee = 0,
+  cleaningFee,
+  serviceFee,
   rating,
   reviews,
   accentClass = 'bg-primary hover:bg-primary-hover',
@@ -115,7 +115,7 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
     return d > 0 ? d : 1;
   })();
   const subtotal = pricePerPerson * guests * days;
-  const total = subtotal + cleaningFee + serviceFee;
+  const total = subtotal;
 
   if (!open) return null;
   return createPortal(
@@ -290,22 +290,6 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                     </span>
                     <span className="shrink-0">
                       <Price amount={subtotal} />
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-4 text-sm text-gray-600">
-                    <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
-                      Cleaning fee
-                    </span>
-                    <span className="shrink-0">
-                      <Price amount={cleaningFee} />
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-4 text-sm text-gray-600">
-                    <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
-                      Service fee
-                    </span>
-                    <span className="shrink-0">
-                      <Price amount={serviceFee} />
                     </span>
                   </div>
                   <div className="flex justify-between gap-4 border-t border-gray-100 pt-4 text-base font-bold text-gray-900">

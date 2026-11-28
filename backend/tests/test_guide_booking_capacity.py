@@ -37,11 +37,33 @@ def _make_user(db, email: str, role: str) -> User:
     return user
 
 
+def _listing(db, guide: User, title: str = "Test trek", **overrides) -> int:
+    """Create a real guide listing and return its public experience id."""
+    from app.models.guide_listing import GuideListing
+
+    listing = GuideListing(
+        guide_user_id=guide.id,
+        title=title,
+        city=overrides.pop("city", "Kathmandu"),
+        category=overrides.pop("category", "trekking"),
+        description=overrides.pop("description", "A test trek."),
+        duration=overrides.pop("duration", "1 day"),
+        price=overrides.pop("price", 40.0),
+        max_guests=overrides.pop("max_guests", 10),
+        **overrides,
+    )
+    db.add(listing)
+    db.commit()
+    db.refresh(listing)
+    return 200000 + int(listing.id)
+
+
 @pytest.fixture
 def booked_day(db_session):
     """A traveller already holds ``GUESTS`` slots on an open guide day."""
     guide = _make_user(db_session, "guide-capacity@example.com", "guide")
     traveller = _make_user(db_session, "traveller-capacity@example.com", "traveler")
+    experience_id = _listing(db_session, guide, "Test Trek")
     db_session.add(
         GuideAvailabilityDate(guide_user_id=guide.id, date=DAY, status="available")
     )
@@ -51,7 +73,7 @@ def booked_day(db_session):
     booking = service.create_booking(
         traveller.id,
         BookingCreate(
-            experience_id=200009,
+            experience_id=experience_id,
             experience_title="Test Trek",
             city="Kathmandu",
             date=DAY,
@@ -146,13 +168,19 @@ def test_traveller_calendar_respects_experience_scope(db_session):
     GuideAvailabilityService(db_session).set_dates(guide.id, [DAY.isoformat()], "available", 201)
     bookings = BookingService(db_session)
 
-    assert bookings.availability_for_date(DAY.isoformat(), experience_id=201)["available"]
-    assert not bookings.availability_for_date(DAY.isoformat(), experience_id=202)["available"]
+    # Availability must resolve the same guide the booking will use; the
+    # caller supplies the guide id (the old default-guide fallback is gone).
+    assert bookings.availability_for_date(
+        DAY.isoformat(), guide_id=guide.id, experience_id=201
+    )["available"]
+    assert not bookings.availability_for_date(
+        DAY.isoformat(), guide_id=guide.id, experience_id=202
+    )["available"]
     assert DAY.isoformat() not in bookings.unavailable_dates(
-        DAY.year, DAY.month, experience_id=201
+        DAY.year, DAY.month, guide_id=guide.id, experience_id=201
     )
     assert DAY.isoformat() in bookings.unavailable_dates(
-        DAY.year, DAY.month, experience_id=202
+        DAY.year, DAY.month, guide_id=guide.id, experience_id=202
     )
 
 
@@ -305,7 +333,7 @@ def test_date_first_search_only_offers_listings_opened_that_day(db_session):
 def test_closing_only_checks_that_experiences_bookings(booked_day):
     from app.services.guide_availability_service import GuideAvailabilityService
 
-    db_session, _, guide, _ = booked_day  # booking is for experience 200009
+    db_session, _, guide, booking = booked_day
     service = GuideAvailabilityService(db_session)
     day = DAY.isoformat()
 
@@ -319,7 +347,9 @@ def test_closing_only_checks_that_experiences_bookings(booked_day):
 
     # The booked experience, and the shared date, still refuse to close.
     with pytest.raises(HTTPException) as scoped:
-        service.set_dates(guide.id, [day], "unavailable", 200009)
+        service.set_dates(
+            guide.id, [day], "unavailable", booking.experience_id
+        )
     assert scoped.value.status_code == 409
     with pytest.raises(HTTPException) as shared:
         service.set_dates(guide.id, [day], "unavailable")
@@ -359,26 +389,33 @@ def test_openings_on_any_linked_account_reach_the_traveller_calendar(db_session)
     profile_id = 9001
     _link_profile(db_session, profile_id, older, newer)
 
+    experience_id = _listing(db_session, newer, "Twin account walk")
+
     # The guide opens the date from the newer dashboard account only.
     GuideAvailabilityService(db_session).set_dates(
-        newer.id, [DAY.isoformat()], "available", 200001, max_slots=4, price_per_person=50
+        newer.id,
+        [DAY.isoformat()],
+        "available",
+        experience_id,
+        max_slots=4,
+        price_per_person=50,
     )
 
     bookings = BookingService(db_session)
     offer = bookings.availability_for_date(
-        DAY.isoformat(), guide_id=profile_id, experience_id=200001
+        DAY.isoformat(), guide_id=profile_id, experience_id=experience_id
     )
     assert offer["available"] is True
     assert offer["price_per_person"] == 50
     assert DAY.isoformat() not in bookings.unavailable_dates(
-        DAY.year, DAY.month, guide_id=profile_id, experience_id=200001
+        DAY.year, DAY.month, guide_id=profile_id, experience_id=experience_id
     )
 
     traveller = _make_user(db_session, "traveller-twin@example.com", "traveler")
     booking = bookings.create_booking(
         traveller.id,
         BookingCreate(
-            experience_id=200001,
+            experience_id=experience_id,
             experience_title="Twin account walk",
             city="Kathmandu",
             date=DAY,
@@ -397,16 +434,22 @@ def test_multi_night_booking_needs_every_night_open(db_session):
 
     guide = _make_user(db_session, "guide-nights@example.com", "guide")
     traveller = _make_user(db_session, "traveller-nights@example.com", "traveler")
+    experience_id = _listing(db_session, guide, "Three night trek")
     service = GuideAvailabilityService(db_session)
     service.set_dates(
-        guide.id, [DAY.isoformat()], "available", 200003, max_slots=5, price_per_person=60
+        guide.id,
+        [DAY.isoformat()],
+        "available",
+        experience_id,
+        max_slots=5,
+        price_per_person=60,
     )
 
     def book(nights: int):
         return BookingService(db_session).create_booking(
             traveller.id,
             BookingCreate(
-                experience_id=200003,
+                experience_id=experience_id,
                 experience_title="Three night trek",
                 city="Pokhara",
                 date=DAY,
@@ -427,20 +470,24 @@ def test_multi_night_booking_needs_every_night_open(db_session):
         guide.id,
         [(DAY + timedelta(days=offset)).isoformat() for offset in (1, 2)],
         "available",
-        200003,
+        experience_id,
         max_slots=5,
     )
 
     booking = book(3)
     assert booking.checkout == DAY + timedelta(days=3)
     for offset in (0, 1, 2):
-        entry = service.day_entry(guide.id, DAY + timedelta(days=offset), 200003)
+        entry = service.day_entry(
+            guide.id, DAY + timedelta(days=offset), experience_id
+        )
         assert entry["remaining"] == 4
 
     # Cancelling gives every night's slot back, not just the check-in day.
     BookingService(db_session).cancel_booking(traveller.id, booking.id)
     for offset in (0, 1, 2):
-        entry = service.day_entry(guide.id, DAY + timedelta(days=offset), 200003)
+        entry = service.day_entry(
+            guide.id, DAY + timedelta(days=offset), experience_id
+        )
         assert entry["remaining"] == 5
 
 def test_available_guide_ids_only_lists_guides_open_for_the_whole_stay(db_session):

@@ -1,8 +1,8 @@
-from sqlalchemy import Column, Date, Integer, String, Float, Text, Boolean, DateTime, ForeignKey, Enum
+from sqlalchemy import Column, Date, Integer, String, Float, Text, Boolean, DateTime, ForeignKey, Enum, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
-import enum
+from app.core.enums import BookingStatus
 
 
 class HostExperience(Base):
@@ -51,7 +51,7 @@ class HostBooking(Base):
     guest_name = Column(String, nullable=False)
     guest_email = Column(String, nullable=False)
     guest_phone = Column(String, nullable=True)
-    date = Column(DateTime(timezone=True), nullable=False)
+    date = Column(Date, nullable=False)
     guests = Column(Integer, nullable=False, default=1)
     total_price = Column(Float, nullable=False, default=0)
     notes = Column(Text, nullable=True)
@@ -60,17 +60,16 @@ class HostBooking(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
-class BookingStatus(str, enum.Enum):
-    upcoming = "upcoming"
-    accepted = "accepted"
-    rejected = "rejected"
-    completed = "completed"
-    cancelled = "cancelled"
-    archived = "archived"
-
-
 class Booking(Base):
     __tablename__ = "bookings"
+    # A retried create (double submit, 401-refresh retry, timeout retry) carries
+    # the same client reference, so it can return the first booking instead of
+    # holding the same slots twice.
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "client_reference", name="uq_bookings_user_client_ref"
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -85,8 +84,23 @@ class Booking(Base):
     # held (and had to be opened by the guide). Null for a single-day booking.
     checkout = Column(Date, nullable=True)
     guests = Column(Integer, default=1)
-    price = Column(Float, nullable=False)
+    price = Column(Float, nullable=False)  # Per-person unit price (server-owned).
+    # Server-computed total for the stay (unit_price * guests), in `currency`.
+    total_price = Column(Float, nullable=True)
+    currency = Column(String(3), nullable=False, default="EUR")
+    # Client-supplied idempotency key (e.g. the browser's UUID for the booking).
+    # ``NULL`` for bookings created without one; the unique constraint on
+    # ``(user_id, client_reference)`` still allows multiple NULL rows.
+    client_reference = Column(String(64), nullable=True, index=True)
     image = Column(String, nullable=True)
+    # Optional traveller-selected start time (HH:MM) for the experience.
+    start_time = Column(String(5), nullable=True)
+    # Traveller-supplied notes and a snapshot of their contact phone at booking
+    # time, so later profile changes do not rewrite booking history.
+    notes = Column(Text, nullable=True)
+    contact_phone = Column(String, nullable=True)
+    # Reason supplied when a booking is cancelled or declined.
+    cancellation_reason = Column(Text, nullable=True)
     status: Column[BookingStatus] = Column(
         Enum(BookingStatus), default=BookingStatus.upcoming
     )

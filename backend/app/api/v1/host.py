@@ -227,6 +227,29 @@ def create_host_booking(
     )
     if not experience:
         raise HTTPException(status_code=404, detail="Experience not found")
+    # Basic capacity guard: host bookings share a default ceiling per
+    # experience/date so a host cannot silently over-book the same day.
+    from datetime import date as _date
+    booking_day = payload.date.date() if hasattr(payload.date, "date") else payload.date
+    existing_guests = (
+        db.query(HostBooking)
+        .filter(
+            HostBooking.experience_id == payload.experience_id,
+            HostBooking.status.notin_(["rejected", "cancelled"]),
+        )
+        .all()
+    )
+    held = sum(
+        int(b.guests or 0)
+        for b in existing_guests
+        if (b.date.date() if hasattr(b.date, "date") else b.date) == booking_day
+    )
+    HOST_DEFAULT_CAPACITY = 10
+    if held + int(payload.guests or 0) > HOST_DEFAULT_CAPACITY:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Only {max(HOST_DEFAULT_CAPACITY - held, 0)} slot(s) left for this date.",
+        )
     booking = HostBooking(
         host_id=host.id,
         total_price=round(experience.price * payload.guests, 2),

@@ -29,6 +29,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.time import today_local
 from app.models.booking import Booking, BookingStatus
 from app.models.guide_availability import GuideAvailabilityDate
 from app.models.guide_daily_capacity import GuideDailyCapacity
@@ -41,6 +42,37 @@ MAX_RANGE_DAYS = 366
 
 
 EXCLUDE_MARK = "!"
+
+import time as _time
+
+# Short-TTL cache for availability reads (P3-4). Keyed by the read parameters;
+# invalidated by set_dates / booking writes. Process-local, best-effort.
+_AVAIL_CACHE: dict[tuple, tuple[float, object]] = {}
+_AVAIL_TTL = 15.0
+
+
+def _cache_key(guide_user_id, start, end, experience_id):
+    ids = _account_ids(guide_user_id)
+    return (tuple(ids), str(start), str(end), None if experience_id is None else int(experience_id))
+
+
+def _cache_get(key):
+    entry = _AVAIL_CACHE.get(key)
+    if entry is None:
+        return None
+    expires, value = entry
+    if _time.monotonic() > expires:
+        _AVAIL_CACHE.pop(key, None)
+        return None
+    return value
+
+
+def _cache_set(key, value):
+    _AVAIL_CACHE[key] = (_time.monotonic() + _AVAIL_TTL, value)
+
+
+def invalidate_availability_cache():
+    _AVAIL_CACHE.clear()
 
 
 def _scope(raw: str | None) -> tuple[bool, set[str]]:
@@ -272,6 +304,20 @@ class GuideAvailabilityService:
         """Guests already held on a date, for one experience when given."""
         return self._held_by_day(guide_user_id, day, day, experience_id).get(day, 0)
 
+    def held_by_day(
+        self,
+        guide_user_id: int | Sequence[int],
+        start: date,
+        end: date,
+        experience_id: int | None = None,
+    ) -> dict[date, int]:
+        """Guests held on every day of a range, in one query.
+
+        The booking path uses this instead of calling :meth:`booked_guests`
+        once per night, so a seven-night stay is one read rather than seven.
+        """
+        return self._held_by_day(guide_user_id, start, end, experience_id)
+
     def day_capacity(
         self,
         guide_user_id: int | Sequence[int],
@@ -391,6 +437,10 @@ class GuideAvailabilityService:
         end: date,
         experience_id: int | None = None,
     ) -> List[dict]:
+        key = _cache_key(guide_user_id, start, end, experience_id)
+        cached = _cache_get(key)
+        if cached is not None:
+            return [dict(row) for row in cached]
         """Every day in the range with its derived availability state.
 
         ``remaining`` and ``capacity`` come from the same ``guide_daily_capacity``
@@ -459,6 +509,7 @@ class GuideAvailabilityService:
                 }
             )
             day += timedelta(days=1)
+        _cache_set(key, days)
         return days
 
     def day_entry(
@@ -482,7 +533,7 @@ class GuideAvailabilityService:
 
     def summary(self, guide_user_id: int, window_days: int = 30) -> dict:
         """Counts of open and fully-booked days over the next window."""
-        today = datetime.now(timezone.utc).date()
+        today = today_local()
         entries = self.calendar(guide_user_id, today, today + timedelta(days=max(window_days, 1) - 1))
         return {
             "available_days": sum(1 for entry in entries if entry["status"] == "available"),
@@ -529,7 +580,7 @@ class GuideAvailabilityService:
         if len(days) > MAX_RANGE_DAYS:
             raise HTTPException(status_code=422, detail=f"At most {MAX_RANGE_DAYS} dates can be changed at once.")
 
-        today = datetime.now(timezone.utc).date()
+        today = today_local()
         if days[0] < today:
             raise HTTPException(
                 status_code=422,
@@ -636,4 +687,5 @@ class GuideAvailabilityService:
             self.db.commit()
         except IntegrityError:  # pragma: no cover - concurrent double submit
             self.db.rollback()
+        invalidate_availability_cache()
         return {"status": status, "dates": [day.isoformat() for day in days], "changed": changed}

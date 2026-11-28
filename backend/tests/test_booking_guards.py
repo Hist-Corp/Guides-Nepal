@@ -11,6 +11,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from fastapi import HTTPException
 
+from app.models.booking import HostExperience
 from app.models.guide_daily_capacity import GuideDailyCapacity
 from app.models.guide_listing import GuideListing
 from app.models.user import User
@@ -126,13 +127,14 @@ def test_listing_recharge_date_blocks_earlier_bookings(db_session):
 def test_closing_a_night_inside_a_stay_is_rejected(db_session):
     guide = _user(db_session, "guide-stay@example.com", "guide")
     traveller = _user(db_session, "traveller-stay@example.com", "traveler")
+    experience_id = LISTING_OFFSET + int(_listing(db_session, guide).id)
     service = GuideAvailabilityService(db_session)
     nights = [(DAY + timedelta(days=offset)).isoformat() for offset in (0, 1)]
-    service.set_dates(guide.id, nights, "available", 200009, max_slots=5)
+    service.set_dates(guide.id, nights, "available", experience_id, max_slots=5)
 
     booking = BookingService(db_session).create_booking(
         traveller.id,
-        _booking(200009, guide.id, checkout=DAY + timedelta(days=2)),
+        _booking(experience_id, guide.id, checkout=DAY + timedelta(days=2)),
     )
     assert booking.checkout == DAY + timedelta(days=2)
 
@@ -140,14 +142,19 @@ def test_closing_a_night_inside_a_stay_is_rejected(db_session):
     # is the day before, so closing it is refused.
     with pytest.raises(HTTPException) as inside_stay:
         service.set_dates(
-            guide.id, [(DAY + timedelta(days=1)).isoformat()], "unavailable", 200009
+            guide.id,
+            [(DAY + timedelta(days=1)).isoformat()],
+            "unavailable",
+            experience_id,
         )
     assert inside_stay.value.status_code == 409
     assert (DAY + timedelta(days=1)).isoformat() in inside_stay.value.detail
 
     # The check-in day is still guarded too.
     with pytest.raises(HTTPException) as check_in:
-        service.set_dates(guide.id, [DAY.isoformat()], "unavailable", 200009)
+        service.set_dates(
+            guide.id, [DAY.isoformat()], "unavailable", experience_id
+        )
     assert check_in.value.status_code == 409
 
 
@@ -185,13 +192,41 @@ def test_closed_listing_drops_out_of_who_you_will_meet(db_session):
 
 
 def test_booking_without_a_guide_is_rejected(db_session):
+    host = _user(db_session, "host-noguide@example.com", "host")
     traveller = _user(db_session, "traveller-noguide@example.com", "traveler")
+    experience = HostExperience(
+        host_id=host.id,
+        title="Host walk",
+        slug="host-walk",
+        city="Kathmandu",
+        category="tour",
+        description="A walk.",
+        price=30.0,
+        duration="1 day",
+    )
+    db_session.add(experience)
+    db_session.commit()
+    db_session.refresh(experience)
 
-    # A catalogue experience with no listing owner and no guide selected.
+    # A real experience with no listing owner and no guide selected.
     with pytest.raises(HTTPException) as no_guide:
-        BookingService(db_session).create_booking(traveller.id, _booking(200009, None))
+        BookingService(db_session).create_booking(
+            traveller.id, _booking(100000 + experience.id, None)
+        )
     assert no_guide.value.status_code == 422
     assert "guide" in no_guide.value.detail.lower()
+
+
+def test_unknown_experience_is_rejected(db_session):
+    traveller = _user(db_session, "traveller-unknown-exp@example.com", "traveler")
+    guide = _user(db_session, "guide-unknown-exp@example.com", "guide")
+
+    with pytest.raises(HTTPException) as unknown:
+        BookingService(db_session).create_booking(
+            traveller.id, _booking(200009, guide.id)
+        )
+    assert unknown.value.status_code == 422
+    assert "experience" in unknown.value.detail.lower()
 
 
 def test_booking_without_guide_id_uses_the_listing_owner(db_session):

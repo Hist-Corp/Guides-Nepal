@@ -262,6 +262,7 @@ const BharatpurExperiencePage: React.FC = () => {
       price: total,
       image: data.heroImage,
       status: 'upcoming',
+      startTime: bookingTime,
       guideId: selectedGuide?.id,
       guideName: selectedGuide?.name,
     });
@@ -326,11 +327,9 @@ const BharatpurExperiencePage: React.FC = () => {
     return 1;
   };
 
-  const cleaningFee = 15;
-  const serviceFee = 0;
   const days = getDaysDifference();
   const subtotal = pricePerPerson * guestCount * days;
-  const total = subtotal + cleaningFee + serviceFee;
+  const total = subtotal;
 
   /** Send a booking request as a direct message to the selected guide. */
   const handleSendRequest = async () => {
@@ -362,6 +361,7 @@ const BharatpurExperiencePage: React.FC = () => {
         price: total,
         image: data.heroImage,
         status: 'upcoming',
+      startTime: bookingTime,
         guideId: selectedGuide.id,
         guideName: selectedGuide.name,
       });
@@ -787,7 +787,6 @@ const BharatpurExperiencePage: React.FC = () => {
                             Cleaning fee
                           </span>
                           <span>
-                            <Price amount={cleaningFee} />
                           </span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600">
@@ -795,7 +794,6 @@ const BharatpurExperiencePage: React.FC = () => {
                             Service fee
                           </span>
                           <span>
-                            <Price amount={serviceFee} />
                           </span>
                         </div>
                         <div className="flex justify-between text-base font-bold text-gray-900 pt-4 border-t border-gray-100">
@@ -1133,8 +1131,6 @@ const BharatpurExperiencePage: React.FC = () => {
             setSheetError(null);
           }}
           pricePerPerson={pricePerPerson}
-          cleaningFee={cleaningFee}
-          serviceFee={serviceFee}
           rating={data.rating || 0}
           reviews={data.reviews || 124}
           accentClass="bg-primary hover:bg-primary-hover"

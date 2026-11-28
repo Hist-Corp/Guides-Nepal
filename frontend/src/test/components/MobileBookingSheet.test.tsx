@@ -123,33 +123,16 @@ describe('MobileBookingSheet', () => {
         guides={[]}
       />
     );
-    // $45 x 4 guests x 27 days + $15 cleaning + $0 service = $4875
+    // $45 x 4 guests x 27 days = $4860
     expect(screen.getByText(/x 4 guests/)).toBeInTheDocument();
     expect(screen.getByText(/x 27 days/)).toBeInTheDocument();
-    expect(screen.getByText('$4860')).toBeInTheDocument();
-    expect(screen.getByText('Cleaning fee')).toBeInTheDocument();
-    expect(screen.getByText('$15')).toBeInTheDocument();
-    expect(screen.getByText('Service fee')).toBeInTheDocument();
-    expect(screen.getByText('$0')).toBeInTheDocument();
+    expect(screen.getAllByText('$4860')).toHaveLength(2);
+    expect(screen.queryByText('Cleaning fee')).toBeNull();
+    expect(screen.queryByText('Service fee')).toBeNull();
     expect(screen.getByText('Total')).toBeInTheDocument();
-    expect(screen.getByText('$4875')).toBeInTheDocument();
+    expect(screen.getAllByText('$4860')).toHaveLength(2);
   });
 
-  it('honours cleaningFee/serviceFee overrides in the breakdown', () => {
-    render(
-      <MobileBookingSheet
-        {...baseProps}
-        checkIn="2026-10-15"
-        checkOut="2026-10-16"
-        cleaningFee={20}
-        serviceFee={5}
-        guides={[]}
-      />
-    );
-    expect(screen.getByText('$20')).toBeInTheDocument();
-    expect(screen.getByText('$5')).toBeInTheDocument();
-    expect(screen.getByText('$70')).toBeInTheDocument(); // 45 x 1 x 1 + 20 + 5
-  });
 
   it('shows the guests subtotal line for single-day experiences only when guests > 1', () => {
     const { rerender } = render(

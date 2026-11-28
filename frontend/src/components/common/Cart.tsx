@@ -13,7 +13,6 @@ interface CartProps {
 
 const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
   const { items, removeItem, updateQuantity, getTotalItems, getTotalPrice } = useCart();
-  const [showCheckoutPrompt, setShowCheckoutPrompt] = useState(false);
   const { formatPrice } = useCurrency();
   const cancelBooking = useBookingStore((state) => state.cancelBooking);
   const deleteBooking = useBookingStore((state) => state.deleteBooking);
@@ -34,8 +33,9 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
   };
 
   const handleCheckout = () => {
-    // Implement checkout logic here
-    setShowCheckoutPrompt(true);
+    // Bookings are confirmed individually on the booking pages; the cart is a
+    // mirror, so there is no separate checkout step here.
+    onClose();
   };
 
   return (
@@ -160,33 +160,6 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
       </div>
       </div>
       )}
-    {showCheckoutPrompt && (
-      <div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4"
-        onClick={() => setShowCheckoutPrompt(false)}
-      >
-        <div
-          className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl animate-in fade-in zoom-in-95"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
-            <svg className="h-7 w-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2 className="text-lg font-bold text-gray-900">Checkout functionality will be implemented soon!</h2>
-          <p className="mt-2 text-sm text-gray-600">
-            We're working on bringing you a seamless checkout experience. Stay tuned!
-          </p>
-          <button
-            onClick={() => setShowCheckoutPrompt(false)}
-            className="mt-6 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
-          >
-            OK
-          </button>
-        </div>
-      </div>
-    )}
     </>
   );
 };

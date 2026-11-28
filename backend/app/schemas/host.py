@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -44,7 +44,7 @@ class HostBookingCreate(BaseModel):
     guest_name: str = Field(min_length=2, max_length=120)
     guest_email: str
     guest_phone: str | None = None
-    date: datetime
+    date: date
     guests: int = Field(ge=1, le=50)
     notes: str | None = Field(default=None, max_length=2000)
 
@@ -56,7 +56,7 @@ class HostBookingResponse(BaseModel):
     guest_name: str
     guest_email: str
     guest_phone: str | None
-    date: datetime
+    date: date
     guests: int
     total_price: float
     notes: str | None

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Calendar, MapPin, Users, ArrowLeft } from 'lucide-react';
+import { Calendar, MapPin, Users, ArrowLeft, CheckCircle2, XCircle, PlayCircle } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { getApiUrl } from '../../config/api';
@@ -30,6 +30,7 @@ const GuideBookingsPage: React.FC = () => {
   const [bookings, setBookings] = useState<GuideBooking[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [acting, setActing] = useState<number | null>(null);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -43,6 +44,31 @@ const GuideBookingsPage: React.FC = () => {
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false));
   }, [accessToken]);
+
+  const decide = async (bookingId: number, status: string) => {
+    if (!accessToken) return;
+    setActing(bookingId);
+    try {
+      const response = await fetch(getApiUrl(`/guide/bookings/${bookingId}`), {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      if (!response.ok)
+        throw new Error((await response.json()).detail || 'Unable to update booking.');
+      const updated = await response.json();
+      setBookings((prev) =>
+        prev.map((b) => (b.id === bookingId ? { ...b, status: updated.status } : b))
+      );
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Unable to update booking.');
+    } finally {
+      setActing(null);
+    }
+  };
 
   if (!isAuthenticated) return <Navigate to="/" replace />;
   if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
@@ -113,6 +139,40 @@ const GuideBookingsPage: React.FC = () => {
                       {formatPrice(booking.price * booking.guests, 'USD')}
                     </strong>
                   </div>
+                  {(booking.status === 'upcoming' || booking.status === 'accepted') && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {booking.status === 'upcoming' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={acting === booking.id}
+                            onClick={() => void decide(booking.id, 'accepted')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Accept
+                          </button>
+                          <button
+                            type="button"
+                            disabled={acting === booking.id}
+                            onClick={() => void decide(booking.id, 'rejected')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Decline
+                          </button>
+                        </>
+                      )}
+                      {booking.status === 'accepted' && (
+                        <button
+                          type="button"
+                          disabled={acting === booking.id}
+                          onClick={() => void decide(booking.id, 'completed')}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                        >
+                          <PlayCircle className="h-3.5 w-3.5" /> Mark completed
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}

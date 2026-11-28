@@ -13,6 +13,36 @@ router = APIRouter()
 TRAVELER_OR_GUIDE = require_role(TRAVELER, GUIDE)
 
 
+def _booking_response(service: BookingService, booking) -> BookingResponse:
+    """Serialise one booking with the catalog guide id and stay check-out."""
+    portfolio_data = None
+    if booking.guide_user_id:
+        portfolio_data = service._get_guide_portfolio(booking.guide_user_id)
+    return BookingResponse(
+        id=booking.id,
+        user_id=booking.user_id,
+        guide_user_id=booking.guide_user_id,
+        experience_id=booking.experience_id,
+        experience_title=booking.experience_title,
+        city=booking.city,
+        date=booking.date,
+        checkout=booking.checkout,
+        guests=booking.guests,
+        price=booking.price,
+        total_price=booking.total_price,
+        currency=booking.currency,
+        image=booking.image,
+        start_time=booking.start_time,
+        notes=booking.notes,
+        contact_phone=booking.contact_phone,
+        cancellation_reason=booking.cancellation_reason,
+        guide_id=service.catalog_guide_id_for(booking.guide_user_id),
+        status=booking.status,
+        created_at=booking.created_at,
+        guide_portfolio=portfolio_data,
+    )
+
+
 @router.get("/availability")
 def booking_availability(
     date: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
@@ -162,32 +192,20 @@ def get_bookings(
     service = BookingService(db)
     bookings = service.get_user_bookings(current_user.id)
 
-    # Enrich bookings with guide portfolio
-    enriched_bookings = []
-    for booking in bookings:
-        portfolio_data = None
-        if booking.guide_user_id:
-            portfolio_data = service._get_guide_portfolio(booking.guide_user_id)
+    # Enrich bookings with the catalog guide id and guide portfolio.
+    return [_booking_response(service, booking) for booking in bookings]
 
-        booking_dict = {
-            "id": booking.id,
-            "user_id": booking.user_id,
-            "guide_user_id": booking.guide_user_id,
-            "experience_id": booking.experience_id,
-            "experience_title": booking.experience_title,
-            "city": booking.city,
-            "date": booking.date,
-            "guests": booking.guests,
-            "price": booking.price,
-            "image": booking.image,
-            "guide_id": None,  # Booking model doesn't have guide_id (frontend catalog ID)
-            "status": booking.status,
-            "created_at": booking.created_at,
-            "guide_portfolio": portfolio_data,
-        }
-        enriched_bookings.append(BookingResponse(**booking_dict))
 
-    return enriched_bookings
+@router.post("/quote")
+def quote_booking(
+    booking_in: BookingCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(TRAVELER_OR_GUIDE),
+) -> dict:
+    """Validate availability/price for a booking without writing it."""
+    service = BookingService(db)
+    service.prevent_self_hosted_booking(current_user.id, booking_in)
+    return service.quote_booking(current_user.id, booking_in)
 
 
 @router.post("/", response_model=BookingResponse)
@@ -203,61 +221,24 @@ def create_booking(
     service.prevent_self_hosted_booking(current_user.id, booking_in)
     booking = service.create_booking(current_user.id, booking_in)
 
-    # Enrich with guide portfolio
-    portfolio_data = None
-    if booking.guide_user_id:
-        portfolio_data = service._get_guide_portfolio(booking.guide_user_id)
-
-    return BookingResponse(
-        id=booking.id,
-        user_id=booking.user_id,
-        guide_user_id=booking.guide_user_id,
-        experience_id=booking.experience_id,
-        experience_title=booking.experience_title,
-        city=booking.city,
-        date=booking.date,
-        guests=booking.guests,
-        price=booking.price,
-        image=booking.image,
-        guide_id=None,  # Booking model doesn't have guide_id (frontend catalog ID)
-        status=booking.status,
-        created_at=booking.created_at,
-        guide_portfolio=portfolio_data,
-    )
+    return _booking_response(service, booking)
 
 
 @router.post("/{id}/cancel", response_model=BookingResponse)
 def cancel_booking(
     id: int,
+    payload: dict | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(TRAVELER_OR_GUIDE),
 ) -> BookingResponse:
     """Cancel a booking. Only the booking owner can cancel it."""
     service = BookingService(db)
-    booking = service.cancel_booking(current_user.id, id)
+    reason = (payload or {}).get("reason") if isinstance(payload, dict) else None
+    booking = service.cancel_booking(current_user.id, id, reason)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
 
-    portfolio_data = None
-    if booking.guide_user_id:
-        portfolio_data = service._get_guide_portfolio(booking.guide_user_id)
-
-    return BookingResponse(
-        id=booking.id,
-        user_id=booking.user_id,
-        guide_user_id=booking.guide_user_id,
-        experience_id=booking.experience_id,
-        experience_title=booking.experience_title,
-        city=booking.city,
-        date=booking.date,
-        guests=booking.guests,
-        price=booking.price,
-        image=booking.image,
-        guide_id=None,
-        status=booking.status,
-        created_at=booking.created_at,
-        guide_portfolio=portfolio_data,
-    )
+    return _booking_response(service, booking)
 
 
 @router.post("/{id}/archive", response_model=BookingResponse)
@@ -272,23 +253,4 @@ def archive_booking(
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
 
-    portfolio_data = None
-    if booking.guide_user_id:
-        portfolio_data = service._get_guide_portfolio(booking.guide_user_id)
-
-    return BookingResponse(
-        id=booking.id,
-        user_id=booking.user_id,
-        guide_user_id=booking.guide_user_id,
-        experience_id=booking.experience_id,
-        experience_title=booking.experience_title,
-        city=booking.city,
-        date=booking.date,
-        guests=booking.guests,
-        price=booking.price,
-        image=booking.image,
-        guide_id=None,
-        status=booking.status,
-        created_at=booking.created_at,
-        guide_portfolio=portfolio_data,
-    )
+    return _booking_response(service, booking)

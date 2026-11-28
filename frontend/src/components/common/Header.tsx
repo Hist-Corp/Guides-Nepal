@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { NotificationBell } from './NotificationBell';
 import { createPortal } from 'react-dom';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import {
@@ -271,7 +272,8 @@ export const Header: React.FC = () => {
                   onClick={() => setIsLoginOpen(true)}
                   className="h-10 bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 rounded-full transition-colors flex items-center"
                 >
-                  Log in
+                  <NotificationBell />
+        Log in
                 </button>
               </>
             ) : (
