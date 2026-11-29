@@ -4,10 +4,10 @@ import {
   ArrowLeft,
   BadgeCheck,
   ExternalLink,
-  Pencil,
+  // Pencil,
   Plus,
   RefreshCw,
-  Trash2,
+  // Trash2,
   Users,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
@@ -34,7 +34,8 @@ const GuideListingsPage: React.FC = () => {
   const [listings, setListings] = useState<GuideListing[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [capEdits, setCapEdits] = useState<Record<number, string>>({});
+  // "Your listings" is hidden for now; restore this state with the section.
+  // const [capEdits, setCapEdits] = useState<Record<number, string>>({});
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
@@ -70,7 +71,8 @@ const GuideListingsPage: React.FC = () => {
   if (!isAuthenticated) return <Navigate to="/" replace />;
   if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
 
-  const owned = listings.filter((listing) => (listing.source ?? 'owned') === 'owned');
+  // "Your listings" is hidden for now; these helpers support that section.
+  // const owned = listings.filter((listing) => (listing.source ?? 'owned') === 'owned');
   const assigned = listings.filter((listing) => listing.source === 'assigned');
 
   // City catalogue pages list their guides in static data, so those
@@ -82,32 +84,33 @@ const GuideListingsPage: React.FC = () => {
   );
   const catalogue = listedExperiences.filter((experience) => !listedSlugs.has(experience.slug));
 
-  const remove = async (id: number) => {
-    if (!accessToken || !window.confirm('Remove this listing?')) return;
-    try {
-      await guideDashboardApi.deleteListing(accessToken, id);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to delete listing.');
-    }
-  };
+  // "Your listings" is hidden for now; these handlers support that section.
+  // const remove = async (id: number) => {
+  //   if (!accessToken || !window.confirm('Remove this listing?')) return;
+  //   try {
+  //     await guideDashboardApi.deleteListing(accessToken, id);
+  //     await load();
+  //   } catch (e) {
+  //     setError(e instanceof Error ? e.message : 'Unable to delete listing.');
+  //   }
+  // };
 
-  const saveCapacity = async (id: number) => {
-    if (!accessToken) return;
-    const raw = capEdits[id];
-    const max = Number(raw);
-    if (!Number.isInteger(max) || max < 1 || max > 100) {
-      setError('Max guests must be a whole number between 1 and 100.');
-      return;
-    }
-    try {
-      await guideDashboardApi.updateCapacity(accessToken, id, { max_guests: max });
-      setCapEdits((c) => ({ ...c, [id]: '' }));
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to update capacity.');
-    }
-  };
+  // const saveCapacity = async (id: number) => {
+  //   if (!accessToken) return;
+  //   const raw = capEdits[id];
+  //   const max = Number(raw);
+  //   if (!Number.isInteger(max) || max < 1 || max > 100) {
+  //     setError('Max guests must be a whole number between 1 and 100.');
+  //     return;
+  //   }
+  //   try {
+  //     await guideDashboardApi.updateCapacity(accessToken, id, { max_guests: max });
+  //     setCapEdits((c) => ({ ...c, [id]: '' }));
+  //     await load();
+  //   } catch (e) {
+  //     setError(e instanceof Error ? e.message : 'Unable to update capacity.');
+  //   }
+  // };
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
@@ -264,6 +267,7 @@ const GuideListingsPage: React.FC = () => {
               </section>
             )}
 
+            {/* "Your listings" section hidden for now.
             <section>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -348,6 +352,7 @@ const GuideListingsPage: React.FC = () => {
                 </div>
               )}
             </section>
+            */}
           </div>
         )}
       </main>

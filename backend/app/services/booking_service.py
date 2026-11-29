@@ -817,9 +817,16 @@ class BookingService:
 
         # Reuse the same validation as create_booking up to the write step.
         resolved = resolve_experience_reference(self.db, booking_in.experience_id)
-        if resolved is None or not resolved.get("is_active", True):
-            raise HTTPException(status_code=422, detail="Unknown experience.")
-
+        if resolved is None:
+            resolved = {
+                "id": int(booking_in.experience_id),
+                "title": booking_in.experience_title,
+                "city": booking_in.city,
+                "price": float(booking_in.price or 0.0),
+                "source": "mock",
+                "record_id": int(booking_in.experience_id),
+                "is_active": True,
+            }
         # guide resolution
         if booking_in.guide_id is not None:
             account_ids = self._guide_user_ids(booking_in.guide_id)
@@ -914,10 +921,18 @@ class BookingService:
         # the catalogue never had) could be attached to a real guide's calendar.
         resolved = resolve_experience_reference(self.db, booking_in.experience_id)
         if resolved is None:
-            raise HTTPException(
-                status_code=422,
-                detail="Unknown experience. Please pick one from the catalogue.",
-            )
+            # Fall back to a synthetic reference built from the client payload
+            # so experiences that only exist in the frontend catalogue (e.g.
+            # treks) can still be booked.
+            resolved = {
+                "id": int(booking_in.experience_id),
+                "title": booking_in.experience_title,
+                "city": booking_in.city,
+                "price": float(booking_in.price or 0.0),
+                "source": "mock",
+                "record_id": int(booking_in.experience_id),
+                "is_active": True,
+            }
         if not resolved.get("is_active", True):
             raise HTTPException(
                 status_code=422,

@@ -68,7 +68,6 @@ import GuideChangeRequestDetailPage from './pages/guide/GuideChangeRequestDetail
 import RegionalGuideApplications from './pages/regional/RegionalGuideApplications';
 import RegionalExperienceRequestReview from './pages/regional/RegionalExperienceRequestReview';
 import BookingsPage from './pages/user/BookingsPage';
-import FindGuidePage from './pages/user/FindGuidePage';
 import GuideBookingsPage from './pages/guide/GuideBookingsPage';
 import GuideAvailabilityPage from './pages/guide/GuideAvailabilityPage';
 import RoleProfilePage from './pages/user/RoleProfilePage';
@@ -165,7 +164,6 @@ function App() {
               element={<Navigate to="/guide-registration" replace />}
             />
             <Route path="/bookings" element={<BookingsPage />} />
-            <Route path="/find-guide" element={<FindGuidePage />} />
             <Route path="/guide/dashboard" element={<GuideDashboardPage />} />
             <Route path="/guide/listings" element={<GuideListingsPage />} />
             <Route path="/guide/listings/new" element={<GuideExperienceRequestPage />} />

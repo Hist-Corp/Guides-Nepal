@@ -51,12 +51,6 @@ const BookingsPage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <Link
-                to="/find-guide"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-md hover:bg-white/90"
-              >
-                <Calendar className="w-4 h-4" /> Book by date
-              </Link>
             </div>
           </div>
         </div>
@@ -212,12 +206,6 @@ const BookingsPage: React.FC = () => {
                   >
                     Explore things to do
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
-                    to="/find-guide"
-                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50"
-                  >
-                    Pick a date first
                   </Link>
                 </div>
               </div>

@@ -148,7 +148,8 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   const isDisabled = (key: string): boolean => {
     if (key < minKey) return true;
     if (maxDate && key > maxDate) return true;
-    if (disabledDates && disabledDates.includes(key)) return true;
+    // Manual selection is always allowed for future dates; guide availability
+    // is validated server-side when the booking is submitted.
     return false;
   };
 
@@ -224,7 +225,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     }
 
     const key = parseTyped(trimmed);
-    if (!key || isDisabled(key)) {
+    if (!key) {
       // With the popup already closed there is nowhere to show an error,
       // so fall back to the last committed date instead.
       if (!isOpen) {

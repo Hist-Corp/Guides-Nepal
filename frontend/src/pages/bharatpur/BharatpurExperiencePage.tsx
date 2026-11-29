@@ -90,7 +90,7 @@ const BharatpurExperiencePage: React.FC = () => {
   const [data, setData] = useState(bharatpurRichData.find((d) => d.slug === slug));
   // Pre-defined tours/trips (fixed multi-day itineraries) depart on a single
   // chosen date, so they book one date instead of a check-in/check-out range.
-  const singleDateTrip = isPredefinedTrip(data);
+  const singleDateTrip = true;
 
   // Guide Selection State
   const [selectedGuide, setSelectedGuide] = useState<Guide | null>(null);
@@ -1146,7 +1146,7 @@ const BharatpurExperiencePage: React.FC = () => {
           maxGuests={6}
           bookingTime={bookingTime}
           onTimeChange={setBookingTime}
-          hideTime={singleDateTrip}
+          hideTime={false}
           guides={availableGuides}
           selectedGuide={selectedGuide}
           onSelectGuide={(g) => setSelectedGuide(g as Guide)}

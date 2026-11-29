@@ -258,9 +258,14 @@ const GuideDashboardPage: React.FC = () => {
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm lg:col-span-2">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
-                  <Calendar className="h-5 w-5" /> Live booking requests
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
+                    <Calendar className="h-5 w-5" /> Live booking requests
+                  </h2>
+                  <Link to="/guide/bookings" className=" font-bold text-black hover:underline">
+                    View all
+                  </Link>
+                </div>
                 {bookings.length === 0 ? (
                   <p className="mt-4 text-gray-500">No booking requests yet.</p>
                 ) : (
