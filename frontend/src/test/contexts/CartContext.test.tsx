@@ -63,6 +63,8 @@ describe('CartContext booking sync', () => {
     const booking = makeBooking();
     const mockBookingStore = {
       bookings: [booking],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -87,6 +89,8 @@ describe('CartContext booking sync', () => {
   it('adds a newly made booking to the cart', () => {
     const mockBookingStore = {
       bookings: [],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -112,6 +116,8 @@ describe('CartContext booking sync', () => {
   it('never lists the same booking twice', () => {
     const mockBookingStore = {
       bookings: [makeBooking()],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -136,6 +142,8 @@ describe('CartContext booking sync', () => {
     const booking = makeBooking();
     const mockBookingStore = {
       bookings: [booking],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -161,6 +169,8 @@ describe('CartContext booking sync', () => {
         makeBooking({ id: 'b2', status: 'cancelled' }),
         makeBooking({ id: 'b3', status: 'archived' }),
       ],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),

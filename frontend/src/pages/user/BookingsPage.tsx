@@ -18,7 +18,7 @@ import { Link } from 'react-router-dom';
 import { formatDate } from '../../utils/date';
 
 const BookingsPage: React.FC = () => {
-  const { bookings, cancelBooking, hydrateBookings } = useBookingStore();
+  const { bookings, cancelBooking, hydrateBookings, loading, error } = useBookingStore();
   useEffect(() => {
     void hydrateBookings?.();
   }, [hydrateBookings]);
@@ -62,8 +62,37 @@ const BookingsPage: React.FC = () => {
         </div>
 
         <div className="container mx-auto px-4 py-8">
-          {/* Tabs */}
-          <div className="flex gap-2 mb-6">
+          {/* Loading state */}
+          {loading && (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="mb-4 animate-spin">
+                <Calendar className="h-10 w-10 text-primary" />
+              </div>
+              <p className="text-gray-600 text-sm">Loading your bookings…</p>
+            </div>
+          )}
+
+          {/* Error state */}
+          {error && !loading && (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-red-50 ring-2 ring-red-100">
+                <XCircle className="h-10 w-10 text-red-500" />
+              </div>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">Unable to load bookings</h2>
+              <p className="text-gray-500 text-sm mb-6 max-w-md">{error}</p>
+              <button
+                onClick={() => void hydrateBookings?.()}
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-primary/90 transition-colors"
+              >
+                <ArrowRight className="w-4 h-4" /> Try again
+              </button>
+            </div>
+          )}
+
+          {/* Tabs — only when not loading and no error */}
+          {!loading && !error && (
+            <>
+              <div className="flex gap-2 mb-6">
             <button
               onClick={() => setActiveTab('upcoming')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
@@ -251,6 +280,8 @@ const BookingsPage: React.FC = () => {
               <p className="text-gray-500 text-sm">Your past adventures will appear here.</p>
             </div>
           )}
+            </>
+        )}
         </div>
       </main>
 

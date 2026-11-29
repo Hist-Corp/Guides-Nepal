@@ -291,8 +291,11 @@ class GuideAvailabilityService:
         held: dict[date, int] = {}
         for booking in query.all():
             for night in _nights(booking.date, booking.checkout):
-                if start <= night <= end:
-                    held[night] = held.get(night, 0) + int(booking.guests or 0)
+                # ``booking.date`` may be a ``datetime`` (timestamp column) while
+                # ``start``/``end`` are ``date`` objects; normalise both sides.
+                night_date = night.date() if isinstance(night, datetime) else night
+                if start <= night_date <= end:
+                    held[night_date] = held.get(night_date, 0) + int(booking.guests or 0)
         return held
 
     def booked_guests(
@@ -455,7 +458,8 @@ class GuideAvailabilityService:
 
         by_day: dict[date, List[Booking]] = {}
         for booking in self._active_bookings(guide_user_id, start, end, experience_id):
-            by_day.setdefault(booking.date, []).append(booking)
+            booking_day = booking.date.date() if isinstance(booking.date, datetime) else booking.date
+            by_day.setdefault(booking_day, []).append(booking)
 
         # Spots left count the guests a date still holds (completed trips too),
         # scoped to this experience when one is asked for. Multi-night stays

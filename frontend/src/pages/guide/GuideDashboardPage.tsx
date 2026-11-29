@@ -17,7 +17,6 @@ import {
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { useAuthStore } from '../../store/authStore';
-import { getApiUrl } from '../../config/api';
 import { formatDate } from '../../utils/date';
 import {
   guideDashboardApi,
@@ -59,12 +58,7 @@ const GuideDashboardPage: React.FC = () => {
     try {
       const [dash, rows] = await Promise.all([
         guideDashboardApi.getDashboard(accessToken),
-        fetch(getApiUrl('/guide/bookings'), {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }).then(async (r) => {
-          if (!r.ok) throw new Error('Unable to load bookings.');
-          return (await r.json()) as GuideBooking[];
-        }),
+        guideDashboardApi.listBookings(accessToken),
       ]);
       setData(dash);
       setBookings(rows);

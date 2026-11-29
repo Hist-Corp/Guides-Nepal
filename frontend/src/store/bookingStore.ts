@@ -39,6 +39,8 @@ export type BookingRefused = (message: string) => void;
 
 interface BookingStore {
   bookings: Booking[];
+  loading: boolean;
+  error: string | null;
   /** Replaces the local cache with the server's list of bookings. */
   hydrateBookings?: () => Promise<void>;
   /** Persists the booking and returns it as stored, with the server's id;
@@ -61,14 +63,26 @@ export const useBookingStore = create<BookingStore>()(
   persist(
     (set) => ({
       bookings: [],
+      loading: false,
+      error: null,
       hydrateBookings: async () => {
         const { accessToken } = useAuthStore.getState();
-        if (!accessToken) return;
+        if (!accessToken) {
+          set({ error: 'Please sign in to view your bookings.' });
+          return;
+        }
+        set({ loading: true, error: null });
         try {
           const res = await fetch(getApiUrl('/bookings/'), {
             headers: { Authorization: `Bearer ${accessToken}` },
           });
-          if (!res.ok) return;
+          if (!res.ok) {
+            const detail = await res.json().catch(() => ({ detail: `Server error (${res.status})` }));
+            const msg = detail.detail || `Failed to load bookings (${res.status})`;
+            set({ error: msg, loading: false });
+            emitToast(msg, 'error');
+            return;
+          }
           const rows = await res.json();
           const mapped: Booking[] = (rows || []).map((r: any) => ({
             id: String(r.id),
@@ -91,9 +105,11 @@ export const useBookingStore = create<BookingStore>()(
             notes: r.notes ?? undefined,
             contactPhone: r.contact_phone ?? undefined,
           }));
-          set({ bookings: mapped });
+          set({ bookings: mapped, loading: false, error: null });
         } catch {
-          // ignore
+          const msg = 'Unable to load bookings. Please check your connection and try again.';
+          set({ error: msg, loading: false });
+          emitToast(msg, 'error');
         }
       },
       addBooking: async (booking, options) => {

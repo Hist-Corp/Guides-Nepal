@@ -87,6 +87,8 @@ describe('Cart remove button', () => {
     // Mock booking store state
     const mockBookingStore = {
       bookings: [],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -101,6 +103,8 @@ describe('Cart remove button', () => {
 
     const mockBookingStore = {
       bookings: [booking],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -124,6 +128,8 @@ describe('Cart remove button', () => {
 
     const mockBookingStore = {
       bookings: [booking],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),
@@ -142,6 +148,8 @@ describe('Cart remove button', () => {
 
     const mockBookingStore = {
       bookings: [],
+      loading: false,
+      error: null,
       addBooking: vi.fn(),
       cancelBooking: vi.fn(),
       deleteBooking: vi.fn(),

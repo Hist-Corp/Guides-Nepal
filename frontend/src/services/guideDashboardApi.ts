@@ -58,7 +58,15 @@ export interface GuideBookingOption {
   experience_title: string;
   city: string;
   date: string;
+  guests: number;
+  price: number;
   status: string;
+  traveler_name: string;
+  traveler_email: string;
+  traveler_phone: string | null;
+  image?: string | null;
+  checkout?: string | null;
+  experience_id?: number | null;
 }
 
 export interface GuideListing {
