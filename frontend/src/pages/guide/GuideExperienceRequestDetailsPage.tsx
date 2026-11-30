@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useGoBack } from "../../utils/backNavigation";
 import { ArrowLeft, Loader2, MapPin } from "lucide-react";
@@ -6,16 +6,20 @@ import { Header } from "../../components/common/Header";
 import { Footer } from "../../components/common/Footer";
 import { Button } from "../../components/common/Button";
 import { useAuthStore } from "../../store/authStore";
+import { getLocalExperienceCatalog } from "../../utils/guideExperienceCatalog";
 import {
+  GUIDE_CATEGORY_LABELS,
   guideDashboardApi,
   type GuideExperienceOption,
   type GuideExperienceRequestCreate,
 } from "../../services/guideDashboardApi";
 
-const ACTIVITY_LABELS: Record<string, string> = {
-  trekking: "Hike / Trek",
-  tour: "Experience / Tour",
-  specialized: "Cooking / Workshop",
+/** Prefer the raw stored type; fall back to the normalised activity label. */
+const optionTypeLabel = (option: GuideExperienceOption): string => {
+  const label = GUIDE_CATEGORY_LABELS[option.category];
+  const raw = option.experience_type?.trim();
+  if (!raw) return label;
+  return raw.toLowerCase() === option.category ? label : raw;
 };
 
 /**
@@ -37,6 +41,8 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const localCatalog = useMemo(() => getLocalExperienceCatalog(), []);
+
   useEffect(() => {
     const load = async () => {
       if (!accessToken || !experienceId) {
@@ -46,7 +52,13 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
       setLoading(true);
       try {
         const options = await guideDashboardApi.listExperienceOptions(accessToken);
-        const picked = options.find((option) => option.id === experienceId) || null;
+        const merged = [...options];
+        for (const local of localCatalog) {
+          if (!merged.some((option) => option.id === local.id)) {
+            merged.push(local as GuideExperienceOption);
+          }
+        }
+        const picked = merged.find((option) => option.id === experienceId) || null;
         setTarget(picked);
         if (picked) setPricePerPerson(String(picked.price));
       } catch {
@@ -56,7 +68,7 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
       }
     };
     void load();
-  }, [accessToken, experienceId]);
+  }, [accessToken, experienceId, localCatalog]);
 
   if (!isAuthenticated) return <Navigate to="/" replace />;
   if (user?.role !== "guide") return <Navigate to="/bookings" replace />;
@@ -138,12 +150,12 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
                   <MapPin className="h-3.5 w-3.5" /> {target.city}
                 </span>
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-600">
-                  {ACTIVITY_LABELS[target.category] || target.category}
+                  {optionTypeLabel(target)}
                 </span>
                 <span>Listed at ${target.price.toFixed(2)} per person</span>
               </p>
               <Link
-                to={`/guide/listings/new?activity=${target.category}`}
+                to="/guide/listings/new"
                 className="mt-3 inline-block text-sm font-bold text-[#213448] hover:underline"
               >
                 Change experience
@@ -198,7 +210,7 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
                   {saving ? "Submitting…" : "Submit Request"}
                 </Button>
                 <Link
-                  to={`/guide/listings/new?activity=${target.category}`}
+                  to="/guide/listings/new"
                   className="inline-flex items-center rounded-full border border-gray-300 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-50"
                 >
                   Back to step 1

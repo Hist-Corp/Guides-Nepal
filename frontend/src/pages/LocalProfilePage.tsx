@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useGoBack } from '../utils/backNavigation';
+import { getApiUrl } from '../config/api';
 import { Header } from '../components/common/Header';
 import { Footer } from '../components/common/Footer';
 import {
@@ -236,6 +237,8 @@ const GuideProfilePage: React.FC = () => {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedRating, setSelectedRating] = useState(0);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const [showAllOffers, setShowAllOffers] = useState(false);
+  const [reviews, setReviews] = useState<any[]>([]);
   const [shareLabel, setShareLabel] = useState('Share');
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
   const [heroSrc, setHeroSrc] = useState<string | null>(null);
@@ -304,6 +307,21 @@ const GuideProfilePage: React.FC = () => {
       image: draft.avatarUrl || base.image,
     };
   }, [profile, staticGuide, isPreview, draft]);
+
+  useEffect(() => {
+    const reviewKey = profile?.userId ?? view?.id;
+    if (!reviewKey) return;
+    fetch(getApiUrl(`/reviews/?guide_id=${reviewKey}`))
+      .then((r) => r.json())
+      .then((data) => setReviews(Array.isArray(data) ? data : []))
+      .catch(() => setReviews([]));
+  }, [view?.id, profile?.userId]);
+
+  const reviewCount = reviews.length > 0 ? reviews.length : view.reviews;
+  const reviewAvg =
+    reviews.length > 0
+      ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+      : view.rating;
 
   if (loading) {
     return (
@@ -509,9 +527,11 @@ const GuideProfilePage: React.FC = () => {
                         ))}
                       </div>
                       <span className="font-bold text-gray-900 text-sm">
-                        {view.rating.toFixed(2)}
+                        {reviewAvg.toFixed(2)}
                       </span>
-                      <span className="text-gray-500 text-xs">({view.reviews} reviews)</span>
+                      <span className="text-gray-500 text-xs">
+                        ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+                      </span>
                     </div>
 
                     <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4">
@@ -814,7 +834,7 @@ const GuideProfilePage: React.FC = () => {
 
                 <div className="space-y-6">
                   {view.experiences.length > 0 ? (
-                    view.experiences.map((offer) => (
+                    (showAllOffers ? view.experiences : view.experiences.slice(0, 4)).map((offer) => (
                       <Link
                         key={offer.key}
                         to={offer.href}
@@ -894,6 +914,22 @@ const GuideProfilePage: React.FC = () => {
                       </p>
                     </div>
                   )}
+                  {view.experiences.length > 4 && !showAllOffers && (
+                    <button
+                      onClick={() => setShowAllOffers(true)}
+                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors"
+                    >
+                      Show more ({view.experiences.length - 4} more)
+                    </button>
+                  )}
+                  {view.experiences.length > 4 && showAllOffers && (
+                    <button
+                      onClick={() => setShowAllOffers(false)}
+                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors"
+                    >
+                      Show less
+                    </button>
+                  )}
                 </div>
               </section>
 
@@ -927,25 +963,50 @@ const GuideProfilePage: React.FC = () => {
               {/* Rating summary */}
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Reviews</h2>
-                <div className="bg-white border border-gray-100 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-6">
-                  <div className="text-center sm:text-left">
-                    <p className="text-4xl font-bold text-gray-900">{view.rating.toFixed(2)}</p>
-                    <div className="flex justify-center sm:justify-start text-[#ffba0a] mt-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${i < ratingStars ? 'fill-current' : 'text-gray-200'}`}
-                        />
-                      ))}
+                <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                    <div className="text-center sm:text-left">
+                      <p className="text-4xl font-bold text-gray-900">{reviewAvg.toFixed(2)}</p>
+                      <div className="flex justify-center sm:justify-start text-[#ffba0a] mt-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-4 h-4 ${i < Math.round(reviewAvg) ? 'fill-current' : 'text-gray-200'}`}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-gray-500 text-sm mt-1">
+                        {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                      </p>
                     </div>
-                    <p className="text-gray-500 text-sm mt-1">
-                      {view.reviews} {view.reviews === 1 ? 'review' : 'reviews'}
+                    <p className="text-gray-500 text-sm sm:border-l sm:border-gray-100 sm:pl-6">
+                      Written reviews appear here once travellers finish a trip with {view.name}.
+                      Booked guests can add theirs with the button above.
                     </p>
                   </div>
-                  <p className="text-gray-500 text-sm sm:border-l sm:border-gray-100 sm:pl-6">
-                    Written reviews appear here once travellers finish a trip with {view.name}.
-                    Booked guests can add theirs with the button above.
-                  </p>
+
+                  {reviews.length > 0 && (
+                    <div className="space-y-4 border-t border-gray-100 pt-6">
+                      {reviews.map((r) => (
+                        <div key={r.id} className="border-b border-gray-50 pb-4 last:border-b-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <div className="flex text-[#ffba0a]">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`w-3.5 h-3.5 ${i < (r.rating || 0) ? 'fill-current' : 'text-gray-200'}`}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">
+                              {r.user_name || 'Traveller'}
+                            </span>
+                          </div>
+                          {r.comment && <p className="text-gray-600 text-sm">{r.comment}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -1050,7 +1111,7 @@ const GuideProfilePage: React.FC = () => {
                     return;
                   }
                   alert(
-                    `Thank you for your ${selectedRating}-star review! It will be posted after moderation.`
+                    `Thank you for your ${selectedRating}-star review! Your review has been posted.`
                   );
                   setShowReviewModal(false);
                   setSelectedRating(0);

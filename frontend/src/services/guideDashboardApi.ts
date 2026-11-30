@@ -44,13 +44,25 @@ export interface GuideExperienceRequestReview {
   review_notes?: string;
 }
 
+/** Human labels for the three built-in activity types. */
+export const GUIDE_CATEGORY_LABELS: Record<GuideCategory, string> = {
+  trekking: 'Hike / Trek',
+  tour: 'Experience / Tour',
+  specialized: 'Cooking / Workshop',
+};
+
 export interface GuideExperienceOption {
   id: number;
   title: string;
   city: string;
   price: number;
-  /** Activity type the new-listing form's first page filters on. */
+  /** Normalised activity type, used for display labels. */
   category: GuideCategory;
+  /**
+   * Raw category stored on the experience. It can be any type, not just the
+   * three built-in ones, so the new-listing dropdown can show every option.
+   */
+  experience_type?: string;
 }
 
 export interface GuideBookingOption {

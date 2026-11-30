@@ -1,55 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoBack } from '../../utils/backNavigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ChefHat,
-  Loader2,
-  MapPin,
-  Mountain,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
 import { useAuthStore } from '../../store/authStore';
 import {
+  GUIDE_CATEGORY_LABELS,
   guideDashboardApi,
-  type GuideCategory,
   type GuideExperienceOption,
   type GuideExperienceRequest,
 } from '../../services/guideDashboardApi';
+import { getLocalExperienceCatalog, type LocalExperienceOption } from '../../utils/guideExperienceCatalog';
 
-/**
- * Activity types offered on the first page of the new-listing form.  The ids are
- * the categories stored on listings, so the dropdown can filter the database
- * options by the type the guide picked (Hike / Trek shows every trek and hike).
- */
-const ACTIVITY_TYPES: { id: GuideCategory; label: string; hint: string; Icon: typeof Mountain }[] =
-  [
-    {
-      id: 'trekking',
-      label: 'Hike / Trek',
-      hint: 'Day hikes, summit routes and multi-day treks',
-      Icon: Mountain,
-    },
-    {
-      id: 'tour',
-      label: 'Experience / Tour',
-      hint: 'City walks, heritage and sightseeing tours',
-      Icon: MapPin,
-    },
-    {
-      id: 'specialized',
-      label: 'Cooking / Workshop',
-      hint: 'Cooking classes, craft and skill workshops',
-      Icon: ChefHat,
-    },
-  ];
-
-const isActivity = (value: string | null): value is GuideCategory =>
-  ACTIVITY_TYPES.some((type) => type.id === value);
+/** Show the built-in label for normalised types and the raw label for custom ones. */
+const optionTypeLabel = (option: GuideExperienceOption): string => {
+  const label = GUIDE_CATEGORY_LABELS[option.category];
+  const raw = option.experience_type?.trim();
+  if (!raw) return label;
+  return raw.toLowerCase() === option.category ? label : raw;
+};
 
 // Inner component that contains all hooks - only rendered when authenticated
 const GuideExperienceRequestPageInner: React.FC = () => {
@@ -59,30 +30,39 @@ const GuideExperienceRequestPageInner: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { accessToken, isAuthenticated, user } = useAuthStore();
   const [experiences, setExperiences] = useState<GuideExperienceOption[]>([]);
-  const [activity, setActivity] = useState<GuideCategory | null>(() =>
-    isActivity(searchParams.get('activity'))
-      ? (searchParams.get('activity') as GuideCategory)
-      : null
-  );
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Static public catalogue (treks/hikes, city experiences, culinary skills) —
+  // merged with the live database options so the guide can request any of them.
+  const localCatalog = useMemo(() => getLocalExperienceCatalog(), []);
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    const raw = searchParams.get('experience');
+    const id = raw ? Number(raw) : NaN;
+    return Number.isFinite(id) ? id : null;
+  });
+  const [search, setSearch] = useState('');
   const [requests, setRequests] = useState<GuideExperienceRequest[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(
     Boolean((location.state as { submitted?: boolean } | null)?.submitted)
   );
 
-  const loadOptions = async () => {
-    if (!accessToken) return;
-    setLoading(true);
-    try {
-      setExperiences(await guideDashboardApi.listExperienceOptions(accessToken));
-    } catch {
-      setError('Unable to load experiences.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadOptions = useCallback(
+    async (silent = false) => {
+      if (!accessToken) return;
+      if (!silent) setLoading(true);
+      try {
+        setExperiences(await guideDashboardApi.listExperienceOptions(accessToken));
+      } catch {
+        // A background refresh should fail quietly; only the first load shows an error.
+        if (!silent) setError('Unable to load experiences.');
+      } finally {
+        if (!silent) setLoading(false);
+        setLoaded(true);
+      }
+    },
+    [accessToken]
+  );
 
   const loadRequests = async () => {
     if (!accessToken) return;
@@ -95,10 +75,76 @@ const GuideExperienceRequestPageInner: React.FC = () => {
 
   useEffect(() => {
     if (accessToken) {
-      loadOptions();
-      loadRequests();
+      void loadOptions();
+      void loadRequests();
     }
-  }, [accessToken]);
+  }, [accessToken, loadOptions]);
+
+  // Re-read the database whenever the guide comes back to the tab, and when
+  // they open the dropdown, so experiences added by the Regional Head show up
+  // without a full page reload.
+  useEffect(() => {
+    if (!accessToken) return;
+    const refresh = () => {
+      void loadOptions(true);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [accessToken, loadOptions]);
+
+  // Flat list from the live database plus the public catalogue, with duplicate
+  // title/city pairs collapsed so the same experience never appears twice.
+  const options = useMemo(() => {
+    const seen = new Set<string>();
+    const unique: GuideExperienceOption[] = [];
+    const push = (option: GuideExperienceOption) => {
+      const key = `${option.title.trim().toLowerCase()}::${option.city.trim().toLowerCase()}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      unique.push(option);
+    };
+    const sortedDb = [...experiences].sort(
+      (a, b) => a.title.localeCompare(b.title) || a.id - b.id
+    );
+    for (const option of sortedDb) push(option);
+    const sortedLocal = [...localCatalog].sort(
+      (a, b) => a.title.localeCompare(b.title) || a.id - b.id
+    );
+    for (const option of sortedLocal) push(option);
+    return unique;
+  }, [experiences, localCatalog]);
+
+  // Narrow the unified list by the search box (title, city or type).
+  const filteredOptions = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return options;
+    return options.filter((option) =>
+      `${option.title} ${option.city} ${option.experience_type ?? ''}`.toLowerCase().includes(query)
+    );
+  }, [options, search]);
+  useEffect(() => {
+    const raw = searchParams.get('experience');
+    const id = raw ? Number(raw) : NaN;
+    if (Number.isFinite(id) && options.some((option) => option.id === id)) {
+      setSelectedId(id);
+    }
+  }, [searchParams, options]);
+
+  // Drop a stale ?experience= id once the real options arrive.
+  useEffect(() => {
+    if (!loaded) return;
+    if (selectedId !== null && !options.some((option) => option.id === selectedId)) {
+      setSelectedId(null);
+      setSearchParams({}, { replace: true });
+    }
+  }, [loaded, options, selectedId, setSearchParams]);
 
   // The success notice is handed over by step 2; drop it from history so a
   // refresh does not show a stale confirmation.
@@ -108,25 +154,21 @@ const GuideExperienceRequestPageInner: React.FC = () => {
     }
   }, [location.pathname, location.state, navigate]);
 
-  const counts = useMemo(() => {
-    const tally: Record<string, number> = {};
-    for (const option of experiences) tally[option.category] = (tally[option.category] || 0) + 1;
-    return tally;
-  }, [experiences]);
+  const target = options.find((option) => option.id === selectedId);
 
-  const matching = useMemo(
-    () => (activity ? experiences.filter((option) => option.category === activity) : []),
-    [activity, experiences]
-  );
+  const experienceTitleById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const option of [...experiences, ...localCatalog]) {
+      if (option.id != null && !map.has(option.id)) map.set(option.id, option.title);
+    }
+    return map;
+  }, [experiences, localCatalog]);
 
-  const activeType = ACTIVITY_TYPES.find((type) => type.id === activity);
-  const target = matching.find((option) => option.id === selectedId);
-
-  const chooseActivity = (value: GuideCategory) => {
-    setActivity(value);
-    setSelectedId(null);
+  const chooseExperience = (value: string) => {
+    const id = value ? Number(value) : null;
+    setSelectedId(id);
     setError('');
-    setSearchParams({ activity: value }, { replace: true });
+    setSearchParams(id === null ? {} : { experience: String(id) }, { replace: true });
   };
 
   const continueToDetails = () => {
@@ -151,76 +193,69 @@ const GuideExperienceRequestPageInner: React.FC = () => {
         <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Step 1 of 2</p>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">New Listing</h1>
         <p className="mb-8 text-gray-600">
-          Pick the kind of experience you guide, then choose the one you want to be listed on.
+          Pick the experience you want to be listed on, then set your terms on the next step.
         </p>
 
         <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold mb-4">What do you guide?</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {ACTIVITY_TYPES.map(({ id, label, hint, Icon }) => {
-              const selected = activity === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => chooseActivity(id)}
-                  className={`rounded-2xl border p-4 text-left transition-colors ${
-                    selected
-                      ? 'border-[#213448] bg-[#213448]/5 ring-2 ring-[#213448]'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  <Icon className={`h-5 w-5 ${selected ? 'text-[#213448]' : 'text-gray-500'}`} />
-                  <p className="mt-2 font-bold text-gray-900">{label}</p>
-                  <p className="mt-1 text-xs text-gray-500">{hint}</p>
-                  {!loading && (
-                    <p className="mt-2 text-xs font-medium text-gray-400">
-                      {counts[id] || 0} available
-                    </p>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <h2 className="text-lg font-bold mb-1">Choose the experience</h2>
+          <p className="mb-4 text-sm text-gray-600">
+            Every available experience — treks, tours, workshops and any other type — is in one
+            list. The guide's own listings are excluded, since you already own those.
+          </p>
 
-          <div className="mt-6">
-            <label className="block text-sm font-medium text-gray-700">
-              {activeType ? `${activeType.label} experiences` : 'Choose a type first'}
-              <select
-                className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400"
-                value={selectedId ?? ''}
-                onChange={(e) => {
-                  setSelectedId(e.target.value ? Number(e.target.value) : null);
-                  setError('');
-                }}
-                disabled={!activity || loading}
-              >
-                <option value="">
-                  {!activity
-                    ? 'Select an activity type above'
-                    : matching.length === 0
-                      ? 'No experiences of this type yet'
-                      : 'Choose an experience'}
+          <label className="block text-sm font-medium text-gray-700">
+            Search
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by title, city or type…"
+              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+            />
+          </label>
+
+          <label className="mt-4 block text-sm font-medium text-gray-700">
+            Experience
+            <select
+              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400"
+              value={selectedId ?? ''}
+              onChange={(e) => chooseExperience(e.target.value)}
+              onFocus={() => {
+                void loadOptions(true);
+              }}
+              disabled={loading}
+            >
+              <option value="">
+                {loading
+                  ? 'Loading experiences…'
+                  : filteredOptions.length === 0
+                    ? 'No matching experiences'
+                    : 'Select an experience'}
+              </option>
+              {filteredOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.title} — {option.city} ({optionTypeLabel(option)})
                 </option>
-                {matching.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.title} — {option.city}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {loading && (
-              <div className="mt-3 flex items-center gap-2 text-gray-500">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading experiences…
-              </div>
-            )}
-            {target && (
-              <p className="mt-3 text-sm text-gray-600">
-                Selected: {target.title} — {target.city}. Next: set your price, slots and meeting
-                point.
-              </p>
-            )}
-          </div>
+              ))}
+            </select>
+          </label>
+
+          {loading && (
+            <div className="mt-3 flex items-center gap-2 text-gray-500">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading experiences…
+            </div>
+          )}
+          {!loading && options.length > 0 && (
+            <p className="mt-2 text-xs text-gray-400">
+              {filteredOptions.length} of {options.length} experience{options.length === 1 ? '' : 's'} shown
+            </p>
+          )}
+          {target && (
+            <p className="mt-3 text-sm text-gray-600">
+              Selected: {target.title} — {target.city}. Next: set your price, slots and meeting
+              point.
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={continueToDetails} disabled={!selectedId}>
@@ -252,7 +287,13 @@ const GuideExperienceRequestPageInner: React.FC = () => {
                   <div key={r.id} className="p-3 rounded-lg bg-gray-50">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-medium text-gray-900">
-                        {r.experience_title || r.booking_title || 'Request'} ({r.request_type})
+                        {r.experience_title ||
+                          (r.experience_id != null
+                            ? experienceTitleById.get(r.experience_id)
+                            : undefined) ||
+                          r.booking_title ||
+                          'Request'}{' '}
+                        ({r.request_type})
                       </p>
                       <span className={badgeClass}>{r.status}</span>
                     </div>

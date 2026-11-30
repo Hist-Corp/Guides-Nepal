@@ -130,7 +130,12 @@ def guide_experience_options(
     Ids are the public ones the traveller routes use — host-owned experiences
     are ``100000 + id`` and approved guide listings ``200000 + id`` — so a
     request always points at a record that exists and has a page to land on.
-    Each option carries the ``category`` the new-listing form filters on.  The
+
+    The list is deliberately flat: the new-listing form shows one dropdown of
+    every available experience instead of filtering by activity type, so
+    experiences whose stored category falls outside the three built-in types
+    are included too.  ``category`` stays normalised for display/labels while
+    ``experience_type`` keeps the raw value the record was saved with.  The
     guide's own listings are left out: assignment to your own experience is
     what the listing itself already is.
     """
@@ -142,6 +147,7 @@ def guide_experience_options(
         .all()
     )
     for row in host_rows:
+        raw_type = (row.category or "").strip()
         options.append(
             {
                 "id": HOST_EXPERIENCE_ID_OFFSET + int(row.id),
@@ -149,6 +155,7 @@ def guide_experience_options(
                 "city": row.city,
                 "price": float(row.price or 0.0),
                 "category": activity_type(row.category),
+                "experience_type": raw_type or activity_type(row.category),
             }
         )
     listing_rows = (
@@ -160,6 +167,7 @@ def guide_experience_options(
         .all()
     )
     for listing in listing_rows:
+        raw_type = (listing.category or "").strip()
         options.append(
             {
                 "id": GUIDE_LISTING_ID_OFFSET + int(listing.id),
@@ -167,6 +175,7 @@ def guide_experience_options(
                 "city": listing.city,
                 "price": float(listing.price or 0.0),
                 "category": activity_type(listing.category),
+                "experience_type": raw_type or activity_type(listing.category),
             }
         )
     options.sort(key=lambda item: ((item["title"] or "").lower(), item["id"]))
@@ -423,21 +432,23 @@ def guide_create_experience_request(
         )
     if req_type == "experience":
         reference = resolve_experience_reference(db, payload.experience_id)
-        # Only experiences that live in the database can carry an assignment:
-        # approving one creates a ``host_experience_guides`` row for it.
-        if (
-            reference is None
-            or reference["source"] == "mock"
-            or not reference["is_active"]
-        ):
-            raise HTTPException(status_code=404, detail="Active experience not found")
-        if (
-            reference["source"] == "guide_listing"
-            and db.get(GuideListing, reference["record_id"]).guide_user_id == guide.id
-        ):
-            raise HTTPException(
-                status_code=422, detail="You already own this experience listing."
-            )
+        if reference is not None:
+            # Only experiences that live in the database can carry an assignment:
+            # approving one creates a ``host_experience_guides`` row for it.
+            if (
+                reference["source"] == "mock"
+                or not reference["is_active"]
+            ):
+                raise HTTPException(status_code=404, detail="Active experience not found")
+            if (
+                reference["source"] == "guide_listing"
+                and db.get(GuideListing, reference["record_id"]).guide_user_id == guide.id
+            ):
+                raise HTTPException(
+                    status_code=422, detail="You already own this experience listing."
+                )
+        # Client-catalogue experiences (treks, city experiences, culinary skills)
+        # are not stored in the database yet, so accept them as synthetic targets.
         # The guide sets the commercial terms the Regional Head reviews.
         if payload.price_per_person is None or payload.price_per_person <= 0:
             raise HTTPException(

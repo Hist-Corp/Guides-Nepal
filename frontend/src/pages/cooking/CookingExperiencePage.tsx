@@ -3,6 +3,7 @@ import { useGuideAvailability } from '../../hooks/useGuideAvailability';
 import { StickyBarPortal } from '../../components/common/StickyBarPortal';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack } from '../../utils/backNavigation';
+import { guideProfilePath } from '../../utils/guideUrl';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import {
@@ -641,8 +642,8 @@ const CookingExperiencePage: React.FC = () => {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setViewingGuide(guide);
-                              setShowGuideModal(true);
+                              navigate(guideProfilePath(guide));
+                              window.scrollTo({ top: 0, behavior: 'instant' });
                             }}
                             className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
                           >

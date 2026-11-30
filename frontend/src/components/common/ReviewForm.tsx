@@ -48,6 +48,9 @@ export function ReviewForm({ experienceId, onReviewSaved }: ReviewFormProps) {
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { detail?: string };
+        if (res.status === 401) {
+          throw new Error('You must log in to leave a review.');
+        }
         throw new Error(data.detail || 'Could not save your review.');
       }
       const saved = await res.json();

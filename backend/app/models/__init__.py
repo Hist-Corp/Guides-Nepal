@@ -5,6 +5,7 @@ from .booking import HostBooking as HostBooking
 from .booking import HostTour as HostTour
 from .booking import HostExperience as HostExperience
 from .review import Review as Review
+from .review_audit import ReviewAudit as ReviewAudit
 from .bookmark import Bookmark as Bookmark
 from .guide_daily_capacity import GuideDailyCapacity as GuideDailyCapacity
 from .guide_availability import GuideAvailabilityDate as GuideAvailabilityDate

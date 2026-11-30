@@ -698,8 +698,8 @@ const PokharaExperiencePage: React.FC = () => {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setViewingGuide(guide);
-                              setShowGuideModal(true);
+                              navigate(guideProfilePath(guide));
+                              window.scrollTo({ top: 0, behavior: 'instant' });
                             }}
                             className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
                           >

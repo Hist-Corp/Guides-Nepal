@@ -12,7 +12,7 @@ from app.models.user import User
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     auth = request.headers.get("Authorization")
     if not auth or not auth.lower().startswith("bearer "):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="You must log in")
     token = auth.split(" ", 1)[1]
     user_id = get_user_id_from_token(token)
     if user_id is None:
