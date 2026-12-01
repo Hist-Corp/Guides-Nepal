@@ -42,6 +42,7 @@ const RegionalApplications = lazy(() => import('./regionalhead/Applications'));
 const RegionalInfo = lazy(() => import('./regionalhead/Region'));
 const RegionalExperienceReview = lazy(() => import('./regionalhead/ExperienceReview'));
 const RegionalGuideExperienceRequests = lazy(() => import('./regionalhead/GuideExperienceRequests'));
+const RegionalGuideAssignmentRequests = lazy(() => import('./regionalhead/GuideAssignmentRequests'));
 const SupportOverview = lazy(() => import('./support/Overview'));
 const SupportTickets = lazy(() => import('./support/Tickets'));
 const SupportFaq = lazy(() => import('./support/Faq'));
@@ -116,6 +117,7 @@ export default function App() {
               <Route path="host-applications" element={<HostApplicationsPanel />} />
               <Route path="experiences" element={<RegionalExperienceReview />} />
               <Route path="guide-experience-requests" element={<RegionalGuideExperienceRequests />} />
+              <Route path="assignment-changes" element={<RegionalGuideAssignmentRequests />} />
               <Route path="region" element={<RegionalInfo />} />
               <Route
                 path="customers"

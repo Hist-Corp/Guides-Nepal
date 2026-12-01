@@ -13,6 +13,8 @@ import {
   Users,
   Compass,
   Sparkles,
+  Pencil,
+  Clock,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -24,6 +26,10 @@ import {
   type GuideStatusItem,
 } from '../../services/guideDashboardApi';
 import { getGuideListedExperiences } from '../../data/guideListedExperiences';
+import {
+  guideExperiencesApi,
+  type MyListedExperience,
+} from '../../services/guideExperiencesApi';
 
 interface GuideBooking {
   id: number;
@@ -45,6 +51,8 @@ const GuideDashboardPage: React.FC = () => {
   const { accessToken, isAuthenticated, user } = useAuthStore();
   const [data, setData] = useState<GuideDashboardPayload | null>(null);
   const [bookings, setBookings] = useState<GuideBooking[]>([]);
+  // Keyed by assignment id so each assigned card can show its review state.
+  const [assignments, setAssignments] = useState<Record<number, MyListedExperience>>({});
   const [statusText, setStatusText] = useState('');
   const [statusType, setStatusType] = useState<string>('availability');
   const [error, setError] = useState('');
@@ -56,12 +64,16 @@ const GuideDashboardPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const [dash, rows] = await Promise.all([
+      const [dash, rows, assigned] = await Promise.all([
         guideDashboardApi.getDashboard(accessToken),
         guideDashboardApi.listBookings(accessToken),
+        guideExperiencesApi.listMyExperiences(accessToken).catch(() => []),
       ]);
       setData(dash);
       setBookings(rows);
+      setAssignments(
+        Object.fromEntries(assigned.map((item) => [item.assignment_id, item]))
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load dashboard.');
     } finally {
@@ -425,9 +437,37 @@ const GuideDashboardPage: React.FC = () => {
                         )}
                       </div>
                       {l.source === 'assigned' ? (
-                        <p className="mt-3 text-sm text-gray-600">
-                          Approved by your Regional Manager. Manage it from My list.
-                        </p>
+                        <div className="mt-3 space-y-2">
+                          <p className="text-sm text-gray-600">
+                            {l.assignment_id && assignments[l.assignment_id]
+                              ?.experience_type
+                              ? `${assignments[l.assignment_id].experience_type} · assigned by your Regional Manager`
+                              : 'Assigned by your Regional Manager'}
+                          </p>
+                          {l.assignment_id && assignments[l.assignment_id]?.pending_request && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                              <Clock className="h-3 w-3" /> Pending review
+                            </span>
+                          )}
+                          {l.assignment_id &&
+                            assignments[l.assignment_id]?.last_decision?.status ===
+                              'rejected' && (
+                              <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
+                                Last edit rejected
+                                {assignments[l.assignment_id].last_decision?.decision_notes
+                                  ? `: ${assignments[l.assignment_id].last_decision?.decision_notes}`
+                                  : '.'}
+                              </p>
+                            )}
+                          {l.assignment_id && (
+                            <Link
+                              to={`/guide/my-experiences/${l.assignment_id}/edit`}
+                              className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-800 hover:bg-gray-100"
+                            >
+                              <Pencil className="h-3.5 w-3.5" /> Edit my details
+                            </Link>
+                          )}
+                        </div>
                       ) : (
                         <>
                           <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100">

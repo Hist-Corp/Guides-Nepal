@@ -70,6 +70,7 @@ import RegionalExperienceRequestReview from './pages/regional/RegionalExperience
 import BookingsPage from './pages/user/BookingsPage';
 import GuideBookingsPage from './pages/guide/GuideBookingsPage';
 import GuideAvailabilityPage from './pages/guide/GuideAvailabilityPage';
+import GuideExperienceEditPage from './pages/guide/GuideExperienceEditPage';
 import RoleProfilePage from './pages/user/RoleProfilePage';
 import PublicGuideListingsPage from './pages/user/PublicGuideListingsPage';
 import AccountSettingsPage from './pages/user/AccountSettingsPage';
@@ -166,6 +167,10 @@ function App() {
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/guide/dashboard" element={<GuideDashboardPage />} />
             <Route path="/guide/listings" element={<GuideListingsPage />} />
+            <Route
+              path="/guide/my-experiences/:assignmentId/edit"
+              element={<GuideExperienceEditPage />}
+            />
             <Route path="/guide/listings/new" element={<GuideExperienceRequestPage />} />
             <Route
               path="/guide/listings/new/details"

@@ -240,6 +240,23 @@ export async function reviewGuideExperienceRequest(
   return res.data
 }
 
+export async function getGuideAssignmentRequests(params?: { status_filter?: string }) {
+  const res = await http.get("/operations/guide-assignment-requests", { params })
+  return res.data
+}
+
+export async function reviewGuideAssignmentRequest(
+  id: number,
+  status: "approved" | "rejected",
+  decision_notes?: string
+) {
+  const res = await http.patch(`/operations/guide-assignment-requests/${id}/review`, {
+    status,
+    decision_notes,
+  })
+  return res.data
+}
+
 export async function getGuideApplicationDocument(id: number, documentKey: string) {
   const res = await http.get(
     `/operations/guide-applications/${id}/documents/${encodeURIComponent(documentKey)}`,

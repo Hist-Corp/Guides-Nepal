@@ -18,6 +18,13 @@ from .guide_profile_document import GuideProfileDocument as GuideProfileDocument
 from .host_application import HostApplication as HostApplication
 from .host_guide import HostGuide as HostGuide
 from .host_guide import HostExperienceGuide as HostExperienceGuide
+from .guide_assignment import (
+    GuideAssignmentChangeRequest as GuideAssignmentChangeRequest,
+)
+from .guide_assignment import (
+    GuideExperienceAssignmentDetails as GuideExperienceAssignmentDetails,
+)
+from .guide_assignment import WorkflowAuditLog as WorkflowAuditLog
 from .support_ticket import SupportTicket as SupportTicket
 from .experience_workflow import ExperienceProposal as ExperienceProposal
 from .experience_workflow import ExperienceChangeRequest as ExperienceChangeRequest

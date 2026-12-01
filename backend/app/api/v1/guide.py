@@ -21,6 +21,7 @@ from app.models.booking import Booking, HostExperience
 from app.models.guide_listing import GuideExperienceRequest, GuideListing
 from app.models.user import User
 from app.schemas.guide_availability import GuideAvailabilityUpdate
+from app.schemas.guide_assignment import GuideAssignmentChangeRequestCreate
 from app.schemas.guide_dashboard import (
     GuideExperienceRequestCreate,
     GuideExperienceRequestResponse,
@@ -33,6 +34,7 @@ from app.schemas.guide_dashboard import (
 )
 from app.services.booking_service import BookingService
 from app.services.guide_availability_service import GuideAvailabilityService
+from app.services.guide_assignment_service import GuideAssignmentService
 from app.services.guide_dashboard_service import GuideDashboardService
 
 router = APIRouter(prefix="/guide", tags=["guide"])
@@ -522,3 +524,46 @@ def guide_list_experience_requests(
         }
         for r in rows
     ]
+
+
+# --------------------------------------------------------------------------- #
+# My Listed Experiences: assigned experiences and guide-owned edits            #
+# --------------------------------------------------------------------------- #
+
+
+@router.get("/my-experiences")
+def guide_my_experiences(
+    guide: User = Depends(GUIDE_ONLY), db: Session = Depends(get_db)
+) -> list[dict]:
+    """Experiences explicitly assigned to the signed-in guide.
+
+    Only rows in ``host_experience_guides`` that target this guide's own catalog
+    profile are returned, so a guide never sees another guide's work, an
+    unassigned experience, or a random selection from the catalogue.
+    """
+    return GuideAssignmentService(db).list_my_experiences(int(guide.id))
+
+
+@router.get("/my-experiences/requests")
+def guide_my_experience_requests(
+    guide: User = Depends(GUIDE_ONLY), db: Session = Depends(get_db)
+) -> list[dict]:
+    """The signed-in guide's submitted edits and their review outcome."""
+    return GuideAssignmentService(db).list_my_requests(int(guide.id))
+
+
+@router.post("/my-experiences/{assignment_id}/change-requests", status_code=201)
+def guide_submit_assignment_change_request(
+    assignment_id: int,
+    payload: GuideAssignmentChangeRequestCreate,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Submit an edit to the guide's own contribution on an assigned experience.
+
+    The live data is untouched: the request is queued for the Regional Manager,
+    and only an approval applies it.
+    """
+    return GuideAssignmentService(db).submit_change_request(
+        guide, assignment_id, payload.model_dump(exclude_unset=True)
+    )

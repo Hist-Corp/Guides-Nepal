@@ -19,6 +19,9 @@ from app.models.host_guide import HostExperienceGuide as HostExperienceGuide
 from app.models.support_ticket import SupportTicket as SupportTicket
 from app.models.experience_workflow import ExperienceProposal as ExperienceProposal
 from app.models.experience_workflow import ExperienceChangeRequest as ExperienceChangeRequest
+from app.models.guide_assignment import GuideAssignmentChangeRequest as GuideAssignmentChangeRequest
+from app.models.guide_assignment import GuideExperienceAssignmentDetails as GuideExperienceAssignmentDetails
+from app.models.guide_assignment import WorkflowAuditLog as WorkflowAuditLog
 
 __all__ = [
     "User",
@@ -36,4 +39,7 @@ __all__ = [
     "SupportTicket",
     "ExperienceProposal",
     "ExperienceChangeRequest",
+    "GuideAssignmentChangeRequest",
+    "GuideExperienceAssignmentDetails",
+    "WorkflowAuditLog",
 ]

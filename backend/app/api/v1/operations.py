@@ -35,10 +35,13 @@ from app.models.guide import Guide
 from app.models.guide_application import GuideApplication
 from app.models.guide_listing import GuideExperienceRequest, GuideListing, GuideProfile
 from app.models.host_application import HostApplication
+from app.models.guide_assignment import GuideAssignmentChangeRequest
 from app.models.host_guide import HostExperienceGuide, HostGuide
 from app.models.support_ticket import SupportTicket
 from app.models.user import User
 from app.api.v1.public import resolve_experience_reference
+from app.schemas.guide_assignment import GuideAssignmentReviewRequest
+from app.services.guide_assignment_service import GuideAssignmentService
 from app.schemas.guide_dashboard import (
     GuideExperienceRequestReview,
 )
@@ -1206,3 +1209,36 @@ def create_experience_guide_assignment(
         "host_id": row.host_id,
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
+
+
+# ---------------- Guide assignment edits (Regional Head review queue) ----------------
+
+
+@router.get("/guide-assignment-requests")
+def list_guide_assignment_requests(
+    status_filter: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(*APPLICATION_STAFF)),
+):
+    """Pending (or decided) edits a guide proposed for an assigned experience.
+
+    Regional heads only see guides in their own region; admins see everything.
+    Each row carries the previous and proposed values side by side, so the
+    reviewer can compare before approving.
+    """
+    return GuideAssignmentService(db).list_requests_for_review(
+        current_user, status_filter
+    )
+
+
+@router.patch("/guide-assignment-requests/{request_id}/review")
+def review_guide_assignment_request(
+    request_id: int,
+    payload: GuideAssignmentReviewRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(*APPLICATION_STAFF)),
+):
+    """Approve (apply the proposed values) or reject (keep live data) an edit."""
+    return GuideAssignmentService(db).review_request(
+        current_user, request_id, payload.status, payload.decision_notes
+    )

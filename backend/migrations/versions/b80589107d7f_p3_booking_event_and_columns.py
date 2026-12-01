@@ -45,4 +45,3 @@ def downgrade() -> None:
     op.drop_index('uq_bookings_user_client_ref', table_name='bookings')
     for col in ('cancellation_reason', 'contact_phone', 'notes', 'start_time', 'currency', 'total_price', 'client_reference'):
         op.drop_column('bookings', col)
-PY
