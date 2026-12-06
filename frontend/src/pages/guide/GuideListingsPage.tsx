@@ -4,10 +4,9 @@ import {
   ArrowLeft,
   BadgeCheck,
   ExternalLink,
-  // Pencil,
+  Pencil,
   Plus,
   RefreshCw,
-  // Trash2,
   Users,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
@@ -28,14 +27,11 @@ import { getGuideListedExperiences } from '../../data/guideListedExperiences';
  */
 const GuideListingsPage: React.FC = () => {
   const { accessToken, isAuthenticated, user } = useAuthStore();
-  const navigate = useNavigate();
   const goBack = useGoBack('/guide/dashboard');
   const { formatPrice } = useCurrency();
   const [listings, setListings] = useState<GuideListing[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  // "Your listings" is hidden for now; restore this state with the section.
-  // const [capEdits, setCapEdits] = useState<Record<number, string>>({});
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
@@ -71,8 +67,6 @@ const GuideListingsPage: React.FC = () => {
   if (!isAuthenticated) return <Navigate to="/" replace />;
   if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
 
-  // "Your listings" is hidden for now; these helpers support that section.
-  // const owned = listings.filter((listing) => (listing.source ?? 'owned') === 'owned');
   const assigned = listings.filter((listing) => listing.source === 'assigned');
 
   // City catalogue pages list their guides in static data, so those
@@ -83,34 +77,6 @@ const GuideListingsPage: React.FC = () => {
     listings.map((listing) => listing.public_slug).filter((slug): slug is string => Boolean(slug))
   );
   const catalogue = listedExperiences.filter((experience) => !listedSlugs.has(experience.slug));
-
-  // "Your listings" is hidden for now; these handlers support that section.
-  // const remove = async (id: number) => {
-  //   if (!accessToken || !window.confirm('Remove this listing?')) return;
-  //   try {
-  //     await guideDashboardApi.deleteListing(accessToken, id);
-  //     await load();
-  //   } catch (e) {
-  //     setError(e instanceof Error ? e.message : 'Unable to delete listing.');
-  //   }
-  // };
-
-  // const saveCapacity = async (id: number) => {
-  //   if (!accessToken) return;
-  //   const raw = capEdits[id];
-  //   const max = Number(raw);
-  //   if (!Number.isInteger(max) || max < 1 || max > 100) {
-  //     setError('Max guests must be a whole number between 1 and 100.');
-  //     return;
-  //   }
-  //   try {
-  //     await guideDashboardApi.updateCapacity(accessToken, id, { max_guests: max });
-  //     setCapEdits((c) => ({ ...c, [id]: '' }));
-  //     await load();
-  //   } catch (e) {
-  //     setError(e instanceof Error ? e.message : 'Unable to update capacity.');
-  //   }
-  // };
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
@@ -163,8 +129,8 @@ const GuideListingsPage: React.FC = () => {
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">Assigned experiences</h2>
                     <p className="mt-1 text-sm text-gray-600">
-                      Approved by your Regional Manager. These appear automatically and cannot be
-                      edited here.
+                      Approved by your Regional Manager. To propose edits to an assigned experience,
+                      use Edit below — changes go to your Regional Manager for approval before going live.
                     </p>
                   </div>
                   <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
@@ -208,6 +174,12 @@ const GuideListingsPage: React.FC = () => {
                             <ExternalLink className="h-3 w-3" /> View public page
                           </Link>
                         )}
+                        <Link
+                          to={`/guide/listings/${l.id}/propose-change`}
+                          className="flex items-center gap-1 rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </Link>
                       </div>
                       <p className="mt-3 text-xs font-medium text-emerald-700">
                         Assigned by {l.managed_by ?? 'Regional Manager'}
@@ -225,8 +197,8 @@ const GuideListingsPage: React.FC = () => {
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">Catalogue experiences</h2>
                     <p className="mt-1 text-sm text-gray-600">
-                      You are listed as the guide on these experiences. They live on the city pages
-                      and are read-only here.
+                      You are listed as the guide on these experiences. Use Edit below to propose
+                      changes — they go to your Regional Manager for approval before going live.
                     </p>
                   </div>
                   <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">
@@ -260,99 +232,18 @@ const GuideListingsPage: React.FC = () => {
                         >
                           <ExternalLink className="h-3 w-3" /> View public page
                         </Link>
+                        <Link
+                          to={`/guide/listings/${experience.id}/propose-change`}
+                          className="flex items-center gap-1 rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </Link>
                       </div>
                     </article>
                   ))}
                 </div>
               </section>
             )}
-
-            {/* "Your listings" section hidden for now.
-            <section>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">Your listings</h2>
-                  <p className="mt-1 text-sm text-gray-600">
-                    List treks, tours and activities — each with its own max guest capacity.
-                  </p>
-                </div>
-                <span className="text-xs font-bold uppercase tracking-wide text-gray-400">
-                  {owned.length} owned
-                </span>
-              </div>
-
-              {owned.length === 0 ? (
-                <div className="mt-4 rounded-2xl border border-dashed border-gray-200 bg-white p-8 text-center text-gray-500">
-                  You have no owned listings yet.{' '}
-                  <Link to="/guide/listings/new" className="font-bold text-primary hover:underline">
-                    Create one
-                  </Link>
-                  .
-                </div>
-              ) : (
-                <div className="mt-4 space-y-4">
-                  {owned.map((l) => (
-                    <article
-                      key={l.id}
-                      className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-bold uppercase text-gray-500">
-                            {l.category} - {l.city}
-                            {l.area ? ` - ${l.area}` : ''}
-                          </p>
-                          <h3 className="mt-1 text-lg font-bold text-gray-900">{l.title}</h3>
-                          <p className="mt-1 flex items-center gap-1 text-sm text-gray-600">
-                            <Users className="h-4 w-4" />
-                            {l.booked_guests}/{l.max_guests ?? 0} guests - {l.available_spots ?? 0}{' '}
-                            spots left - {formatPrice(l.price, 'USD')}
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          <Link
-                            to={`/guide/listings/${l.id}/edit`}
-                            className="flex items-center gap-1 rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100"
-                          >
-                            <Pencil className="h-3 w-3" /> Edit
-                          </Link>
-                          <Link
-                            to={`/guide/listings/${l.id}/propose-change`}
-                            className="flex items-center gap-1 rounded-full bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100"
-                          >
-                            Propose change
-                          </Link>
-                          <button
-                            onClick={() => remove(l.id)}
-                            className="flex items-center gap-1 rounded-full bg-red-50 px-4 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100"
-                          >
-                            <Trash2 className="h-3 w-3" /> Remove
-                          </button>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <input
-                          type="number"
-                          min={1}
-                          max={100}
-                          placeholder={`Max guests (now ${l.max_guests ?? 0})`}
-                          value={capEdits[l.id] ?? ''}
-                          onChange={(e) => setCapEdits((c) => ({ ...c, [l.id]: e.target.value }))}
-                          className="w-48 rounded-xl border border-gray-300 p-2 text-sm"
-                        />
-                        <button
-                          onClick={() => saveCapacity(l.id)}
-                          className="rounded-full bg-brand-yellow px-4 py-2 text-xs font-bold text-[#213448] hover:bg-[#ffba0a]"
-                        >
-                          Save capacity
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-            */}
           </div>
         )}
       </main>

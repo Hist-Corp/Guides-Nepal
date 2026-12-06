@@ -25,6 +25,9 @@ from .guide_assignment import (
     GuideExperienceAssignmentDetails as GuideExperienceAssignmentDetails,
 )
 from .guide_assignment import WorkflowAuditLog as WorkflowAuditLog
+from .guide_assignment import (
+    GuideExperienceAssignmentVersion as GuideExperienceAssignmentVersion,
+)
 from .support_ticket import SupportTicket as SupportTicket
 from .experience_workflow import ExperienceProposal as ExperienceProposal
 from .experience_workflow import ExperienceChangeRequest as ExperienceChangeRequest

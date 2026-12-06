@@ -1239,6 +1239,17 @@ def review_guide_assignment_request(
     current_user: User = Depends(require_role(*APPLICATION_STAFF)),
 ):
     """Approve (apply the proposed values) or reject (keep live data) an edit."""
+    decision = payload.decision or payload.status
+    if decision == "request_changes":
+        decision = "changes_requested"
+    detail = "decision is required"
+    if decision is None:
+        raise HTTPException(status_code=422, detail=detail)
     return GuideAssignmentService(db).review_request(
-        current_user, request_id, payload.status, payload.decision_notes
+        current_user,
+        request_id,
+        decision,
+        payload.note or payload.decision_notes,
+        expected_version=payload.expected_version,
+        idempotency_key=payload.idempotency_key,
     )

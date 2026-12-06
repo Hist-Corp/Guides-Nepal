@@ -240,20 +240,39 @@ export async function reviewGuideExperienceRequest(
   return res.data
 }
 
-export async function getGuideAssignmentRequests(params?: { status_filter?: string }) {
-  const res = await http.get("/operations/guide-assignment-requests", { params })
+export async function getGuideAssignmentRequests(params?: {
+  status?: string
+  province?: string
+  experience_type?: string
+  q?: string
+  page?: number
+  page_size?: number
+}) {
+  const res = await http.get("/regional-manager/change-requests", { params })
   return res.data
 }
 
 export async function reviewGuideAssignmentRequest(
   id: number,
-  status: "approved" | "rejected",
-  decision_notes?: string
+  decision: "approved" | "rejected" | "changes_requested",
+  payload?: { note?: string; expected_version?: number; idempotency_key?: string }
 ) {
-  const res = await http.patch(`/operations/guide-assignment-requests/${id}/review`, {
-    status,
-    decision_notes,
+  const res = await http.post(`/regional-manager/change-requests/${id}/decision`, {
+    decision,
+    note: payload?.note,
+    expected_version: payload?.expected_version,
+    idempotency_key: payload?.idempotency_key,
   })
+  return res.data
+}
+
+export async function getChangeRequestAudit(id: number) {
+  const res = await http.get(`/regional-manager/change-requests/${id}/audit`)
+  return res.data
+}
+
+export async function getChangeRequestCounts() {
+  const res = await http.get("/regional-manager/change-requests/counts")
   return res.data
 }
 
