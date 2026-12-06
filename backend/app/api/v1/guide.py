@@ -21,7 +21,10 @@ from app.models.booking import Booking, HostExperience
 from app.models.guide_listing import GuideExperienceRequest, GuideListing
 from app.models.user import User
 from app.schemas.guide_availability import GuideAvailabilityUpdate
-from app.schemas.guide_assignment import GuideAssignmentChangeRequestCreate
+from app.schemas.guide_assignment import (
+    GuideAssignmentChangeRequestCreate,
+    GuideAssignmentChangeRequestUpdate,
+)
 from app.schemas.guide_dashboard import (
     GuideExperienceRequestCreate,
     GuideExperienceRequestResponse,
@@ -564,6 +567,126 @@ def guide_submit_assignment_change_request(
     The live data is untouched: the request is queued for the Regional Manager,
     and only an approval applies it.
     """
-    return GuideAssignmentService(db).submit_change_request(
+    return GuideAssignmentService(db).create_change_request(
         guide, assignment_id, payload.model_dump(exclude_unset=True)
     )
+
+
+# --------------------------------------------------------------------------- #
+# TRD routes: /guide/me/experiences                                         #
+#                                                                           #
+# These are the documented paths.  The /guide/my-experiences routes above    #
+# stay as aliases so existing guide pages and integrations keep working.     #
+# --------------------------------------------------------------------------- #
+
+
+@router.get("/me/experiences")
+def guide_me_experiences(
+    status: str | None = Query(default=None),
+    experience_type: list[str] | None = Query(default=None),
+    city: str | None = Query(default=None),
+    province: str | None = Query(default=None),
+    q: str | None = Query(default=None),
+    has_pending: bool | None = Query(default=None),
+    sort: str = Query(default="updated_at"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Paginated, server-filtered "My Listed Experiences" read model."""
+    return GuideAssignmentService(db).list_my_experiences_page(
+        int(guide.id),
+        status=status,
+        experience_type=experience_type,
+        city=city,
+        province=province,
+        q=q,
+        has_pending=has_pending,
+        sort=sort,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.get("/me/experiences/meta")
+def guide_me_experiences_meta(
+    guide: User = Depends(GUIDE_ONLY), db: Session = Depends(get_db)
+) -> dict:
+    """Form-control catalogue (types, cities, languages, certifications)."""
+    return GuideAssignmentService(db).get_meta(int(guide.id))
+
+
+@router.get("/me/experiences/change-requests")
+def guide_me_change_requests(
+    status: str | None = Query(default=None),
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """The caller's own change requests, newest first."""
+    return GuideAssignmentService(db).list_my_requests(int(guide.id), status)
+
+
+@router.get("/me/experiences/change-requests/{request_id}")
+def guide_me_change_request(
+    request_id: int,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    return GuideAssignmentService(db).get_my_request(int(guide.id), request_id)
+
+
+@router.get("/me/experiences/{assignment_id}")
+def guide_me_experience(
+    assignment_id: int,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """One assignment with editable values, allowed fields, and open request."""
+    return GuideAssignmentService(db).get_my_experience(int(guide.id), assignment_id)
+
+
+@router.post("/me/experiences/{assignment_id}/change-requests", status_code=201)
+def guide_me_create_change_request(
+    assignment_id: int,
+    payload: GuideAssignmentChangeRequestCreate,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Create a draft, or submit immediately when ``submit`` is true."""
+    return GuideAssignmentService(db).create_change_request(
+        guide, assignment_id, payload.model_dump(exclude_unset=True)
+    )
+
+
+@router.patch("/me/experiences/change-requests/{request_id}")
+def guide_me_update_change_request(
+    request_id: int,
+    payload: GuideAssignmentChangeRequestUpdate,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Rewrite a draft or a request the manager sent back."""
+    return GuideAssignmentService(db).update_change_request(
+        guide, request_id, payload.model_dump(exclude_unset=True)
+    )
+
+
+@router.post("/me/experiences/change-requests/{request_id}/submit")
+def guide_me_submit_change_request(
+    request_id: int,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """``draft | changes_requested -> pending``."""
+    return GuideAssignmentService(db).submit_change_request(guide, request_id)
+
+
+@router.post("/me/experiences/change-requests/{request_id}/withdraw")
+def guide_me_withdraw_change_request(
+    request_id: int,
+    guide: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Withdraw a request that has not been decided yet."""
+    return GuideAssignmentService(db).withdraw_change_request(guide, request_id)

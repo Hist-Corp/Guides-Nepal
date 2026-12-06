@@ -12,7 +12,7 @@ from app.core.middleware import (
     InputValidationMiddleware,
     HTTPSEnforcementMiddleware,
 )
-from app.api.v1 import auth, bookings, public, ai, profile, admin, content, operations, host, host_guides, guide, guide_profile, experience_workflow, reviews, messages
+from app.api.v1 import auth, bookings, public, ai, profile, admin, content, operations, host, host_guides, guide, guide_profile, experience_workflow, reviews, messages, regional_manager
 import os
 import logging
 import threading
@@ -100,6 +100,11 @@ app.include_router(
 app.include_router(
     experience_workflow.router, prefix=settings.API_V1_STR, tags=["experience-workflow"]
 )
+app.include_router(
+    regional_manager.router,
+    prefix=settings.API_V1_STR,
+    tags=["regional-manager"],
+)
 app.include_router(public.router, prefix=f"{settings.API_V1_STR}", tags=["public"])
 app.include_router(ai.router, prefix=f"{settings.API_V1_STR}/ai", tags=["ai"])
 app.include_router(
@@ -126,6 +131,56 @@ except PermissionError:
     logger.warning(f"Could not create uploads directory at {uploads_dir}")
 except Exception as e:
     logger.warning(f"Could not mount uploads directory: {e}")
+
+
+def _ensure_workflow_columns(inspector, engine_) -> None:
+    """Add TRD workflow columns to pre-existing SQLite/Postgres tables.
+
+    ``Base.metadata.create_all`` creates new tables but never adds a column to
+    a table that already exists.  Development databases (and deployed ones
+    upgraded in place) therefore need additive ALTERs for the change-approval
+    workflow.  Every statement is additive, so the migration stays reversible
+    by dropping the columns.
+    """
+    additions = {
+        "guide_assignment_change_requests": {
+            "reference": "VARCHAR(24)",
+            "province": "VARCHAR(60)",
+            "base_version": "INTEGER DEFAULT 0",
+            "before_snapshot": "JSON",
+            "after_snapshot": "JSON",
+            "request_note": "TEXT",
+            "applied_at": "DATETIME",
+            "applied_version": "INTEGER",
+            "withdrawn_at": "DATETIME",
+            "idempotency_key": "VARCHAR(64)",
+        },
+        "guide_experience_assignment_details": {
+            "max_guests": "INTEGER",
+            "row_version": "INTEGER DEFAULT 0",
+        },
+        "workflow_audit_logs": {
+            "from_status": "VARCHAR",
+            "to_status": "VARCHAR",
+            "request_id": "VARCHAR(64)",
+        },
+    }
+    tables = set(inspector.get_table_names())
+    try:
+        with engine_.begin() as connection:
+            for table, columns in additions.items():
+                if table not in tables:
+                    continue
+                existing = {
+                    column["name"] for column in inspector.get_columns(table)
+                }
+                for name, ddl in columns.items():
+                    if name not in existing:
+                        connection.execute(
+                            text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+                        )
+    except Exception as exc:  # pragma: no cover - depends on DB availability
+        logger.warning(f"Could not add workflow columns: {exc}")
 
 
 @app.on_event("startup")
@@ -157,6 +212,9 @@ def ensure_database_schema() -> None:
                 }.items():
                     if name not in guide_app_columns:
                         connection.execute(text(f"ALTER TABLE guide_applications ADD COLUMN {name} {ddl}"))
+        # Add the workflow columns introduced by the change-approval TRD to
+        # databases created before it (create_all only creates whole tables).
+        _ensure_workflow_columns(inspector, engine)
         logger.info("Database schema verified/created successfully.")
         # Seed per-day capacity rows for all active guide listings so bookings
         # for today and future days respect the max_guests capacity.

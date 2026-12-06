@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Calendar, LayoutDashboard, BadgeCheck, MapPin, Megaphone, Plus, Users, Compass, Sparkles } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -28,7 +28,7 @@ const UPDATE_TYPES = ['availability', 'capacity', 'booking', 'schedule', 'announ
 
 /** Post-login home for guides: stats, live bookings, capacity + status feed. */
 const GuideDashboardPage: React.FC = () => {
-  const { accessToken, isAuthenticated, user } = useAuthStore();
+  const { accessToken, isAuthenticated, user, clearAuth } = useAuthStore();
   const [data, setData] = useState<GuideDashboardPayload | null>(null);
   const [bookings, setBookings] = useState<GuideBooking[]>([]);
   const [statusText, setStatusText] = useState('');
@@ -36,6 +36,7 @@ const GuideDashboardPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     if (!accessToken) return;
@@ -54,7 +55,12 @@ const GuideDashboardPage: React.FC = () => {
       setData(dash);
       setBookings(rows);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to load dashboard.');
+      const msg = e instanceof Error ? e.message : 'Unable to load dashboard.';
+      if (msg === 'Invalid token') {
+        clearAuth(() => navigate('/'));
+        return;
+      }
+      setError(msg);
     } finally {
       setLoading(false);
     }
