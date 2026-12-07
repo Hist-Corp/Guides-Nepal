@@ -156,7 +156,7 @@ export function useGuidesAvailableOnDate(
     // Keep the answer already on screen while the new date is checked: a
     // pending check is not an answer, so it must not blank the picker or drop
     // the traveller's choice.
-    setState((previous) => ({ status: 'checking', ids: previous.ids ?? new Set() }));
+    setState((previous) => ({ status: 'checking', ids: previous.ids }));
     void fetchAvailableGuideIds({
       accessToken,
       experienceId,

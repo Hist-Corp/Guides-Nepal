@@ -229,6 +229,7 @@ const GuideProfilePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get('preview') === '1';
   const email = useAuthStore((state) => state.user?.email);
+  const accessToken = useAuthStore((state) => state.accessToken);
   const [draft, setDraft] = useState<GuideProfileDraft>({});
 
   const [profile, setProfile] = useState<GuideProfile | null>(null);
@@ -236,9 +237,14 @@ const GuideProfilePage: React.FC = () => {
   const [isBioExpanded, setIsBioExpanded] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedRating, setSelectedRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
   const [showAllOffers, setShowAllOffers] = useState(false);
   const [reviews, setReviews] = useState<any[]>([]);
+  const [canReviewGuide, setCanReviewGuide] = useState(false);
+  const [reviewEligibilityChecked, setReviewEligibilityChecked] = useState(false);
   const [shareLabel, setShareLabel] = useState('Share');
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
   const [heroSrc, setHeroSrc] = useState<string | null>(null);
@@ -308,20 +314,97 @@ const GuideProfilePage: React.FC = () => {
     };
   }, [profile, staticGuide, isPreview, draft]);
 
+  const reviewKey = profile?.userId ?? view?.id ?? null;
+
   useEffect(() => {
-    const reviewKey = profile?.userId ?? view?.id;
     if (!reviewKey) return;
     fetch(getApiUrl(`/reviews/?guide_id=${reviewKey}`))
       .then((r) => r.json())
       .then((data) => setReviews(Array.isArray(data) ? data : []))
       .catch(() => setReviews([]));
-  }, [view?.id, profile?.userId]);
+  }, [reviewKey]);
 
-  const reviewCount = reviews.length > 0 ? reviews.length : view.reviews;
-  const reviewAvg =
-    reviews.length > 0
-      ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
-      : view.rating;
+  // The CTA is only for travellers who can actually post: a completed booking
+  // with this guide and no review yet. Logged-out visitors still get the button
+  // so the modal can ask them to log in.
+  useEffect(() => {
+    if (!accessToken || !reviewKey) {
+      setCanReviewGuide(false);
+      setReviewEligibilityChecked(true);
+      return;
+    }
+    let cancelled = false;
+    setReviewEligibilityChecked(false);
+    fetch(getApiUrl(`/reviews/can-review?guide_id=${reviewKey}`), {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+      .then((r) => (r.ok ? r.json() : { can_review: false }))
+      .then((data) => {
+        if (!cancelled) setCanReviewGuide(Boolean(data?.can_review));
+      })
+      .catch(() => {
+        if (!cancelled) setCanReviewGuide(false);
+      })
+      .finally(() => {
+        if (!cancelled) setReviewEligibilityChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken, reviewKey]);
+
+  // The summary is the live review list only; seeded catalog counts are not
+  // shown as if they were reviews on this page.
+  const reviewCount = reviews.length;
+  const hasReviews = reviewCount > 0;
+  const reviewAvg = hasReviews
+    ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviewCount
+    : 0;
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedRating === 0) {
+      setReviewError('Please select a rating.');
+      return;
+    }
+    if (!accessToken) {
+      setReviewError('Please log in to leave a review.');
+      return;
+    }
+    if (!reviewKey) {
+      setReviewError('This guide cannot be reviewed right now.');
+      return;
+    }
+    setReviewSubmitting(true);
+    setReviewError(null);
+    try {
+      const res = await fetch(getApiUrl('/reviews/'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          guide_id: reviewKey,
+          rating: selectedRating,
+          comment: reviewComment || null,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { detail?: string };
+        throw new Error(data.detail || 'Could not save your review.');
+      }
+      const saved = await res.json();
+      setReviews((prev) => [saved, ...prev]);
+      setShowReviewModal(false);
+      setSelectedRating(0);
+      setReviewComment('');
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : 'Could not save your review.');
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -385,7 +468,7 @@ const GuideProfilePage: React.FC = () => {
   const galleryPath = `/guidesprofile/${profileSlug}/gallery`;
   const livesIn = view.livesIn || view.cities[0];
   const responseTime = view.responseTime || 'within a few hours';
-  const ratingStars = Math.round(view.rating);
+  const ratingStars = Math.round(reviewAvg);
   const hasLongBio = view.bio.length > 360;
   const tripSupport =
     (isPreview ? draft.tripSupport ?? profile?.trip_support : profile?.trip_support) || '';
@@ -516,22 +599,30 @@ const GuideProfilePage: React.FC = () => {
                     </p>
 
                     <div className="flex items-center gap-1 mb-4">
-                      <div className="flex text-[#ffba0a]">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-3.5 h-3.5 ${
-                              i < ratingStars ? 'fill-current' : 'text-gray-200'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <span className="font-bold text-gray-900 text-sm">
-                        {reviewAvg.toFixed(2)}
-                      </span>
-                      <span className="text-gray-500 text-xs">
-                        ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-                      </span>
+                      {hasReviews ? (
+                        <>
+                          <div className="flex text-[#ffba0a]">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3.5 h-3.5 ${
+                                  i < ratingStars ? 'fill-current' : 'text-gray-200'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="font-bold text-gray-900 text-sm">
+                            {reviewAvg.toFixed(2)}
+                          </span>
+                          <span className="text-gray-500 text-xs">
+                            ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                          No reviews yet
+                        </span>
+                      )}
                     </div>
 
                     <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4">
@@ -949,12 +1040,21 @@ const GuideProfilePage: React.FC = () => {
                     Share your experience with the community! Your review helps others find the best
                     local guides.
                   </p>
-                  <button
-                    onClick={() => setShowReviewModal(true)}
-                    className="bg-[#213448] text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl hover:bg-[#1a2a3a] transition-all"
-                  >
-                    Leave a review
-                  </button>
+                  {!accessToken || canReviewGuide ? (
+                    <button
+                      onClick={() => setShowReviewModal(true)}
+                      className="bg-[#213448] text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl hover:bg-[#1a2a3a] transition-all"
+                    >
+                      Leave a review
+                    </button>
+                  ) : (
+                    reviewEligibilityChecked && (
+                      <p className="text-sm text-gray-600 max-w-md mx-auto">
+                        Only travellers who completed a trip with {view.name} can leave a
+                        review, one per trip.
+                      </p>
+                    )
+                  )}
                 </div>
                 <div className="absolute -top-12 -left-12 w-32 h-32 bg-[#213448]/10 rounded-full blur-2xl"></div>
                 <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-[#213448]/10 rounded-full blur-2xl"></div>
@@ -966,18 +1066,26 @@ const GuideProfilePage: React.FC = () => {
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                     <div className="text-center sm:text-left">
-                      <p className="text-4xl font-bold text-gray-900">{reviewAvg.toFixed(2)}</p>
-                      <div className="flex justify-center sm:justify-start text-[#ffba0a] mt-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-4 h-4 ${i < Math.round(reviewAvg) ? 'fill-current' : 'text-gray-200'}`}
-                          />
-                        ))}
-                      </div>
-                      <p className="text-gray-500 text-sm mt-1">
-                        {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
-                      </p>
+                      {hasReviews ? (
+                        <>
+                          <p className="text-4xl font-bold text-gray-900">
+                            {reviewAvg.toFixed(2)}
+                          </p>
+                          <div className="flex justify-center sm:justify-start text-[#ffba0a] mt-1">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-4 h-4 ${i < ratingStars ? 'fill-current' : 'text-gray-200'}`}
+                              />
+                            ))}
+                          </div>
+                          <p className="text-gray-500 text-sm mt-1">
+                            {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm font-bold text-gray-500">No reviews yet</p>
+                      )}
                     </div>
                     <p className="text-gray-500 text-sm sm:border-l sm:border-gray-100 sm:pl-6">
                       Written reviews appear here once travellers finish a trip with {view.name}.
@@ -985,7 +1093,7 @@ const GuideProfilePage: React.FC = () => {
                     </p>
                   </div>
 
-                  {reviews.length > 0 && (
+                  {hasReviews && (
                     <div className="space-y-4 border-t border-gray-100 pt-6">
                       {reviews.map((r) => (
                         <div key={r.id} className="border-b border-gray-50 pb-4 last:border-b-0">
@@ -1102,21 +1210,7 @@ const GuideProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              <form
-                className="space-y-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (selectedRating === 0) {
-                    alert('Please select a rating!');
-                    return;
-                  }
-                  alert(
-                    `Thank you for your ${selectedRating}-star review! Your review has been posted.`
-                  );
-                  setShowReviewModal(false);
-                  setSelectedRating(0);
-                }}
-              >
+              <form className="space-y-4" onSubmit={handleReviewSubmit}>
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Rating</label>
                   <div className="flex gap-2">
@@ -1146,15 +1240,24 @@ const GuideProfilePage: React.FC = () => {
                   <textarea
                     className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none min-h-[120px]"
                     placeholder="Tell us about your tour..."
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
                     required
                   ></textarea>
                 </div>
 
+                {reviewError && (
+                  <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                    {reviewError}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full bg-[#213448] hover:bg-[#1a2a3a] text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-primary/20"
+                  disabled={reviewSubmitting}
+                  className="w-full bg-[#213448] hover:bg-[#1a2a3a] disabled:opacity-60 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-primary/20"
                 >
-                  Submit Review
+                  {reviewSubmitting ? 'Submitting…' : 'Submit Review'}
                 </button>
               </form>
             </div>

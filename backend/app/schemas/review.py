@@ -11,6 +11,10 @@ class ReviewBase(BaseModel):
 
 
 class ReviewCreate(ReviewBase):
+    # A guide-profile review targets the guide; the experience is taken from
+    # the traveller's completed booking with that guide.
+    experience_id: Optional[int] = None
+    guide_id: Optional[int] = None
     booking_id: Optional[int] = None
 
 

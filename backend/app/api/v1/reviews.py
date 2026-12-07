@@ -1,5 +1,7 @@
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
@@ -12,6 +14,47 @@ from app.models.user import User
 from app.schemas.review import ReviewCreate, ReviewUpdate, ReviewResponse, CanReviewResponse
 
 router = APIRouter()
+
+
+def _booking_matches(
+    user: User,
+    *,
+    experience_id: Optional[int] = None,
+    guide_id: Optional[int] = None,
+    booking_id: Optional[int] = None,
+) -> list:
+    """Filters for the traveller's completed booking that already took place."""
+    filters = [
+        Booking.user_id == user.id,
+        Booking.status == BookingStatus.completed,
+        or_(
+            Booking.completed_at.is_(None),
+            Booking.completed_at <= datetime.now(timezone.utc).replace(tzinfo=None),
+        ),
+    ]
+    if booking_id is not None:
+        filters.append(Booking.id == booking_id)
+    if experience_id is not None:
+        filters.append(Booking.experience_id == experience_id)
+    if guide_id is not None:
+        filters.append(Booking.guide_user_id == guide_id)
+    return filters
+
+
+def _existing_review(
+    db: Session, user: User, booking: Booking, experience_id: int
+) -> Optional[Review]:
+    """One review per booking, and one per traveller and experience."""
+    return (
+        db.query(Review)
+        .filter(
+            or_(
+                Review.booking_id == booking.id,
+                (Review.user_id == user.id) & (Review.experience_id == experience_id),
+            )
+        )
+        .first()
+    )
 
 
 def _require_traveler(current_user: User) -> User:
@@ -56,47 +99,43 @@ def my_reviews(
 
 @router.get("/can-review", response_model=CanReviewResponse)
 def can_review(
-    experience_id: int = Query(..., description="Experience to check eligibility for."),
+    experience_id: Optional[int] = Query(
+        None, description="Experience to check eligibility for."
+    ),
+    guide_id: Optional[int] = Query(None, description="Guide to check eligibility for."),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> CanReviewResponse:
-    """Tell the frontend whether the current traveller may review an experience.
+    """Tell the frontend whether the current traveller may review a target.
 
-    A traveller may review an experience only when they have at least one
-    completed booking for it and have not already left a review.
+    A traveller may review only when they have at least one completed booking for
+    the experience (or for the guide, from a profile page) and have not already
+    left a review.
     """
     _require_traveler(current_user)
+
+    if experience_id is None and guide_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide an experience_id or a guide_id.",
+        )
 
     booking = (
         db.query(Booking)
         .filter(
-            Booking.user_id == current_user.id,
-            Booking.experience_id == experience_id,
-            Booking.status == BookingStatus.completed,
+            *_booking_matches(
+                current_user, experience_id=experience_id, guide_id=guide_id
+            )
         )
         .first()
     )
-    # completed_at enforcement (doc): if column is populated, require it <= now
-    if booking is not None and booking.completed_at is not None:
-        from datetime import datetime, timezone
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
-        if booking.completed_at > now:
-            booking = None
     if not booking:
         return CanReviewResponse(
             can_review=False,
             reason="You can only review experiences you have taken.",
         )
 
-    already_reviewed = (
-        db.query(Review)
-        .filter(
-            Review.user_id == current_user.id,
-            Review.experience_id == experience_id,
-        )
-        .first()
-    )
-    if already_reviewed:
+    if _existing_review(db, current_user, booking, booking.experience_id):
         return CanReviewResponse(
             can_review=False,
             reason="You have already reviewed this experience.",
@@ -111,64 +150,42 @@ def create_review(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Review:
-    """Leave a review for an experience.
+    """Leave a review for an experience, or for a guide from their profile.
 
     Restricted to travellers who have a completed booking for the experience
-    and who have not already reviewed it.
+    (or for the guide) and who have not already reviewed it.
     """
     _require_traveler(current_user)
 
-    # Resolve the completed booking this review is tied to.
-    if payload.booking_id is not None:
-        booking = (
-            db.query(Booking)
-            .filter(
-                Booking.id == payload.booking_id,
-                Booking.user_id == current_user.id,
-                Booking.experience_id == payload.experience_id,
-                Booking.status == BookingStatus.completed,
-            )
-            .first()
+    if payload.experience_id is None and payload.guide_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide an experience_id or a guide_id.",
         )
-        if booking is not None and getattr(booking, "completed_at", None) is not None:
-            from datetime import datetime, timezone
-            if booking.completed_at > datetime.now(timezone.utc).replace(tzinfo=None):
-                booking = None
-        if not booking:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only review experiences you have taken.",
-            )
-    else:
-        booking = (
-            db.query(Booking)
-            .filter(
-                Booking.user_id == current_user.id,
-                Booking.experience_id == payload.experience_id,
-                Booking.status == BookingStatus.completed,
-            )
-            .first()
-        )
-        if booking is not None and getattr(booking, "completed_at", None) is not None:
-            from datetime import datetime, timezone
-            if booking.completed_at > datetime.now(timezone.utc).replace(tzinfo=None):
-                booking = None
-        if not booking:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only review experiences you have taken.",
-            )
 
-    # One review per booking (and per user/experience).
-    existing = (
-        db.query(Review)
+    # A guide-profile review sends guide_id; the experience then comes from the
+    # traveller's own completed booking with that guide.
+    booking = (
+        db.query(Booking)
         .filter(
-            (Review.booking_id == booking.id)
-            | ((Review.user_id == current_user.id) & (Review.experience_id == payload.experience_id))
+            *_booking_matches(
+                current_user,
+                experience_id=payload.experience_id,
+                guide_id=payload.guide_id,
+                booking_id=payload.booking_id,
+            )
         )
         .first()
     )
-    if existing:
+    if not booking:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only review experiences you have taken.",
+        )
+
+    experience_id = payload.experience_id or booking.experience_id
+
+    if _existing_review(db, current_user, booking, experience_id):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You have already reviewed this experience.",
@@ -176,7 +193,7 @@ def create_review(
 
     review = Review(
         booking_id=booking.id,
-        experience_id=payload.experience_id,
+        experience_id=experience_id,
         guide_id=getattr(booking, "guide_user_id", None),
         user_id=current_user.id,
         rating=payload.rating,
