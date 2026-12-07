@@ -253,6 +253,5 @@ export function getAvailableGuides<T extends GuideLike>(
  * has none, and linking her account id would land on a 404.
  */
 export function guideProfileHref(guide: { slug?: string | null }): string | null {
-  const slug = guide.slug?.trim();
-  return slug ? `/guidesprofile/${slug}` : null;
+  return guide.slug ? `/guidesprofile/${guide.slug}` : null;
 }

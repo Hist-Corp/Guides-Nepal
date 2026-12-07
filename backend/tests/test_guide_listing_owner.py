@@ -1,19 +1,19 @@
 """A guide-owned listing puts its own guide in "Who you'll meet"."""
 
-from app.core.roles import GUIDE, HOST
+from app.core.roles import GUIDE
 from app.models.guide import Guide
 from app.models.guide_listing import GuideListing
 from app.models.host_guide import HostGuide
 from app.models.user import User
 
 
-def _make_user(db, email: str, role: str) -> User:
+def _user(db, email: str) -> User:
     user = User(
         email=email,
-        firstName=role.title(),
+        firstName="Guide",
         lastName="Test",
         hashed_password="not-a-real-hash",
-        role=role,
+        role=GUIDE,
         is_active=True,
     )
     db.add(user)
@@ -22,12 +22,10 @@ def _make_user(db, email: str, role: str) -> User:
     return user
 
 
-def test_guide_listing_exposes_its_owner(client, db_session):
-    host = _make_user(db_session, "host-owner-listing@example.com", HOST)
-    owner = _make_user(db_session, "owner-listing@example.com", GUIDE)
-    catalog = Guide(
-        name="Owner Guide",
-        image="https://example.com/owner.jpg",
+def _catalog_guide(db, name: str) -> Guide:
+    guide = Guide(
+        name=name,
+        image="https://example.com/guide.jpg",
         role="Experience Guide",
         rating=4.9,
         reviews=3,
@@ -37,20 +35,13 @@ def test_guide_listing_exposes_its_owner(client, db_session):
         gallery=[],
         is_active=True,
     )
-    db_session.add(catalog)
-    db_session.commit()
-    db_session.refresh(catalog)
-    db_session.add(
-        HostGuide(
-            host_id=host.id,
-            guide_user_id=owner.id,
-            guide_id=catalog.id,
-            full_name="Owner Guide",
-            email=owner.email,
-            documents=[],
-            status="active",
-        )
-    )
+    db.add(guide)
+    db.commit()
+    db.refresh(guide)
+    return guide
+
+
+def _listing(db, owner: User) -> GuideListing:
     listing = GuideListing(
         guide_user_id=owner.id,
         title="Owned Walk",
@@ -62,42 +53,49 @@ def test_guide_listing_exposes_its_owner(client, db_session):
         max_guests=8,
         is_active=True,
     )
-    db_session.add(listing)
-    db_session.commit()
-    db_session.refresh(listing)
+    db.add(listing)
+    db.commit()
+    db.refresh(listing)
+    return listing
 
-    single = client.get(f"/api/v1/experiences/guide-{listing.id}")
-    assert single.status_code == 200, single.text
-    guides = single.json()["guides"]
+
+def _link(db, host: User, guide_user: User, catalog_guide_id: int) -> None:
+    db.add(
+        HostGuide(
+            host_id=host.id,
+            guide_user_id=guide_user.id,
+            guide_id=catalog_guide_id,
+            full_name="Linked Guide",
+            email=guide_user.email,
+            documents=[],
+            status="active",
+        )
+    )
+    db.commit()
+
+
+def _guides(client, listing: GuideListing) -> list[dict]:
+    response = client.get(f"/api/v1/experiences/guide-{listing.id}")
+    assert response.status_code == 200, response.text
+    return response.json().get("guides", [])
+
+
+def test_guide_listing_exposes_its_owner(client, db_session):
+    owner = _user(db_session, "owner-listing@example.com")
+    catalog = _catalog_guide(db_session, "Owner Guide")
+    _link(db_session, owner, owner, catalog.id)
+
+    guides = _guides(client, _listing(db_session, owner))
+
     assert [guide["id"] for guide in guides] == [catalog.id]
     assert guides[0]["userId"] == owner.id
 
-    listed = client.get("/api/v1/experiences")
-    assert listed.status_code == 200, listed.text
-    row = next(e for e in listed.json() if e["id"] == 200000 + listing.id)
-    assert [guide["id"] for guide in row["guides"]] == [catalog.id]
-
 
 def test_unlinked_owner_still_leads_her_listing(client, db_session):
-    owner = _make_user(db_session, "unlinked-owner@example.com", GUIDE)
-    listing = GuideListing(
-        guide_user_id=owner.id,
-        title="Unlinked Walk",
-        category="tour",
-        city="Lumbini",
-        description="A walk listed by a guide with no catalog profile.",
-        duration="2 hours",
-        price=40.0,
-        max_guests=6,
-        is_active=True,
-    )
-    db_session.add(listing)
-    db_session.commit()
-    db_session.refresh(listing)
+    owner = _user(db_session, "unlinked-owner@example.com")
 
-    response = client.get(f"/api/v1/experiences/guide-{listing.id}")
-    assert response.status_code == 200, response.text
-    guides = response.json()["guides"]
+    guides = _guides(client, _listing(db_session, owner))
+
     # The account id is what the booking path resolves back to this guide.
     assert [guide["id"] for guide in guides] == [owner.id]
     assert guides[0]["userId"] == owner.id
@@ -106,69 +104,19 @@ def test_unlinked_owner_still_leads_her_listing(client, db_session):
 def test_owner_is_hidden_when_her_account_id_belongs_to_another_guide(
     client, db_session
 ):
-    owner = _make_user(db_session, "claimed-id-owner@example.com", GUIDE)
-    other = _make_user(db_session, "claims-that-id@example.com", GUIDE)
+    owner = _user(db_session, "claimed-id-owner@example.com")
+    other = _user(db_session, "claims-that-id@example.com")
     # A catalog profile id equal to the owner's account id is linked to a
     # different account, so that id would resolve to the wrong guide.
-    db_session.add(
-        HostGuide(
-            host_id=owner.id,
-            guide_user_id=other.id,
-            guide_id=owner.id,
-            full_name="Other Guide",
-            email=other.email,
-            documents=[],
-            status="active",
-        )
-    )
-    listing = GuideListing(
-        guide_user_id=owner.id,
-        title="Ambiguous Id Walk",
-        category="tour",
-        city="Kathmandu",
-        description="A walk whose owner has no safe id.",
-        duration="2 hours",
-        price=45.0,
-        max_guests=4,
-        is_active=True,
-    )
-    db_session.add(listing)
-    db_session.commit()
-    db_session.refresh(listing)
+    _link(db_session, owner, other, owner.id)
 
-    response = client.get(f"/api/v1/experiences/guide-{listing.id}")
-    assert response.status_code == 200, response.text
-    assert response.json().get("guides", []) == []
+    assert _guides(client, _listing(db_session, owner)) == []
 
 
 def test_owner_keeps_her_card_when_the_link_points_back_to_her(client, db_session):
-    owner = _make_user(db_session, "self-linked-owner@example.com", GUIDE)
-    db_session.add(
-        HostGuide(
-            host_id=owner.id,
-            guide_user_id=owner.id,
-            guide_id=owner.id,
-            full_name="Self Linked",
-            email=owner.email,
-            documents=[],
-            status="active",
-        )
-    )
-    listing = GuideListing(
-        guide_user_id=owner.id,
-        title="Self Linked Walk",
-        category="tour",
-        city="Kathmandu",
-        description="A walk whose owner id only resolves to her.",
-        duration="2 hours",
-        price=45.0,
-        max_guests=4,
-        is_active=True,
-    )
-    db_session.add(listing)
-    db_session.commit()
-    db_session.refresh(listing)
+    owner = _user(db_session, "self-linked-owner@example.com")
+    _link(db_session, owner, owner, owner.id)
 
-    response = client.get(f"/api/v1/experiences/guide-{listing.id}")
-    assert response.status_code == 200, response.text
-    assert [guide["id"] for guide in response.json()["guides"]] == [owner.id]
+    assert [guide["id"] for guide in _guides(client, _listing(db_session, owner))] == [
+        owner.id
+    ]

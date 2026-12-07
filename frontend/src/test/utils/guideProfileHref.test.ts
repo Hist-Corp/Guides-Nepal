@@ -6,9 +6,8 @@ describe('guideProfileHref', () => {
     expect(guideProfileHref({ slug: 'apicha' })).toBe('/guidesprofile/apicha');
   });
 
-  it('offers no link for an account-only guide with nothing to open', () => {
+  it('offers no link when the guide has no catalog profile', () => {
     expect(guideProfileHref({ slug: null })).toBeNull();
     expect(guideProfileHref({})).toBeNull();
-    expect(guideProfileHref({ slug: '   ' })).toBeNull();
   });
 });

@@ -752,37 +752,37 @@ def _listing_owner_guide(db: Session, listing: GuideListing) -> Optional[dict]:
     """
     if listing.guide_user_id is None:
         return None
-    link = (
-        db.query(HostGuide)
+    owner_id = int(listing.guide_user_id)
+    guide = (
+        db.query(Guide)
+        .join(HostGuide, HostGuide.guide_id == Guide.id)
         .filter(
-            HostGuide.guide_user_id == int(listing.guide_user_id),
+            HostGuide.guide_user_id == owner_id,
             HostGuide.status == "active",
-            HostGuide.guide_id.isnot(None),
+            Guide.is_active.is_(True),
         )
         .order_by(HostGuide.id.desc())
         .first()
     )
-    guide = db.get(Guide, int(link.guide_id)) if link is not None else None
-    if guide is not None and guide.is_active:
-        return _guide_to_host_payload(guide, int(listing.guide_user_id))
-    user = db.get(User, listing.guide_user_id)
-    if user is None:
-        return None
+    if guide is not None:
+        return _guide_to_host_payload(guide, owner_id)
     # The account id only stands in for a profile when the booking path
-    # resolves it back to this guide.  A catalog profile linked to the same id
-    # would win that lookup and put the traveller on someone else's calendar.
+    # resolves it back to this guide.  A catalog profile sharing that id would
+    # win that lookup and put the traveller on someone else's calendar.
     claimed = (
         db.query(HostGuide.guide_user_id)
         .filter(
-            HostGuide.guide_id == int(user.id),
+            HostGuide.guide_id == owner_id,
             HostGuide.status == "active",
             HostGuide.guide_user_id.isnot(None),
+            HostGuide.guide_user_id != owner_id,
         )
         .first()
     )
-    if claimed is not None and int(claimed[0]) != int(user.id):
+    if claimed is not None:
         return None
-    return _user_to_host_payload(user)
+    user = db.get(User, owner_id)
+    return _user_to_host_payload(user) if user is not None else None
 
 
 def _guide_listing_to_public(db: Session, listing: GuideListing) -> Optional[dict]:
