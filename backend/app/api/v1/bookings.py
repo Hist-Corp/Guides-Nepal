@@ -22,6 +22,7 @@ def _booking_response(service: BookingService, booking) -> BookingResponse:
         id=booking.id,
         user_id=booking.user_id,
         guide_user_id=booking.guide_user_id,
+        agency_id=booking.agency_id,
         experience_id=booking.experience_id,
         experience_title=booking.experience_title,
         city=booking.city,

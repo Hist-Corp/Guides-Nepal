@@ -36,6 +36,8 @@ import {
   useViewerGuideId,
 } from '../../utils/guides';
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
+import { WhoYoullMeet } from '../../components/common/WhoYoullMeet';
+import { useAgencySelection } from '../../hooks/useAgencySelection';
 
 interface Guide {
   id: number;
@@ -291,6 +293,15 @@ const CookingExperiencePage: React.FC = () => {
       : list;
   }, [data, bookings, guidePool, viewerGuideId, availableGuideIds]);
 
+  const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
+    guides: availableGuides,
+    selectedGuideId: selectedGuide?.id ?? null,
+    onSelectGuide: (id) => {
+      const match = availableGuides.find((guide) => String(guide.id) === String(id));
+      if (match) setSelectedGuide(match);
+    },
+  });
+
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
@@ -366,6 +377,8 @@ const CookingExperiencePage: React.FC = () => {
       startTime: bookingTime,
       guideId: selectedGuide?.id,
       guideName: selectedGuide?.name,
+      agencyId: selectedAgency?.id,
+      agencyName: selectedAgency?.name,
     });
     if (success) {
       setConfirmPopup(false);
@@ -585,13 +598,14 @@ const CookingExperiencePage: React.FC = () => {
           <div className="lg:grid lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-12">
               <div id="guides-section" className="pb-8 border-b border-gray-100">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold text-gray-900">Who you'll meet</h2>
-                  <span className="text-sm text-gray-500 hidden md:block">
-                    Select a chef to see their availability
-                  </span>
-                </div>
-
+                <WhoYoullMeet
+                  experienceId={data?.id}
+                  availableGuideIds={availableGuideIds}
+                  guideCount={availableGuides.length}
+                  guideHint="Select a chef to see their availability — or pick an agency and we'll assign one of its guides."
+                  selectedAgencyId={selectedAgency?.id ?? null}
+                  onSelectAgency={handleSelectAgency}
+                >
                 {data.guides && data.guides.length > 0 ? (
                   availableGuides.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -688,6 +702,7 @@ const CookingExperiencePage: React.FC = () => {
                     </div>
                   </div>
                 )}
+                </WhoYoullMeet>
               </div>
 
               <div className="prose prose-lg max-w-none text-gray-600">

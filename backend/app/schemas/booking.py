@@ -50,6 +50,9 @@ class BookingBase(BaseModel):
     # Backend user id of the guide/host the traveler selected. When omitted the
     # booking falls back to the default bookable guide account.
     guide_id: Optional[int] = None
+    # Host account id of the agency the traveller chose. The booking is still
+    # fulfilled by that agency's own guide (resolved server-side).
+    agency_id: Optional[int] = None
     # Idempotency key supplied by the client (e.g. the browser's UUID).  Two
     # requests with the same ``(user, client_reference)`` return the same
     # booking instead of creating a duplicate.
@@ -70,6 +73,7 @@ class BookingResponse(BookingBase):
     id: int
     user_id: int
     guide_user_id: Optional[int] = None
+    agency_id: Optional[int] = None
     status: BookingStatus
     created_at: datetime
     # Guide portfolio for the traveler to view

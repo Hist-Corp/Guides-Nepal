@@ -27,6 +27,8 @@ import {
   useGuidesAvailableOnDate,
 } from '../utils/guides';
 import { GuideAvailabilityNotice } from '../components/common/GuideAvailabilityNotice';
+import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
+import { useAgencySelection } from '../hooks/useAgencySelection';
 import { mergeGuides, useAssignedGuides } from '../utils/approvedGuides';
 import { guideContactPath } from '../utils/guideUrl';
 import { guideDashboardApi } from '../services/guideDashboardApi';
@@ -839,6 +841,14 @@ const ExperiencePage: React.FC = () => {
     selectedGuideId === null
       ? null
       : (guidesForBooking.find((g) => g.id === selectedGuideId) ?? null);
+  // Choosing an agency also picks its first available guide so the calendar,
+  // price and booking keep working unchanged.
+  const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
+    guides: guidesForBooking,
+    selectedGuideId,
+    onSelectGuide: (id) => setSelectedGuideId(Number(id)),
+    resetKey: experienceId,
+  });
   const {
     disabledDates,
     availability,
@@ -982,6 +992,9 @@ const ExperiencePage: React.FC = () => {
       status: 'upcoming',
       startTime: bookingTime,
       ...(selectedGuide ? { guideId: selectedGuide.id, guideName: selectedGuide.name } : {}),
+      ...(selectedAgency
+        ? { agencyId: selectedAgency.id, agencyName: selectedAgency.name }
+        : {}),
     }, {
       // Keep the traveller in the confirmation dialog: the refusal is shown
       // there and the calendar is refreshed with the guide's real availability.
@@ -1413,10 +1426,16 @@ const ExperiencePage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              {/* Who you'll meet — approved guides assigned to this experience */}
+              {/* Who you'll meet — guides and agencies assigned to this experience */}
+              <WhoYoullMeet
+                experienceId={experience?.id}
+                availableGuideIds={availableGuideIds}
+                guideCount={visibleGuides.length}
+                selectedAgencyId={selectedAgency?.id ?? null}
+                onSelectAgency={handleSelectAgency}
+              >
               {visibleGuides.length === 0 && guideAvailabilityStatus !== 'unfiltered' && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
-                  <h2 className="text-xl font-bold text-slate-900">Who you'll meet</h2>
                   <GuideAvailabilityNotice
                     status={guideAvailabilityStatus}
                     onRetry={retryGuideAvailability}
@@ -1425,12 +1444,6 @@ const ExperiencePage: React.FC = () => {
               )}
               {visibleGuides.length > 0 && (
                 <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-                  <div>
-                    <h2 className="text-xl font-bold text-slate-900">Who you'll meet</h2>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Pick your guide — each one sets their own price.
-                    </p>
-                  </div>
                   <div className="flex flex-wrap gap-4">
                     {visibleGuides.map((g) => {
                       const isSelected = selectedGuideId === g.id;
@@ -1523,6 +1536,7 @@ const ExperiencePage: React.FC = () => {
                   </div>
                 </div>
               )}
+              </WhoYoullMeet>
               {/* Reviews Section */}
               <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">

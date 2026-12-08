@@ -644,9 +644,26 @@ def _with_guide_terms(
     return guides
 
 
+def _unique_guide_rows(rows: list[tuple]) -> list[tuple]:
+    """One assignment row per guide, keeping the best-ranked one.
+
+    Several hosts - including agencies - can each assign the same guide to one
+    experience, which is several rows but still one person to meet.
+    """
+    seen: set[int] = set()
+    unique: list[tuple] = []
+    for row in rows:
+        guide_id = int(row[1].id)
+        if guide_id in seen:
+            continue
+        seen.add(guide_id)
+        unique.append(row)
+    return unique
+
+
 def _experience_guides(db: Session, experience_id: int) -> list[dict]:
     """Return approved guide payloads assigned to an experience (mock or live)."""
-    rows = (
+    rows = _unique_guide_rows(
         db.query(HostExperienceGuide, Guide)
         .join(Guide, HostExperienceGuide.guide_id == Guide.id)
         .filter(
@@ -689,6 +706,7 @@ def _host_experience_to_public(db: Session, experience: HostExperience) -> Optio
         .order_by(HostExperienceGuide.is_primary.desc(), HostExperienceGuide.created_at.desc())
         .all()
     )
+    rows = _unique_guide_rows(rows)
     if not rows:
         return None
     _assignment, guide = rows[0]

@@ -74,6 +74,9 @@ class Booking(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    # Agency (host account) the traveller booked through, when they picked one
+    # instead of an individual guide. The guide account above still fulfils it.
+    agency_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     experience_id = Column(Integer, nullable=False)
     experience_title = Column(String, nullable=False)
     city = Column(String, nullable=False)

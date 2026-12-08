@@ -37,6 +37,8 @@ import {
   useViewerGuideId,
 } from '../../utils/guides';
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
+import { WhoYoullMeet } from '../../components/common/WhoYoullMeet';
+import { useAgencySelection } from '../../hooks/useAgencySelection';
 import { mergeGuides, useAssignedGuides } from '../../utils/approvedGuides';
 import { isPredefinedTrip } from '../../utils/experienceBooking';
 import { BookmarkButton } from '../../components/common/BookmarkButton';
@@ -179,6 +181,15 @@ const BhaktapurExperiencePage: React.FC = () => {
       : list;
   }, [data, bookings, guidePool, viewerGuideId, availableGuideIds]);
 
+  const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
+    guides: availableGuides,
+    selectedGuideId: selectedGuide?.id ?? null,
+    onSelectGuide: (id) => {
+      const match = availableGuides.find((guide) => String(guide.id) === String(id));
+      if (match) setSelectedGuide(match);
+    },
+  });
+
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
@@ -264,6 +275,8 @@ const BhaktapurExperiencePage: React.FC = () => {
       startTime: bookingTime,
       guideId: selectedGuide?.id,
       guideName: selectedGuide?.name,
+      agencyId: selectedAgency?.id,
+      agencyName: selectedAgency?.name,
     });
     if (success) {
       setConfirmPopup(false);
@@ -457,6 +470,14 @@ const BhaktapurExperiencePage: React.FC = () => {
                   </span>
                 </div>
 
+                <WhoYoullMeet
+                  experienceId={data?.id}
+                  availableGuideIds={availableGuideIds}
+                  guideCount={availableGuides.length}
+                  guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
+                  selectedAgencyId={selectedAgency?.id ?? null}
+                  onSelectAgency={handleSelectAgency}
+                >
                 {data.guides && data.guides.length > 0 ? (
                   availableGuides.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -533,6 +554,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                     </div>
                   </div>
                 )}
+                </WhoYoullMeet>
               </div>
 
               {/* Article Content */}

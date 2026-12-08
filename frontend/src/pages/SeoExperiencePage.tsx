@@ -32,6 +32,8 @@ import { GuestPicker } from '../components/common/GuestPicker';
 import { useBookingStore } from '../store/bookingStore';
 import { useAuthStore } from '../store/authStore';
 import { getAvailableGuides, useViewerGuideId } from '../utils/guides';
+import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
+import { useAgencySelection } from '../hooks/useAgencySelection';
 import { BookmarkButton } from '../components/common/BookmarkButton';
 
 const ReadMoreText = ({
@@ -101,6 +103,16 @@ const SeoExperiencePage: React.FC = () => {
       setSelectedGuide(data.guides[0]);
     }
   }, [slug, data]);
+
+  const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
+    guides: availableGuides,
+    selectedGuideId: selectedGuide?.id ?? null,
+    onSelectGuide: (id) => {
+      const match = availableGuides.find((guide) => String(guide.id) === String(id));
+      if (match) setSelectedGuide(match);
+    },
+    resetKey: slug,
+  });
 
   // Keep the selection on a visible guide: when the current guide becomes
   // booked/reserved, fall back to the highest-rated available guide.
@@ -189,6 +201,8 @@ const SeoExperiencePage: React.FC = () => {
       status: 'upcoming',
       guideId: selectedGuide?.id,
       guideName: selectedGuide?.name,
+      agencyId: selectedAgency?.id,
+      agencyName: selectedAgency?.name,
     });
     if (bookingSaved) setBookingConfirmed(true);
   };
@@ -361,13 +375,13 @@ const SeoExperiencePage: React.FC = () => {
               {/* Who you'll meet (New Section from visual cues) */}
               {data.guides && (
                 <div className="space-y-6 border-b border-gray-200 pb-8">
-                  <div className="flex justify-between items-center">
-                    <h2 className="text-2xl font-bold text-gray-900">Who you'll meet</h2>
-                    <span className="text-sm text-gray-500">
-                      Select a guide to see their availability
-                    </span>
-                  </div>
-
+                  <WhoYoullMeet
+                    experienceId={data.id}
+                    guideCount={availableGuides.length}
+                    guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
+                    selectedAgencyId={selectedAgency?.id ?? null}
+                    onSelectAgency={handleSelectAgency}
+                  >
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {availableGuides.length === 0 ? (
                       <p className="col-span-full text-sm text-gray-500">
@@ -422,6 +436,7 @@ const SeoExperiencePage: React.FC = () => {
                       ))
                     )}
                   </div>
+                  </WhoYoullMeet>
                 </div>
               )}
 

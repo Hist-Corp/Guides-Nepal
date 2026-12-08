@@ -32,6 +32,9 @@ export interface Booking {
   /** Guide reserved by this booking (hidden from "Who you'll meet" while active) */
   guideId?: number | string;
   guideName?: string;
+  /** Agency the booking was made through, when the traveller picked one. */
+  agencyId?: number;
+  agencyName?: string;
 }
 
 /** Shown when a booking was refused before it reached the server. */
@@ -101,6 +104,7 @@ export const useBookingStore = create<BookingStore>()(
             status: r.status,
             guideId: r.guide_id ?? r.guide_user_id,
             guideName: r.guide_portfolio?.name,
+            agencyId: r.agency_id ?? undefined,
             startTime: r.start_time ?? undefined,
             notes: r.notes ?? undefined,
             contactPhone: r.contact_phone ?? undefined,
@@ -170,6 +174,7 @@ export const useBookingStore = create<BookingStore>()(
               ...(booking.guideId !== undefined && booking.guideId !== null
                 ? { guide_id: Number(booking.guideId) }
                 : {}),
+              ...(booking.agencyId ? { agency_id: booking.agencyId } : {}),
             }),
           });
           if (quoteRes.status === 401) {
@@ -206,6 +211,7 @@ export const useBookingStore = create<BookingStore>()(
               ...(booking.guideId !== undefined && booking.guideId !== null
                 ? { guide_id: Number(booking.guideId) }
                 : {}),
+              ...(booking.agencyId ? { agency_id: booking.agencyId } : {}),
             }),
           });
           if (response.status === 401) {

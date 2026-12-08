@@ -944,6 +944,41 @@ class BookingService:
         # silently booking someone else's calendar is how a reservation lands
         # on a guide the traveller never selected (or on a date that guide had
         # closed), so an unresolvable guide is a client error instead.
+        # An agency booking is still a guide booking: the agency supplies the
+        # guide account, but the traveller chose the agency, so only guides that
+        # agency staffed on this experience may fulfil it.
+        agency_id = getattr(booking_in, "agency_id", None)
+        agency_catalog_ids: list[int] = []
+        agency_account_ids: list[int] = []
+        if agency_id is not None:
+            from app.services.agency_service import (
+                agency_catalog_guide_ids,
+                agency_guide_account_ids,
+            )
+
+            agency = self.db.query(User).filter(User.id == int(agency_id)).first()
+            if agency is None or agency.role != "host" or not agency.is_active:
+                raise HTTPException(
+                    status_code=422,
+                    detail="That agency is no longer taking bookings.",
+                )
+            agency_catalog_ids = agency_catalog_guide_ids(
+                self.db, int(agency_id), booking_in.experience_id
+            )
+            if not agency_catalog_ids:
+                raise HTTPException(
+                    status_code=422,
+                    detail="That agency does not offer this experience.",
+                )
+            agency_account_ids = agency_guide_account_ids(
+                self.db, int(agency_id), agency_catalog_ids
+            )
+            if not agency_account_ids:
+                raise HTTPException(
+                    status_code=422,
+                    detail="That agency has no guide available for this experience.",
+                )
+
         if booking_in.guide_id is not None:
             account_ids = self._guide_user_ids(booking_in.guide_id)
             if not account_ids:
@@ -951,6 +986,24 @@ class BookingService:
                     status_code=422,
                     detail="That guide is not available for this experience.",
                 )
+            if agency_id is not None:
+                if int(booking_in.guide_id) not in agency_catalog_ids:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="That guide is not part of this agency.",
+                    )
+                account_ids = [
+                    account_id
+                    for account_id in account_ids
+                    if account_id in agency_account_ids
+                ]
+                if not account_ids:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="That guide is not part of this agency.",
+                    )
+        elif agency_id is not None:
+            account_ids = list(agency_account_ids)
         else:
             owner = self._guide_listing_for(booking_in.experience_id)
             account_ids = (
