@@ -342,13 +342,7 @@ const PokharaExperiencePage: React.FC = () => {
   });
   const availableGuides = useMemo(() => {
     if (!data) return [];
-    const list = getAvailableGuides(
-      guidePool,
-      bookings,
-      data.id,
-      data.city ?? '',
-      viewerGuideId
-    );
+    const list = getAvailableGuides(guidePool, bookings, data.id, data.city ?? '', viewerGuideId);
     return availableGuideIds
       ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
       : list;
@@ -553,7 +547,7 @@ const PokharaExperiencePage: React.FC = () => {
         price: total,
         image: data.heroImage,
         status: 'upcoming',
-      startTime: bookingTime,
+        startTime: bookingTime,
         guideId: selectedGuide.id,
         guideName: selectedGuide.name,
         agencyId: selectedAgency?.id,
@@ -667,13 +661,6 @@ const PokharaExperiencePage: React.FC = () => {
 
               {/* Guides Selection Section (Replaces single Author Block) */}
               <div className="mb-12 pb-8 border-b border-gray-100">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold text-gray-900">Who you'll meet</h2>
-                  <span className="text-sm text-gray-500 hidden md:block">
-                    Select a guide to see their availability
-                  </span>
-                </div>
-
                 <WhoYoullMeet
                   experienceId={data?.id}
                   availableGuideIds={availableGuideIds}
@@ -682,13 +669,13 @@ const PokharaExperiencePage: React.FC = () => {
                   selectedAgencyId={selectedAgency?.id ?? null}
                   onSelectAgency={handleSelectAgency}
                 >
-                {data.guides && data.guides.length > 0 ? (
-                  availableGuides.length > 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {availableGuides.map((guide) => (
-                        <div
-                          key={guide.id}
-                          className={`
+                  {data.guides && data.guides.length > 0 ? (
+                    availableGuides.length > 0 ? (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {availableGuides.map((guide) => (
+                          <div
+                            key={guide.id}
+                            className={`
                           relative flex flex-col items-center p-4 rounded-xl border transition-all cursor-pointer group
                           ${
                             selectedGuide?.id === guide.id
@@ -696,67 +683,68 @@ const PokharaExperiencePage: React.FC = () => {
                               : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
                           }
                         `}
-                          onClick={() => setSelectedGuide(guide)}
-                        >
-                          {selectedGuide?.id === guide.id && (
-                            <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
-                              <Check className="w-3 h-3" />
-                            </div>
-                          )}
-                          <img
-                            src={guide.image}
-                            alt={guide.name}
-                            className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
-                          />
-                          <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
-                          <span className="text-xs text-gray-500 text-center mb-2">
-                            {guide.role}
-                          </span>
-
-                          <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
-                            <Star className="w-3 h-3 fill-accent text-accent" />
-                            {guide.rating} <span className="text-gray-400">({guide.reviews})</span>
-                          </div>
-
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(guideProfilePath(guide));
-                              window.scrollTo({ top: 0, behavior: 'instant' });
-                            }}
-                            className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            onClick={() => setSelectedGuide(guide)}
                           >
-                            View Profile
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <GuideAvailabilityNotice
-                      status={guideAvailabilityStatus}
-                      onRetry={retryGuideAvailability}
-                    />
-                  )
-                ) : (
-                  // Fallback if no guides defined (using host data)
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full p-1 border-2 border-secondary">
-                      <img
-                        src={sanitizeImageUrl(data.host.image)}
-                        alt={data.host.name}
-                        className="w-full h-full rounded-full object-cover"
+                            {selectedGuide?.id === guide.id && (
+                              <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
+                                <Check className="w-3 h-3" />
+                              </div>
+                            )}
+                            <img
+                              src={guide.image}
+                              alt={guide.name}
+                              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
+                            />
+                            <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
+                            <span className="text-xs text-gray-500 text-center mb-2">
+                              {guide.role}
+                            </span>
+
+                            <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
+                              <Star className="w-3 h-3 fill-accent text-accent" />
+                              {guide.rating}{' '}
+                              <span className="text-gray-400">({guide.reviews})</span>
+                            </div>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(guideProfilePath(guide));
+                                window.scrollTo({ top: 0, behavior: 'instant' });
+                              }}
+                              className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            >
+                              View Profile
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <GuideAvailabilityNotice
+                        status={guideAvailabilityStatus}
+                        onRetry={retryGuideAvailability}
                       />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900">{data.host.name}</h3>
-                      <p className="text-gray-500 text-sm">{data.host.type}</p>
-                      <div className="flex items-center gap-2 text-secondary text-xs font-bold mt-1">
-                        <Check className="w-3 h-3" />
-                        <span>VERIFIED HOST</span>
+                    )
+                  ) : (
+                    // Fallback if no guides defined (using host data)
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 rounded-full p-1 border-2 border-secondary">
+                        <img
+                          src={sanitizeImageUrl(data.host.image)}
+                          alt={data.host.name}
+                          className="w-full h-full rounded-full object-cover"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg text-gray-900">{data.host.name}</h3>
+                        <p className="text-gray-500 text-sm">{data.host.type}</p>
+                        <div className="flex items-center gap-2 text-secondary text-xs font-bold mt-1">
+                          <Check className="w-3 h-3" />
+                          <span>VERIFIED HOST</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
                 </WhoYoullMeet>
               </div>
 
@@ -1133,15 +1121,13 @@ const PokharaExperiencePage: React.FC = () => {
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             Cleaning fee
                           </span>
-                          <span>
-                          </span>
+                          <span></span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             Service fee
                           </span>
-                          <span>
-                          </span>
+                          <span></span>
                         </div>
                         <div className="flex justify-between text-base font-bold text-gray-900 pt-4 border-t border-gray-100">
                           <span>Total</span>

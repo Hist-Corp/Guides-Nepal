@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import guidesApi, { type Guide as ApiGuide, type Experience as ApiExperience } from '../services/guidesApi';
+import guidesApi, {
+  type Guide as ApiGuide,
+  type Experience as ApiExperience,
+} from '../services/guidesApi';
 
 /**
  * Guides a Regional Head approved for an experience live in the backend
@@ -58,15 +61,24 @@ export function useAssignedGuides(slug?: string, title?: string): AssignedGuide[
 }
 
 /**
- * Appends approved guides to the catalog guides, skipping anyone the catalog
- * already lists (same person, two data sources).  Returns `T[]` because an
- * approved guide carries the same fields the catalog guide type expects.
+ * Appends approved guides to the catalog guides, skipping anyone either list
+ * already names (same person, two data sources).  A guide is the same person
+ * when the id or the name matches, so one person can never fill two cards in
+ * "Who you'll meet".  Returns `T[]` because an approved guide carries the same
+ * fields the catalog guide type expects.
  */
 export function mergeGuides<T extends { id: number | string; name: string }>(
   catalogGuides: T[],
   assigned: AssignedGuide[]
 ): T[] {
-  const seen = new Set(catalogGuides.map((guide) => normalize(guide.name)));
-  const extra = assigned.filter((guide) => !seen.has(normalize(guide.name)));
-  return [...catalogGuides, ...(extra as unknown as T[])];
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  return [...catalogGuides, ...(assigned as unknown as T[])].filter((guide) => {
+    const id = normalize(String(guide.id));
+    const name = normalize(guide.name);
+    if (seenIds.has(id) || (name !== '' && seenNames.has(name))) return false;
+    seenIds.add(id);
+    if (name !== '') seenNames.add(name);
+    return true;
+  });
 }
