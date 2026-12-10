@@ -75,7 +75,7 @@ describe('useGuidesAvailableOnDate', () => {
 
     const { result } = renderHook(() => useGuidesAvailableOnDate({ ...query(''), date: '' }));
 
-    expect(result.current.status).toBe('unfiltered');
+    expect(result.current.status).toBe('no-date');
     expect(result.current.ids).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

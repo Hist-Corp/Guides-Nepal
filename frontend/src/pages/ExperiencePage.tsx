@@ -804,9 +804,9 @@ const ExperiencePage: React.FC = () => {
     [experience, assignedGuides]
   );
   // Only guides who opened the selected date for this experience belong in
-  // "Who you'll meet". `ids` is null when there is nothing to filter (no date
-  // chosen); it stays empty while the check runs or after it failed, so a
-  // guide the server has not confirmed is never shown.
+  // "Who you'll meet". Before a date is picked, while the check runs and after
+  // it failed, the list is empty, so a guide the server has not confirmed for
+  // the date is never shown.
   const {
     ids: availableGuideIds,
     status: guideAvailabilityStatus,
@@ -823,12 +823,13 @@ const ExperiencePage: React.FC = () => {
       bookings,
       experienceId ?? '',
       experience?.city ?? '',
-      viewerGuideId
+      viewerGuideId,
+      selectedDate
     );
     return availableGuideIds
       ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : list;
-  }, [guidePool, bookings, experienceId, experience, viewerGuideId, availableGuideIds]);
+      : [];
+  }, [guidePool, bookings, experienceId, experience, viewerGuideId, availableGuideIds, selectedDate]);
   // The booked guide stays selectable (and keeps their calendar) even after the
   // booking marks them reserved and drops them out of "Who you'll meet".
   const bookedGuide =
@@ -861,12 +862,15 @@ const ExperiencePage: React.FC = () => {
   // failed availability check knows nothing about any guide, so it must not
   // take the traveller's date away.
   useEffect(() => {
+    // A guide's calendar only judges the date once a guide is picked: before
+    // that, the date is the first step and it is what reveals the guides.
+    if (!selectedGuide) return;
     if (guideAvailabilityStatus === 'failed') return;
     if (selectedDate && disabledDates.includes(selectedDate)) {
       setSelectedDate('');
       setBookingError(null);
     }
-  }, [disabledDates, selectedDate, guideAvailabilityStatus]);
+  }, [selectedGuide, disabledDates, selectedDate, guideAvailabilityStatus]);
 
   // Load reviews for this experience and check whether the traveller is
   // eligible to leave one (completed booking + not yet reviewed).

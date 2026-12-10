@@ -112,14 +112,19 @@ export async function fetchAvailableGuideIds({
   }
 }
 
-export type GuideAvailabilityStatus = 'unfiltered' | 'checking' | 'verified' | 'failed';
+export type GuideAvailabilityStatus =
+  | 'no-date'
+  | 'unfiltered'
+  | 'checking'
+  | 'verified'
+  | 'failed';
 
 /** What the "Who you'll meet" list knows about the selected dates. */
 export interface GuideAvailabilityState {
   /**
    * The last answer: the verified ids, or the ids that were verified before a
    * new date started checking (empty when the check failed). `null` when there
-   * is nothing to filter.
+   * is no date or no answer to filter by.
    */
   ids: Set<string> | null;
   status: GuideAvailabilityStatus;
@@ -133,7 +138,9 @@ export interface GuideAvailabilityState {
  *
  * A date with no open guides (`verified`, empty) is a different answer from a
  * check that could not be completed (`failed`): the first hides the list, the
- * second offers a retry. Both show no guides, so availability is never assumed.
+ * second offers a retry. Before a date is picked the state is `no-date`, so no
+ * guide is offered until the traveller chooses one. Availability is never
+ * assumed.
  */
 export function useGuidesAvailableOnDate(
   query: GuideAvailabilityQuery
@@ -149,7 +156,11 @@ export function useGuidesAvailableOnDate(
 
   useEffect(() => {
     let cancelled = false;
-    if (!date || !accessToken || !idsKey) {
+    if (!date) {
+      setState({ status: 'no-date', ids: null });
+      return;
+    }
+    if (!accessToken || !idsKey) {
       setState({ status: 'unfiltered', ids: null });
       return;
     }
@@ -207,9 +218,9 @@ export function keepSelectedGuide<T extends { id: number | string }>(
  * Guides that can be shown in the "Who you'll meet" section.
  *
  * - Hides the signed-in guide: a guide cannot meet or book themselves.
- * - Hides any guide that has an active booking ("upcoming", not cancelled or
- *   archived) for this exact experience (matched by experience id + city) —
- *   i.e. guides that are booked/reserved here.
+ * - Hides any guide the traveller already booked on the selected `date` for
+ *   this exact experience (matched by experience id + city) — i.e. guides
+ *   reserved here for that date. A booking on another date does not hide them.
  * - Always orders the remaining guides by rating (highest first) and, for
  *   equal ratings, by number of reviews (most first) so the best-rated,
  *   most-reviewed guides are prioritised.
@@ -219,18 +230,24 @@ export function getAvailableGuides<T extends GuideLike>(
   bookings: Booking[],
   experienceId: number | string,
   city = '',
-  viewerGuideId: number | null = null
+  viewerGuideId: number | null = null,
+  date?: string | null
 ): T[] {
+  const day = toIsoDate(date);
   const reservedGuideIds = new Set(
     bookings
-      .filter(
-        (b) =>
-          b.status === 'upcoming' &&
-          b.guideId !== undefined &&
-          b.guideId !== null &&
-          String(b.experienceId) === String(experienceId) &&
-          String(b.city ?? '') === String(city)
-      )
+      .filter((b) => {
+        if (b.status !== 'upcoming' || b.guideId === undefined || b.guideId === null) {
+          return false;
+        }
+        if (String(b.experienceId) !== String(experienceId)) return false;
+        if (String(b.city ?? '') !== String(city)) return false;
+        // A booking reserves its guide only on its own dates.
+        const start = toIsoDate(b.date);
+        if (!day || !start) return false;
+        const end = toIsoDate(b.checkout) ?? start;
+        return day >= start && day <= end;
+      })
       .map((b) => String(b.guideId))
   );
 

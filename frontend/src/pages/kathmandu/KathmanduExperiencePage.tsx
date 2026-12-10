@@ -184,12 +184,13 @@ const KathmanduExperiencePage: React.FC = () => {
       bookings,
       data.id,
       data.city ?? '',
-      viewerGuideId
+      viewerGuideId,
+      checkIn
     );
     return availableGuideIds
       ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : list;
-  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds]);
+      : [];
+  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds, checkIn]);
 
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
     guides: availableGuides,

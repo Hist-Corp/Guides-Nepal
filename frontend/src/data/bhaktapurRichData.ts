@@ -6,7 +6,7 @@ export const commonGuides = allGuides;
 
 export const bhaktapurRichData: RichExperienceData[] = [
   {
-    id: 1,
+    id: 601,
     slug: 'bhaktapur-heritage-walk',
     title: 'Bhaktapur Heritage Walk',
     heroImage:
@@ -47,7 +47,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     reviews: 245,
   },
   {
-    id: 2,
+    id: 602,
     slug: 'pottery-making-class',
     title: 'Pottery Making Class',
     heroImage:
@@ -88,7 +88,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     reviews: 134,
   },
   {
-    id: 3,
+    id: 603,
     slug: 'taste-juju-dhau',
     title: 'Taste Juju Dhau (King Curd)',
     heroImage:
@@ -129,7 +129,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     reviews: 320,
   },
   {
-    id: 4,
+    id: 604,
     slug: 'changu-narayan-hike',
     title: 'Changu Narayan Temple Hike',
     heroImage:
@@ -170,7 +170,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     reviews: 180,
   },
   {
-    id: 5,
+    id: 605,
     slug: 'bhaktapur-night-tour',
     title: 'Bhaktapur Night Tour',
     heroImage:
@@ -211,7 +211,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     reviews: 95,
   },
   {
-    id: 6,
+    id: 606,
     slug: 'thangka-painting-workshop-bhaktapur',
     title: 'Thangka Painting Workshop',
     heroImage:

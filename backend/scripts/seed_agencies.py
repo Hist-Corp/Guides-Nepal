@@ -16,6 +16,11 @@ Usage (from ``backend/``)::
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from app import models  # noqa: F401  (register all models)
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import get_password_hash
@@ -49,6 +54,16 @@ GUIDES = {
     2: 17,  # Sujal
     3: 18,  # Priya
     4: 19,  # Rohan
+    9001: 45,  # Krishna
+    9002: 46,  # Radha
+    9003: 47,  # Prakash
+    9004: 48,  # Laxmi
+    9005: 49,  # Ram
+    9006: 50,  # Sita
+    9007: 51,  # Bishnu
+    9008: 52,  # Kumar
+    9009: 53,  # Ramesh
+    9010: 54,  # Pandit
 }
 
 # agency email -> experiences it staffs, as (public experience id, guide ids)
@@ -58,6 +73,21 @@ ASSIGNMENTS = {
         (2, [1, 2]),
         (5, [2]),
         (200016, [2]),
+        # Bhaktapur catalog tours (601-606) and Bharatpur catalog tours
+        # (701-706). These ids are separate from the mock ids above so a tour
+        # only shows the agency that actually staffs it.
+        (601, [9001, 2]),
+        (602, [9002, 3]),
+        (603, [9003, 1]),
+        (604, [9004, 1]),
+        (605, [9001, 2]),
+        (606, [9002, 3]),
+        (701, [9005, 4]),
+        (702, [9006, 3]),
+        (703, [9007, 1]),
+        (704, [9008, 4]),
+        (705, [9009, 2]),
+        (706, [9010, 1]),
     ],
     "pokhara-mountain-guides@guides-nepal.com": [
         (3, [3, 4]),

@@ -342,11 +342,18 @@ const PokharaExperiencePage: React.FC = () => {
   });
   const availableGuides = useMemo(() => {
     if (!data) return [];
-    const list = getAvailableGuides(guidePool, bookings, data.id, data.city ?? '', viewerGuideId);
+    const list = getAvailableGuides(
+      guidePool,
+      bookings,
+      data.id,
+      data.city ?? '',
+      viewerGuideId,
+      checkIn
+    );
     return availableGuideIds
       ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : list;
-  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds]);
+      : [];
+  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds, checkIn]);
 
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
     guides: availableGuides,

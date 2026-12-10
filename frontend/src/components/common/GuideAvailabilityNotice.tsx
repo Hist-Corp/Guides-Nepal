@@ -24,6 +24,9 @@ export const GuideAvailabilityNotice: React.FC<GuideAvailabilityNoticeProps> = (
   emptyMessage = 'No guide is open for that date yet — new dates open up regularly.',
   className = 'text-sm text-gray-500',
 }) => {
+  if (status === 'no-date') {
+    return <p className={className}>Select Date to see available Guide</p>;
+  }
   if (status === 'checking') {
     return <p className={className}>Checking which guides are open…</p>;
   }
@@ -45,7 +48,7 @@ export const GuideAvailabilityNotice: React.FC<GuideAvailabilityNoticeProps> = (
     return <p className={className}>{emptyMessage}</p>;
   }
   return (
-    <p className={className}>All guides for this experience are currently booked.</p>
+    <p className={className}>Sign in to see the guides open on this date.</p>
   );
 };
 

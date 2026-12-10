@@ -653,7 +653,7 @@ export const ramGuide = makeGuide({
   id: 9005,
   name: 'Ram',
   image:
-    'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=128&q=80',
+    'https://images.unsplash.com/photo-1507591064344-4c6ce005b128?auto=format&fit=crop&w=128&q=80',
   role: 'Wildlife Expert',
   rating: 4.9,
   reviews: 76,

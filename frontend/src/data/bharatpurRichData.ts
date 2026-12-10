@@ -14,7 +14,7 @@ export const commonGuides = allGuides;
 
 export const bharatpurRichData: RichExperienceData[] = [
   {
-    id: 1,
+    id: 701,
     slug: 'chitwan-jungle-safari',
     title: 'Chitwan Jungle Safari',
     heroImage:
@@ -55,7 +55,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     reviews: 310,
   },
   {
-    id: 2,
+    id: 702,
     slug: 'tharu-village-culture-tour',
     title: 'Tharu Village Culture Tour',
     heroImage:
@@ -96,7 +96,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     reviews: 150,
   },
   {
-    id: 3,
+    id: 703,
     slug: 'canoe-ride-rapti-river',
     title: 'Canoe Ride on Rapti River',
     heroImage:
@@ -137,7 +137,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     reviews: 200,
   },
   {
-    id: 4,
+    id: 704,
     slug: 'elephant-breeding-center',
     title: 'Elephant Breeding Center Visit',
     heroImage:
@@ -178,7 +178,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     reviews: 180,
   },
   {
-    id: 5,
+    id: 705,
     slug: 'bishazari-tal-bird-watching',
     title: '20,000 Lake Bird Watching',
     heroImage:
@@ -219,7 +219,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     reviews: 90,
   },
   {
-    id: 6,
+    id: 706,
     slug: 'devghat-spiritual-tour',
     title: 'Devghat Spiritual Tour',
     heroImage:
