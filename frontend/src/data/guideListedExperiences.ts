@@ -14,7 +14,15 @@ export interface ListedExperience {
   city: string;
   duration: string;
   price: number;
+  /** Maximum guests the guide can take (default 10). */
+  maxGuests: number;
+  /** Currently booked guests. */
+  bookedGuests: number;
   path: string;
+  /** The guide's name as listed on the experience page. */
+  listedGuideName?: string;
+  /** The regional manager who assigned this experience. */
+  assignedBy?: string;
 }
 
 const allRichData = [
@@ -48,6 +56,9 @@ export function getGuideListedExperiences(names: (string | undefined | null)[]):
     seen.add(key);
 
     const city = exp.city ?? '';
+    // Catalogue experiences are static data — assigned generically by Regional Manager
+    const assignedBy = 'Regional Manager';
+    
     result.push({
       id: exp.id,
       key,
@@ -57,7 +68,11 @@ export function getGuideListedExperiences(names: (string | undefined | null)[]):
       city,
       duration: exp.duration ?? '',
       price: exp.price ?? 0,
+      maxGuests: exp.maxGuests ?? 10,
+      bookedGuests: exp.bookedGuests ?? 0,
       path: `/city/${city.toLowerCase()}/experience/${exp.slug}`,
+      listedGuideName: exp.guides?.[0]?.name,
+      assignedBy,
     });
   }
 

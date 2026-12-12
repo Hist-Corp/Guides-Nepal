@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Eye, EyeOff, User, Map, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useNavigate } from 'react-router-dom';
+import { Checkbox } from '../common/Checkbox';
 
 interface SignupModalProps {
   isOpen: boolean;
@@ -289,7 +290,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                     type="email"
                     placeholder="Email"
                     required
-                    className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${emailError ? 'border-red-500' : 'border-gray-200'}`}
+                    className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${emailError ? 'border-red-500' : 'border-gray-200'}`}
                     value={formData.email}
                     onChange={handleEmailChange}
                   />
@@ -302,7 +303,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                       type="text"
                       placeholder="First Name"
                       required
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
                       value={formData.firstName}
                       onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                     />
@@ -313,7 +314,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                       type="text"
                       placeholder="Last Name"
                       required
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
                       value={formData.lastName}
                       onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                     />
@@ -325,7 +326,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                     type="tel"
                     placeholder="Phone Number"
                     required
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />
@@ -336,7 +337,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Create a password"
                     required
-                    className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${passwordError ? 'border-red-500' : 'border-gray-200'}`}
+                    className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${passwordError ? 'border-red-500' : 'border-gray-200'}`}
                     value={formData.password}
                     onChange={handlePasswordChange}
                   />
@@ -355,7 +356,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
                     type={showConfirmPassword ? 'text' : 'password'}
                     placeholder="Confirm Password"
                     required
-                    className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${confirmPasswordError ? 'border-red-500' : 'border-gray-200'}`}
+                    className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${confirmPasswordError ? 'border-red-500' : 'border-gray-200'}`}
                     value={formData.confirmPassword}
                     onChange={(e) => {
                       setFormData({ ...formData, confirmPassword: e.target.value });
@@ -381,50 +382,35 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
 
                 {error && <div className="text-red-600 text-sm text-center">{error}</div>}
 
-                <label className="flex items-start gap-2 text-xs text-gray-500 px-1 cursor-pointer select-none">
-                  <span className="relative flex items-center justify-center shrink-0 mt-0.5">
-                    <input
-                      type="checkbox"
-                      checked={acceptedTerms}
-                      onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      className="peer sr-only"
-                    />
-                    <span className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]">
-                      {acceptedTerms ? (
-                        <svg
-                          className="w-3 h-3 text-white"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : null}
-                    </span>
-                  </span>
-                  <span>
-                    When using Guides-Nepal you accept our{' '}
-                    <a
-                      href="/terms"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#213448] font-bold hover:text-brand-yellow hover:underline transition-colors"
-                    >
-                      Terms & Conditions
-                    </a>{' '}
-                    and{' '}
-                    <a
-                      href="/privacy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#213448] font-bold hover:text-brand-yellow hover:underline transition-colors"
-                    >
-                      Privacy Policy
-                    </a>
-                    .
-                  </span>
-                </label>
+                <Checkbox
+                  label={
+                    <>
+                      When using Guides-Nepal you accept our{' '}
+                      <a
+                        href="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#213448] font-bold hover:text-brand-yellow hover:underline transition-colors"
+                      >
+                        Terms & Conditions
+                      </a>{' '}
+                      and{' '}
+                      <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#213448] font-bold hover:text-brand-yellow hover:underline transition-colors"
+                      >
+                        Privacy Policy
+                      </a>
+                      .
+                    </>
+                  }
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  wrapperClassName="mt-4"
+                  labelClassName="text-xs text-gray-500"
+                />
 
                 <button
                   type="submit"

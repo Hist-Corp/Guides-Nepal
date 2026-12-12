@@ -191,7 +191,7 @@ const ContactGuidePage: React.FC = () => {
               What makes a perfect tour for you? Include who's joining and your top preferences!
             </label>
             <textarea
-              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none min-h-[120px] resize-none text-gray-700 placeholder-gray-400"
+              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none min-h-[120px] resize-none text-gray-700 placeholder-gray-400"
               placeholder="E.g., We love food tours with local specialties, street food stops, and unique dining experiences."
             ></textarea>
           </div>

@@ -179,9 +179,9 @@ export const SearchPage: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search experiences, cities, or activities..."
-                  className="w-full px-5 py-3.5 pl-12 pr-14 rounded-xl text-slate-900 placeholder-slate-400 bg-white/80 backdrop-blur-sm border-2 border-white/60 focus:bg-white focus:border-brand-yellow/50 focus:border-2 focus:ring-2 focus:ring-brand-yellow/20 focus:ring-offset-2 focus:ring-offset-primary transition-all duration-300 shadow-sm"
+                  className="w-full px-5 py-3.5 pl-12 pr-14 rounded-xl text-slate-900 placeholder-slate-400 bg-white/80 backdrop-blur-sm border-2 border-white/60 focus:bg-white focus:border-primary/50 focus:border focus:ring-1 focus:ring-primary/20 focus:ring-offset-2 focus:ring-offset-primary transition-all duration-300 shadow-sm"
                 />
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 focus:ring-brand-yellow transition-colors" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 focus:ring-primary transition-colors" />
                 <button
                   type="submit"
                   className="absolute right-3 top-1/2 -translate-y-1/2 bg-gradient-to-r from-brand-yellow to-[#ffba0a] text-[#213448] px-6 py-2.5 rounded-lg font-bold tracking-wide hover:from-[#ffb300] hover:to-[#e6a800] hover:text-[#213448] transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2"
@@ -227,7 +227,7 @@ export const SearchPage: React.FC = () => {
                   <select
                     value={selectedSort}
                     onChange={(e) => setSelectedSort(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 px-4 py-2 pr-10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                    className="appearance-none bg-white border border-slate-200 px-4 py-2 pr-10 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                   >
                     {sortOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>

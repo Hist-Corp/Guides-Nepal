@@ -88,7 +88,7 @@ export const HeroSection: React.FC = () => {
                   <input
                     type="text"
                     placeholder="Where are you going?"
-                    className="w-full h-[72px] pl-8 pr-36 rounded-full border-0 shadow-sm text-[#333333] placeholder:text-[#999999] focus:ring-2 focus:ring-[#213448]/20 bg-white text-lg"
+                    className="w-full h-[72px] pl-8 pr-36 rounded-full border-0 shadow-sm text-[#333333] placeholder:text-[#999999] focus:ring-1 focus:ring-[#213448]/20 bg-white text-lg"
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
                   />

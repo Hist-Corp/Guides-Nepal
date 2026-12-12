@@ -123,7 +123,7 @@ const ChatPage: React.FC = () => {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') sendMessage(); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#213448] focus:border-[#213448] text-sm"
+                className="flex-1 px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#213448] focus:border-[#213448] text-sm"
                 placeholder="Type your message to Maila Dai…"
               />
               <button

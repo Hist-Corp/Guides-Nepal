@@ -1,15 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
+import { Checkbox } from '../../components/common/Checkbox';
 import { useAuthStore } from '../../store/authStore';
 import { guideDashboardApi, type GuideListing } from '../../services/guideDashboardApi';
 import { experienceWorkflowApi } from '../../services/experienceWorkflowApi';
 import { useGoBack } from '../../utils/backNavigation';
+import { kathmanduRichData } from '../../data/kathmanduRichData';
+import { pokharaRichData } from '../../data/pokharaRichData';
+import { lalitpurRichData } from '../../data/lalitpurRichData';
+import { bhaktapurRichData } from '../../data/bhaktapurRichData';
+import { bharatpurRichData } from '../../data/bharatpurRichData';
+import type { RichExperienceData } from '../../data/types';
 
 const input =
-  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-yellow';
+  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none';
 
 interface FieldDef {
   key: string;
@@ -50,14 +57,71 @@ const GuideChangeRequestFormPage: React.FC = () => {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Static catalogue experiences keyed by their raw id, so Edit works for every
+  // catalogue experience even when it is not (yet) present in the API listings.
+  const catalogueById = useMemo(() => {
+    const map = new Map<number, RichExperienceData>();
+    [
+      ...kathmanduRichData,
+      ...pokharaRichData,
+      ...lalitpurRichData,
+      ...bhaktapurRichData,
+      ...bharatpurRichData,
+    ].forEach((exp) => map.set(exp.id, exp));
+    return map;
+  }, []);
+
   useEffect(() => {
     if (!accessToken) return;
     guideDashboardApi
       .listListings(accessToken)
-      .then((rows) => setListing(rows.find((r) => r.id === listingId) ?? null))
+      .then((rows) => {
+        // Catalogue experiences are returned by the backend with an offset id
+        // (800M + raw id), while the frontend builds links using the raw static
+        // id. Match on either the returned id or the raw experience_id so
+        // catalogue experiences resolve correctly.
+        const found =
+          rows.find((r) => r.id === listingId) ??
+          rows.find((r) => r.experience_id === listingId);
+        if (found) {
+          setListing(found);
+          setError('');
+        } else {
+          // Fall back to static catalogue data so Edit is available for all
+          // catalogue experiences (e.g. Food Tour - Kathmandu).
+          const staticExp = catalogueById.get(listingId);
+          if (staticExp) {
+            setListing({
+              id: staticExp.id,
+              title: staticExp.title,
+              category: 'tour',
+              city: staticExp.city,
+              area: null,
+              description: staticExp.description,
+              itinerary: null,
+              meeting_point: null,
+              duration: staticExp.duration,
+              difficulty: '',
+              price: staticExp.price,
+              max_guests: null,
+              booked_guests: 0,
+              available_spots: null,
+              occupancy_pct: 0,
+              is_active: true,
+              can_edit: true,
+              can_delete: false,
+              experience_id: staticExp.id,
+              public_slug: staticExp.slug,
+            } as GuideListing);
+            setError('');
+          } else {
+            setError('Listing not found.');
+          }
+        }
+      })
       .catch(() => setError('Unable to load listing.'));
      
-  }, [accessToken, listingId]);
+  }, [accessToken, listingId, catalogueById]);
 
   const currentValue = (key: string): string => {
     if (!listing) return '';
@@ -117,20 +181,17 @@ const GuideChangeRequestFormPage: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
       <Header />
-      <div className="flex items-center gap-4 px-4 pt-6">
-        <button
-          type="button"
-          onClick={useGoBack('/guide/listings')}
-          className="flex items-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:border-[#213448] hover:text-[#213448] hover:shadow-md active:scale-[0.98]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back</span>
-        </button>
-      </div>
-      <main id="main-content" className="mx-auto w-full max-w-3xl flex-grow px-4 py-8">
-        <Link to="/guide/listings" className="flex items-center gap-1 text-sm font-bold text-primary hover:underline mb-4">
-          <ArrowLeft className="h-4 w-4" /> Back to experiences
-        </Link>
+      <main id="main-content" className="mx-auto w-full max-w-5xl flex-grow px-4 py-8">
+        <div className="flex items-center gap-2 mb-6">
+          <button
+            type="button"
+            onClick={useGoBack('/guide/listings')}
+            className="flex items-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:border-[#213448] hover:text-[#213448] hover:shadow-md active:scale-[0.98]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back</span>
+          </button>
+        </div>
         {!listing ? (
           <p className="mt-8 text-gray-500">{error || 'Loading listing...'}</p>
         ) : (
@@ -146,38 +207,39 @@ const GuideChangeRequestFormPage: React.FC = () => {
                 const isOn = f.key in selected;
                 return (
                   <div key={f.key} className={`rounded-xl border p-4 ${isOn ? 'border-brand-yellow bg-yellow-50/40' : 'border-gray-100'}`}>
-                    <label className="flex items-center gap-3">
-                      <input type="checkbox" checked={isOn} onChange={() => toggle(f.key)} className="h-4 w-4" />
+                    <label className="flex items-center gap-3 cursor-pointer">
+                      <Checkbox
+                        checked={isOn}
+                        onChange={() => toggle(f.key)}
+                      />
                       <span className="text-sm font-bold text-gray-800">{f.label}</span>
                       {!isOn && <span className="text-xs text-gray-500">current: {currentValue(f.key) || '—'}</span>}
                     </label>
                     {isOn && (
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <div>
+                      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
                           <p className="text-xs font-semibold uppercase text-gray-500">Current</p>
-                          <p className="mt-1 rounded-lg bg-gray-100 p-2 text-sm break-words text-gray-600">
+                          <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm break-words text-gray-600">
                             {currentValue(f.key) || '—'}
                           </p>
                         </div>
-                        <label className="text-xs font-semibold uppercase text-gray-500">
-                          Proposed
+                        <div className="flex flex-col gap-1.5">
+                          <p className="text-xs font-semibold uppercase text-gray-500">Proposed</p>
                           {f.kind === 'textarea' ? (
-                            <textarea className={`${input} mt-1 min-h-24`} value={selected[f.key]} onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))} />
+                            <textarea className={`${input} mt-0 min-h-[160px]`} rows={5} value={selected[f.key]} onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))} />
                           ) : f.kind === 'select' ? (
-                            <select className={`${input} mt-1`} value={selected[f.key]} onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))}>
-                              {f.options?.map((o) => (
-                                <option key={o}>{o}</option>
-                              ))}
-                            </select>
+                            <div className="relative w-full group">
+                              <select className={`appearance-none ${input} mt-0 pr-10`} value={selected[f.key]} onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))}>
+                                {f.options?.map((o) => (
+                                  <option key={o}>{o}</option>
+                                ))}
+                              </select>
+                              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+                            </div>
                           ) : (
-                            <input
-                              className={`${input} mt-1`}
-                              type={f.kind === 'number' ? 'number' : 'text'}
-                              value={selected[f.key]}
-                              onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))}
-                            />
+                            <input className={`${input} mt-0`} type={f.kind === 'number' ? 'number' : 'text'} value={selected[f.key]} onChange={(e) => setSelected((s) => ({ ...s, [f.key]: e.target.value }))} />
                           )}
-                        </label>
+                        </div>
                       </div>
                     )}
                   </div>

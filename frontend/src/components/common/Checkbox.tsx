@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
+  label?: React.ReactNode;
   className?: string;
   labelClassName?: string;
   wrapperClassName?: string;
@@ -44,17 +44,17 @@ export const Checkbox: React.FC<CheckboxProps> = ({
           {...rest}
         />
         <span
-          className={`transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#${checkedColor}] peer-focus:ring-offset-2 peer-checked:bg-[#${checkedColor}] peer-checked:border-[#${checkedColor}] peer-disabled:bg-gray-100 peer-disabled:border-gray-200 peer-disabled:cursor-not-allowed ${className ?? ''}`}
+          className={`transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-disabled:bg-gray-100 peer-disabled:border-gray-200 peer-disabled:cursor-not-allowed ${className ?? ''} peer-checked:bg-[#213448] peer-checked:border-[#213448]`}
         >
           {checked ? (
             <svg
-              className="w-3 h-3 text-white"
+              className="w-3.5 h-3.5 text-white"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="3"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 12l4 4 8-8" />
             </svg>
           ) : null}
         </span>

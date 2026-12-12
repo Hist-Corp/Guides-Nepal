@@ -25,6 +25,7 @@ import { BookingCalendar } from '../../components/common/BookingCalendar';
 import { formatDate, toIsoDate } from '../../utils/date';
 import { GuestPicker } from '../../components/common/GuestPicker';
 import { TimePicker } from '../../components/common/TimePicker';
+import { Checkbox } from '../../components/common/Checkbox';
 import { useBookingStore } from '../../store/bookingStore';
 import { BookingLoginPrompt } from '../../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../../store/authStore';
@@ -1003,7 +1004,7 @@ const LalitpurExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Name</label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="Your name"
                       />
                     </div>
@@ -1013,7 +1014,7 @@ const LalitpurExperiencePage: React.FC = () => {
                       </label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="+1 234 567 890"
                       />
                     </div>
@@ -1024,7 +1025,7 @@ const LalitpurExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Email</label>
                       <input
                         type="email"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="you@example.com"
                       />
                     </div>
@@ -1051,16 +1052,15 @@ const LalitpurExperiencePage: React.FC = () => {
                       Special Requests
                     </label>
                     <textarea
-                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
+                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
                       placeholder="Any dietary restrictions or preferences?"
                     ></textarea>
                   </div>
 
                   <div className="flex items-center gap-2 mb-4">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       id="consent"
-                      className="w-4 h-4 rounded text-primary focus:ring-primary"
+                      className="mt-0.5"
                     />
                     <label htmlFor="consent" className="text-xs text-gray-500">
                       I agree to the terms and conditions and cancellation policy.

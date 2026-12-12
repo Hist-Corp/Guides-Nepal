@@ -12,7 +12,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const cardClass = 'bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-8';
 const labelClass = 'block text-xs font-bold text-gray-600 uppercase mb-1';
 const inputClass =
-  'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-yellow';
+  'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary';
 const primaryButtonClass =
   'px-6 py-2 rounded-full bg-primary text-white text-sm font-bold hover:bg-primary-hover disabled:opacity-50';
 

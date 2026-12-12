@@ -213,7 +213,7 @@ const AccountSettingsPage: React.FC = () => {
   const safeAvatarUrl = isSafeImageUrl(user?.avatarUrl) ? (user?.avatarUrl as string) : '';
 
   const inputClass =
-    'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-yellow';
+    'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary';
   const labelClass = 'block text-xs font-bold text-gray-600 uppercase mb-1';
   const eyeButtonClass =
     'absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors';

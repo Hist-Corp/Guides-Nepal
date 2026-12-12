@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoBack } from '../../utils/backNavigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Loader2, MapPin } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
@@ -210,34 +210,37 @@ const GuideExperienceRequestPageInner: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by title, city or type…"
-              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448]"
             />
           </label>
 
           <label className="mt-4 block text-sm font-medium text-gray-700">
             Experience
-            <select
-              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400"
-              value={selectedId ?? ''}
-              onChange={(e) => chooseExperience(e.target.value)}
-              onFocus={() => {
-                void loadOptions(true);
-              }}
-              disabled={loading}
-            >
-              <option value="">
-                {loading
-                  ? 'Loading experiences…'
-                  : filteredOptions.length === 0
-                    ? 'No matching experiences'
-                    : 'Select an experience'}
-              </option>
-              {filteredOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.title} — {option.city} ({optionTypeLabel(option)})
+            <div className="mt-2 relative w-full group">
+              <select
+                className="appearance-none w-full rounded-xl border border-gray-300 px-3 py-3 pr-11 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400"
+                value={selectedId ?? ''}
+                onChange={(e) => chooseExperience(e.target.value)}
+                onFocus={() => {
+                  void loadOptions(true);
+                }}
+                disabled={loading}
+              >
+                <option value="">
+                  {loading
+                    ? 'Loading experiences…'
+                    : filteredOptions.length === 0
+                      ? 'No matching experiences'
+                      : 'Select an experience'}
                 </option>
-              ))}
-            </select>
+                {filteredOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.title} — {option.city} ({optionTypeLabel(option)})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#213448] group-hover:text-[#213448]/80 pointer-events-none transition-colors" />
+            </div>
           </label>
 
           {loading && (

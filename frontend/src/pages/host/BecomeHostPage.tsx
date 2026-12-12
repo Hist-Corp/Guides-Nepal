@@ -95,7 +95,7 @@ const BecomeHostPage: React.FC = () => {
                 <input
                   type="text"
                   placeholder="Find your city to get started"
-                  className="w-full h-14 pl-12 pr-4 rounded-full border border-gray-200 shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-yellow text-gray-700"
+                  className="w-full h-14 pl-12 pr-4 rounded-full border border-gray-200 shadow-lg focus:outline-none focus:ring-1 focus:ring-primary text-gray-700"
                 />
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               </div>

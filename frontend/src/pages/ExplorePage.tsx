@@ -162,7 +162,7 @@ const ExplorePage: React.FC = () => {
               <Link
                 key={item.id}
                 to={item.link}
-                className="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative flex flex-col focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:ring-offset-2"
+                className="bg-white rounded-3xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative flex flex-col focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               >
                 <div className="absolute top-3 right-3 z-10">
                   <BookmarkButton

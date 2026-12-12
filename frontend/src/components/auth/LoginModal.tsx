@@ -210,7 +210,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="email"
                 placeholder="Email"
                 required
-                className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${emailError ? 'border-red-500' : 'border-gray-200'}`}
+                className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${emailError ? 'border-red-500' : 'border-gray-200'}`}
                 value={email}
                 onChange={handleEmailChange}
               />
@@ -222,7 +222,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Password"
                 required
-                className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${passwordError ? 'border-red-500' : 'border-gray-200'}`}
+                className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ${passwordError ? 'border-red-500' : 'border-gray-200'}`}
                 value={password}
                 onChange={handlePasswordChange}
               />

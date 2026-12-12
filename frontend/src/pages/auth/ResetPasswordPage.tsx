@@ -190,7 +190,7 @@ export default function ResetPasswordPage() {
                   required
                   autoFocus
                   className={
-                    'w-full px-4 py-3.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ' +
+                    'w-full px-4 py-3.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ' +
                     (passwordError ? 'border-red-500' : 'border-gray-200')
                   }
                   value={password}
@@ -212,7 +212,7 @@ export default function ResetPasswordPage() {
                   placeholder="Confirm new password"
                   required
                   className={
-                    'w-full px-4 py-3.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ' +
+                    'w-full px-4 py-3.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 pr-12 bg-gray-50 focus:bg-white ' +
                     (confirmError ? 'border-red-500' : 'border-gray-200')
                   }
                   value={confirmPassword}

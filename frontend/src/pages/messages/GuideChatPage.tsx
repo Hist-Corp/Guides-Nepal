@@ -309,7 +309,7 @@ const GuideChatPage: React.FC = () => {
                 onKeyDown={handleKeyDown}
                 placeholder={`Message ${counterpartName}…`}
                 disabled={!isLoggedIn}
-                className="flex-grow bg-gray-50 text-gray-900 placeholder-gray-400 rounded-full px-5 py-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-grow bg-gray-50 text-gray-900 placeholder-gray-400 rounded-full px-5 py-3.5 focus:outline-none focus:ring-1 focus:ring-primary/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 autoFocus
               />
               {isLoggedIn ? (

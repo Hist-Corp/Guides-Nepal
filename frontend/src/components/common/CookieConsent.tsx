@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCookieConsent, saveCookieConsent } from '../../utils/analytics';
+import { Checkbox } from './Checkbox';
 
 export default function CookieConsent() {
   const [open, setOpen] = useState(false);
@@ -31,42 +32,36 @@ export default function CookieConsent() {
             </Link>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="w-2 h-2"
-              checked
-              onChange={() => undefined}
-              disabled
-            />{' '}
-            Necessary
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="w-2 h-2"
-              checked={analytics}
-              onChange={(e) => setAnalytics(e.target.checked)}
-            />{' '}
-            Analytics
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="w-2 h-2"
-              checked={marketing}
-              onChange={(e) => setMarketing(e.target.checked)}
-            />{' '}
-            Marketing
-          </label>
+        <div className="flex flex-wrap items-baseline gap-4 text-sm">
+          <Checkbox
+            checked
+            disabled
+            className="!bg-transparent !border-slate-600 peer-checked:!bg-transparent peer-checked:!border-slate-600 peer-disabled:!bg-transparent peer-disabled:!border-slate-600"
+            wrapperClassName="cursor-default"
+          />
+          <span className="text-slate-300">Necessary</span>
+          <Checkbox
+            checked={analytics}
+            onChange={(e) => setAnalytics(e.target.checked)}
+            className="bg-slate-800 border-slate-700"
+          />
+          <span className="text-slate-300">Analytics</span>
+          <Checkbox
+            checked={marketing}
+            onChange={(e) => setMarketing(e.target.checked)}
+            className="bg-slate-800 border-slate-700"
+          />
+          <span className="text-slate-300">Marketing</span>
           <button
             onClick={save}
             className="rounded-full bg-brand-yellow px-4 py-2 font-semibold text-slate-950"
           >
             Save choices
           </button>
-          <Link to="/consent" className="underline">
+          <Link
+            to="/consent"
+            className="underline ml-4"
+          >
             Manage
           </Link>
         </div>

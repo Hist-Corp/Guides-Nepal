@@ -53,7 +53,7 @@ const GuideProposalsPage: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
       <Header />
       <main id="main-content" className="container mx-auto max-w-6xl flex-grow px-4 py-10">
-        <button onClick={goBack} className="mb-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 shadow-sm text-gray-700 font-medium text-sm transition-all duration-200 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+        <button onClick={goBack} className="mb-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 shadow-sm text-gray-700 font-medium text-sm transition-all duration-200 hover:bg-gray-50 hover:border-gray-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2">
           <ArrowLeft className="h-4 w-4" />
           <span>Back</span>
         </button>

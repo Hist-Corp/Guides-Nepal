@@ -10,6 +10,7 @@ import {
   Loader2,
   Lock,
   Unlock,
+  ChevronDown,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -361,25 +362,28 @@ const GuideAvailabilityPage: React.FC = () => {
             Pick the experience first — the dates you open below are bookable for that experience
             only.
           </p>
-          <select
-            id="availability-experience"
-            value={routeExperienceId ?? ''}
-            onChange={(event) =>
-              navigate(
-                event.target.value
-                  ? `/guide/availability/${event.target.value}`
-                  : '/guide/availability',
-              )
-            }
-            className="mt-3 w-full max-w-xl rounded-xl border border-gray-300 bg-white p-2.5 text-sm font-semibold text-gray-800"
-          >
-            <option value="">All experiences (shared dates)</option>
-            {experiences.map((experience) => (
-              <option key={experience.id} value={experience.id}>
-                {experience.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full group max-w-xl">
+            <select
+              id="availability-experience"
+              value={routeExperienceId ?? ''}
+              onChange={(event) =>
+                navigate(
+                  event.target.value
+                    ? `/guide/availability/${event.target.value}`
+                    : '/guide/availability',
+                )
+              }
+              className="appearance-none mt-3 w-full rounded-xl border border-gray-300 bg-white px-2.5 py-2.5 pr-10 text-sm font-semibold text-gray-800 focus:ring-1 focus:ring-[#213448] cursor-pointer"
+            >
+              <option value="">All experiences (shared dates)</option>
+              {experiences.map((experience) => (
+                <option key={experience.id} value={experience.id}>
+                  {experience.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+          </div>
           {experiences.length === 0 && (
             <p className="mt-2 text-xs text-gray-500">You have no listing experiences yet.</p>
           )}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { useAuthStore } from '../../store/authStore';
@@ -38,7 +38,7 @@ const initial: Form = {
 };
 
 const input =
-  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-yellow';
+  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary';
 
 /**
  * Create / edit a new-experience proposal (SOP-GN-EXP-001, form EXP-F-001).
@@ -178,21 +178,27 @@ const GuideProposalFormPage: React.FC = () => {
             </label>
             <label className="text-sm font-semibold text-gray-700">
               Category <span className="text-red-600">*</span>
-              <select className={input} value={form.category} onChange={(e) => set('category', e.target.value)}>
-                <option value="tour">Tour</option>
-                <option value="trekking">Trekking</option>
-                <option value="specialized">Specialized</option>
-              </select>
+              <div className="relative w-full group">
+                <select className={`appearance-none ${input} pr-10`} value={form.category} onChange={(e) => set('category', e.target.value)}>
+                  <option value="tour">Tour</option>
+                  <option value="trekking">Trekking</option>
+                  <option value="specialized">Specialized</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
             </label>
             <label className="text-sm font-semibold text-gray-700">
               City *
-              <select className={input} value={form.city} onChange={(e) => set('city', e.target.value)}>
-                <option value="Kathmandu">Kathmandu</option>
-                <option value="Pokhara">Pokhara</option>
-                <option value="Lalitpur">Lalitpur</option>
-                <option value="Bhaktapur">Bhaktapur</option>
-                <option value="Bharatpur">Bharatpur</option>
-              </select>
+              <div className="relative w-full group">
+                <select className={`appearance-none ${input} pr-10`} value={form.city} onChange={(e) => set('city', e.target.value)}>
+                  <option value="Kathmandu">Kathmandu</option>
+                  <option value="Pokhara">Pokhara</option>
+                  <option value="Lalitpur">Lalitpur</option>
+                  <option value="Bhaktapur">Bhaktapur</option>
+                  <option value="Bharatpur">Bharatpur</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
             </label>
             <label className="text-sm font-semibold text-gray-700">
               Finer area
@@ -220,12 +226,14 @@ const GuideProposalFormPage: React.FC = () => {
             </label>
             <label className="text-sm font-semibold text-gray-700">
               Difficulty <span className="text-red-600">*</span>
-              <select className={input} value={form.difficulty} onChange={(e) => set('difficulty', e.target.value)}>
-                <option>Easy</option>
-                <option>Moderate</option>
-                <option>Challenging</option>
-                <option>Strenuous</option>
-              </select>
+              <div className="relative w-full group">
+                <select className={`appearance-none ${input} pr-10`} value={form.difficulty} onChange={(e) => set('difficulty', e.target.value)}>
+                  <option>Easy</option>
+                  <option>Moderate</option>
+                  <option>Challenging</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
             </label>
             <label className="text-sm font-semibold text-gray-700">
               Price per guest (USD) <span className="text-red-600">*</span>

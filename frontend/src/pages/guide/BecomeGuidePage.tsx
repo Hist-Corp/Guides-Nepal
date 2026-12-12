@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
-import { ArrowLeft, CheckCircle2, Upload, Shield, Lock, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Upload, Shield, Lock, X, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGoBack } from '../../utils/backNavigation';
 import { submitGuideApplication } from '../../services/publicApi';
@@ -432,7 +432,7 @@ const BecomeGuidePage: React.FC = () => {
                       required
                       value={formData.fullName}
                       onChange={handleChange}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.fullName ? 'border-red-500' : 'border-gray-200'}`}
+                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.fullName ? 'border-red-500' : 'border-gray-200'}`}
                       placeholder="e.g. Ram Bahadur"
                     />
                     {errors.fullName && <span className="text-xs text-red-600">{errors.fullName}</span>}
@@ -445,7 +445,7 @@ const BecomeGuidePage: React.FC = () => {
                       required
                       value={formData.phone}
                       onChange={handleChange}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.phone ? 'border-red-500' : 'border-gray-200'}`}
+                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.phone ? 'border-red-500' : 'border-gray-200'}`}
                       placeholder="+977 98XXXXXXXX"
                     />
                     {errors.phone && <span className="text-xs text-red-600">{errors.phone}</span>}
@@ -458,7 +458,7 @@ const BecomeGuidePage: React.FC = () => {
                       required
                       value={formData.email}
                       onChange={handleChange}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.email ? 'border-red-500' : 'border-gray-200'}`}
+                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.email ? 'border-red-500' : 'border-gray-200'}`}
                       placeholder="ram@example.com"
                     />
                     {errors.email && <span className="text-xs text-red-600">{errors.email}</span>}
@@ -467,33 +467,36 @@ const BecomeGuidePage: React.FC = () => {
                     <label className="text-sm font-bold text-gray-700 uppercase tracking-wide">
                       Region (as assigned to your regional head)
                     </label>
-                    <select
-                      name="region"
-                      required
-                      value={formData.region}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, region: e.target.value }))}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.region ? 'border-red-500' : 'border-gray-200'}`}
-                    >
-                      <option value="" disabled>Select your region</option>
-                      <option value="Koshi">Koshi</option>
-                      <option value="Madhesh">Madhesh</option>
+                    <div className="relative w-full group">
+                      <select
+                        name="region"
+                        required
+                        value={formData.region}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, region: e.target.value }))}
+                        className={`appearance-none w-full px-4 py-2.5 pr-10 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all cursor-pointer ${errors.region ? 'border-red-500' : 'border-gray-200'}`}
+                      >
+                        <option value="" disabled>Select your region</option>
+                        <option value="Koshi">Koshi</option>
+                        <option value="Madhesh">Madhesh</option>
                       <option value="Bagmati">Bagmati</option>
                       <option value="Gandaki">Gandaki</option>
                       <option value="Lumbini">Lumbini</option>
                       <option value="Karnali">Karnali</option>
                       <option value="Sudurpashchim">Sudurpashchim</option>
                     </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
                     {errors.region && <span className="text-xs text-red-600">{errors.region}</span>}
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-gray-700 uppercase tracking-wide">Password</label>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-gray-700 uppercase tracking-wide">Password</label>
                     <input 
                       type="password" 
                       name="password" 
                       required
                       value={formData.password}
                       onChange={handleChange}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.password ? 'border-red-500' : 'border-gray-200'}`}
+                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.password ? 'border-red-500' : 'border-gray-200'}`}
                       placeholder="••••••••"
                     />
                     {errors.password && <span className="text-xs text-red-600">{errors.password}</span>}
@@ -519,7 +522,7 @@ const BecomeGuidePage: React.FC = () => {
                       required
                       value={formData.ninNumber}
                       onChange={handleChange}
-                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.ninNumber ? 'border-red-500' : 'border-gray-200'}`}
+                      className={`w-full p-4 bg-gray-50 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none transition-all ${errors.ninNumber ? 'border-red-500' : 'border-gray-200'}`}
                       placeholder="Enter your NIN"
                     />
                     {errors.ninNumber && <span className="text-xs text-red-600">{errors.ninNumber}</span>}

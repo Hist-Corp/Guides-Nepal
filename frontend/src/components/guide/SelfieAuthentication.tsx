@@ -432,7 +432,7 @@ export default function SelfieAuthentication({ onComplete, onCancel }: SelfieAut
               variant="primary"
               onClick={initCamera}
               disabled={isBusy}
-              className={`w-full py-3 text-base font-bold transition-all duration-200 hover:-translate-y-1 focus:ring-2 focus:ring-[#213448] focus:ring-offset-2 ${
+              className={`w-full py-3 text-base font-bold transition-all duration-200 hover:-translate-y-1 focus:ring-1 focus:ring-[#213448] focus:ring-offset-2 ${
                 isBusy ? 'opacity-90 cursor-not-allowed hover:-translate-y-0' : ''
               }`}
             >

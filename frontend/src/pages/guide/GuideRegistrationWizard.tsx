@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
+import { Checkbox } from '../../components/common/Checkbox';
 import { API_BASE_URL } from '../../config/api';
 import { trackEvent } from '../../utils/analytics';
 import { useGoBack } from '../../utils/backNavigation';
@@ -961,57 +962,51 @@ export default function GuideRegistrationWizard() {
               </div>
             </div>
             <div className="mt-6 space-y-3 text-sm">
-                <div className="flex gap-3">
-                  <input
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <Checkbox
                     id="accept-terms"
-                    type="checkbox"
-                    className="w-4 h-4"
                     checked={draft.terms}
                     onChange={(e) => update('terms', e.target.checked)}
                   />
-                <div>
-                  <label htmlFor="accept-terms" className="cursor-pointer">
-                    I accept the{' '}
-                  </label>
-                  <a
-                    href="/terms"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#213448] underline"
-                  >
-                    terms and conditions
-                  </a>
-                  .
-                  {fieldErrors.terms && (
-                    <span className="ml-2 text-xs text-red-600">{fieldErrors.terms}</span>
+                  <div>
+                    <span className="cursor-pointer">
+                      I accept the{' '}
+                    </span>
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#213448] underline"
+                    >
+                      terms and conditions
+                    </a>
+                    .
+                    {fieldErrors.terms && (
+                      <span className="ml-2 text-xs text-red-600">{fieldErrors.terms}</span>
+                    )}
+                  </div>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <Checkbox
+                    checked={draft.privacy}
+                    onChange={(e) => update('privacy', e.target.checked)}
+                  />
+                  I consent to verification and processing of my documents.
+                  {fieldErrors.privacy && (
+                    <span className="ml-2 text-xs text-red-600">{fieldErrors.privacy}</span>
                   )}
-                </div>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <Checkbox
+                    checked={draft.accuracy}
+                    onChange={(e) => update('accuracy', e.target.checked)}
+                  />
+                  I confirm that the information provided is accurate.
+                  {fieldErrors.accuracy && (
+                    <span className="ml-2 text-xs text-red-600">{fieldErrors.accuracy}</span>
+                  )}
+                </label>
               </div>
-              <label className="flex gap-3">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4"
-                  checked={draft.privacy}
-                  onChange={(e) => update('privacy', e.target.checked)}
-                />
-                I consent to verification and processing of my documents.
-                {fieldErrors.privacy && (
-                  <span className="ml-2 text-xs text-red-600">{fieldErrors.privacy}</span>
-                )}
-              </label>
-              <label className="flex gap-3">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4"
-                  checked={draft.accuracy}
-                  onChange={(e) => update('accuracy', e.target.checked)}
-                />
-                I confirm that the information provided is accurate.
-                {fieldErrors.accuracy && (
-                  <span className="ml-2 text-xs text-red-600">{fieldErrors.accuracy}</span>
-                )}
-              </label>
-            </div>
           </div>
         )}
         <div className="mt-8 flex flex-col-reverse justify-between gap-3 border-t border-gray-200 pt-6 sm:flex-row">

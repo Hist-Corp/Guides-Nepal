@@ -227,8 +227,8 @@ export const guideDashboardApi = {
     return res.json();
   },
   listListings: async (token: string): Promise<GuideListing[]> => {
-    const res = await fetch(`${API_BASE_URL}/guide/listings`, { headers: authHeaders(token) });
-    if (!res.ok) throw new Error('Unable to load listings.');
+    const res = await authenticatedFetch(token, `${API_BASE_URL}/guide/listings`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to load listings.');
     return res.json();
   },
   listPublicListings: async (): Promise<GuideListing[]> => {

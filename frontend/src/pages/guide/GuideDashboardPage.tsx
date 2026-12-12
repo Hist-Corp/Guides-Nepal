@@ -15,6 +15,7 @@ import {
   Sparkles,
   Pencil,
   Clock,
+  ChevronDown,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -353,17 +354,20 @@ const GuideDashboardPage: React.FC = () => {
                   <Megaphone className="h-5 w-5" /> Post a live update
                 </h2>
                 <form onSubmit={postUpdate} className="mt-4 space-y-3">
-                  <select
-                    value={statusType}
-                    onChange={(e) => setStatusType(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 p-3 text-sm"
-                  >
-                    {UPDATE_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative w-full group">
+                    <select
+                      value={statusType}
+                      onChange={(e) => setStatusType(e.target.value)}
+                      className="appearance-none w-full rounded-xl border border-gray-300 px-3 py-3 pr-10 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448] cursor-pointer"
+                    >
+                      {UPDATE_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#213448] pointer-events-none transition-colors" />
+                  </div>
                   <textarea
                     value={statusText}
                     onChange={(e) => setStatusText(e.target.value)}
