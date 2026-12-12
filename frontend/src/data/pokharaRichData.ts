@@ -1,4 +1,4 @@
-import { allGuides } from './guidesData';
+import { requireGuideById } from './guidesData';
 import { RichExperienceData } from './types';
 
 export const pokharaRichData: RichExperienceData[] = [
@@ -14,7 +14,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'History & Culture Buff',
     },
-    guides: [allGuides[1], allGuides[3]], // Sujal & Rohan
+    guides: [requireGuideById(156), requireGuideById(178)], // Mingma & Ang
     description:
       "Discover the culinary delights of Pokhara's Lakeside. From fresh fish from Phewa Lake to traditional Thakali sets, taste the best of the city with a stunning mountain backdrop.",
     tourStructure: {
@@ -52,7 +52,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=128&q=80',
       type: 'Adventure Enthusiast',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'Watch the sun paint the Annapurna range in gold. A morning hike up to Sarangkot followed by a hearty local breakfast.',
     tourStructure: {
@@ -90,7 +90,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'Trekking in the Annapurnas is the one thing everyone aspires to when they visit Nepal. Whether you are traveling with children, are a bit on the older side, are an experienced trekker, or a newbie, the Annapurna region has something for you. Ranging from a three\u2014or four-day trek to around two weeks, you can choose which trek suits you best. Even while sitting in Pokhara preparing for your trek, you get close-up views of the mountains, particularly Fishtail (Machhapuchhare). From day one, you are there, in the mountains.\n\nIt is one of the most popular treks to Annapurna Base Camp. Here, you get to explore not just one but two base camps: Annapurna and Machhapucchre base camp. The landscape varies \u2013 from the hot water pools at Jhinu Danda, the mighty Modi Khola River, and pine and rhododendron forests to the high mountains. At both base camps, the views of Machhapucchre with its unique fishtail shape, Mt. Hiunchuli, Annapurna South, Annapurna I, and Annapurna III are astounding. The trek\u2019s highest point is Annapurna Base Camp, 4,130 m / 13,549 ft. Since there is only one night at high altitude on this eight-day, all-season trek, there is relatively less chance of altitude-related illnesses. Starting and ending at Pokhara, this is an enviable trek full of fabulous flora and fauna, majestic mountains, friendly people, and fun and relaxation by the lake in Pokhara.',
     tourStructure: {
@@ -145,7 +145,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'Most people who email us, or walk into the office in Jamal, start with the same question: \u201cCan I actually do this?\u201d After running 600 to 800 trekkers through the Khumbu every year, the honest answer is yes, provided you can walk 5 to 7 hours a day on uneven ground for two weeks, and you take altitude seriously. This is the 14-day version: 12 days on the trail from Lukla, two acclimatization stops, and Kala Patthar at 5,545 m / 18,192 ft for the Everest view that Base Camp itself does not give you.',
     tourStructure: {
@@ -201,7 +201,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'The Annapurna Circuit is one of the world’s great walks: a 14-day loop from the sub-tropical Marsyangdi valley through Tibetan-style Manang, over the 5,416 m Thorong La pass, and down into the rain-shadow Kali Gandaki, the deepest gorge on earth. Few treks pack in so much variety — paddy terraces, pine forest, high desert, glaciers and the shrine of Muktinath — with Annapurna and Dhaulagiri both in sight on the same day.\n\nBecause the route climbs slowly and includes acclimatisation days in Manang, it is challenging but achievable for walkers with a good base of fitness. Our guides arrange the Permits, the teahouses and the mountain rescue insurance, and pace the crossing so the pass day starts in the dark, on schedule and safely.',
     tourStructure: {
@@ -259,7 +259,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'The Ghorepani Poon Hill trek is the finest short trek in Nepal: five days on foot through rhododendron forest, Gurung villages and alpine ridge, ending with a pre-dawn climb to Poon Hill for one of the great mountain panoramas on earth — Dhaulagiri, Annapurna South, Machhapuchhre and Nilgiri turning gold in the first light.\n\nFrom Pokhara it is an easy drive to Nayapul and a gentle climb on stone steps to Tikhedhunga, following the Modi Khola through Ulleri and Ghorepani. Because the highest point is only 3,210 m, the route suits families, first-time trekkers and anyone short on time — and the walk out through Ghandruk adds one of the most beautiful stone villages in the Annapurna region.',
     tourStructure: {
@@ -308,7 +308,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'The Langtang Valley trek is the most accessible of Nepal’s great treks — a day’s drive from Kathmandu and you are walking through Tamang villages, yak pastures and hanging glaciers towards the Langtang Lirung (7,227 m). The valley was rebuilt stone by stone after the 2015 earthquake, and trekking here is among the most meaningful ways to support the communities that have welcomed travellers for generations.\n\nThe route climbs gently from Syabrubesi along the Langtang Khola through Lama Hotel and Langtang village to Kyanjin Gompa, the last settlement, ringed by ice walls. Optional walks climb Kyanjin Ri and Tsergo Ri for views across to the Tibetan frontier — the whole trek stays moderate in difficulty with a highest point under 4,000 m.',
     tourStructure: {
@@ -361,7 +361,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'Mardi Himal is the best-kept secret of the Annapurna region: a narrow, forested ridge that runs straight beneath the fishtail of Machhapuchhre to a base camp at 3,580 m, with the whole Annapurna range laid out to the north. Where other routes fill teahouses with crowds, Mardi stays quiet — perfect if you want the mountains to yourselves.\n\nThe trek climbs from Phedi above Pokhara through Forest Camp and High Camp along a ridge of rhododendron and bamboo, opening into the high country with views of Annapurna South, Hiunchuli and the Machhapuchhre wall. The descent exits over the ridge through Landruk, one of the most beautiful Gurung villages in Nepal.',
     tourStructure: {
@@ -412,7 +412,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'Khopra Ridge is the ridge less travelled: a community-run alternative to Poon Hill that stays high above the Modi Khola, on a grassy crest with Dhaulagiri and the whole Annapurna range competing for attention. Far fewer trekkers walk here, and every teahouse along the way belongs to a village homestay committee, so your stay supports the settlement you sleep in.\n\nThe route climbs through Gurung villages to the Khopra ridge at 3,660 m and the glacial lake of Khayer Lake, returns via the forest village of Swanta, and joins the classic trail at Ghorepani for the Poon Hill sunrise finale. It is moderate in difficulty, with only two nights above 3,000 m, and the ridgeline walking is among the finest half-days in the Annapurna region.',
     tourStructure: {
@@ -464,7 +464,7 @@ export const pokharaRichData: RichExperienceData[] = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
       type: 'Trekking Agency',
     },
-    guides: [allGuides[3], allGuides[2]], // Rohan & Priya
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
     description:
       'This quiet route follows the watershed north of the Kathmandu Valley through Helambu — the home of the Hyolmo (Helambu Sherpa) people — to Gosainkunda, a chain of glacial lakes sacred to Hindus and Buddhists alike, where Shiva is said to have struck the earth with his trident to release the water.\n\nThe trek climbs from Sundarijal through the Shivapuri ridge to the Tamang and Hyolmo villages of Tharepati and Timbu, then over high pastures to the lakes at 4,380 m, ringed by Langtang Lirung. Pilgrims bathe in the lake during the Janai Purnima festival each August; outside festival season the ridges are almost empty. The walk is moderate, staying under 4,400 m, and the whole route sits within earshot of Kathmandu yet feels a world away.',
     tourStructure: {

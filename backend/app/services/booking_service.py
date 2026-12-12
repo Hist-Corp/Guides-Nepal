@@ -5,11 +5,8 @@ import logging
 
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
-
-logger = logging.getLogger(__name__)
 from sqlalchemy.orm import Session
 
-from app.api.v1.public import GUIDE_LISTING_ID_OFFSET, resolve_experience_reference
 from app.core.roles import GUIDE
 from app.core.time import today_local
 from app.models.booking import Booking, BookingStatus, HostExperience
@@ -26,6 +23,27 @@ from app.services.guide_availability_service import (
     GuideAvailabilityService,
     as_date,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _public_guide_listing_id(listing_id: int) -> int:
+    """The traveller-facing id of a guide listing (``200000 + id``).
+
+    Imported here, not at module level: ``app.api.v1.public`` imports booking
+    code, so a top-level import makes the two modules circle each other and a
+    script that imports this one first fails on a partly loaded module.
+    """
+    from app.api.v1.public import GUIDE_LISTING_ID_OFFSET
+
+    return GUIDE_LISTING_ID_OFFSET + int(listing_id)
+
+
+def _resolve_experience(db, experience_id):
+    """Same lazy import, for the public experience-id resolver."""
+    from app.api.v1.public import resolve_experience_reference
+
+    return resolve_experience_reference(db, experience_id)
 
 
 def _utc_midnight(day: date) -> datetime:
@@ -365,7 +383,7 @@ class BookingService:
                 for listing in listings
                 if int(listing.guide_user_id) == guide_user_id
                 and availability.opens(
-                    scope, GUIDE_LISTING_ID_OFFSET + int(listing.id)
+                    scope, _public_guide_listing_id(listing.id)
                 )
             ]
             if not guide_listings:
@@ -410,7 +428,7 @@ class BookingService:
     def _listing_card(listing: GuideListing) -> dict:
         """The bookable parts of one guide listing, as the search list shows them."""
         return {
-            "id": GUIDE_LISTING_ID_OFFSET + int(listing.id),
+            "id": _public_guide_listing_id(listing.id),
             "title": listing.title,
             "city": listing.city,
             "category": listing.category,
@@ -543,7 +561,7 @@ class BookingService:
         """
         experience_id = booking_in.experience_id
 
-        resolved = resolve_experience_reference(self.db, experience_id)
+        resolved = _resolve_experience(self.db, experience_id)
         if not resolved:
             return  # Unknown experience — let other validators handle it.
 
@@ -758,7 +776,7 @@ class BookingService:
         Traveller-facing ids are offset (``200000 + listing id``), so they are
         resolved through the same helper the request queue uses.
         """
-        resolved = resolve_experience_reference(self.db, experience_id)
+        resolved = _resolve_experience(self.db, experience_id)
         if not resolved or resolved.get("source") != "guide_listing":
             return None
         return self.db.get(GuideListing, resolved["record_id"])
@@ -816,7 +834,7 @@ class BookingService:
         from datetime import datetime, timedelta, UTC
 
         # Reuse the same validation as create_booking up to the write step.
-        resolved = resolve_experience_reference(self.db, booking_in.experience_id)
+        resolved = _resolve_experience(self.db, booking_in.experience_id)
         if resolved is None:
             resolved = {
                 "id": int(booking_in.experience_id),
@@ -919,7 +937,7 @@ class BookingService:
 
         # The experience has to exist: without this check any id (including one
         # the catalogue never had) could be attached to a real guide's calendar.
-        resolved = resolve_experience_reference(self.db, booking_in.experience_id)
+        resolved = _resolve_experience(self.db, booking_in.experience_id)
         if resolved is None:
             # Fall back to a synthetic reference built from the client payload
             # so experiences that only exist in the frontend catalogue (e.g.

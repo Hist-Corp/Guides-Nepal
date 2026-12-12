@@ -1,4 +1,4 @@
-import { allGuides } from './guidesData';
+import { requireGuideById } from './guidesData';
 import { RichExperienceData } from './types';
 
 export const lalitpurRichData: RichExperienceData[] = [
@@ -12,7 +12,7 @@ export const lalitpurRichData: RichExperienceData[] = [
       image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
       type: "History & Culture Buff"
     },
-    guides: [allGuides[1], allGuides[0]], // Sujal & Apicha
+    guides: [requireGuideById(420), requireGuideById(1002)], // Araya & Chef Sita
     description: "Explore the City of Fine Arts. Lalitpur (Patan) is famous for its intricate metal and stone work. We'll visit workshops and hidden Buddhist courtyards.",
     tourStructure: {
       steps: [
@@ -47,7 +47,7 @@ export const lalitpurRichData: RichExperienceData[] = [
       image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400",
       type: "Foodie & Local Expert"
     },
-    guides: [allGuides[0], allGuides[3]], // Apicha & Rohan
+    guides: [requireGuideById(1002), requireGuideById(420)], // Chef Sita & Araya
     description: "Experience the rich flavors of Newari cuisine in its heartland. From Samay Baji to Yomari, taste it all.",
     tourStructure: {
       steps: [

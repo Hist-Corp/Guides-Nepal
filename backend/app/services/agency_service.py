@@ -135,6 +135,9 @@ def list_agencies(
         guides = (
             db.query(Guide)
             .filter(Guide.id.in_(catalog_ids), Guide.is_active.is_(True))
+            # Sorted so the card's city (its first guide's first city) and the
+            # cover image never depend on the order the rows come back in.
+            .order_by(Guide.id.asc())
             .all()
             if catalog_ids
             else []

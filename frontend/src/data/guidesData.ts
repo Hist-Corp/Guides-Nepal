@@ -353,7 +353,7 @@ const guideCatalog: Guide[] = [
     verified: true,
     responseTime: 'within a few hours',
     livesIn: 'Patan',
-    cities: ['Patan', 'Kathmandu', 'Bhaktapur'],
+    cities: ['Lalitpur', 'Patan', 'Kathmandu', 'Bhaktapur'],
     gallery: [
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1740&q=80',
       'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80',
@@ -468,7 +468,7 @@ const guideCatalog: Guide[] = [
     verified: true,
     responseTime: 'less than 2 hours',
     livesIn: 'Patan',
-    cities: ['Patan', 'Kathmandu', 'Bhaktapur'],
+    cities: ['Lalitpur', 'Patan', 'Kathmandu', 'Bhaktapur'],
     gallery: [
       'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1740&q=80',
       'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80',
