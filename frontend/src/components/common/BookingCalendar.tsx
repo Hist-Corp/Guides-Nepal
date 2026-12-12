@@ -618,15 +618,14 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
           aria-modal="false"
           aria-label="Choose dates"
           onMouseLeave={() => setHoverKey(null)}
-          className={`${
-            single
+          className={`relative ${single
               ? 'w-full md:w-[600px] xl:w-[760px] max-w-[calc(100vw-16px)]'
               : 'w-full md:w-[760px] xl:w-[900px] max-w-[calc(100vw-16px)]'
-          } absolute left-0 md:left-auto md:right-0 top-full z-50 mt-2 max-h-[85vh] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col`}
+            } absolute left-0 md:left-auto md:right-0 top-full z-50 mt-2 max-h-[90vh] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col`}
         >
           {/* Popup header — Airbnb-style "Select dates" with typed
                 check-in / check-out boxes the user can write into */}
-          <div className="px-5 pt-5 pb-4 sticky top-0 z-10 bg-white rounded-t-2xl shrink-0">
+          <div className="px-5 pt-5 pb-4 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-bold text-gray-900">Select dates</p>
@@ -678,7 +677,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
           </div>
 
           {/* Footer: clear + close — pinned visible while months scroll */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-100 sticky bottom-0 bg-white rounded-b-2xl shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-100 sticky bottom-0 z-20 bg-white rounded-b-2xl shrink-0">
             <button
               type="button"
               onClick={() => {
