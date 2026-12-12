@@ -265,7 +265,7 @@ const GuideExperienceRequestPageInner: React.FC = () => {
                         className={`px-3 py-2 text-sm cursor-pointer ${
                           selectedId === option.id
                             ? 'bg-[#213448] text-white hover:bg-[#16415c]'
-                            : 'text-gray-900 hover:bg-gray-50'
+                            : 'text-gray-900 hover:bg-[#213448]/10'
                         }`}
                         onClick={() => {
                           chooseExperience(String(option.id));
