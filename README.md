@@ -62,6 +62,26 @@ This repository contains a Vite + React frontend, an optional dashboard app, and
 
 After signing in as host, you land on `/host/dashboard`.
 
+**Agency Accounts & Experiences**
+
+The following agency (host) accounts are pre-seeded. Each agency signs in at
+`http://localhost:5175` (Login modal → Agency tab) or via
+`POST /api/v1/auth/login`, then lands on `/agency/dashboard`. Their listed
+experiences appear under **My Experiences** at `/agency/experiences`.
+
+| Agency | Email | Password | Experiences |
+|--------|-------|----------|-------------|
+| Himalayan Trails Collective | `himalayan-trails@guides-nepal.com` | `Agency@2024` | Kathmandu Heritage Temple Tour, Nagarkot Sunrise Hike |
+| Pokhara Mountain Guides | `pokhara-mountain-guides@guides-nepal.com` | `Agency@2024` | Pokhara Lakeside Sunrise Walk, Annapurna Foothill Trek |
+| Everest Summit Agency | `everest-summit-agency@guides-nepal.com` | `Agency@2024` | Everest Base Camp Expedition |
+| Chitwan Jungle Agency | `chitwan-jungle-agency@guides-nepal.com` | `Agency@2024` | Chitwan Jungle Safari |
+| Bhaktapur Culture Agency | `bhaktapur-culture-agency@guides-nepal.com` | `Agency@2024` | Bhaktapur Pottery & Culture Workshop |
+
+Agencies are created with `backend/scripts/create_agencies.py` (idempotent) and
+their experiences are stored in the `host_experiences` table, keyed by
+`host_id`. The agency dashboard filters `GET /api/v1/host/experiences` to the
+signed-in host, so each agency sees only its own experiences.
+
 **Host Settings UI Improvements (`/host/settings`)**
 
 - **Button redesign**: All action buttons (Save changes, Save preferences, Save payout settings, Change password) now use a professional blue (`#213448`) color scheme with hover state, shadow, and scale animation.
