@@ -22,16 +22,20 @@ export interface ExperienceAgency {
   guide_count: number;
   guide_ids: number[];
   guides: AgencyGuide[];
+  /** Whether the agency opened the requested date on its own calendar. */
+  available?: boolean;
 }
 
 export async function fetchExperienceAgencies(
-  experienceId?: number | string | null
+  experienceId?: number | string | null,
+  options?: { date?: string | null; checkout?: string | null }
 ): Promise<ExperienceAgency[]> {
   if (experienceId === null || experienceId === undefined || experienceId === '') return [];
+  const params = new URLSearchParams({ experience_id: String(experienceId) });
+  if (options?.date) params.set('date', options.date);
+  if (options?.checkout) params.set('checkout', options.checkout);
   try {
-    const response = await fetch(
-      getApiUrl(`/agencies?experience_id=${encodeURIComponent(String(experienceId))}`)
-    );
+    const response = await fetch(getApiUrl(`/agencies?${params.toString()}`));
     if (!response.ok) return [];
     const data = await response.json();
     return Array.isArray(data) ? (data as ExperienceAgency[]) : [];

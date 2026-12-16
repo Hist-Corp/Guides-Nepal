@@ -17,6 +17,8 @@ from app.models.guide import Guide
 from app.models.host_guide import HostExperienceGuide, HostGuide
 from app.models.review import Review
 from app.models.user import User
+from app.services.agency_availability_service import AgencyAvailabilityService
+from app.services.guide_availability_service import as_date
 
 
 def _internal_experience_id(experience_id: int) -> Optional[int]:
@@ -109,13 +111,20 @@ def agency_name(user: User) -> str:
 
 
 def list_agencies(
-    db: Session, experience_id: Optional[int] = None
+    db: Session,
+    experience_id: Optional[int] = None,
+    date: Optional[str] = None,
+    checkout: Optional[str] = None,
 ) -> list[dict]:
     """Public agency cards, live rating included.
 
     Only active ``role = "host"`` accounts are agencies; a guide who happens to
-    own an assignment row must never surface as one.
+    own an assignment row must never surface as one.  When a date is given,
+    ``available`` comes from the agency's own calendar, never from its guides'.
     """
+    availability = AgencyAvailabilityService(db) if date else None
+    first = as_date(date) if date else None
+    last = as_date(checkout) if checkout else None
     host_ids = _agency_host_ids(db, experience_id)
     if not host_ids:
         return []
@@ -161,6 +170,11 @@ def list_agencies(
             round(sum(int(r.rating) for r in reviews) / len(reviews), 2) if reviews else 0.0
         )
         cities = [c for g in guides for c in (g.cities or [])]
+        available = True
+        if availability is not None and first is not None:
+            available = availability.available_for_stay(
+                int(host.id), experience_id, first, last
+            )
         agencies.append(
             {
                 "id": int(host.id),
@@ -174,6 +188,7 @@ def list_agencies(
                 "reviews": len(reviews),
                 "guide_count": len(guides),
                 "guide_ids": [g.id for g in guides],
+                "available": available,
                 "guides": [
                     {
                         "id": g.id,

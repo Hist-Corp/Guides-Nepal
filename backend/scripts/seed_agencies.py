@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -25,8 +26,11 @@ from app import models  # noqa: F401  (register all models)
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import get_password_hash
 from app.models.guide import Guide
+from app.models.host_application import HostApplication
 from app.models.host_guide import HostExperienceGuide, HostGuide
 from app.models.user import User
+from app.services.agency_availability_service import AgencyAvailabilityService
+from app.core.time import today_local
 
 AGENCY_PASSWORD = "Agency@2024"
 
@@ -151,6 +155,29 @@ def _ensure_agency(db, email: str, first: str, last: str, region: str, bio: str)
         agency.is_active = True
         agency.region = region
         agency.bio = bio
+    # Demo agencies sign in with a unified provider login, which needs an
+    # approved host application on file.
+    db.flush()
+    application = (
+        db.query(HostApplication)
+        .filter(HostApplication.email == email)
+        .order_by(HostApplication.id.desc())
+        .first()
+    )
+    if application is None:
+        db.add(
+            HostApplication(
+                host_name=f"{first} {last}".strip(),
+                email=email,
+                region=region,
+                status="approved",
+                user_id=agency.id,
+                reviewed_by="seed",
+            )
+        )
+    else:
+        application.status = "approved"
+        application.user_id = agency.id
     return agency
 
 
@@ -243,11 +270,38 @@ def main() -> None:
                     pruned_assignments += 1
 
         db.commit()
+
+        # Each agency opens its own dates for its own calendar. Guide dates do
+        # not open agency dates, so seed them separately.
+        from scripts.seed_city_availability import CITY_TOURS
+
+        prices = {
+            experience_id: price
+            for tours in CITY_TOURS.values()
+            for experience_id, (price, _guides) in tours.items()
+        }
+        today = today_local()
+        open_dates = [(today + timedelta(days=i)).isoformat() for i in range(30)]
+        availability = AgencyAvailabilityService(db)
+        opened = 0
+        for email, experiences in ASSIGNMENTS.items():
+            agency = agencies[email]
+            for experience_id, _guide_ids in experiences:
+                result = availability.set_dates(
+                    int(agency.id),
+                    open_dates,
+                    "available",
+                    experience_id,
+                    max_slots=4,
+                    price_per_person=prices.get(experience_id, 45.0),
+                )
+                opened += result["changed"]
         print(
             f"Seeded {len(agencies)} agencies, "
             f"{created_ownership} guide ownership rows, "
             f"{created_assignments} experience assignments, "
-            f"{pruned_assignments} removed."
+            f"{pruned_assignments} removed, "
+            f"{opened} agency date rows opened."
         )
     finally:
         db.close()

@@ -279,40 +279,11 @@ const PokharaExperiencePage: React.FC = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
 
-  // Active bookings decide which guides are still available to show/select
-  const bookings = useBookingStore((s) => s.bookings);
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const accessToken = useAuthStore((s) => s.accessToken);
   const ensureConversation = useMessageStore((s) => s.ensureConversation);
   const sendMessage = useMessageStore((s) => s.sendMessage);
-
-  const {
-    disabledDates,
-    availability,
-    handleMonthChange,
-    refresh: refreshAvailability,
-  } = useGuideAvailability({ accessToken, guideId: selectedGuide?.id, experienceId: data?.id });
-
-  // The guide can price a date differently from the listing; once that date's
-  // month has loaded, show and send the date's price instead.
-  useEffect(() => {
-    if (!checkIn) return;
-    const isoDate = toIsoDate(checkIn);
-    setPricePerPerson(
-      (isoDate ? availability[isoDate]?.pricePerPerson : null) ?? data?.price ?? 45
-    );
-  }, [availability, checkIn, data]);
-
-  // A date picked in a month the calendar has not read yet carries no price,
-  // so make sure that month's availability is fetched.
-  useEffect(() => {
-    if (!checkIn) return;
-    const isoDate = toIsoDate(checkIn);
-    if (!isoDate) return;
-    const [year, month] = isoDate.split('-').map(Number);
-    if (year && month) void handleMonthChange(year, month);
-  }, [checkIn, handleMonthChange]);
 
   const { profile, addBookmark, removeBookmark } = useProfileStore();
   const bookmarkId = data ? `exp-${data.slug}` : '';
@@ -341,29 +312,62 @@ const PokharaExperiencePage: React.FC = () => {
     checkout: checkOut || undefined,
     guideIds: guidePool.map((guide) => guide.id),
   });
-  const availableGuides = useMemo(() => {
-    if (!data) return [];
-    const list = getAvailableGuides(
-      guidePool,
-      bookings,
-      data.id,
-      data.city ?? '',
-      viewerGuideId,
-      checkIn
-    );
-    return availableGuideIds
-      ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : [];
-  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds, checkIn]);
-
+  // An agency booking follows the agency calendar, so its guide is chosen from
+  // every guide on the page, even when that guide's own calendar is closed.
+  const pageGuides = useMemo(
+    () => getAvailableGuides(guidePool, viewerGuideId),
+    [guidePool, viewerGuideId]
+  );
+  const availableGuides = useMemo(
+    () =>
+      availableGuideIds === null
+        ? pageGuides
+        : availableGuideIds
+          ? pageGuides.filter((guide) => availableGuideIds.has(String(guide.id)))
+          : [],
+    [pageGuides, availableGuideIds]
+  );
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
-    guides: availableGuides,
+    guides: pageGuides,
     selectedGuideId: selectedGuide?.id ?? null,
     onSelectGuide: (id) => {
-      const match = availableGuides.find((guide) => String(guide.id) === String(id));
+      const match = pageGuides.find((guide) => String(guide.id) === String(id));
       if (match) setSelectedGuide(match);
     },
   });
+
+  const {
+    disabledDates,
+    availability,
+    handleMonthChange,
+    refresh: refreshAvailability,
+  } = useGuideAvailability({
+    accessToken,
+    guideId: selectedAgency ? null : selectedGuide?.id,
+    agencyId: selectedAgency?.id ?? null,
+    experienceId: data?.id,
+  });
+
+  // The selected calendar (guide or agency) can price a date differently from
+  // the listing; once that date's month has loaded, show that price instead.
+  useEffect(() => {
+    if (!checkIn) return;
+    const isoDate = toIsoDate(checkIn);
+    setPricePerPerson(
+      (isoDate ? availability[isoDate]?.pricePerPerson : null) ?? data?.price ?? 45
+    );
+  }, [availability, checkIn, data]);
+
+  // A date picked in a month the calendar has not read yet carries no price,
+  // so make sure that month's availability is fetched.
+  useEffect(() => {
+    if (!checkIn) return;
+    const isoDate = toIsoDate(checkIn);
+    if (!isoDate) return;
+    const [year, month] = isoDate.split('-').map(Number);
+    if (year && month) void handleMonthChange(year, month);
+  }, [checkIn, handleMonthChange]);
+
 
   const handleSaveForLater = () => {
     if (!data) return;
@@ -505,10 +509,25 @@ const PokharaExperiencePage: React.FC = () => {
   // count; any other guide that drops out of "Who you'll meet" (now reserved or
   // fully booked) falls back to the highest-rated available one.
   useEffect(() => {
+    // An agency's guide stays selected even when their own calendar is closed:
+    // the agency calendar decides availability for an agency booking.
+    if (
+      selectedAgency &&
+      selectedGuide &&
+      selectedAgency.guide_ids.includes(Number(selectedGuide.id))
+    ) {
+      return;
+    }
     setSelectedGuide((current) =>
       keepSelectedGuide(availableGuides, current, guideAvailabilityStatus, bookedGuideId)
     );
-  }, [availableGuides, guideAvailabilityStatus, bookedGuideId]);
+  }, [
+    availableGuides,
+    guideAvailabilityStatus,
+    bookedGuideId,
+    selectedAgency,
+    selectedGuide,
+  ]);
 
   const getDaysDifference = () => {
     if (checkIn && checkOut) {
@@ -671,7 +690,10 @@ const PokharaExperiencePage: React.FC = () => {
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
                   experienceId={data?.id}
-                  availableGuideIds={availableGuideIds}
+                  date={checkIn}
+                  checkout={checkOut || undefined}
+                  availabilityStatus={guideAvailabilityStatus}
+                  onRetryAvailability={retryGuideAvailability}
                   guideCount={availableGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
@@ -879,7 +901,7 @@ const PokharaExperiencePage: React.FC = () => {
                     <div className="flex flex-col">
                       <div className="flex items-baseline gap-1">
                         <span className="text-xl font-bold text-gray-900">
-                          <Price amount={data.price} />
+                          <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500 text-xs">/ person</span>
                       </div>
@@ -933,7 +955,7 @@ const PokharaExperiencePage: React.FC = () => {
                         <span
                           className={`font-bold text-secondary ${isTrekPort ? 'text-2xl' : 'text-3xl'}`}
                         >
-                          <Price amount={data.price || 45} />
+                          <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>

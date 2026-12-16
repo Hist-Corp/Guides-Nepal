@@ -3,13 +3,14 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_user_id_from_token
 from app.models.booking import HostBooking, HostExperience, HostTour
 from app.models.user import User
+from app.schemas.guide_availability import GuideAvailabilityUpdate
 from app.schemas.host import (
     EarningsSummaryDetail,
     HostBookingCreate,
@@ -22,6 +23,7 @@ from app.schemas.host import (
     Payout,
     PayoutRequest,
 )
+from app.services.agency_availability_service import AgencyAvailabilityService
 
 router = APIRouter(prefix="/host", tags=["host"])
 
@@ -43,6 +45,44 @@ def current_host(request: Request, db: Session = Depends(get_db)) -> User:
 
 def slugify(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+
+
+@router.get("/availability")
+def host_get_availability(
+    start: str = Query(description="First calendar date (YYYY-MM-DD)"),
+    end: str = Query(description="Last calendar date (YYYY-MM-DD)"),
+    experience_id: int | None = Query(default=None),
+    host: User = Depends(current_host),
+    db: Session = Depends(get_db),
+) -> dict:
+    """The signed-in agency's own availability calendar for a date range."""
+    service = AgencyAvailabilityService(db)
+    try:
+        start_date, end_date = service.parse_range(start, end)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {
+        "start": start_date.isoformat(),
+        "end": end_date.isoformat(),
+        "days": service.calendar(int(host.id), start_date, end_date, experience_id),
+    }
+
+
+@router.put("/availability")
+def host_set_availability(
+    payload: GuideAvailabilityUpdate,
+    host: User = Depends(current_host),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Open or close dates on the signed-in agency's own calendar."""
+    return AgencyAvailabilityService(db).set_dates(
+        int(host.id),
+        payload.dates,
+        payload.status,
+        payload.experience_id,
+        payload.max_slots,
+        payload.price_per_person,
+    )
 
 
 @router.get("/experiences", response_model=list[HostExperienceResponse])

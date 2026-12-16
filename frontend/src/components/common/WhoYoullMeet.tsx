@@ -1,12 +1,18 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Check, Star } from 'lucide-react';
 import { ExperienceAgency, fetchExperienceAgencies } from '../../services/agenciesApi';
+import type { GuideAvailabilityStatus } from '../../utils/guides';
+import { GuideAvailabilityNotice } from './GuideAvailabilityNotice';
 
 interface WhoYoullMeetProps {
   /** Public experience id the agencies are read for. */
   experienceId?: number | string | null;
-  /** Catalog guide ids the server confirmed for the selected dates. */
-  availableGuideIds?: Set<string> | null;
+  /** Selected check-in date and optional check-out, used for agency availability. */
+  date?: string | null;
+  checkout?: string | null;
+  /** What the page knows about the selected date; agencies follow the same rule as guides. */
+  availabilityStatus: GuideAvailabilityStatus;
+  onRetryAvailability?: () => void;
   guideCount: number;
   guideHint?: string;
   selectedAgencyId?: number | null;
@@ -24,7 +30,10 @@ interface WhoYoullMeetProps {
  */
 export function WhoYoullMeet({
   experienceId,
-  availableGuideIds,
+  date,
+  checkout,
+  availabilityStatus,
+  onRetryAvailability,
   guideCount,
   guideHint,
   selectedAgencyId,
@@ -33,26 +42,34 @@ export function WhoYoullMeet({
 }: WhoYoullMeetProps) {
   const [tab, setTab] = useState<'guides' | 'agencies'>('guides');
   const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
+  const [agenciesLoading, setAgenciesLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    setAgencies([]);
-    fetchExperienceAgencies(experienceId).then((rows) => {
-      if (!cancelled) setAgencies(rows);
+    setAgenciesLoading(true);
+    fetchExperienceAgencies(experienceId, { date, checkout }).then((rows) => {
+      if (cancelled) return;
+      setAgencies(rows);
+      setAgenciesLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [experienceId]);
+  }, [experienceId, date, checkout]);
 
   const selectedAgency = useMemo(
     () => agencies.find((agency) => agency.id === selectedAgencyId) ?? null,
     [agencies, selectedAgencyId]
   );
 
-  const isAgencyAvailable = (agency: ExperienceAgency) =>
-    !availableGuideIds ||
-    agency.guide_ids.some((id) => availableGuideIds.has(String(id)));
+  // An agency's availability comes from its own calendar, returned per date.
+  const isAgencyAvailable = (agency: ExperienceAgency) => agency.available !== false;
+  const normalizedStatus =
+    availabilityStatus === 'no-date' ? 'verified' : availabilityStatus;
+  const agencyStatus: GuideAvailabilityStatus = agenciesLoading
+    ? 'checking'
+    : normalizedStatus;
+  const showAgencies = agencyStatus === 'verified' || agencyStatus === 'unfiltered';
 
   const choose = (agency: ExperienceAgency) => {
     if (!isAgencyAvailable(agency)) return;
@@ -113,6 +130,12 @@ export function WhoYoullMeet({
 
       {tab === 'guides' ? (
         children
+      ) : !showAgencies ? (
+        <GuideAvailabilityNotice
+          status={agencyStatus}
+          onRetry={onRetryAvailability ?? (() => {})}
+          noDateMessage="Select Date to see available Agency"
+        />
       ) : (
         <div className="flex flex-wrap gap-4">
           {agencies.map((agency) => {
@@ -177,7 +200,7 @@ export function WhoYoullMeet({
                   </div>
                   {!available && (
                     <span className="text-[11px] font-semibold text-red-600">
-                      No guide open on this date
+                      Agency is not open on this date
                     </span>
                   )}
                 </button>

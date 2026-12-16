@@ -17,6 +17,7 @@ from app.models.guide_listing import GuideListing, GuideProfile
 from app.models.host_guide import HostGuide
 from app.models.user import User
 from app.schemas.booking import BookingCreate
+from app.services.agency_availability_service import AgencyAvailabilityService
 from app.services.guide_availability_service import (
     invalidate_availability_cache,
     ACTIVE_BOOKING_STATUSES,
@@ -131,6 +132,7 @@ class BookingService:
         booking_query = self.db.query(Booking.guide_user_id, Booking.date).filter(
             Booking.status.in_(ACTIVE_BOOKING_STATUSES),
             Booking.date <= today_start.date(),
+            Booking.agency_id.is_(None),
         )
         if guide_user_id is not None:
             booking_query = booking_query.filter(Booking.guide_user_id == guide_user_id)
@@ -194,6 +196,7 @@ class BookingService:
                     Booking.status.in_(
                         [BookingStatus.upcoming, BookingStatus.accepted]
                     ),
+                    Booking.agency_id.is_(None),
                 )
                 .all()
             )
@@ -544,6 +547,35 @@ class BookingService:
                 available.append(int(catalog_guide_id))
         return available
 
+    def _agency_context(
+        self, agency_id: int, experience_id: int
+    ) -> tuple[list[int], list[int]]:
+        """Validate an agency booking request and return its guide ids/accounts."""
+        from app.services.agency_service import (
+            agency_catalog_guide_ids,
+            agency_guide_account_ids,
+        )
+
+        agency = self.db.query(User).filter(User.id == int(agency_id)).first()
+        if agency is None or agency.role != "host" or not agency.is_active:
+            raise HTTPException(
+                status_code=422,
+                detail="That agency is no longer taking bookings.",
+            )
+        catalog_ids = agency_catalog_guide_ids(self.db, int(agency_id), experience_id)
+        if not catalog_ids:
+            raise HTTPException(
+                status_code=422,
+                detail="That agency does not offer this experience.",
+            )
+        account_ids = agency_guide_account_ids(self.db, int(agency_id), catalog_ids)
+        if not account_ids:
+            raise HTTPException(
+                status_code=422,
+                detail="That agency has no guide available for this experience.",
+            )
+        return catalog_ids, account_ids
+
     def _resolve_guide_user_id(self, catalog_guide_id: int | None) -> int | None:
         """The guide account a booking for this catalog profile lands on."""
         accounts = self._guide_user_ids(catalog_guide_id)
@@ -685,28 +717,50 @@ class BookingService:
                 return [int(owner.guide_user_id)]
         return []
 
+    def _month_entries(
+        self,
+        year: int,
+        month: int,
+        guide_id: int | None = None,
+        experience_id: int | None = None,
+        agency_id: int | None = None,
+    ) -> list[dict] | None:
+        """Calendar entries for one month: the agency's, or the guide's."""
+        if agency_id is not None:
+            first = date(year, month, 1)
+            last = date(year, month, monthrange(year, month)[1])
+            return AgencyAvailabilityService(self.db).calendar(
+                int(agency_id), first, last, experience_id
+            )
+        guide_user_ids = self._resolve_availability_guides(guide_id, experience_id)
+        if not guide_user_ids:
+            return None
+        return GuideAvailabilityService(self.db).month_days(
+            guide_user_ids, year, month, experience_id
+        )
+
     def month_detail(
         self,
         year: int,
         month: int,
         guide_id: int | None = None,
         experience_id: int | None = None,
+        agency_id: int | None = None,
     ) -> dict:
         """Per-date spots and date price for a month, read with one calendar pass.
 
-        Only dates with a real capacity are returned (the guide's own slots for
-        the date, or a capacity row), so the calendar never shows an invented
-        spot count. ``price_per_person`` is the guide's price for the date when
-        they set one, which is the amount the booking will be written with.
+        Only dates with a real capacity are returned (the agency's or guide's
+        own slots for the date), so the calendar never shows an invented spot
+        count. ``price_per_person`` is the price for the date that a booking
+        will be written with.
         """
-        guide_user_ids = self._resolve_availability_guides(guide_id, experience_id)
-        if not guide_user_ids:
+        entries = self._month_entries(
+            year, month, guide_id, experience_id, agency_id
+        )
+        if entries is None:
             return {}
-
         detail: dict[str, dict] = {}
-        for entry in GuideAvailabilityService(self.db).month_days(
-            guide_user_ids, year, month, experience_id
-        ):
+        for entry in entries:
             if entry["capacity"] is None:
                 continue
             detail[entry["date"]] = {
@@ -751,23 +805,22 @@ class BookingService:
         month: int,
         guide_id: int | None = None,
         experience_id: int | None = None,
+        agency_id: int | None = None,
     ) -> list[str]:
         """Dates a traveller must not be able to pick in the given month.
 
-        Availability is opt-in, so this is every date the guide has not opened
-        (plus opened dates that are now full), computed from one calendar read.
+        Availability is opt-in, so this is every date the guide (or agency) has
+        not opened, plus opened dates that are now full.
         """
-        guide_user_ids = self._resolve_availability_guides(guide_id, experience_id)
-        if not guide_user_ids:
+        entries = self._month_entries(
+            year, month, guide_id, experience_id, agency_id
+        )
+        if entries is None:
             _, days_in_month = monthrange(year, month)
             return [
                 f"{year:04d}-{month:02d}-{day:02d}"
                 for day in range(1, days_in_month + 1)
             ]
-
-        entries = GuideAvailabilityService(self.db).month_days(
-            guide_user_ids, year, month, experience_id
-        )
         return [entry["date"] for entry in entries if entry["status"] != "available"]
 
     def _guide_listing_for(self, experience_id: int | None) -> GuideListing | None:
@@ -820,6 +873,166 @@ class BookingService:
         """
         return _nights(booking_in.date, booking_in.checkout)
 
+    def _resolve_booking_accounts(
+        self, booking_in: BookingCreate, user_id: int
+    ) -> tuple[int | None, list[int]]:
+        """Validate the agency/guide choice and return ``(agency_id, accounts)``.
+
+        Shared by quote and create so both accept and refuse the same pairs.
+        An agency booking is still fulfilled by a guide: the agency supplies
+        the guide accounts, but the traveller chose the agency, so only guides
+        that agency staffed on this experience may fulfil it.
+        """
+        agency_id = getattr(booking_in, "agency_id", None)
+        agency_catalog_ids: list[int] = []
+        agency_account_ids: list[int] = []
+        if agency_id is not None:
+            agency_catalog_ids, agency_account_ids = self._agency_context(
+                int(agency_id), booking_in.experience_id
+            )
+
+        if booking_in.guide_id is not None:
+            account_ids = self._guide_user_ids(booking_in.guide_id)
+            if not account_ids:
+                raise HTTPException(
+                    status_code=422,
+                    detail="That guide is not available for this experience.",
+                )
+            if agency_id is not None:
+                if int(booking_in.guide_id) not in agency_catalog_ids:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="That guide is not part of this agency.",
+                    )
+                account_ids = [
+                    account_id
+                    for account_id in account_ids
+                    if account_id in agency_account_ids
+                ]
+                if not account_ids:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="That guide is not part of this agency.",
+                    )
+        elif agency_id is not None:
+            account_ids = list(agency_account_ids)
+        else:
+            owner = self._guide_listing_for(booking_in.experience_id)
+            account_ids = (
+                [int(owner.guide_user_id)]
+                if owner is not None and owner.guide_user_id
+                else []
+            )
+            if not account_ids:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Select a guide for this experience before booking.",
+                )
+        # A guide cannot book themselves as the guide for an experience.
+        if any(int(account_id) == int(user_id) for account_id in account_ids):
+            raise HTTPException(
+                status_code=400,
+                detail="You cannot book yourself as the guide for an experience.",
+            )
+        return agency_id, account_ids
+
+    def _stay_calendar(
+        self,
+        agency_id: int | None,
+        account_ids: list[int],
+        nights: list[date],
+        experience_id: int,
+    ) -> tuple[User | None, list[int], dict[date, dict]]:
+        """Guide account, calendar scope and per-night entries for the stay.
+
+        An agency booking follows the agency's own calendar, not the guide's;
+        the guide account only fulfils it.  A guide profile can be linked to
+        several login accounts, so the booking lands on the one that opened the
+        whole stay.  One range read covers the whole stay.
+        """
+        if agency_id is not None:
+            guide = None
+            for account_id in account_ids:
+                candidate = self.db.query(User).filter(User.id == account_id).first()
+                if candidate is not None and candidate.is_active:
+                    guide = candidate
+                    break
+            stay_days = AgencyAvailabilityService(self.db).calendar(
+                int(agency_id), nights[0], nights[-1], experience_id
+            )
+            return guide, account_ids, {
+                as_date(entry["date"]): entry for entry in stay_days
+            }
+
+        availability = GuideAvailabilityService(self.db)
+        for account_id in account_ids:
+            days = availability.calendar(
+                account_id, nights[0], nights[-1], experience_id
+            )
+            if len(days) == len(nights) and all(
+                entry["status"] == "available" for entry in days
+            ):
+                guide = self.db.query(User).filter(User.id == account_id).first()
+                return guide, [account_id], {
+                    as_date(entry["date"]): entry for entry in days
+                }
+        guide = self.db.query(User).filter(User.id == account_ids[0]).first()
+        calendar_ids = [int(account_ids[0])]
+        days = availability.calendar(
+            calendar_ids, nights[0], nights[-1], experience_id
+        )
+        return guide, calendar_ids, {
+            as_date(entry["date"]): entry for entry in days
+        }
+
+    def _refuse_closed_stay(
+        self,
+        booking_in: BookingCreate,
+        agency_id: int | None,
+        guide: User | None,
+        nights: list[date],
+        by_night: dict[date, dict],
+    ) -> None:
+        """Raise the refusal when any night of the stay is not available."""
+        closed = [
+            night
+            for night in nights
+            if by_night.get(night, {}).get("status") != "available"
+        ]
+        if not closed:
+            return
+        agency_booking = agency_id is not None
+        logger.info(
+            "booking_refused reason=not_open experience_id=%s %s=%s nights=%s",
+            booking_in.experience_id,
+            "agency" if agency_booking else "guide",
+            agency_id if agency_booking else (guide.id if guide else None),
+            [str(night) for night in closed],
+        )
+        first_closed = closed[0]
+        extra = len(closed) - 1
+        if agency_booking:
+            detail = f"This agency is not available on {first_closed.isoformat()}"
+        else:
+            name = (guide.firstName if guide else None) or "This guide"
+            detail = f"{name} is not available on {first_closed.isoformat()}"
+        if extra:
+            detail += f" (and {extra} more night{'s' if extra != 1 else ''})"
+        if len(closed) == 1 and first_closed == booking_in.date:
+            if by_night.get(first_closed, {}).get("status") == "booked":
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "That date is fully booked. Please pick another "
+                        "available date."
+                    ),
+                )
+            owner = "agency" if agency_booking else "guide"
+            detail += (
+                f". Please choose one of the dates the {owner} has marked as available."
+            )
+        raise HTTPException(status_code=409, detail=detail + ".")
+
     # In-memory quote store (process-local; quotes expire after 5 minutes).
     _quotes: dict[str, dict] = {}
 
@@ -831,56 +1044,20 @@ class BookingService:
         reservation with ``quote_id`` instead of re-running availability checks.
         """
         import uuid
-        from datetime import datetime, timedelta, UTC
 
-        # Reuse the same validation as create_booking up to the write step.
-        resolved = _resolve_experience(self.db, booking_in.experience_id)
-        if resolved is None:
-            resolved = {
-                "id": int(booking_in.experience_id),
-                "title": booking_in.experience_title,
-                "city": booking_in.city,
-                "price": float(booking_in.price or 0.0),
-                "source": "mock",
-                "record_id": int(booking_in.experience_id),
-                "is_active": True,
-            }
-        # guide resolution
-        if booking_in.guide_id is not None:
-            account_ids = self._guide_user_ids(booking_in.guide_id)
-            if not account_ids:
-                raise HTTPException(status_code=422, detail="That guide is not available for this experience.")
-        else:
-            owner = self._guide_listing_for(booking_in.experience_id)
-            account_ids = [int(owner.guide_user_id)] if owner and owner.guide_user_id else []
-            if not account_ids:
-                raise HTTPException(status_code=422, detail="Select a guide for this experience before booking.")
-
-        if any(int(a) == int(user_id) for a in account_ids):
-            raise HTTPException(status_code=400, detail="You cannot book yourself as the guide.")
-
+        agency_id, account_ids = self._resolve_booking_accounts(booking_in, user_id)
         nights = self._booking_nights(booking_in)
         if booking_in.date < today_local():
             raise HTTPException(status_code=422, detail="Past dates cannot be booked.")
-
-        availability_service = GuideAvailabilityService(self.db)
-        guide = None
-        calendar_ids = account_ids
-        for account_id in account_ids:
-            days = availability_service.calendar(account_id, nights[0], nights[-1], booking_in.experience_id)
-            if len(days) == len(nights) and all(e["status"] == "available" for e in days):
-                guide = self.db.query(User).filter(User.id == account_id).first()
-                calendar_ids = [account_id]
-                break
-        if guide is None:
-            guide = self.db.query(User).filter(User.id == account_ids[0]).first()
-            calendar_ids = [int(account_ids[0])]
-
-        stay_days = availability_service.calendar(calendar_ids, nights[0], nights[-1], booking_in.experience_id)
-        by_night = {as_date(e["date"]): e for e in stay_days}
-        closed = [n for n in nights if by_night.get(n, {}).get("status") != "available"]
-        if closed:
-            raise HTTPException(status_code=409, detail="Selected date is not available.")
+        guide, _calendar_ids, by_night = self._stay_calendar(
+            agency_id, account_ids, nights, booking_in.experience_id
+        )
+        if guide is None or not guide.is_active:
+            raise HTTPException(
+                status_code=409,
+                detail="That guide is no longer taking bookings.",
+            )
+        self._refuse_closed_stay(booking_in, agency_id, guide, nights, by_night)
 
         listing = self._guide_listing_for(booking_in.experience_id)
         if listing is not None:
@@ -957,164 +1134,30 @@ class BookingService:
                 detail="That experience is no longer available for booking.",
             )
 
-        # The guide the traveller picked, or the owner of the experience they
-        # picked.  There is deliberately no default account to fall back to:
-        # silently booking someone else's calendar is how a reservation lands
-        # on a guide the traveller never selected (or on a date that guide had
-        # closed), so an unresolvable guide is a client error instead.
-        # An agency booking is still a guide booking: the agency supplies the
-        # guide account, but the traveller chose the agency, so only guides that
-        # agency staffed on this experience may fulfil it.
-        agency_id = getattr(booking_in, "agency_id", None)
-        agency_catalog_ids: list[int] = []
-        agency_account_ids: list[int] = []
-        if agency_id is not None:
-            from app.services.agency_service import (
-                agency_catalog_guide_ids,
-                agency_guide_account_ids,
-            )
-
-            agency = self.db.query(User).filter(User.id == int(agency_id)).first()
-            if agency is None or agency.role != "host" or not agency.is_active:
-                raise HTTPException(
-                    status_code=422,
-                    detail="That agency is no longer taking bookings.",
-                )
-            agency_catalog_ids = agency_catalog_guide_ids(
-                self.db, int(agency_id), booking_in.experience_id
-            )
-            if not agency_catalog_ids:
-                raise HTTPException(
-                    status_code=422,
-                    detail="That agency does not offer this experience.",
-                )
-            agency_account_ids = agency_guide_account_ids(
-                self.db, int(agency_id), agency_catalog_ids
-            )
-            if not agency_account_ids:
-                raise HTTPException(
-                    status_code=422,
-                    detail="That agency has no guide available for this experience.",
-                )
-
-        if booking_in.guide_id is not None:
-            account_ids = self._guide_user_ids(booking_in.guide_id)
-            if not account_ids:
-                raise HTTPException(
-                    status_code=422,
-                    detail="That guide is not available for this experience.",
-                )
-            if agency_id is not None:
-                if int(booking_in.guide_id) not in agency_catalog_ids:
-                    raise HTTPException(
-                        status_code=422,
-                        detail="That guide is not part of this agency.",
-                    )
-                account_ids = [
-                    account_id
-                    for account_id in account_ids
-                    if account_id in agency_account_ids
-                ]
-                if not account_ids:
-                    raise HTTPException(
-                        status_code=422,
-                        detail="That guide is not part of this agency.",
-                    )
-        elif agency_id is not None:
-            account_ids = list(agency_account_ids)
-        else:
-            owner = self._guide_listing_for(booking_in.experience_id)
-            account_ids = (
-                [int(owner.guide_user_id)]
-                if owner is not None and owner.guide_user_id
-                else []
-            )
-            if not account_ids:
-                raise HTTPException(
-                    status_code=422,
-                    detail="Select a guide for this experience before booking.",
-                )
-        # A guide cannot book themselves as the guide for an experience.
-        if any(int(account_id) == int(user_id) for account_id in account_ids):
-            raise HTTPException(
-                status_code=400,
-                detail="You cannot book yourself as the guide for an experience.",
-            )
+        # The guide the traveller picked, the owner of the experience, or an
+        # agency's staffed guide.  Shared with quote_booking so both agree.
+        agency_id, account_ids = self._resolve_booking_accounts(booking_in, user_id)
 
         booking_date = booking_in.date
         nights = self._booking_nights(booking_in)
 
-        # Availability is opt-in: the guide must have opened this date.
-        today = today_local()
-        if booking_date < today:
+        # Availability is opt-in: the guide (or agency) must have opened the date.
+        if booking_date < today_local():
             raise HTTPException(status_code=422, detail="Past dates cannot be booked.")
-        # Dates are opened per listing experience, so the booked experience
-        # decides which of the guide's opened dates this request may use.
+        agency_booking = agency_id is not None
         availability_service = GuideAvailabilityService(self.db)
-
-        # The profile may be linked to several login accounts; land the booking
-        # on the one that opened the whole stay.
-        guide: User | None = None
-        calendar_ids: list[int] = account_ids
-        for account_id in account_ids:
-            days = availability_service.calendar(
-                account_id, nights[0], nights[-1], booking_in.experience_id
-            )
-            if len(days) == len(nights) and all(
-                entry["status"] == "available" for entry in days
-            ):
-                guide = self.db.query(User).filter(User.id == account_id).first()
-                calendar_ids = [account_id]
-                break
-        if guide is None:
-            guide = self.db.query(User).filter(User.id == account_ids[0]).first()
-            calendar_ids = [int(account_ids[0])]
+        guide, calendar_ids, by_night = self._stay_calendar(
+            agency_id, account_ids, nights, booking_in.experience_id
+        )
         if guide is None or not guide.is_active:
             raise HTTPException(
                 status_code=409,
                 detail="That guide is no longer taking bookings.",
             )
-
-        # Every night of the stay must be open for this experience, not just the
-        # check-in date; otherwise a traveller could hold a whole week off one
-        # opened day.  One range read covers the whole stay and is reused by the
-        # slot check below.
-        stay_days = availability_service.calendar(
-            calendar_ids, nights[0], nights[-1], booking_in.experience_id
-        )
-        by_night = {as_date(entry["date"]): entry for entry in stay_days}
+        self._refuse_closed_stay(booking_in, agency_id, guide, nights, by_night)
         availability = by_night.get(
             booking_date, {"status": "unavailable", "price_per_person": None}
         )
-        closed = [
-            night
-            for night in nights
-            if by_night.get(night, {}).get("status") != "available"
-        ]
-        if closed:
-            logger.info(
-                "booking_refused reason=not_open experience_id=%s guide=%s nights=%s",
-                booking_in.experience_id, guide.id, [str(n) for n in closed],
-            )
-            first_closed = closed[0]
-            extra = len(closed) - 1
-            detail = (
-                f"{guide.firstName or 'This guide'} is not available on "
-                f"{first_closed.isoformat()}"
-            )
-            if extra:
-                detail += f" (and {extra} more night{'s' if extra != 1 else ''})"
-            if len(closed) == 1 and first_closed == booking_date:
-                if availability["status"] == "booked":
-                    raise HTTPException(
-                        status_code=409,
-                        detail=(
-                            "That date is fully booked. Please pick another "
-                            "available date."
-                        ),
-                    )
-                detail += ". Please choose one of the dates the guide has marked as available."
-            raise HTTPException(status_code=409, detail=detail + ".")
 
         listing = self._guide_listing_for(booking_in.experience_id)
         guests = int(booking_in.guests or 0)
@@ -1125,21 +1168,25 @@ class BookingService:
             self._ensure_listing_open(listing, booking_date)
 
         default_limit = int(listing.max_guests or 10) if listing else 10
-        # Claim (and lock) every night before deciding, in one ascending order
-        # so concurrent bookings queue here instead of reading stale guests.
-        for night in nights:
-            self._claim_day(guide.id, night, default_limit)
-        self.db.flush()
-        self.db.expire_all()
-
-        # Slots belong to this date *and* this experience: the limit is the
-        # guide's offer for the date (or the listing's own guest limit), never
-        # the guide-day capacity row, which only aggregates guests and is
-        # shared with every other experience.  Guests held across the stay are
-        # read once, not per night.
-        held = availability_service.held_by_day(
-            calendar_ids, nights[0], nights[-1], booking_in.experience_id
-        )
+        if agency_booking:
+            held = AgencyAvailabilityService(self.db)._held_by_day(
+                int(agency_id), nights[0], nights[-1], booking_in.experience_id
+            )
+        else:
+            # Claim (and lock) every night before deciding, in one ascending order
+            # so concurrent bookings queue here instead of reading stale guests.
+            for night in nights:
+                self._claim_day(guide.id, night, default_limit)
+            self.db.flush()
+            self.db.expire_all()
+            # Slots belong to this date *and* this experience: the limit is the
+            # guide's offer for the date (or the listing's own guest limit), never
+            # the guide-day capacity row, which only aggregates guests and is
+            # shared with every other experience.  Guests held across the stay are
+            # read once, not per night.
+            held = availability_service.held_by_day(
+                calendar_ids, nights[0], nights[-1], booking_in.experience_id
+            )
         for night in nights:
             entry = by_night.get(night, {})
             night_limit = int(entry.get("max_slots") or default_limit)
@@ -1156,13 +1203,15 @@ class BookingService:
 
         # The locks are held until this transaction commits, so no other
         # booking can fit between the check above and these increments.
-        for night in nights:
-            row = self._day_row(guide.id, night)
-            row.booked_capacity = int(row.booked_capacity or 0) + guests
+        if not agency_booking:
+            for night in nights:
+                row = self._day_row(guide.id, night)
+                row.booked_capacity = int(row.booked_capacity or 0) + guests
 
         # Also keep the legacy listing counter in sync for any code paths that
-        # still read GuideListing.booked_guests.
-        if listing is not None:
+        # still read GuideListing.booked_guests. Agency bookings keep their own
+        # slots on the agency calendar and do not touch the guide's listing.
+        if listing is not None and not agency_booking:
             listing.booked_guests = int(listing.booked_guests or 0) + guests
             # Honor recharge period: after the booking date, block availability
             # for the configured number of days so the guide has time to recover.
@@ -1188,7 +1237,6 @@ class BookingService:
         quote_id = getattr(booking_in, "quote_id", None)
         if quote_id and quote_id in getattr(BookingService, "_quotes", {}):
             q = BookingService._quotes.pop(quote_id, None)
-            from datetime import datetime, UTC
             if q and q.get("user_id") == int(user_id) and q.get("experience_id") == booking_in.experience_id and q.get("guests") == int(terms.get("guests") or 1):
                 try:
                     if datetime.fromisoformat(q["expires_at"]) > datetime.now(UTC):
@@ -1233,8 +1281,11 @@ class BookingService:
         """Return the slots a cancelled or declined booking held.
 
         Called only when a booking stops being active, so a trip the guide
-        accepts and later completes keeps its slots.
+        accepts and later completes keeps its slots.  Agency bookings count
+        against the agency's own calendar, so they hold no guide capacity.
         """
+        if booking.agency_id is not None:
+            return
         listing = self._guide_listing_for(booking.experience_id)
         if listing is not None:
             listing.booked_guests = max(

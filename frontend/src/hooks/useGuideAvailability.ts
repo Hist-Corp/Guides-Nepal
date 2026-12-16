@@ -14,29 +14,40 @@ interface UseGuideAvailabilityOptions {
   accessToken: string | null;
   /** Catalog guide id, or null for the backend's default bookable guide. */
   guideId?: number | string | null;
+  /** Host account id: when set, the agency's calendar replaces the guide's. */
+  agencyId?: number | string | null;
   /** Public experience id, so only dates opened for that experience show. */
   experienceId?: number | string | null;
 }
 
 /**
- * Closed/full dates and remaining spots for one guide's calendar.
+ * Closed/full dates and remaining spots for one guide's or agency's calendar.
  *
- * Results are cached and stored per month *and* per guide, so switching guides
- * never shows another guide's numbers. `refresh` re-reads a single month after
- * a booking, because only the booked date's capacity can have changed.
+ * Results are cached and stored per month *and* per calendar, so switching
+ * guides or agencies never shows another calendar's numbers. `refresh`
+ * re-reads a single month after a booking.
  */
 export function useGuideAvailability({
   accessToken,
   guideId,
+  agencyId,
   experienceId,
 }: UseGuideAvailabilityOptions) {
+  const agencyKey =
+    agencyId === null || agencyId === undefined ? null : String(agencyId);
   const guideKey = guideId === null || guideId === undefined ? 'default' : String(guideId);
   const experienceKey =
     experienceId === null || experienceId === undefined ? 'default' : String(experienceId);
-  // One calendar per guide *and* experience, so neither leaks into the other.
-  const scopeKey = `${guideKey}:${experienceKey}`;
+  // One calendar per guide or agency *and* experience, so neither leaks.
+  const scopeKey = agencyKey
+    ? `agency:${agencyKey}:${experienceKey}`
+    : `guide:${guideKey}:${experienceKey}`;
   const params =
-    (guideKey === 'default' ? '' : `&guide_id=${guideKey}`) +
+    (agencyKey
+      ? `&agency_id=${agencyKey}`
+      : guideKey === 'default'
+        ? ''
+        : `&guide_id=${guideKey}`) +
     (experienceKey === 'default' ? '' : `&experience_id=${experienceKey}`);
   const [disabledByGuide, setDisabledByGuide] = useState<Record<string, string[]>>({});
   const [countsByGuide, setCountsByGuide] = useState<Record<string, AvailabilityCounts>>({});

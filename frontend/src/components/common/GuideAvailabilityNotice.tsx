@@ -7,6 +7,8 @@ interface GuideAvailabilityNoticeProps {
   onRetry: () => void;
   /** Copy for a confirmed empty date; defaults to the guide wording. */
   emptyMessage?: string;
+  /** Copy before a date is picked; defaults to the guide wording. */
+  noDateMessage?: string;
   className?: string;
 }
 
@@ -22,10 +24,11 @@ export const GuideAvailabilityNotice: React.FC<GuideAvailabilityNoticeProps> = (
   status,
   onRetry,
   emptyMessage = 'No guide is open for that date yet — new dates open up regularly.',
+  noDateMessage = 'Select Date to see available Guide',
   className = 'text-sm text-gray-500',
 }) => {
   if (status === 'no-date') {
-    return <p className={className}>Select Date to see available Guide</p>;
+    return <p className={className}>{noDateMessage}</p>;
   }
   if (status === 'checking') {
     return <p className={className}>Checking which guides are open…</p>;

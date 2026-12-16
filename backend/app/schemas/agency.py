@@ -27,3 +27,5 @@ class AgencyResponse(BaseModel):
     guide_count: int = 0
     guide_ids: List[int] = []
     guides: List[AgencyGuideSummary] = []
+    # Whether the agency opened the requested date on its own calendar.
+    available: bool = True

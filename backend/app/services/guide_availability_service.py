@@ -204,6 +204,7 @@ class GuideAvailabilityService:
             Booking.date >= start,
             Booking.date <= end,
             Booking.status.in_(statuses),
+            Booking.agency_id.is_(None),
         )
         if experience_id is not None:
             query = query.filter(Booking.experience_id == int(experience_id))
@@ -284,6 +285,7 @@ class GuideAvailabilityService:
             Booking.date <= end,
             or_(Booking.checkout.is_(None), Booking.checkout > start),
             Booking.status.in_(statuses),
+            Booking.agency_id.is_(None),
         )
         if experience_id is not None:
             query = query.filter(Booking.experience_id == int(experience_id))
@@ -631,6 +633,7 @@ class GuideAvailabilityService:
                 Booking.status.in_(ACTIVE_BOOKING_STATUSES),
                 Booking.date <= days[-1],
                 or_(Booking.checkout.is_(None), Booking.checkout > days[0]),
+                Booking.agency_id.is_(None),
             )
             if experience_id is not None:
                 blocking = blocking.filter(Booking.experience_id == int(experience_id))
