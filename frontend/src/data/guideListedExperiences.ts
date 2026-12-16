@@ -14,7 +14,15 @@ export interface ListedExperience {
   city: string;
   duration: string;
   price: number;
+  /** Maximum guests the guide can take (default 10). */
+  maxGuests: number;
+  /** Currently booked guests. */
+  bookedGuests: number;
   path: string;
+  /** The guide's name as listed on the experience page. */
+  listedGuideName?: string;
+  /** The regional manager who assigned this experience. */
+  assignedBy?: string;
 }
 
 const allRichData = [
@@ -36,18 +44,28 @@ export function getGuideListedExperiences(names: (string | undefined | null)[]):
 
   for (const exp of allRichData) {
     const guides = exp.guides ?? [];
-    const matches = guides.some((g) => {
+    // Which guide in this experience's guide list matches the logged-in guide?
+    // That name is what we show under "Listed as:" on the catalogue card — not
+    // the first guide in the static array, which may be a different person.
+    let matchedGuideName: string | undefined;
+    for (const g of guides) {
       const guideName = norm(g.name);
       const guideFirst = guideName.split(/\s+/)[0];
-      return provided.some((n) => n === guideName || n === guideFirst);
-    });
-    if (!matches) continue;
+      if (provided.some((n) => n === guideName || n === guideFirst)) {
+        matchedGuideName = g.name;
+        break;
+      }
+    }
+    if (!matchedGuideName) continue;
 
     const key = `${exp.city ?? ''}-${exp.slug}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
     const city = exp.city ?? '';
+    // Catalogue experiences are static data — assigned generically by Regional Manager
+    const assignedBy = 'Regional Manager';
+
     result.push({
       id: exp.id,
       key,
@@ -57,7 +75,11 @@ export function getGuideListedExperiences(names: (string | undefined | null)[]):
       city,
       duration: exp.duration ?? '',
       price: exp.price ?? 0,
+      maxGuests: exp.maxGuests ?? 10,
+      bookedGuests: exp.bookedGuests ?? 0,
       path: `/city/${city.toLowerCase()}/experience/${exp.slug}`,
+      listedGuideName: matchedGuideName,
+      assignedBy,
     });
   }
 

@@ -267,7 +267,7 @@ const ProfilePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setLightboxSrc(src)}
-                        className="w-full h-32 rounded-lg overflow-hidden border border-gray-100 focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full h-32 rounded-lg overflow-hidden border border-gray-100 focus:outline-none focus:ring-1 focus:ring-primary"
                         aria-label="View photo full size"
                       >
                         <img src={src} alt={`photo-${i}`} className="w-full h-full object-cover" />

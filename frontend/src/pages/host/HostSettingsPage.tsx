@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { User, RotateCcw, Bell, CreditCard, Lock, Eye, EyeOff } from 'lucide-react';
+import { User, RotateCcw, Bell, CreditCard, Lock, Eye, EyeOff, ChevronDown } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { PageBackButton } from '../../components/common/PageBackButton';
+import { Checkbox } from '../../components/common/Checkbox';
 import { useAuthStore } from '../../store/authStore';
 import hostApi, { type NotificationSettings, type PayoutSettings } from '../../services/hostApi';
 
@@ -316,29 +317,11 @@ const HostSettingsPage: React.FC = () => {
                           <span className="font-medium text-gray-900">{item.label}</span>
                           <p className="text-sm text-gray-500">{item.desc}</p>
                         </div>
-                        <span className="relative flex items-center justify-center shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={notifications[item.key as keyof NotificationSettings]}
-                            onChange={() => toggleNotif(item.key as keyof NotificationSettings)}
-                            className="peer sr-only"
-                          />
-                          <span
-                            className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]"
-                          >
-                            {notifications[item.key as keyof NotificationSettings] ? (
-                              <svg
-                                className="w-3 h-3 text-white"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                viewBox="0 0 24 24"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : null}
-                          </span>
-                        </span>
+                        <Checkbox
+                          checked={notifications[item.key as keyof NotificationSettings]}
+                          onChange={() => toggleNotif(item.key as keyof NotificationSettings)}
+                          labelClassName="sr-only"
+                        />
                       </label>
                     ))}
                   </div>
@@ -355,29 +338,11 @@ const HostSettingsPage: React.FC = () => {
                         className="flex items-center justify-between py-3 border-b last:border-0 cursor-pointer"
                       >
                         <span className="font-medium text-gray-900">{item.label}</span>
-                        <span className="relative flex items-center justify-center shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={notifications[item.key as keyof NotificationSettings]}
-                            onChange={() => toggleNotif(item.key as keyof NotificationSettings)}
-                            className="peer sr-only"
-                          />
-                          <span
-                            className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]"
-                          >
-                            {notifications[item.key as keyof NotificationSettings] ? (
-                              <svg
-                                className="w-3 h-3 text-white"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                viewBox="0 0 24 24"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : null}
-                          </span>
-                        </span>
+                        <Checkbox
+                          checked={notifications[item.key as keyof NotificationSettings]}
+                          onChange={() => toggleNotif(item.key as keyof NotificationSettings)}
+                          labelClassName="sr-only"
+                        />
                       </label>
                     ))}
                   </div>
@@ -527,29 +492,11 @@ const HostSettingsPage: React.FC = () => {
                           Automatically transfer funds when they reach the minimum amount
                         </p>
                       </div>
-                      <span className="relative flex items-center justify-center shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={payout.auto_payout}
-                          onChange={() => togglePayout('auto_payout')}
-                          className="peer sr-only"
-                        />
-                        <span
-                          className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]"
-                        >
-                          {payout.auto_payout ? (
-                            <svg
-                              className="w-3 h-3 text-white"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                              viewBox="0 0 24 24"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                          ) : null}
-                        </span>
-                      </span>
+                      <Checkbox
+                        checked={payout.auto_payout}
+                        onChange={() => togglePayout('auto_payout')}
+                        labelClassName="sr-only"
+                      />
                     </label>
 
                     <div className="grid gap-4 md:grid-cols-2">
@@ -730,19 +677,22 @@ function Field({
           onChange={onChange as unknown as (e: React.ChangeEvent<HTMLTextAreaElement>) => void}
           disabled={disabled}
           required={required}
-          className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none ${disabled ? 'bg-gray-50' : ''}`}
+          className={`w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none ${disabled ? 'bg-gray-50' : ''}`}
         />
       ) : as === 'select' ? (
-        <select
-          {...props}
-          value={value as string}
-          onChange={onChange as unknown as (e: React.ChangeEvent<HTMLSelectElement>) => void}
-          disabled={disabled}
-          required={required}
-          className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none ${disabled ? 'bg-gray-50' : ''}`}
-        >
-          {children}
-        </select>
+        <div className="relative w-full group">
+          <select
+            {...props}
+            value={value as string}
+            onChange={onChange as unknown as (e: React.ChangeEvent<HTMLSelectElement>) => void}
+            disabled={disabled}
+            required={required}
+            className={`appearance-none w-full px-4 py-2.5 pr-10 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none cursor-pointer ${disabled ? 'bg-gray-50' : ''}`}
+          >
+            {children}
+          </select>
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+        </div>
       ) : (
         <input
           {...props}
@@ -751,7 +701,7 @@ function Field({
           onChange={onChange}
           disabled={disabled}
           required={required}
-          className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none ${disabled ? 'bg-gray-50' : ''}`}
+          className={`w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none ${disabled ? 'bg-gray-50' : ''}`}
         />
       )}
     </div>
@@ -790,7 +740,7 @@ function PasswordField({
           onChange={onChange}
           required={required}
           minLength={minLength}
-          className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none pr-12"
+          className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none pr-12"
         />
         <button
           type="button"

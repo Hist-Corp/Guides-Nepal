@@ -23,6 +23,7 @@ import { BookingCalendar } from '../../components/common/BookingCalendar';
 import { formatDate, toIsoDate } from '../../utils/date';
 import { GuestPicker } from '../../components/common/GuestPicker';
 import { TimePicker } from '../../components/common/TimePicker';
+import { Checkbox } from '../../components/common/Checkbox';
 import { useBookingStore } from '../../store/bookingStore';
 import { BookingLoginPrompt } from '../../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../../store/authStore';
@@ -414,7 +415,7 @@ const KathmanduExperiencePage: React.FC = () => {
           <h1 className="text-2xl font-bold">Experience not found</h1>
           <button
             onClick={goBack}
-            className="flex items-center gap-2 font-bold text-primary hover:text-primary/80 transition-colors mt-4"
+            className="flex items-center gap-2 font-medium text-gray-600 hover:text-white hover:bg-[#213448] transition-all duration-200 border border-gray-200 bg-white px-4 py-2.5 rounded-full shadow-sm hover:shadow-md mt-4 mx-auto"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
@@ -431,22 +432,25 @@ const KathmanduExperiencePage: React.FC = () => {
 
       <main id="main-content" className="flex-grow">
         <div className="container mx-auto px-4 py-12 max-w-6xl">
-          <button
-            onClick={goBack}
-            className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back
-          </button>
-
-          {/* Title Section */}
-          <div className="mb-8">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">{data.title}</h1>
-            <div className="flex items-center gap-2 text-sm text-gray-500 uppercase tracking-wider font-medium">
-              <span>Kathmandu</span>
-              <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-              <span>{data.host.type}</span>
+          {/* Header Row with Back Button and Title */}
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                <span>Kathmandu</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-yellow"></span>
+                <span>{data.host.type}</span>
+              </div>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight tracking-tight">
+                {data.title}
+              </h1>
             </div>
+            <button
+              onClick={goBack}
+              className="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full text-gray-600 hover:text-white hover:bg-[#213448] transition-all duration-200 border border-gray-200 bg-white shadow-sm hover:shadow-md"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline font-medium">Back</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -1025,7 +1029,7 @@ const KathmanduExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Name</label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="Your name"
                       />
                     </div>
@@ -1035,7 +1039,7 @@ const KathmanduExperiencePage: React.FC = () => {
                       </label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="+1 234 567 890"
                       />
                     </div>
@@ -1046,7 +1050,7 @@ const KathmanduExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Email</label>
                       <input
                         type="email"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="you@example.com"
                       />
                     </div>
@@ -1073,16 +1077,15 @@ const KathmanduExperiencePage: React.FC = () => {
                       Special Requests
                     </label>
                     <textarea
-                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
+                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
                       placeholder="Any dietary restrictions or preferences?"
                     ></textarea>
                   </div>
 
                   <div className="flex items-center gap-2 mb-4">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       id="consent"
-                      className="w-4 h-4 rounded text-primary focus:ring-primary"
+                      className="mt-0.5"
                     />
                     <label htmlFor="consent" className="text-xs text-gray-500">
                       I agree to the terms and conditions and cancellation policy.

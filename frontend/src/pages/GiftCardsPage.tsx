@@ -83,7 +83,7 @@ const GiftCardsPage: React.FC = () => {
                         type="text"
                         value={recipientName}
                         onChange={(e) => setRecipientName(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Enter recipient's name"
                       />
                     </div>
@@ -95,7 +95,7 @@ const GiftCardsPage: React.FC = () => {
                         type="email"
                         value={recipientEmail}
                         onChange={(e) => setRecipientEmail(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Enter recipient's email"
                       />
                     </div>
@@ -106,7 +106,7 @@ const GiftCardsPage: React.FC = () => {
                       <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary h-24 resize-none"
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary h-24 resize-none"
                         placeholder="Add a personal message..."
                       />
                     </div>

@@ -105,22 +105,22 @@ const ContactPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
                       <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Your name" />
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Your name" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
                       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="your@email.com" />
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="your@email.com" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-1">Subject</label>
                       <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="How can we help?" />
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="How can we help?" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-1">Message</label>
                       <textarea value={message} onChange={(e) => setMessage(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary h-32 resize-none" placeholder="Tell us more..." />
+                        className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary h-32 resize-none" placeholder="Tell us more..." />
                     </div>
                     {sent && (
                       <p className="text-sm bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3">{sent}</p>

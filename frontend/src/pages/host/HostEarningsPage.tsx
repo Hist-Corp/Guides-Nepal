@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Wallet, TrendingUp, DollarSign, Download, CreditCard, ArrowUpRight } from 'lucide-react';
+import { Wallet, TrendingUp, DollarSign, Download, CreditCard, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { PageBackButton } from '../../components/common/PageBackButton';
@@ -223,25 +223,28 @@ const HostEarningsPage: React.FC = () => {
               type="date"
               value={filters.dateFrom}
               onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
-              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm max-w-xs focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm max-w-xs focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             />
             <input
               type="date"
               value={filters.dateTo}
               onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
-              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm max-w-xs focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm max-w-xs focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             />
-            <select
-              value={filters.status}
-              onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm max-w-xs focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
-            >
-              <option value="">All statuses</option>
-              <option value="completed">Completed</option>
-              <option value="processing">Processing</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="failed">Failed</option>
-            </select>
+            <div className="relative w-full group max-w-xs">
+              <select
+                value={filters.status}
+                onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
+                className="appearance-none rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm max-w-xs focus:ring-1 focus:ring-primary focus:border-transparent outline-none cursor-pointer"
+              >
+                <option value="">All statuses</option>
+                <option value="completed">Completed</option>
+                <option value="processing">Processing</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="failed">Failed</option>
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-yellow pointer-events-none transition-colors" />
+            </div>
           </div>
           {payoutsLoading ? (
             <p className="text-gray-500 text-center py-4">Loading payouts…</p>
@@ -447,7 +450,7 @@ function RequestPayoutModal({
             step="0.01"
             value={requestAmount}
             onChange={(e) => setRequestAmount(e.target.value)}
-            className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+            className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             placeholder="100.00"
           />
         </div>

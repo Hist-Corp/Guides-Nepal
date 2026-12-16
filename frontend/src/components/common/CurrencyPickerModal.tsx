@@ -101,7 +101,7 @@ export const CurrencyPickerModal: React.FC<CurrencyPickerModalProps> = ({ isOpen
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search currencies..."
               aria-label="Search currencies"
-              className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm text-gray-800 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm text-gray-800 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
             />
           </div>
         </div>

@@ -538,7 +538,7 @@ const GuideProfilePage: React.FC = () => {
                   rows={3}
                   value={draft.bio ?? view.bio}
                   onChange={(e) => setDraftField({ bio: e.target.value })}
-                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <label className="mt-3 block text-xs font-bold text-gray-600 uppercase">
@@ -547,7 +547,7 @@ const GuideProfilePage: React.FC = () => {
                   rows={3}
                   value={draft.tripSupport ?? profile?.trip_support ?? ''}
                   onChange={(e) => setDraftField({ tripSupport: e.target.value })}
-                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <p className="mt-2 text-xs text-amber-800">
@@ -1238,7 +1238,7 @@ const GuideProfilePage: React.FC = () => {
                     Your experience
                   </label>
                   <textarea
-                    className="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none min-h-[120px]"
+                    className="w-full border border-gray-300 rounded-xl p-3 focus:ring-1 focus:ring-[#213448] focus:border-transparent outline-none min-h-[120px]"
                     placeholder="Tell us about your tour..."
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}

@@ -42,4 +42,8 @@ export interface RichExperienceData {
   type?: string; // Added for listing
   rating?: number; // Overall rating for the experience
   reviews?: number; // Total number of reviews for the experience
+  /** Maximum guests the guide can take (default 10). */
+  maxGuests?: number;
+  /** Currently booked guests. */
+  bookedGuests?: number;
 }

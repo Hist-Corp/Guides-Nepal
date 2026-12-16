@@ -164,7 +164,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                     placeholder="Email"
                     required
                     autoFocus
-                    className={`w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${
+                    className={`w-full px-4 py-3 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900 bg-gray-50 focus:bg-white ${
                       emailError ? 'border-red-500' : 'border-gray-200'
                     }`}
                     value={email}

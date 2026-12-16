@@ -177,7 +177,7 @@ export const GuestPicker: React.FC<GuestPickerProps> = ({
             </span>
           </span>
           <ChevronRight
-            className={`h-4 w-4 shrink-0 text-gray-500 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
+            className={`h-4 w-4 shrink-0 text-gray-600 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
           />
         </span>
       </button>

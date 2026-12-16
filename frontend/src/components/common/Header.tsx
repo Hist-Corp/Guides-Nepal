@@ -244,14 +244,14 @@ export const Header: React.FC = () => {
               }`}
             >
               <div className="relative w-full group min-w-[22rem]">
-                <input
-                  type="text"
-                  placeholder="Where are you going?"
-                  readOnly
-                  tabIndex={showHeaderSearch ? 0 : -1}
-                  onClick={openSearch}
-                  className="w-full h-12 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:ring-offset-2"
-                />
+                  <input
+                    type="text"
+                    placeholder="Where are you going?"
+                    readOnly
+                    tabIndex={showHeaderSearch ? 0 : -1}
+                    onClick={openSearch}
+                    className="w-full h-12 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+                  />
                 <button
                   onClick={openSearch}
                   tabIndex={showHeaderSearch ? 0 : -1}
@@ -272,8 +272,7 @@ export const Header: React.FC = () => {
                   onClick={() => setIsLoginOpen(true)}
                   className="h-10 bg-primary hover:bg-primary-hover text-white text-sm font-bold px-5 rounded-full transition-colors flex items-center"
                 >
-                  <NotificationBell />
-        Log in
+                  Log in
                 </button>
               </>
             ) : (
@@ -285,6 +284,7 @@ export const Header: React.FC = () => {
                 >
                   <Heart className={`w-6 h-6 ${hasFavorites ? 'text-red-500 fill-red-500' : ''}`} />
                 </Link>
+                <NotificationBell />
                 <div ref={profileDropdownRef} className="relative inline-block">
                   <button
                     onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
@@ -862,7 +862,7 @@ export const Header: React.FC = () => {
                           ? 'Where are you going?'
                           : 'Find your local in...'
                       }
-                      className="w-full h-14 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm text-[#213448] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:ring-offset-2 text-lg transition-all"
+                      className="w-full h-14 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm text-[#213448] placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2 text-lg transition-all"
                       autoFocus
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}

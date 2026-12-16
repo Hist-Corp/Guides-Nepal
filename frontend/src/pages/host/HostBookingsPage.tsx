@@ -387,7 +387,7 @@ function BookingDetailModal({
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     placeholder="Message guest…"
-                    className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+                    className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
                   />
                   <button
                     type="submit"

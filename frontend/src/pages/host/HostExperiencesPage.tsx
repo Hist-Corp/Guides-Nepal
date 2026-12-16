@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
+  ChevronDown,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -509,44 +510,50 @@ function ExperienceFormModal({
               required
               value={form.title}
               onChange={(e) => setField('title', e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+              className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             />
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">
               City <span className="text-red-600">*</span>
             </label>
-            <select
-              required
-              value={form.city}
-              onChange={(e) => setField('city', e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
-            >
-              <option value="">Select city</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            <div className="relative w-full group">
+              <select
+                required
+                value={form.city}
+                onChange={(e) => setField('city', e.target.value)}
+                className="appearance-none w-full px-4 py-2.5 pr-10 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none cursor-pointer"
+              >
+                <option value="">Select city</option>
+                {cities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-yellow pointer-events-none transition-colors" />
+            </div>
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">
               Category <span className="text-red-600">*</span>
             </label>
-            <select
-              required
-              value={form.category}
-              onChange={(e) => setField('category', e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
-            >
-              <option value="">Select category</option>
-              {categories.map((c) => (
+            <div className="relative w-full group">
+              <select
+                required
+                value={form.category}
+                onChange={(e) => setField('category', e.target.value)}
+                className="appearance-none w-full px-4 py-2.5 pr-10 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none cursor-pointer"
+              >
+                <option value="">Select category</option>
+                {categories.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-            </select>
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-yellow pointer-events-none transition-colors" />
+            </div>
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">
@@ -558,7 +565,7 @@ function ExperienceFormModal({
               rows={4}
               value={form.description}
               onChange={(e) => setField('description', e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+              className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -573,7 +580,7 @@ function ExperienceFormModal({
                 step="0.01"
                 value={form.price}
                 onChange={(e) => setField('price', Number(e.target.value) || 0)}
-                className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+                className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
               />
             </div>
             <div>
@@ -586,7 +593,7 @@ function ExperienceFormModal({
                 value={form.duration}
                 onChange={(e) => setField('duration', e.target.value)}
                 placeholder="e.g., 4h, 2h 30m"
-                className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+                className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -599,7 +606,7 @@ function ExperienceFormModal({
               value={form.hero_image}
               onChange={(e) => setField('hero_image', e.target.value)}
               placeholder="https://..."
-              className="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-brand-yellow focus:border-transparent outline-none"
+              className="w-full px-4 py-2.5 border rounded-xl focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
             />
           </div>
           <div className="flex gap-3 justify-end pt-4">

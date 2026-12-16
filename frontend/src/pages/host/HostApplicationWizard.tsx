@@ -4,10 +4,11 @@ import axios from 'axios';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
+import { Checkbox } from '../../components/common/Checkbox';
 import { API_BASE_URL } from '../../config/api';
 import { trackEvent } from '../../utils/analytics';
 import { useGoBack } from '../../utils/backNavigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Upload as UploadIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Upload as UploadIcon, ChevronDown } from 'lucide-react';
 
 type Draft = {
   firstName: string;
@@ -323,15 +324,18 @@ export default function HostApplicationWizard() {
           <div className="grid gap-5 md:grid-cols-2">
             <label className="font-medium text-sm text-gray-700">
               Agency type *
-              <select
-                className="mt-2 w-full rounded-xl border border-gray-300 p-3"
-                value={draft.hostType}
-                onChange={(e) => update('hostType', e.target.value)}
-              >
-                <option value="individual">Individual agency</option>
-                <option value="business">Business</option>
-                <option value="agency">Agency / collective</option>
-              </select>
+              <div className="mt-2 relative w-full group">
+                <select
+                  className="appearance-none w-full rounded-xl border border-gray-300 px-3 py-3 pr-10 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448] cursor-pointer"
+                  value={draft.hostType}
+                  onChange={(e) => update('hostType', e.target.value)}
+                >
+                  <option value="individual">Individual agency</option>
+                  <option value="business">Business</option>
+                  <option value="agency">Agency / collective</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
             </label>
             <Input
               label="Primary city *"
@@ -382,17 +386,20 @@ export default function HostApplicationWizard() {
               />
               <label className="font-medium text-sm text-gray-700">
                 Category *
-                <select
-                  className="mt-2 w-full rounded-xl border border-gray-300 p-3"
-                  value={draft.proposedCategory}
-                  onChange={(e) => update('proposedCategory', e.target.value)}
-                >
-                  <option>Cultural</option>
-                  <option>Adventure</option>
-                  <option>Food</option>
-                  <option>Nature</option>
-                  <option>Wellness</option>
-                </select>
+                <div className="mt-2 relative w-full group">
+                  <select
+                    className="appearance-none w-full rounded-xl border border-gray-300 px-3 py-3 pr-10 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448] cursor-pointer"
+                    value={draft.proposedCategory}
+                    onChange={(e) => update('proposedCategory', e.target.value)}
+                  >
+                    <option>Cultural</option>
+                    <option>Adventure</option>
+                    <option>Food</option>
+                    <option>Nature</option>
+                    <option>Wellness</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+                </div>
               </label>
               <Input
                 label="Duration *"
@@ -475,65 +482,25 @@ export default function HostApplicationWizard() {
               ))}
             </div>
             <div className="mt-6 space-y-3 text-sm">
-              <label className="flex gap-3">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4"
+              <label className="flex items-center gap-3 cursor-pointer">
+                <Checkbox
                   checked={draft.terms}
                   onChange={(e) => update('terms', e.target.checked)}
                 />
                 I accept the agency terms and conditions.
               </label>
-              <label className="flex gap-3">
-                <span className="relative flex items-center justify-center shrink-0 mt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={draft.privacy}
-                    onChange={(e) => update('privacy', e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <span
-                    className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]"
-                  >
-                    {draft.privacy ? (
-                      <svg
-                        className="w-3 h-3 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : null}
-                  </span>
-                </span>
+              <label className="flex items-center gap-3 cursor-pointer">
+                <Checkbox
+                  checked={draft.privacy}
+                  onChange={(e) => update('privacy', e.target.checked)}
+                />
                 I consent to verification and processing of my documents.
               </label>
-              <label className="flex gap-3">
-                <span className="relative flex items-center justify-center shrink-0 mt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={draft.accuracy}
-                    onChange={(e) => update('accuracy', e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <span
-                    className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-[#213448] peer-focus:ring-offset-2 peer-checked:bg-[#213448] peer-checked:border-[#213448]"
-                  >
-                    {draft.accuracy ? (
-                      <svg
-                        className="w-3 h-3 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : null}
-                  </span>
-                </span>
+              <label className="flex items-center gap-3 cursor-pointer">
+                <Checkbox
+                  checked={draft.accuracy}
+                  onChange={(e) => update('accuracy', e.target.checked)}
+                />
                 I confirm that the information provided is accurate.
               </label>
             </div>

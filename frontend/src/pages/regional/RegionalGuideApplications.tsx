@@ -6,6 +6,7 @@ import {
   MapPin,
   CreditCard,
   Image,
+  ChevronDown,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -116,16 +117,19 @@ const RegionalGuideApplications: React.FC = () => {
                 </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#213448] outline-none"
-              >
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-                <option value="">All</option>
-              </select>
+              <div className="relative w-full group">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="appearance-none border border-gray-200 rounded-xl px-3 py-2 pr-10 text-sm bg-white focus:ring-1 focus:ring-[#213448] outline-none cursor-pointer"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="">All</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] group-hover:text-[#213448]/80 pointer-events-none transition-colors" />
+              </div>
               <Button
                 onClick={loadApplications}
                 disabled={loading}
@@ -213,7 +217,7 @@ const RegionalGuideApplications: React.FC = () => {
                             if (reviewingId === app.id) setReviewNote(e.target.value);
                           }}
                           placeholder="Optional note for the applicant…"
-                          className="flex-1 p-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#213448] outline-none resize-y"
+                          className="flex-1 p-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-1 focus:ring-[#213448] outline-none resize-y"
                           rows={2}
                           disabled={reviewingId !== null && reviewingId !== app.id}
                         />

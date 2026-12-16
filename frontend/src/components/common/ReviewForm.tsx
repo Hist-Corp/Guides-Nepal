@@ -103,7 +103,7 @@ export function ReviewForm({ experienceId, onReviewSaved }: ReviewFormProps) {
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           rows={4}
-          className="w-full rounded-lg border border-slate-200 p-3 text-slate-700 focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+          className="w-full rounded-lg border border-slate-200 p-3 text-slate-700 focus:ring-1 focus:ring-primary focus:border-transparent outline-none"
           placeholder="What did you enjoy most?..."
         />
       </div>

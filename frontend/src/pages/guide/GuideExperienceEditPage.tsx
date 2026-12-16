@@ -11,7 +11,7 @@ import {
 } from '../../services/guideExperiencesApi';
 
 const input =
-  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-yellow disabled:bg-gray-100 disabled:text-gray-500';
+  'w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-gray-100 disabled:text-gray-500';
 
 function joinList(values: string[]) {
   return (values ?? []).join(', ');

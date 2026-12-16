@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoBack } from '../../utils/backNavigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Loader2, MapPin } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { Button } from '../../components/common/Button';
@@ -39,6 +39,8 @@ const GuideExperienceRequestPageInner: React.FC = () => {
     return Number.isFinite(id) ? id : null;
   });
   const [search, setSearch] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [requests, setRequests] = useState<GuideExperienceRequest[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -137,7 +139,16 @@ const GuideExperienceRequestPageInner: React.FC = () => {
     }
   }, [searchParams, options]);
 
-  // Drop a stale ?experience= id once the real options arrive.
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isOpen && dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
   useEffect(() => {
     if (!loaded) return;
     if (selectedId !== null && !options.some((option) => option.id === selectedId)) {
@@ -168,6 +179,7 @@ const GuideExperienceRequestPageInner: React.FC = () => {
     const id = value ? Number(value) : null;
     setSelectedId(id);
     setError('');
+    setIsOpen(false);
     setSearchParams(id === null ? {} : { experience: String(id) }, { replace: true });
   };
 
@@ -182,7 +194,7 @@ const GuideExperienceRequestPageInner: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
       <Header />
-      <main id="main-content" className="container mx-auto max-w-4xl flex-grow px-4 py-10">
+      <main id="main-content" className="container mx-auto max-w-4xl flex-grow px-4 py-10 relative z-40">
         <button
           onClick={goBack}
           className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full text-sm mb-6"
@@ -210,34 +222,68 @@ const GuideExperienceRequestPageInner: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by title, city or type…"
-              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448]"
             />
           </label>
 
           <label className="mt-4 block text-sm font-medium text-gray-700">
             Experience
-            <select
-              className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400"
-              value={selectedId ?? ''}
-              onChange={(e) => chooseExperience(e.target.value)}
-              onFocus={() => {
-                void loadOptions(true);
-              }}
-              disabled={loading}
-            >
-              <option value="">
-                {loading
-                  ? 'Loading experiences…'
-                  : filteredOptions.length === 0
-                    ? 'No matching experiences'
-                    : 'Select an experience'}
-              </option>
-              {filteredOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.title} — {option.city} ({optionTypeLabel(option)})
-                </option>
-              ))}
-            </select>
+            <div className="mt-2 relative w-full group" ref={dropdownRef}>
+              <div
+                className="appearance-none w-full rounded-xl border border-gray-300 px-3 py-3 pr-11 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448] disabled:bg-gray-100 disabled:text-gray-400 cursor-pointer bg-white"
+                onClick={() => setIsOpen(!isOpen)}
+              >
+                {selectedId ? (
+                  <span>{target?.title ?? 'Select an experience'}</span>
+                ) : (
+                  <span className="text-gray-500">Select an experience</span>
+                )}
+                <ChevronDown
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#213448] group-hover:text-[#213448]/80 pointer-events-none transition-colors"
+                />
+              </div>
+              {isOpen && (
+                <div className="absolute z-50 mt-1 w-full rounded-xl border border-gray-300 bg-white shadow-lg max-h-64 overflow-y-auto">
+                  <div
+                    className="px-2 py-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div
+                      className="px-3 py-2 text-sm text-gray-500 cursor-pointer hover:bg-gray-50 hover:text-gray-900"
+                      onClick={() => {
+                        setSelectedId(null);
+                        setSearch('');
+                        setIsOpen(false);
+                        setSearchParams({}, { replace: true });
+                      }}
+                    >
+                      Clear selection
+                    </div>
+                    {filteredOptions.map((option) => (
+                      <div
+                        key={option.id}
+                        className={`px-3 py-2 text-sm cursor-pointer ${
+                          selectedId === option.id
+                            ? 'bg-[#213448] text-white hover:bg-[#16415c]'
+                            : 'text-gray-900 hover:bg-[#213448]/10'
+                        }`}
+                        onClick={() => {
+                          chooseExperience(String(option.id));
+                          setIsOpen(false);
+                        }}
+                      >
+                        {option.title} — {option.city} ({optionTypeLabel(option)})
+                      </div>
+                    ))}
+                    {filteredOptions.length === 0 && (
+                      <div className="px-3 py-2 text-sm text-gray-500">
+                        No matching experiences
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </label>
 
           {loading && (
@@ -324,10 +370,12 @@ const GuideExperienceRequestPageInner: React.FC = () => {
           </p>
         )}
 
-        <p className="mt-8 text-sm text-gray-500">
-          Once a Regional Head approves your request, you will appear in the "Who you'll meet"
-          section of the corresponding experience or tour page for travellers.
-        </p>
+        {!isOpen && (
+          <p className="mt-8 text-sm text-gray-500">
+            Once a Regional Head approves your request, you will appear in the "Who you'll meet"
+            section of the corresponding experience or tour page for travellers.
+          </p>
+        )}
       </main>
       <Footer />
     </div>

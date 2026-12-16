@@ -170,7 +170,7 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
                     type="number"
                     min={0.01}
                     step="0.01"
-                    className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+                    className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448]"
                     value={pricePerPerson}
                     onChange={(e) => setPricePerPerson(e.target.value)}
                     placeholder="e.g. 45"
@@ -183,7 +183,7 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
                     min={1}
                     max={100}
                     step="1"
-                    className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+                    className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448]"
                     value={slots}
                     onChange={(e) => setSlots(e.target.value)}
                     placeholder="e.g. 8"
@@ -195,7 +195,7 @@ const GuideExperienceRequestDetailsPage: React.FC = () => {
                 <input
                   type="text"
                   maxLength={300}
-                  className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#213448]"
+                  className="mt-2 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#213448]"
                   value={meetingPoint}
                   onChange={(e) => setMeetingPoint(e.target.value)}
                   placeholder="e.g. Thamel, in front of Kathmandu Guest House"

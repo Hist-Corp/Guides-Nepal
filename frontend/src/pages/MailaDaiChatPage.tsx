@@ -244,7 +244,7 @@ const MailaDaiChatPage: React.FC = () => {
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Type your message..."
-                className="flex-grow bg-gray-100 text-gray-900 placeholder-gray-500 rounded-full px-6 py-3.5 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                className="flex-grow bg-gray-100 text-gray-900 placeholder-gray-500 rounded-full px-6 py-3.5 focus:outline-none focus:ring-1 focus:ring-primary/20 transition-all"
                 autoFocus
               />
               <button

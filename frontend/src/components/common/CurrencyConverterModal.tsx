@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Calculator, ArrowRight, RefreshCw, DollarSign } from 'lucide-react';
+import { X, Calculator, ArrowRight, RefreshCw, DollarSign, ChevronDown } from 'lucide-react';
 import { useCurrency } from '../../contexts/CurrencyContext';
 import { convertCurrency, formatCurrency } from '../../utils/currencyConverter';
 
@@ -98,7 +98,7 @@ export const CurrencyConverterModal: React.FC<CurrencyConverterModalProps> = ({
               onChange={(e) => setAmount(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Enter amount"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-lg"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent text-lg"
             />
           </div>
 
@@ -164,43 +164,45 @@ export const CurrencyConverterModal: React.FC<CurrencyConverterModalProps> = ({
 
           {/* Currency Selection */}
           <div className="flex items-center gap-3">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
-              <select
-                value={fromCurrency}
-                onChange={(e) => setFromCurrency(e.target.value)}
-                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              <div className="flex-1 relative group">
+                <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
+                <select
+                  value={fromCurrency}
+                  onChange={(e) => setFromCurrency(e.target.value)}
+                  className="appearance-none w-full px-3 py-3 pr-10 border border-gray-300 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent cursor-pointer"
+                >
+                  {availableCurrencies.map((currency) => (
+                    <option key={currency} value={currency}>
+                      {currency}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
+              
+              <button
+                onClick={handleSwapCurrencies}
+                className="mt-6 p-2 text-gray-500 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors"
+                title="Swap currencies"
               >
-                {availableCurrencies.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
-            </div>
-            
-            <button
-              onClick={handleSwapCurrencies}
-              className="mt-6 p-2 text-gray-500 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors"
-              title="Swap currencies"
-            >
-              <ArrowRight className="w-5 h-5 rotate-90" />
-            </button>
-            
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
-              <select
-                value={toCurrency}
-                onChange={(e) => setToCurrency(e.target.value)}
-                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                {availableCurrencies.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <ArrowRight className="w-5 h-5 rotate-90" />
+              </button>
+              
+              <div className="flex-1 relative group">
+                <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
+                <select
+                  value={toCurrency}
+                  onChange={(e) => setToCurrency(e.target.value)}
+                  className="appearance-none w-full px-3 py-3 pr-10 border border-gray-300 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent cursor-pointer"
+                >
+                  {availableCurrencies.map((currency) => (
+                    <option key={currency} value={currency}>
+                      {currency}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#213448] pointer-events-none transition-colors" />
+              </div>
           </div>
 
           {/* Result */}
