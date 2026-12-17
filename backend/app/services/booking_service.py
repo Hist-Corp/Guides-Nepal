@@ -799,6 +799,100 @@ class BookingService:
             "price_per_person": entry["price_per_person"],
         }
 
+    @staticmethod
+    def _public_day_status(entries: list[dict]) -> str:
+        """Aggregate per-experience day states into one public status."""
+        available = [entry for entry in entries if entry.get("status") == "available"]
+        if available:
+            remaining_values = [entry.get("remaining") for entry in available]
+            if any(rem is None or rem > 2 for rem in remaining_values):
+                return "available"
+            return "limited"
+        if any(entry.get("status") == "booked" for entry in entries):
+            return "booked"
+        return "unavailable"
+
+    def public_guide_month(
+        self,
+        guide_id: int,
+        year: int,
+        month: int,
+        experience_ids: list[int] | None = None,
+    ) -> list[dict]:
+        """Month calendar for a guide's public profile.
+
+        Uses the same guide availability service as the booking checks, so the
+        profile calendar can never disagree with the dates a booking accepts.
+        Only public-safe statuses are returned; slot counts, guest counts and
+        booking details stay private.
+        """
+        guide_user_ids = self._guide_user_ids(guide_id)
+        if not guide_user_ids:
+            return []
+        service = GuideAvailabilityService(self.db)
+        by_date: dict[str, list[tuple[int | None, dict]]] = {}
+        if not experience_ids:
+            for entry in service.month_days(guide_user_ids, year, month):
+                by_date.setdefault(entry["date"], []).append((None, entry))
+        else:
+            for exp_id in experience_ids:
+                for entry in service.month_days(guide_user_ids, year, month, exp_id):
+                    by_date.setdefault(entry["date"], []).append((exp_id, entry))
+
+        days: list[dict] = []
+        for day, scoped_entries in sorted(by_date.items()):
+            entries = [entry for _, entry in scoped_entries]
+            status = self._public_day_status(entries)
+            if status in ("available", "limited"):
+                # The day endpoint only returns open public offers. Keep the
+                # month calendar in step: a date with no offers is not shown
+                # as available, even if the guide opened it without prices.
+                open_ids = [
+                    exp_id
+                    for exp_id, entry in scoped_entries
+                    if exp_id is not None and entry.get("status") == "available"
+                ]
+                prices = (
+                    service.open_offer_prices(
+                        guide_user_ids, as_date(day), open_ids
+                    )
+                    if open_ids
+                    else {}
+                )
+                if not prices:
+                    status = (
+                        "booked"
+                        if any(entry.get("status") == "booked" for entry in entries)
+                        else "unavailable"
+                    )
+            days.append({"date": day, "status": status})
+        return days
+
+    def public_guide_day_offers(
+        self, guide_id: int, day: str, experience_ids: list[int]
+    ) -> list[dict]:
+        """Open public offers and their date prices for one profile date."""
+        guide_user_ids = self._guide_user_ids(guide_id)
+        if not guide_user_ids or not experience_ids:
+            return []
+        service = GuideAvailabilityService(self.db)
+        day_date = as_date(day)
+        # Only experiences with open spots on this date expose offers; booked,
+        # closed or unopened dates return none, matching the month calendar.
+        open_ids = [
+            exp_id
+            for exp_id in experience_ids
+            if service.day_entry(guide_user_ids, day_date, exp_id).get("status")
+            == "available"
+        ]
+        if not open_ids:
+            return []
+        prices = service.open_offer_prices(guide_user_ids, day_date, open_ids)
+        return [
+            {"experience_id": exp_id, "price_per_person": price}
+            for exp_id, price in prices.items()
+        ]
+
     def unavailable_dates(
         self,
         year: int,

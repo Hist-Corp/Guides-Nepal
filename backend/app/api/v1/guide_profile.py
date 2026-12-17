@@ -27,6 +27,7 @@ from app.models.user import User
 from app.schemas.guide_profile import (
     GuideProfileDocDeleteResponse,
     GuideProfileDocsResponse,
+    GuideProfileSettingsUpdate,
     GuideTripSupportResponse,
     GuideTripSupportUpdate,
 )
@@ -39,6 +40,11 @@ from app.services.guide_profile_service import (
 
 router = APIRouter(prefix="/guide/profile", tags=["guide-profile"])
 GUIDE_ONLY = require_role(GUIDE)
+
+_NO_LINKED_PROFILE = (
+    "No public guide profile is linked to this account yet. "
+    "Ask your host to finish setting up your guide profile."
+)
 
 
 def _catalog_guide_for_user(db: Session, user: User) -> Optional[Guide]:
@@ -57,6 +63,14 @@ def _catalog_guide_for_user(db: Session, user: User) -> Optional[Guide]:
     if row is None:
         return None
     return db.get(Guide, int(row[0]))
+
+
+def _linked_guide(db: Session, user: User) -> Guide:
+    """The signed-in guide's catalog profile, or a clear 409 when unlinked."""
+    guide = _catalog_guide_for_user(db, user)
+    if guide is None:
+        raise HTTPException(status_code=409, detail=_NO_LINKED_PROFILE)
+    return guide
 
 
 def _profile_slug(name: Optional[str]) -> str:
@@ -112,15 +126,7 @@ def update_trip_support(
     db: Session = Depends(get_db),
 ) -> dict:
     """Save the trip support text the guide writes from their profile page."""
-    guide = _catalog_guide_for_user(db, user)
-    if guide is None:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                "No public guide profile is linked to this account yet. "
-                "Ask your host to finish setting up your guide profile."
-            ),
-        )
+    guide = _linked_guide(db, user)
 
     text = (payload.trip_support or "").strip()
     guide.trip_support = text or None
@@ -128,6 +134,88 @@ def update_trip_support(
     db.refresh(guide)
 
     return {"trip_support": guide.trip_support or "", "public_slug": _profile_slug(guide.name)}
+
+
+@router.patch("/settings")
+def update_profile_settings(
+    payload: GuideProfileSettingsUpdate,
+    user: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Save every guide-owned profile field edited in the live preview."""
+    guide = _linked_guide(db, user)
+
+    data = payload.model_dump(exclude_unset=True)
+    name = None
+    if "name" in data:
+        name = (data["name"] or "").strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="Name cannot be empty.")
+        guide.name = name
+        parts = name.split()
+        user.firstName = parts[0]
+        user.lastName = " ".join(parts[1:]) or None
+    if "name" in data or "region" in data:
+        links = (
+            db.query(HostGuide)
+            .filter(HostGuide.guide_id == guide.id)
+            .order_by(HostGuide.id.asc())
+            .all()
+        )
+        if name is not None:
+            for link in links:
+                link.full_name = name
+        if "region" in data and links:
+            links[0].region = (data["region"] or "").strip() or None
+    if "role" in data:
+        guide.role = (data["role"] or "").strip() or "Experience Guide"
+    if "bio" in data:
+        guide.bio = data["bio"] or ""
+    if "trip_support" in data:
+        guide.trip_support = (data["trip_support"] or "").strip() or None
+    if "lives_in" in data:
+        guide.lives_in = (data["lives_in"] or "").strip() or None
+    if "cities" in data:
+        guide.cities = [str(c).strip() for c in data["cities"] if str(c).strip()]
+    if "languages" in data:
+        guide.languages = [str(c).strip() for c in data["languages"] if str(c).strip()]
+    if "gallery" in data:
+        guide.gallery = [str(url).strip() for url in data["gallery"] if str(url).strip()]
+    if "response_time" in data:
+        guide.response_time = (data["response_time"] or "").strip() or None
+    if "image" in data:
+        image = (data["image"] or "").strip()
+        if image:
+            guide.image = image
+            user.avatar_url = image
+
+    db.commit()
+    db.refresh(guide)
+
+    from app.api.v1.public import _guide_profile_payload
+
+    return {
+        "status": "ok",
+        "public_slug": _profile_slug(guide.name),
+        "firstName": user.firstName,
+        "lastName": user.lastName,
+        "profile": _guide_profile_payload(db, guide),
+    }
+
+
+@router.post("/image")
+def upload_profile_image(
+    user: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+    file: UploadFile = File(...),
+) -> dict:
+    """Store a profile image (avatar, cover or gallery) and return its URL."""
+    _linked_guide(db, user)
+    content_type = (file.content_type or "").lower()
+    if not content_type.startswith("image/"):
+        raise HTTPException(status_code=422, detail="Upload a JPG, PNG, or WebP image.")
+    stored_name, _ = save_profile_file(file, prefix="img")
+    return {"url": f"/uploads/guide-profiles/{stored_name}"}
 
 
 @router.put("/")
@@ -146,15 +234,7 @@ def upload_certificate(
     The file is stored as a profile document and appended to the catalog
     guide's gallery so it also shows among the profile photos.
     """
-    guide = _catalog_guide_for_user(db, user)
-    if guide is None:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                "No public guide profile is linked to this account yet. "
-                "Ask your host to finish setting up your guide profile."
-            ),
-        )
+    guide = _linked_guide(db, user)
 
     if certificate is None:
         raise HTTPException(status_code=422, detail="Send a certificate file.")

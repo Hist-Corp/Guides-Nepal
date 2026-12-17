@@ -6,7 +6,7 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, EmailStr, TypeAdapter
 from sqlalchemy.orm import Session
 
@@ -583,6 +583,7 @@ def _guide_to_host_payload(guide: Guide, user_id: Optional[int] = None) -> dict:
         "livesIn": guide.lives_in,
         "cities": list(guide.cities or []),
         "gallery": list(guide.gallery or []),
+        "responseTime": guide.response_time,
     }
 
 
@@ -995,6 +996,7 @@ def _guide_profile_experiences(
         entries.append(
             {
                 "slug": slug,
+                "experienceId": entry.get("experienceId"),
                 "title": entry.get("title") or "",
                 "city": entry.get("city"),
                 "category": entry.get("category"),
@@ -1004,13 +1006,6 @@ def _guide_profile_experiences(
                 "rating": float(entry.get("rating") or 0.0),
                 "reviews": int(entry.get("reviews") or 0),
                 "availableSlots": entry.get("availableSlots"),
-                # Capacity management fields
-                "maxGuests": entry.get("maxGuests"),
-                "bookedGuests": entry.get("bookedGuests"),
-                "capacityThreshold": entry.get("capacityThreshold"),
-                "rechargeDays": entry.get("rechargeDays"),
-                "availabilityStatus": entry.get("availabilityStatus"),
-                "nextAvailableDate": entry.get("nextAvailableDate"),
             }
         )
 
@@ -1026,7 +1021,7 @@ def _guide_profile_experiences(
     for experience in MOCK_EXPERIENCES:
         experience_id = int(experience.get("id") or 0)
         if experience_id in assignment_ids and experience_id < HOST_EXPERIENCE_ID_OFFSET:
-            add(dict(experience))
+            add({**experience, "experienceId": experience_id})
 
     # Host-created experiences, addressed publicly as 100000 + row id.
     host_ids = [
@@ -1044,6 +1039,7 @@ def _guide_profile_experiences(
             add(
                 {
                     "slug": f"host-{experience.slug}",
+                    "experienceId": HOST_EXPERIENCE_ID_OFFSET + experience.id,
                     "title": experience.title,
                     "city": experience.city,
                     "category": experience.category,
@@ -1073,6 +1069,7 @@ def _guide_profile_experiences(
             add(
                 {
                     "slug": f"guide-{listing.id}",
+                    "experienceId": GUIDE_LISTING_ID_OFFSET + listing.id,
                     "title": listing.title,
                     "city": listing.city,
                     "category": _GUIDE_LISTING_CATEGORY_MAP.get(
@@ -1162,6 +1159,71 @@ def get_guide_profile(id: int, db: Session = Depends(get_db)) -> dict:
     if guide is None or not guide.is_active:
         raise HTTPException(status_code=404, detail="Guide not found")
     return _guide_profile_payload(db, guide)
+
+
+@router.get("/guides/{id}/availability")
+def get_guide_availability(
+    id: int,
+    year: int = Query(ge=2020, le=2100),
+    month: int = Query(ge=1, le=12),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Public month availability for the guide profile calendar."""
+    guide = db.get(Guide, id)
+    if guide is None or not guide.is_active:
+        raise HTTPException(status_code=404, detail="Guide not found")
+
+    from app.services.booking_service import BookingService
+
+    account_id = _guide_account_ids(db, [guide.id]).get(guide.id)
+    experiences = _guide_profile_experiences(db, guide, account_id)
+    experience_ids = [
+        int(entry["experienceId"])
+        for entry in experiences
+        if entry.get("experienceId") is not None
+    ]
+    return {
+        "guide_id": guide.id,
+        "year": year,
+        "month": month,
+        "days": BookingService(db).public_guide_month(
+            guide.id, year, month, experience_ids
+        ),
+    }
+
+
+@router.get("/guides/{id}/availability/day")
+def get_guide_day_availability(
+    id: int,
+    date: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Open offers and their date prices for one day on a guide's profile."""
+    guide = db.get(Guide, id)
+    if guide is None or not guide.is_active:
+        raise HTTPException(status_code=404, detail="Guide not found")
+
+    from app.services.booking_service import BookingService
+    from app.services.guide_availability_service import as_date
+
+    try:
+        as_date(date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    account_id = _guide_account_ids(db, [guide.id]).get(guide.id)
+    experiences = _guide_profile_experiences(db, guide, account_id)
+    experience_ids = [
+        int(entry["experienceId"])
+        for entry in experiences
+        if entry.get("experienceId") is not None
+    ]
+    return {
+        "date": date,
+        "offers": BookingService(db).public_guide_day_offers(
+            guide.id, date, experience_ids
+        ),
+    }
 
 
 @router.get("/guides/by-slug/{slug}")

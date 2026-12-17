@@ -150,8 +150,8 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
         <h2 className="text-lg font-bold text-gray-900 mb-1">Trip Support</h2>
         <p className="text-sm text-gray-500 mb-4">
           Write how you support travellers during a trip — help with plans, on-trip questions,
-          arrival pickup. This text appears on your public guide profile under{' '}
-          <span className="font-medium">Trip Support</span>.
+          arrival pickup. Write one point per line and each line appears as a bullet point under{' '}
+          <span className="font-medium">Trip Support</span> on your public guide profile.
         </p>
 
         {supportMsg && <InlineMessage type={supportMsg.type} text={supportMsg.text} />}
@@ -165,7 +165,7 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
               setSupportText(e.target.value);
               writeGuideDraft(email, { tripSupport: e.target.value }, 'account');
             }}
-            placeholder="e.g. I stay reachable on WhatsApp for the whole trip, help with permits and rescheduling, and can meet you at the airport."
+            placeholder="e.g.\nAirport pickup coordination\nOn-trip WhatsApp support\nTIMS / permit coordination"
             className={inputClass + ' resize-y'}
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

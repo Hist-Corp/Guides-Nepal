@@ -526,6 +526,51 @@ class GuideAvailabilityService:
     ) -> dict:
         return self.calendar(guide_user_id, day, day, experience_id)[0]
 
+    def open_offer_prices(
+        self,
+        guide_user_id: int | Sequence[int],
+        day: date,
+        experience_ids: Sequence[int],
+    ) -> dict[int, float | None]:
+        """Experiences open on one day, mapped to their public date price.
+
+        Resolves the same per-date scope and offer rules as booking, but returns
+        only the price. Slots, guest counts and booking details stay private.
+        """
+        ids = _account_ids(guide_user_id)
+        rows = (
+            self.db.query(
+                GuideAvailabilityDate.guide_user_id,
+                GuideAvailabilityDate.experience_ids,
+                GuideAvailabilityDate.offers,
+            )
+            .filter(
+                GuideAvailabilityDate.guide_user_id.in_(ids),
+                GuideAvailabilityDate.date == day,
+                GuideAvailabilityDate.status == "available",
+            )
+            .all()
+        )
+        order = {account_id: index for index, account_id in enumerate(ids)}
+        rows.sort(key=lambda row: order.get(int(row[0]), len(order)))
+
+        open: dict[int, float | None] = {}
+        for raw_id in experience_ids:
+            exp_id = int(raw_id)
+            key = str(exp_id)
+            opened = False
+            price: float | None = None
+            for _, raw_scope, raw_offers in rows:
+                if not _is_open_for(raw_scope, key):
+                    continue
+                opened = True
+                _, row_price = _offer(raw_offers, key)
+                if price is None and row_price is not None:
+                    price = row_price
+            if opened:
+                open[exp_id] = price
+        return open
+
     def month_days(
         self,
         guide_user_id: int | Sequence[int],

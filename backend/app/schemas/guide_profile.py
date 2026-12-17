@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 
 
 class GuideProfileDoc(BaseModel):
@@ -33,3 +33,19 @@ class GuideTripSupportUpdate(BaseModel):
 class GuideTripSupportResponse(BaseModel):
     trip_support: str = ""
     public_slug: str = ""
+
+
+class GuideProfileSettingsUpdate(BaseModel):
+    """Every guide-owned field the live preview can edit."""
+
+    name: Optional[str] = Field(default=None, max_length=120)
+    role: Optional[str] = Field(default=None, max_length=120)
+    bio: Optional[str] = Field(default=None, max_length=5000)
+    trip_support: Optional[str] = Field(default=None, max_length=1000)
+    lives_in: Optional[str] = Field(default=None, max_length=120)
+    cities: Optional[List[str]] = None
+    languages: Optional[List[str]] = None
+    region: Optional[str] = Field(default=None, max_length=120)
+    response_time: Optional[str] = Field(default=None, max_length=80)
+    gallery: Optional[List[str]] = None
+    image: Optional[str] = Field(default=None, max_length=500)

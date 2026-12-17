@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import { useGoBack } from '../utils/backNavigation';
 import { getApiUrl } from '../config/api';
 import { Header } from '../components/common/Header';
@@ -20,6 +21,11 @@ import {
   CalendarDays,
   Users,
   FileText,
+  Camera,
+  Plus,
+  Trash2,
+  Save,
+  RotateCcw,
 } from 'lucide-react';
 import { kathmanduRichData } from '../data/kathmanduRichData';
 import { pokharaRichData } from '../data/pokharaRichData';
@@ -29,16 +35,17 @@ import { bharatpurRichData } from '../data/bharatpurRichData';
 import { findGuideBySlug } from '../utils/guideUrl';
 import { findGuideById } from '../data/guidesData';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { formatDate } from '../utils/date';
 import { experienceDetailPath, experienceSlugPath } from '../utils/canonicalExperience';
 import { ImageLightbox } from '../components/common/ImageLightbox';
-import guidesApi, { type GuideProfile } from '../services/guidesApi';
+import guidesApi, { type GuideProfile, type GuideProfileDocument } from '../services/guidesApi';
+import GuideAvailabilityCalendar from '../components/guide/GuideAvailabilityCalendar';
 import type { Guide } from '../data/types';
 import { useAuthStore } from '../store/authStore';
 import {
   readGuideDraft,
   subscribeGuideDraft,
   writeGuideDraft,
-  type GuideProfileDraft,
 } from '../utils/guideProfileDraft';
 
 const PLACEHOLDER_IMAGE = '/images/placeholder.svg';
@@ -74,9 +81,32 @@ const formatMonthYear = (value?: string | null): string | null => {
   return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 };
 
+/** Split a comma-separated input into trimmed, non-empty items. */
+const splitCsv = (value: string): string[] =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+/** One trip-support bullet per non-empty line, with any leading bullet removed. */
+const bulletLines = (text: string): string[] =>
+  text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[-*•]\s*/, '').trim())
+    .filter(Boolean);
+
+const errorText = (e: unknown, fallback: string): string => {
+  if (axios.isAxiosError(e) && typeof e.response?.data?.detail === 'string') {
+    return e.response.data.detail;
+  }
+  return e instanceof Error ? e.message : fallback;
+};
+
 /** One experience card in the "Book one of my offers" list. */
 interface OfferCard {
   key: string;
+  /** Numeric booking id, used to match the offer with the calendar date. */
+  experienceId?: number | null;
   title: string;
   city?: string | null;
   description?: string | null;
@@ -113,6 +143,21 @@ interface ProfileView {
   experiences: OfferCard[];
 }
 
+/** Fields the guide can edit directly in the live preview. */
+interface ProfileEditor {
+  name: string;
+  role: string;
+  bio: string;
+  tripSupport: string;
+  livesIn: string;
+  cities: string;
+  languages: string;
+  region: string;
+  responseTime: string;
+  avatarUrl: string;
+  gallery: string[];
+}
+
 const localGuideForProfile = (staticGuide: Guide | undefined, profile: GuideProfile | null) => {
   // A numeric id can belong to a different person in the local catalog, so only
   // reuse local content when the names agree.
@@ -138,6 +183,7 @@ const buildView = (profile: GuideProfile | null, staticGuide: Guide | undefined)
     );
     return {
       key: `api-${experience.slug}`,
+      experienceId: experience.experienceId ?? null,
       title: experience.title,
       city: experience.city,
       duration: experience.duration,
@@ -161,6 +207,7 @@ const buildView = (profile: GuideProfile | null, staticGuide: Guide | undefined)
         ).values()
       ).map((tour) => ({
         key: `local-${tour.slug}`,
+        experienceId: null,
         title: tour.title,
         city: tour.city,
         description: tour.description,
@@ -206,7 +253,7 @@ const buildView = (profile: GuideProfile | null, staticGuide: Guide | undefined)
     livesIn: profile?.livesIn || local?.livesIn,
     memberSince: profile?.memberSince ?? null,
     region: profile?.region ?? null,
-    responseTime: local?.responseTime,
+    responseTime: profile?.responseTime || local?.responseTime,
     experiences,
   };
 };
@@ -230,7 +277,25 @@ const GuideProfilePage: React.FC = () => {
   const isPreview = searchParams.get('preview') === '1';
   const email = useAuthStore((state) => state.user?.email);
   const accessToken = useAuthStore((state) => state.accessToken);
-  const [draft, setDraft] = useState<GuideProfileDraft>({});
+  const [editor, setEditor] = useState<ProfileEditor | null>(null);
+  const editorGuideRef = useRef<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const [certFile, setCertFile] = useState<File | null>(null);
+  const [certLabel, setCertLabel] = useState('');
+  const [certBusy, setCertBusy] = useState(false);
+  const [certMsg, setCertMsg] = useState<string | null>(null);
+  const offersSectionRef = useRef<HTMLElement | null>(null);
+  const dayOffersRequestRef = useRef(0);
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
+  const [dayOffers, setDayOffers] = useState<Record<number, number | null>>({});
+  const [dayOffersLoading, setDayOffersLoading] = useState(false);
+  const [dayOffersError, setDayOffersError] = useState('');
 
   const [profile, setProfile] = useState<GuideProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -298,21 +363,75 @@ const GuideProfilePage: React.FC = () => {
   }, [slug, id]);
 
   useEffect(() => {
-    if (!isPreview) return;
-    setDraft(readGuideDraft(email));
-    return subscribeGuideDraft(email, (next) => setDraft(next));
+    if (!isPreview) {
+      setEditor(null);
+      editorGuideRef.current = null;
+      return;
+    }
+    if (loading) return;
+    if (!profile && !staticGuide) return;
+    const key = profile?.slug ?? slug ?? String(profile?.id ?? staticGuide?.id ?? '');
+    if (editorGuideRef.current === key) return;
+    editorGuideRef.current = key;
+    const base = buildView(profile, staticGuide);
+    const stored = readGuideDraft(email);
+    setEditor({
+      name: base.name,
+      role: base.role,
+      bio: stored.bio ?? base.bio,
+      tripSupport: stored.tripSupport ?? profile?.trip_support ?? '',
+      livesIn: base.livesIn ?? '',
+      cities: base.cities.join(', '),
+      languages: base.languages.join(', '),
+      region: base.region ?? '',
+      responseTime: base.responseTime ?? '',
+      avatarUrl: stored.avatarUrl || base.image,
+      gallery: base.gallery,
+    });
+  }, [isPreview, loading, profile, staticGuide, email, slug]);
+
+  // Edits made in Account Settings flow into the open preview.
+  useEffect(() => {
+    if (!isPreview || !email) return;
+    return subscribeGuideDraft(email, (draft, source) => {
+      if (source !== 'account') return;
+      setEditor((current) =>
+        current
+          ? {
+              ...current,
+              bio: draft.bio ?? current.bio,
+              tripSupport: draft.tripSupport ?? current.tripSupport,
+              avatarUrl: draft.avatarUrl || current.avatarUrl,
+            }
+          : current,
+      );
+    });
   }, [isPreview, email]);
 
-  const view = useMemo(() => {
-    const base = buildView(profile, staticGuide);
-    if (!isPreview) return base;
-    // Unsaved edits from Account Settings are overlaid on the saved profile.
+  const baseView = useMemo(() => buildView(profile, staticGuide), [profile, staticGuide]);
+
+  const view = useMemo<ProfileView>(() => {
+    if (!isPreview || !editor) return baseView;
     return {
-      ...base,
-      bio: draft.bio ?? base.bio,
-      image: draft.avatarUrl || base.image,
+      ...baseView,
+      name: editor.name.trim() || baseView.name,
+      role: editor.role.trim() || baseView.role,
+      bio: editor.bio,
+      image: editor.avatarUrl || baseView.image,
+      livesIn: editor.livesIn.trim() || null,
+      cities: splitCsv(editor.cities),
+      languages: splitCsv(editor.languages),
+      region: editor.region.trim() || null,
+      responseTime: editor.responseTime.trim() || undefined,
+      gallery: editor.gallery,
     };
-  }, [profile, staticGuide, isPreview, draft]);
+  }, [baseView, isPreview, editor]);
+
+  useEffect(() => {
+    if (!isPreview) return;
+    setAvatarSrc(null);
+    setHeroSrc(null);
+  }, [isPreview, editor?.avatarUrl, editor?.gallery]);
 
   const reviewKey = profile?.userId ?? view?.id ?? null;
 
@@ -470,13 +589,320 @@ const GuideProfilePage: React.FC = () => {
   const responseTime = view.responseTime || 'within a few hours';
   const ratingStars = Math.round(reviewAvg);
   const hasLongBio = view.bio.length > 360;
-  const tripSupport =
-    (isPreview ? draft.tripSupport ?? profile?.trip_support : profile?.trip_support) || '';
+  const tripSupport = isPreview ? editor?.tripSupport ?? '' : profile?.trip_support || '';
+  const tripSupportPoints = bulletLines(tripSupport);
 
-  const setDraftField = (patch: GuideProfileDraft) => {
-    setDraft((current) => ({ ...current, ...patch }));
-    writeGuideDraft(email, patch, 'preview');
+  const editInputClass =
+    'mt-0.5 w-full rounded-md border border-amber-300 bg-white px-2 py-1 text-xs font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-amber-500';
+
+  const updateEditor = (patch: Partial<ProfileEditor>) => {
+    setEditor((current) => (current ? { ...current, ...patch } : current));
   };
+
+  const setBio = (value: string) => {
+    updateEditor({ bio: value });
+    writeGuideDraft(email, { bio: value }, 'preview');
+  };
+
+  const setTripSupport = (value: string) => {
+    updateEditor({ tripSupport: value });
+    writeGuideDraft(email, { tripSupport: value }, 'preview');
+  };
+
+  const uploadProfileImage = async (file: File): Promise<string | null> => {
+    if (!accessToken) {
+      setSaveMsg({ type: 'error', text: 'Log in again to edit your profile.' });
+      return null;
+    }
+    if (!file.type.startsWith('image/')) {
+      setSaveMsg({ type: 'error', text: 'Choose a JPG, PNG or WebP image.' });
+      return null;
+    }
+    try {
+      return await guidesApi.uploadProfileImage(accessToken, file);
+    } catch (e) {
+      setSaveMsg({ type: 'error', text: errorText(e, 'Unable to upload that image.') });
+      return null;
+    }
+  };
+
+  const onAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setSaveMsg(null);
+    setAvatarUploading(true);
+    const url = await uploadProfileImage(file);
+    if (url) updateEditor({ avatarUrl: url });
+    setAvatarUploading(false);
+  };
+
+  const onCoverSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setSaveMsg(null);
+    setGalleryUploading(true);
+    const url = await uploadProfileImage(file);
+    if (url) {
+      setEditor((current) => {
+        if (!current) return current;
+        const gallery = [...current.gallery];
+        if (gallery.length > 0) gallery[0] = url;
+        else gallery.push(url);
+        return { ...current, gallery };
+      });
+    }
+    setGalleryUploading(false);
+  };
+
+  const onGallerySelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setSaveMsg(null);
+    setGalleryUploading(true);
+    const url = await uploadProfileImage(file);
+    if (url) {
+      setEditor((current) =>
+        current ? { ...current, gallery: [...current.gallery, url] } : current,
+      );
+    }
+    setGalleryUploading(false);
+  };
+
+  const setCoverPhoto = (index: number) => {
+    setEditor((current) => {
+      if (!current) return current;
+      const gallery = [...current.gallery];
+      const [picked] = gallery.splice(index, 1);
+      if (!picked) return current;
+      return { ...current, gallery: [picked, ...gallery] };
+    });
+  };
+
+  const removeGalleryPhoto = (index: number) => {
+    setEditor((current) =>
+      current
+        ? { ...current, gallery: current.gallery.filter((_, i) => i !== index) }
+        : current,
+    );
+  };
+
+  const saveProfile = async () => {
+    if (!accessToken || !editor) {
+      setSaveMsg({ type: 'error', text: 'Log in again to save your profile.' });
+      return;
+    }
+    setSavingProfile(true);
+    setSaveMsg(null);
+    try {
+      const res = await guidesApi.updateProfileSettings(accessToken, {
+        name: editor.name.trim(),
+        role: editor.role.trim(),
+        bio: editor.bio,
+        trip_support: editor.tripSupport,
+        lives_in: editor.livesIn.trim(),
+        cities: splitCsv(editor.cities),
+        languages: splitCsv(editor.languages),
+        region: editor.region.trim(),
+        response_time: editor.responseTime.trim(),
+        gallery: editor.gallery,
+        image: editor.avatarUrl,
+      });
+      const saved = res.profile;
+      setProfile(saved);
+      setEditor({
+        name: saved.name,
+        role: saved.role,
+        bio: saved.bio ?? '',
+        tripSupport: saved.trip_support ?? '',
+        livesIn: saved.livesIn ?? '',
+        cities: (saved.cities ?? []).join(', '),
+        languages: (saved.languages ?? []).join(', '),
+        region: saved.region ?? '',
+        responseTime: saved.responseTime ?? '',
+        avatarUrl: saved.image ?? '',
+        gallery: saved.gallery ?? [],
+      });
+      if (saved.slug) editorGuideRef.current = saved.slug;
+      writeGuideDraft(
+        email,
+        {
+          bio: saved.bio ?? '',
+          tripSupport: saved.trip_support ?? '',
+          avatarUrl: saved.image ?? '',
+        },
+        'account',
+      );
+      setSaveMsg({ type: 'ok', text: 'Profile saved. Your public profile is updated.' });
+      window.parent.postMessage(
+        {
+          type: 'guide-profile-saved',
+          slug: res.public_slug,
+          firstName: res.firstName,
+          lastName: res.lastName,
+        },
+        '*',
+      );
+    } catch (e) {
+      setSaveMsg({ type: 'error', text: errorText(e, 'Unable to save your profile.') });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const discardEdits = () => {
+    const base = buildView(profile, staticGuide);
+    setEditor({
+      name: base.name,
+      role: base.role,
+      bio: base.bio,
+      tripSupport: profile?.trip_support ?? '',
+      livesIn: base.livesIn ?? '',
+      cities: base.cities.join(', '),
+      languages: base.languages.join(', '),
+      region: base.region ?? '',
+      responseTime: base.responseTime ?? '',
+      avatarUrl: base.image,
+      gallery: base.gallery,
+    });
+    writeGuideDraft(
+      email,
+      {
+        bio: base.bio,
+        tripSupport: profile?.trip_support ?? '',
+        avatarUrl: profile?.image ?? '',
+      },
+      'account',
+    );
+    setSaveMsg(null);
+    setCertMsg(null);
+  };
+
+  const addCertificate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accessToken || !certFile) return;
+    setCertBusy(true);
+    setCertMsg(null);
+    try {
+      const form = new FormData();
+      form.append('certificate', certFile, certFile.name);
+      if (certLabel.trim()) form.append('certificate_label', certLabel.trim());
+      const res = await guidesApi.uploadCertificate(accessToken, form);
+      const existing = new Set((profile?.profile_documents ?? []).map((doc) => doc.id));
+      const added = (res.profile_documents ?? []).filter((doc) => !existing.has(doc.id));
+      const urls = added.map((doc) => `/uploads/guide-profiles/${doc.stored_name}`);
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              profile_documents: res.profile_documents ?? [],
+              trip_support: res.trip_support ?? prev.trip_support,
+            }
+          : prev,
+      );
+      if (urls.length) {
+        setEditor((current) =>
+          current
+            ? {
+                ...current,
+                gallery: [...current.gallery.filter((url) => !urls.includes(url)), ...urls],
+              }
+            : current,
+        );
+      }
+      setCertFile(null);
+      setCertLabel('');
+      setCertMsg('Certificate added to your profile.');
+    } catch (e) {
+      setCertMsg(errorText(e, 'Unable to add that certificate.'));
+    } finally {
+      setCertBusy(false);
+    }
+  };
+
+  const removeCertificate = async (doc: GuideProfileDocument) => {
+    if (!accessToken) return;
+    if (!window.confirm('Remove this certificate from your profile?')) return;
+    setCertBusy(true);
+    setCertMsg(null);
+    try {
+      await guidesApi.deleteProfileDocument(accessToken, doc.id);
+      const url = `/uploads/guide-profiles/${doc.stored_name}`;
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              profile_documents: (prev.profile_documents ?? []).filter((d) => d.id !== doc.id),
+            }
+          : prev,
+      );
+      setEditor((current) =>
+        current ? { ...current, gallery: current.gallery.filter((g) => g !== url) } : current,
+      );
+      setCertMsg('Certificate removed.');
+    } catch (e) {
+      setCertMsg(errorText(e, 'Unable to remove that certificate.'));
+    } finally {
+      setCertBusy(false);
+    }
+  };
+
+  const loadDayOffers = async (date: string) => {
+    if (!profile?.id) return;
+    const requestId = dayOffersRequestRef.current + 1;
+    dayOffersRequestRef.current = requestId;
+    setDayOffersLoading(true);
+    setDayOffersError('');
+    try {
+      const res = await guidesApi.getGuideDayAvailability(profile.id, date);
+      if (dayOffersRequestRef.current !== requestId) return;
+      const map: Record<number, number | null> = {};
+      (res.offers ?? []).forEach((offer) => {
+        map[offer.experience_id] = offer.price_per_person;
+      });
+      setDayOffers(map);
+    } catch {
+      if (dayOffersRequestRef.current === requestId) {
+        setDayOffersError('Unable to load offers for this date. Please try again.');
+      }
+    } finally {
+      if (dayOffersRequestRef.current === requestId) setDayOffersLoading(false);
+    }
+  };
+
+  const handleCalendarDateClick = (date: string) => {
+    const next = selectedCalendarDate === date ? null : date;
+    dayOffersRequestRef.current += 1;
+    setSelectedCalendarDate(next);
+    setDayOffers({});
+    setDayOffersError('');
+    setDayOffersLoading(false);
+    if (!next) return;
+    window.requestAnimationFrame(() => {
+      offersSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    void loadDayOffers(next);
+  };
+
+  const handleCalendarMonthChange = () => {
+    dayOffersRequestRef.current += 1;
+    setSelectedCalendarDate(null);
+    setDayOffers({});
+    setDayOffersError('');
+    setDayOffersLoading(false);
+  };
+
+  const dateFilterActive = Boolean(
+    selectedCalendarDate && !dayOffersLoading && !dayOffersError,
+  );
+  const listedExperiences = dateFilterActive
+    ? view.experiences.filter(
+        (offer) =>
+          offer.experienceId != null && dayOffers[offer.experienceId] !== undefined,
+      )
+    : view.experiences;
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -502,7 +928,7 @@ const GuideProfilePage: React.FC = () => {
           <div className="border-b border-amber-200 bg-amber-50">
             <div className="container mx-auto max-w-6xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="font-bold text-amber-900">
-                Live preview — unsaved changes. Nothing here is published yet.
+                Live preview editor — edit the page, then click Save changes to publish.
               </span>
               <div className="flex items-center gap-2">
                 <Link
@@ -524,35 +950,44 @@ const GuideProfilePage: React.FC = () => {
         <div className="container mx-auto px-4 py-8 max-w-6xl">
           {isPreview && (
             <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-amber-900">
-                  Edit this preview
-                </h2>
-                <span className="text-xs text-amber-800">
-                  Typing here updates Account Settings too. Save there to publish.
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                    Edit your profile
+                  </h2>
+                  <p className="mt-1 text-xs text-amber-800">
+                    Edit the text and images on this page directly. The “Book one of my offers”
+                    section stays read-only.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={discardEdits}
+                    disabled={savingProfile}
+                    className="flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-4 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Discard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={saveProfile}
+                    disabled={savingProfile || avatarUploading || galleryUploading}
+                    className="flex items-center gap-1.5 rounded-full bg-[#213448] px-4 py-2 text-xs font-bold text-white hover:bg-[#1a2a3a] disabled:opacity-50"
+                  >
+                    <Save className="w-3.5 h-3.5" /> {savingProfile ? 'Saving…' : 'Save changes'}
+                  </button>
+                </div>
               </div>
-              <label className="block text-xs font-bold text-gray-600 uppercase">
-                Bio
-                <textarea
-                  rows={3}
-                  value={draft.bio ?? view.bio}
-                  onChange={(e) => setDraftField({ bio: e.target.value })}
-                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </label>
-              <label className="mt-3 block text-xs font-bold text-gray-600 uppercase">
-                Trip support
-                <textarea
-                  rows={3}
-                  value={draft.tripSupport ?? profile?.trip_support ?? ''}
-                  onChange={(e) => setDraftField({ tripSupport: e.target.value })}
-                  className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </label>
-              <p className="mt-2 text-xs text-amber-800">
-                Photo and certificates are edited in Account Settings.
-              </p>
+              {saveMsg && (
+                <p
+                  className={`mt-3 text-xs font-bold ${
+                    saveMsg.type === 'ok' ? 'text-green-700' : 'text-red-700'
+                  }`}
+                >
+                  {saveMsg.text}
+                </p>
+              )}
             </div>
           )}
           <button
@@ -583,6 +1018,27 @@ const GuideProfilePage: React.FC = () => {
                           }}
                         />
                       </div>
+                      {isPreview && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => avatarInputRef.current?.click()}
+                            disabled={avatarUploading}
+                            className="absolute bottom-1 left-1 z-10 rounded-full bg-[#213448] p-1.5 text-white shadow-md hover:bg-[#1a2a3a] disabled:opacity-50"
+                            title="Change photo"
+                            aria-label="Change photo"
+                          >
+                            <Camera className="w-3.5 h-3.5" />
+                          </button>
+                          <input
+                            ref={avatarInputRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            onChange={onAvatarSelected}
+                          />
+                        </>
+                      )}
                       {view.verified && (
                         <div
                           className="absolute bottom-1 right-1 bg-white rounded-full p-1 shadow-md"
@@ -593,10 +1049,29 @@ const GuideProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                    <h1 className="text-xl font-bold text-gray-900 mb-0.5">{view.name}</h1>
-                    <p className="text-[#213448] font-bold text-xs uppercase tracking-wide mb-3">
-                      {view.role}
-                    </p>
+                    {isPreview ? (
+                      <input
+                        value={editor?.name ?? ''}
+                        onChange={(e) => updateEditor({ name: e.target.value })}
+                        aria-label="Name"
+                        className="mb-0.5 w-full border-b border-dashed border-amber-400 bg-transparent text-center text-xl font-bold text-gray-900 focus:border-amber-600 focus:outline-none"
+                      />
+                    ) : (
+                      <h1 className="text-xl font-bold text-gray-900 mb-0.5">{view.name}</h1>
+                    )}
+                    {isPreview ? (
+                      <input
+                        value={editor?.role ?? ''}
+                        onChange={(e) => updateEditor({ role: e.target.value })}
+                        aria-label="Role"
+                        placeholder="Role"
+                        className="mb-3 w-full border-b border-dashed border-amber-400 bg-transparent text-center text-xs font-bold uppercase tracking-wide text-[#213448] focus:border-amber-600 focus:outline-none"
+                      />
+                    ) : (
+                      <p className="text-[#213448] font-bold text-xs uppercase tracking-wide mb-3">
+                        {view.role}
+                      </p>
+                    )}
 
                     <div className="flex items-center gap-1 mb-4">
                       {hasReviews ? (
@@ -625,51 +1100,91 @@ const GuideProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4">
-                      {livesIn && (
+                                        <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4">
+                      {(isPreview || livesIn) && (
                         <div className="flex items-start gap-2.5 text-xs text-gray-600">
                           <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <span className="font-bold text-gray-900 block">Lives in</span>
-                            {livesIn}
+                            {isPreview ? (
+                              <input
+                                value={editor?.livesIn ?? ''}
+                                onChange={(e) => updateEditor({ livesIn: e.target.value })}
+                                aria-label="Lives in"
+                                placeholder="City"
+                                className={editInputClass}
+                              />
+                            ) : (
+                              livesIn
+                            )}
                           </div>
                         </div>
                       )}
 
-                      {view.cities.length > 0 && (
+                      {(isPreview || view.cities.length > 0) && (
                         <div className="flex items-start gap-2.5 text-xs text-gray-600">
                           <MapPin className="w-4 h-4 text-[#213448] shrink-0 mt-0.5" />
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <span className="font-bold text-gray-900 block">Guides in</span>
-                            <div className="flex flex-wrap gap-1 mt-0.5">
-                              {view.cities.map((city) => (
-                                <span
-                                  key={city}
-                                  className="bg-[#213448]/10 text-[#213448] text-[10px] px-1.5 py-0.5 rounded font-bold"
-                                >
-                                  {city}
-                                </span>
-                              ))}
-                            </div>
+                            {isPreview ? (
+                              <input
+                                value={editor?.cities ?? ''}
+                                onChange={(e) => updateEditor({ cities: e.target.value })}
+                                aria-label="Guides in cities"
+                                placeholder="Kathmandu, Pokhara"
+                                className={editInputClass}
+                              />
+                            ) : (
+                              <div className="flex flex-wrap gap-1 mt-0.5">
+                                {view.cities.map((city) => (
+                                  <span
+                                    key={city}
+                                    className="bg-[#213448]/10 text-[#213448] text-[10px] px-1.5 py-0.5 rounded font-bold"
+                                  >
+                                    {city}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}
 
-                      {view.languages.length > 0 && (
+                      {(isPreview || view.languages.length > 0) && (
                         <div className="flex items-start gap-2.5 text-xs text-gray-600">
                           <MessageCircle className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <span className="font-bold text-gray-900 block">Speaks</span>
-                            {view.languages.join(', ')}
+                            {isPreview ? (
+                              <input
+                                value={editor?.languages ?? ''}
+                                onChange={(e) => updateEditor({ languages: e.target.value })}
+                                aria-label="Speaks languages"
+                                placeholder="English, Nepali"
+                                className={editInputClass}
+                              />
+                            ) : (
+                              view.languages.join(', ')
+                            )}
                           </div>
                         </div>
                       )}
 
                       <div className="flex items-start gap-2.5 text-xs text-gray-600">
                         <Clock className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <span className="font-bold text-gray-900 block">Response time</span>
-                          {responseTime}
+                          {isPreview ? (
+                            <input
+                              value={editor?.responseTime ?? ''}
+                              onChange={(e) => updateEditor({ responseTime: e.target.value })}
+                              aria-label="Response time"
+                              placeholder="within a few hours"
+                              className={editInputClass}
+                            />
+                          ) : (
+                            responseTime
+                          )}
                         </div>
                       </div>
 
@@ -695,21 +1210,31 @@ const GuideProfilePage: React.FC = () => {
                         </div>
                       )}
 
-                      {view.region && (
+                      {(isPreview || view.region) && (
                         <div className="flex items-start gap-2.5 text-xs text-gray-600">
                           <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <span className="font-bold text-gray-900 block">Region</span>
-                            {view.region}
+                            {isPreview ? (
+                              <input
+                                value={editor?.region ?? ''}
+                                onChange={(e) => updateEditor({ region: e.target.value })}
+                                aria-label="Region"
+                                placeholder="Region"
+                                className={editInputClass}
+                              />
+                            ) : (
+                              view.region
+                            )}
                           </div>
                         </div>
                       )}
 
                       {view.verified && (
                         <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <Check className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                           <div>
-                            <span className="font-bold text-gray-900 block">Verified Host</span>
+                            <span className="font-bold text-blue-700 block">Verified Host</span>
                             <span className="text-[10px]">Identity & contact info verified</span>
                           </div>
                         </div>
@@ -744,12 +1269,17 @@ const GuideProfilePage: React.FC = () => {
               {/* Hero and bio */}
               <section>
                 <div
-                  className="relative rounded-2xl overflow-hidden mb-8 h-[400px] group shadow-sm cursor-zoom-in bg-gray-100"
-                  onClick={() =>
-                    setLightbox({
-                      src: coverPhoto,
-                      alt: `${view.name} cover photo`,
-                    })
+                  className={`relative rounded-2xl overflow-hidden mb-8 h-[400px] group shadow-sm bg-gray-100 ${
+                    isPreview ? '' : 'cursor-zoom-in'
+                  }`}
+                  onClick={
+                    isPreview
+                      ? undefined
+                      : () =>
+                          setLightbox({
+                            src: coverPhoto,
+                            alt: `${view.name} cover photo`,
+                          })
                   }
                 >
                   <img
@@ -765,6 +1295,26 @@ const GuideProfilePage: React.FC = () => {
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-sm">
                     <Award className="w-5 h-5 text-gray-700" />
                   </div>
+                  {isPreview && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => coverInputRef.current?.click()}
+                        disabled={galleryUploading}
+                        className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full bg-[#213448] px-4 py-2 text-xs font-bold text-white shadow-lg hover:bg-[#1a2a3a] disabled:opacity-50"
+                      >
+                        <Camera className="w-3.5 h-3.5" />{' '}
+                        {galleryUploading ? 'Uploading…' : 'Change cover photo'}
+                      </button>
+                      <input
+                        ref={coverInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={onCoverSelected}
+                      />
+                    </>
+                  )}
                 </div>
 
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -772,18 +1322,29 @@ const GuideProfilePage: React.FC = () => {
                 </h2>
 
                 <div className="prose prose-lg text-gray-600 max-w-none">
-                  <p className="whitespace-pre-line">
-                    {view.bio
-                      ? view.bio
-                      : `${view.name} hasn't written a bio yet. Browse their offers below to see what they lead around ${
-                          livesIn || 'Nepal'
-                        }.`}
-                  </p>
+                  {isPreview ? (
+                    <textarea
+                      value={editor?.bio ?? ''}
+                      onChange={(e) => setBio(e.target.value)}
+                      rows={6}
+                      placeholder="Write your bio..."
+                      aria-label="Bio"
+                      className="not-prose w-full resize-y rounded-xl border border-amber-300 bg-white px-4 py-3 text-base font-normal text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    />
+                  ) : (
+                    <p className="whitespace-pre-line">
+                      {view.bio
+                        ? view.bio
+                        : `${view.name} hasn't written a bio yet. Browse their offers below to see what they lead around ${
+                            livesIn || 'Nepal'
+                          }.`}
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap gap-3 my-6 not-prose">
                     {view.verified && (
-                      <div className="flex items-center gap-1 text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full border border-gray-200">
-                        <Check className="w-3.5 h-3.5 text-green-500" /> Verified guide
+                      <div className="flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
+                        <Check className="w-3.5 h-3.5 text-blue-600" /> Verified guide
                       </div>
                     )}
                     {view.languages.length > 0 && (
@@ -802,7 +1363,7 @@ const GuideProfilePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {isBioExpanded && view.bio && (
+                  {!isPreview && isBioExpanded && view.bio && (
                     <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <p>
                         Every trip is planned around your pace and interests — tell {view.name} what
@@ -817,7 +1378,7 @@ const GuideProfilePage: React.FC = () => {
                     </div>
                   )}
 
-                  {hasLongBio && (
+                  {!isPreview && hasLongBio && (
                     <button
                       onClick={() => setIsBioExpanded(!isBioExpanded)}
                       className="text-[#213448] font-bold text-sm uppercase tracking-wide mt-4 hover:underline"
@@ -835,18 +1396,70 @@ const GuideProfilePage: React.FC = () => {
                   {galleryPhotos.slice(0, 6).map((img, i) => (
                     <div
                       key={`${img}-${i}`}
-                      onClick={() => setLightbox({ src: img, alt: `${view.name} photo ${i + 1}` })}
-                      className="aspect-[4/3] rounded-xl overflow-hidden cursor-zoom-in hover:opacity-90 transition-opacity shadow-sm"
+                      className="relative aspect-[4/3] rounded-xl overflow-hidden shadow-sm group"
                     >
                       <img
                         src={img}
                         alt={`${view.name} photo ${i + 1}`}
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full object-cover ${
+                          isPreview ? '' : 'cursor-zoom-in hover:opacity-90 transition-opacity'
+                        }`}
+                        onClick={() =>
+                          !isPreview && setLightbox({ src: img, alt: `${view.name} photo ${i + 1}` })
+                        }
                         onError={(e) => (e.currentTarget.src = PLACEHOLDER_IMAGE)}
                       />
+                      {isPreview && (
+                        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/55 p-2">
+                          {i === 0 ? (
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-white">
+                              Cover
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setCoverPhoto(i)}
+                              className="rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-gray-800 hover:bg-white"
+                            >
+                              Set as cover
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removeGalleryPhoto(i)}
+                            className="rounded-full bg-white/90 p-1 text-red-600 hover:bg-white"
+                            title="Remove photo"
+                            aria-label="Remove photo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
-                  {galleryPhotos.length < 2 && (
+                  {isPreview && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => galleryInputRef.current?.click()}
+                        disabled={galleryUploading}
+                        className="aspect-[4/3] rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 flex flex-col items-center justify-center gap-2 text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+                      >
+                        <Plus className="w-6 h-6" />
+                        <span className="text-xs font-bold">
+                          {galleryUploading ? 'Uploading…' : 'Add photo'}
+                        </span>
+                      </button>
+                      <input
+                        ref={galleryInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={onGallerySelected}
+                      />
+                    </>
+                  )}
+                  {!isPreview && galleryPhotos.length < 2 && (
                     <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
                       More moments coming soon
                     </div>
@@ -866,17 +1479,72 @@ const GuideProfilePage: React.FC = () => {
               </section>
 
               {/* Trip Support Section */}
-              {tripSupport && (
+              {(isPreview || tripSupportPoints.length > 0) && (
                 <section className="space-y-3 pt-8 border-t border-gray-200">
                   <h2 className="text-2xl font-bold text-gray-900">Trip Support</h2>
-                  <p className="whitespace-pre-line text-gray-600">{tripSupport}</p>
+                  {isPreview && (
+                    <>
+                      <textarea
+                        value={editor?.tripSupport ?? ''}
+                        onChange={(e) => setTripSupport(e.target.value)}
+                        rows={4}
+                        placeholder={'Write one point per line, e.g.\nAirport pickup coordination\nTIMS / permit coordination'}
+                        aria-label="Trip support"
+                        className="w-full resize-y rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      />
+                      <p className="text-xs text-amber-800">
+                        Put one point on each line. Each line becomes a bullet point.
+                      </p>
+                    </>
+                  )}
+                  {tripSupportPoints.length > 0 && (
+                    <ul className="list-disc space-y-1.5 pl-5 text-gray-600">
+                      {tripSupportPoints.map((point, index) => (
+                        <li key={index}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               )}
 
               {/* Certificates Section */}
-              {profile?.profile_documents && profile.profile_documents.length > 0 && (
+              {(isPreview || (profile?.profile_documents && profile.profile_documents.length > 0)) && (
                 <section className="space-y-6 pt-8 border-t border-gray-200">
                   <h2 className="text-2xl font-bold text-gray-900">Certificates & documents</h2>
+                  {isPreview && (
+                    <form
+                      onSubmit={addCertificate}
+                      className="space-y-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-4"
+                    >
+                      <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                        Add certificate or document image
+                      </p>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <input
+                          type="text"
+                          value={certLabel}
+                          onChange={(e) => setCertLabel(e.target.value)}
+                          placeholder="Label (optional)"
+                          className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,application/pdf"
+                          onChange={(e) => setCertFile(e.target.files?.[0] ?? null)}
+                          className="text-xs"
+                          aria-label="Certificate or document file"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!certFile || certBusy}
+                          className="rounded-full bg-[#213448] px-4 py-2 text-xs font-bold text-white hover:bg-[#1a2a3a] disabled:opacity-50"
+                        >
+                          {certBusy ? 'Uploading…' : 'Add certificate'}
+                        </button>
+                      </div>
+                      {certMsg && <p className="text-xs font-bold text-amber-900">{certMsg}</p>}
+                    </form>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {profile.profile_documents.map((doc) => {
                       const isImage = typeof doc.content_type === 'string' && doc.content_type.startsWith('image/');
@@ -908,6 +1576,18 @@ const GuideProfilePage: React.FC = () => {
                               <FileText className="w-3 h-3" /> {doc.doc_type}
                             </span>
                           </div>
+                          {isPreview && (
+                            <button
+                              type="button"
+                              onClick={() => removeCertificate(doc)}
+                              disabled={certBusy}
+                              className="absolute top-2 left-2 z-10 rounded-full bg-white/95 p-1.5 text-red-600 shadow hover:bg-white disabled:opacity-50"
+                              title="Remove certificate"
+                              aria-label="Remove certificate"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       );
                     })}
@@ -915,105 +1595,190 @@ const GuideProfilePage: React.FC = () => {
                 </section>
               )}
 
+              {/* Guide availability calendar */}
+              <GuideAvailabilityCalendar
+                guideId={profile?.id ?? null}
+                isPreview={isPreview}
+                selectedDate={selectedCalendarDate}
+                onSelectDate={handleCalendarDateClick}
+                onMonthChange={handleCalendarMonthChange}
+              />
+
               {/* Offers Section */}
-              <section>
+              <section ref={offersSectionRef} id="guide-offers" className="scroll-mt-24">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Book one of my offers</h2>
                 <p className="text-gray-500 mb-8">
                   Check out the personalized tours I can offer you across Nepal. Each experience can
                   be 100% tailored to your wishes!
                 </p>
 
-                <div className="space-y-6">
-                  {view.experiences.length > 0 ? (
-                    (showAllOffers ? view.experiences : view.experiences.slice(0, 4)).map((offer) => (
-                      <Link
-                        key={offer.key}
-                        to={offer.href}
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
-                        className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 transition-all flex flex-col md:flex-row gap-6 group"
+                {selectedCalendarDate && (
+                  <div className="mb-6 rounded-2xl border border-[#213448]/15 bg-[#213448]/5 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-[#213448]">
+                          Selected date
+                        </p>
+                        <p className="text-base font-bold text-gray-900">
+                          {formatDate(selectedCalendarDate, 'en-GB', {
+                            weekday: 'short',
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCalendarDateClick(selectedCalendarDate)}
+                        className="rounded-full border border-[#213448]/20 bg-white px-3 py-1 text-xs font-bold text-[#213448] hover:bg-[#213448]/10"
                       >
-                        <div className="w-full md:w-48 h-48 md:h-auto rounded-xl overflow-hidden shrink-0 relative bg-gray-100">
-                          <img
-                            src={sanitizeImageUrl(offer.heroImage)}
-                            alt={offer.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onError={(e) => {
-                              const fallback = sanitizeImageUrl(offer.fallbackImage);
-                              const target = e.currentTarget;
-                              if (target.src !== fallback) target.src = fallback;
-                              else target.src = PLACEHOLDER_IMAGE;
-                            }}
-                          />
-                          <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide text-gray-800">
-                            {offer.city || 'Nepal'}
-                          </div>
-                        </div>
+                        Clear date
+                      </button>
+                    </div>
+                    {dayOffersLoading && (
+                      <p className="mt-2 text-xs text-gray-500">
+                        Loading offers for this date...
+                      </p>
+                    )}
+                    {dayOffersError && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-red-700">
+                        <span>{dayOffersError}</span>
+                        <button
+                          type="button"
+                          onClick={() => void loadDayOffers(selectedCalendarDate)}
+                          className="rounded-full border border-red-200 bg-white px-3 py-1 font-bold text-red-700 hover:bg-red-50"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    )}
+                    {!dayOffersLoading && !dayOffersError && (
+                      <p className="mt-2 text-xs text-gray-600">
+                        {listedExperiences.length > 0
+                          ? `${listedExperiences.length} ${
+                              listedExperiences.length === 1 ? 'offer is' : 'offers are'
+                            } available on this date. Prices below are for this date.`
+                          : 'No offers are open on this date. Try another date or contact the guide.'}
+                      </p>
+                    )}
+                  </div>
+                )}
 
-                        <div className="flex flex-col justify-between py-2 flex-grow">
-                          <div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-[#213448] transition-colors">
-                              {offer.title}
-                            </h3>
-                            {offer.description && (
-                              <p className="text-gray-500 line-clamp-2 text-sm mb-4">
-                                {offer.description}
-                              </p>
-                            )}
-                            <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-600 uppercase tracking-wide">
-                              {offer.duration && (
-                                <span className="flex items-center gap-1">
-                                  <Clock className="w-4 h-4" /> {offer.duration}
-                                </span>
-                              )}
-                              {offer.duration && offer.category && (
-                                <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                              )}
-                              {offer.category && <span>{offer.category}</span>}
-                              {typeof offer.availableSlots === 'number' && (
-                                <span className="flex items-center gap-1 text-gray-500">
-                                  <Users className="w-4 h-4" /> {offer.availableSlots} slots left
-                                </span>
-                              )}
+                <div className="space-y-6">
+                  {selectedCalendarDate && dayOffersLoading ? (
+                    <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
+                      <p className="text-gray-500">Loading offers for this date...</p>
+                    </div>
+                  ) : selectedCalendarDate && dayOffersError ? (
+                    <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-red-200">
+                      <p className="text-gray-500">
+                        Choose Retry above to load offers for this date.
+                      </p>
+                    </div>
+                  ) : listedExperiences.length > 0 ? (
+                    (showAllOffers ? listedExperiences : listedExperiences.slice(0, 4)).map(
+                      (offer) => {
+                        const datePrice =
+                          selectedCalendarDate && offer.experienceId != null
+                            ? dayOffers[offer.experienceId]
+                            : undefined;
+                        const displayPrice = datePrice ?? offer.price;
+                        return (
+                          <Link
+                            key={offer.key}
+                            to={offer.href}
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
+                            className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 transition-all flex flex-col md:flex-row gap-6 group"
+                          >
+                            <div className="w-full md:w-48 h-48 md:h-auto rounded-xl overflow-hidden shrink-0 relative bg-gray-100">
+                              <img
+                                src={sanitizeImageUrl(offer.heroImage)}
+                                alt={offer.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                onError={(e) => {
+                                  const fallback = sanitizeImageUrl(offer.fallbackImage);
+                                  const target = e.currentTarget;
+                                  if (target.src !== fallback) target.src = fallback;
+                                  else target.src = PLACEHOLDER_IMAGE;
+                                }}
+                              />
+                              <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide text-gray-800">
+                                {offer.city || 'Nepal'}
+                              </div>
                             </div>
-                          </div>
 
-                          <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-50">
-                            <div className="flex items-center gap-1">
-                              <Star className="w-4 h-4 fill-[#ffba0a] text-[#ffba0a]" />
-                              <span className="font-bold text-gray-900">
-                                {(Number(offer.rating) || view.rating).toFixed(1)}
-                              </span>
-                              <span className="text-gray-400 text-sm">
-                                ({offer.reviews ?? view.reviews})
-                              </span>
+                            <div className="flex flex-col justify-between py-2 flex-grow">
+                              <div>
+                                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-[#213448] transition-colors">
+                                  {offer.title}
+                                </h3>
+                                {offer.description && (
+                                  <p className="text-gray-500 line-clamp-2 text-sm mb-4">
+                                    {offer.description}
+                                  </p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                                  {offer.duration && (
+                                    <span className="flex items-center gap-1">
+                                      <Clock className="w-4 h-4" /> {offer.duration}
+                                    </span>
+                                  )}
+                                  {offer.duration && offer.category && (
+                                    <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                                  )}
+                                  {offer.category && <span>{offer.category}</span>}
+                                  {typeof offer.availableSlots === 'number' && (
+                                    <span className="flex items-center gap-1 text-gray-500">
+                                      <Users className="w-4 h-4" /> {offer.availableSlots} slots left
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-50">
+                                <div className="flex items-center gap-1">
+                                  <Star className="w-4 h-4 fill-[#ffba0a] text-[#ffba0a]" />
+                                  <span className="font-bold text-gray-900">
+                                    {(Number(offer.rating) || view.rating).toFixed(1)}
+                                  </span>
+                                  <span className="text-gray-400 text-sm">
+                                    ({offer.reviews ?? view.reviews})
+                                  </span>
+                                </div>
+                                <div className="text-right">
+                                  <span className="text-xs text-gray-400 uppercase mr-2">
+                                    {selectedCalendarDate ? 'On this date' : 'From'}
+                                  </span>
+                                  <span className="text-xl font-bold text-gray-900">
+                                    {formatPrice(displayPrice, 'USD')}
+                                  </span>
+                                  <span className="text-xs text-gray-400"> pp</span>
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-right">
-                              <span className="text-xs text-gray-400 uppercase mr-2">From</span>
-                              <span className="text-xl font-bold text-gray-900">
-                                {formatPrice(offer.price, 'USD')}
-                              </span>
-                              <span className="text-xs text-gray-400"> pp</span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    ))
+                          </Link>
+                        );
+                      },
+                    )
                   ) : (
                     <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
                       <p className="text-gray-500">
-                        No specific offers listed yet. Contact me for a custom tour!
+                        {selectedCalendarDate
+                          ? 'No offers are open on this date. Try another date or contact me for a custom tour!'
+                          : 'No specific offers listed yet. Contact me for a custom tour!'}
                       </p>
                     </div>
                   )}
-                  {view.experiences.length > 4 && !showAllOffers && (
+                  {listedExperiences.length > 4 && !showAllOffers && (
                     <button
                       onClick={() => setShowAllOffers(true)}
                       className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors"
                     >
-                      Show more ({view.experiences.length - 4} more)
+                      Show more ({listedExperiences.length - 4} more)
                     </button>
                   )}
-                  {view.experiences.length > 4 && showAllOffers && (
+                  {listedExperiences.length > 4 && showAllOffers && (
                     <button
                       onClick={() => setShowAllOffers(false)}
                       className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-colors"
