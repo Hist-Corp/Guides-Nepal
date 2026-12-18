@@ -154,6 +154,7 @@ function App() {
             <Route path="/become-agency" element={<BecomeHostPage />} />
             <Route path="/agency-application" element={<HostApplicationWizard />} />
             <Route path="/agency/dashboard" element={<HostDashboardPage />} />
+            <Route path="/agency/availability" element={<GuideAvailabilityPage />} />
             <Route path="/agency/experiences" element={<HostExperiencesPage />} />
             <Route path="/agency/bookings" element={<HostBookingsPage />} />
             <Route path="/agency/earnings" element={<HostEarningsPage />} />

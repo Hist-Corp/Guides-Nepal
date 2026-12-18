@@ -218,6 +218,18 @@ def ensure_database_schema() -> None:
         # Add the workflow columns introduced by the change-approval TRD to
         # databases created before it (create_all only creates whole tables).
         _ensure_workflow_columns(inspector, engine)
+        # Guide-editable response time shown on the public profile.
+        try:
+            guide_columns = {
+                column["name"] for column in inspector.get_columns("guides")
+            }
+            if guide_columns and "response_time" not in guide_columns:
+                with engine.begin() as connection:
+                    connection.execute(
+                        text("ALTER TABLE guides ADD COLUMN response_time VARCHAR")
+                    )
+        except Exception as exc:  # pragma: no cover - depends on DB availability
+            logger.warning(f"Could not add guides.response_time: {exc}")
         # A booking can name the agency it was made through. Additive, so an
         # existing database keeps every booking it already has.
         try:

@@ -20,7 +20,11 @@ import {
   type GuideAvailabilityDay,
   type GuideListing,
 } from '../../services/guideDashboardApi';
-import { getGuideListedExperiences } from '../../data/guideListedExperiences';
+import {
+  getCatalogueExperienceIdBySlug,
+  getGuideListedExperiences,
+} from '../../data/guideListedExperiences';
+import hostApi from '../../services/hostApi';
 import { formatMonthYear, toDayKey } from '../../utils/date';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -50,6 +54,7 @@ const emptyDay = (date: string): GuideAvailabilityDay => ({
  */
 const GuideAvailabilityPage: React.FC = () => {
   const { accessToken, isAuthenticated, user } = useAuthStore();
+  const isHost = user?.role === 'host';
   const navigate = useNavigate();
   const { experienceId: routeExperienceId } = useParams<{ experienceId: string }>();
   const selectedExperienceId = Number(routeExperienceId) || 0;
@@ -67,6 +72,22 @@ const GuideAvailabilityPage: React.FC = () => {
   // Dates clicked here are only staged; the confirm button writes them.
   const [pending, setPending] = useState<Record<string, 'available' | 'unavailable'>>({});
 
+  // Legacy assigned catalogue ids collide with city catalogue ids; resolve
+  // them by slug and drop the ones with no city catalogue page.
+  const listingExperienceId = (listing: GuideListing): number | null => {
+    const legacyCatalogue =
+      listing.source === 'assigned' &&
+      typeof listing.experience_id === 'number' &&
+      listing.experience_id < 100_000;
+    if (legacyCatalogue) {
+      return getCatalogueExperienceIdBySlug(listing.public_slug) ?? null;
+    }
+    return listing.experience_id ?? 200_000 + listing.id;
+  };
+  const availableListings = listings.flatMap((listing) => {
+    const id = listingExperienceId(listing);
+    return id === null ? [] : [{ listing, id }];
+  });
   // Owned listings are addressed publicly as 200000 + row id; assignments
   // already carry the experience id they point at.
   const listingSlugs = new Set(
@@ -75,15 +96,18 @@ const GuideAvailabilityPage: React.FC = () => {
   // City catalogue pages list their guides in static data, so those
   // experiences are not in the API response and are read here instead.
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
-  const catalogueExperiences = getGuideListedExperiences([user?.firstName, fullName])
-    .filter((experience) => !listingSlugs.has(experience.slug))
-    .map((experience) => ({
-      id: experience.id,
-      label: `${experience.title} · ${experience.city}`,
-    }));
+  const catalogueExperiences =
+    user?.role === 'guide'
+      ? getGuideListedExperiences([user?.firstName, fullName])
+          .filter((experience) => !listingSlugs.has(experience.slug))
+          .map((experience) => ({
+            id: experience.id,
+            label: `${experience.title} · ${experience.city}`,
+          }))
+      : [];
   const experiences = [
-    ...listings.map((listing) => ({
-      id: listing.experience_id ?? 200_000 + listing.id,
+    ...availableListings.map(({ listing, id }) => ({
+      id,
       label: `${listing.title} · ${listing.city}`,
     })),
     ...catalogueExperiences,
@@ -91,9 +115,9 @@ const GuideAvailabilityPage: React.FC = () => {
   const selectedExperience = experiences.find((item) => item.id === selectedExperienceId);
   // The guide's own offer for the selected experience pre-fills the form; any
   // experience can still be opened at whatever slots and price they choose.
-  const selectedListing = listings.find(
-    (listing) => (listing.experience_id ?? 200_000 + listing.id) === selectedExperienceId,
-  );
+  const selectedListing = availableListings.find(
+    ({ id }) => id === selectedExperienceId,
+  )?.listing;
   const priceValue = Number(price);
 
   const monthStart = toDayKey(startOfMonth(anchor));
@@ -106,12 +130,19 @@ const GuideAvailabilityPage: React.FC = () => {
       if (!quiet) setLoading(true);
       setError('');
       try {
-        const data = await guideDashboardApi.getAvailability(
-          accessToken,
-          start,
-          end,
-          selectedExperienceId || undefined,
-        );
+        const data = isHost
+          ? await hostApi.getAvailability(
+              accessToken,
+              start,
+              end,
+              selectedExperienceId || undefined,
+            )
+          : await guideDashboardApi.getAvailability(
+              accessToken,
+              start,
+              end,
+              selectedExperienceId || undefined,
+            );
         const map: Record<string, GuideAvailabilityDay> = {};
         data.days.forEach((day) => {
           map[day.date] = day;
@@ -123,11 +154,13 @@ const GuideAvailabilityPage: React.FC = () => {
         setLoading(false);
       }
     },
-    [accessToken, selectedExperienceId],
+    [accessToken, selectedExperienceId, isHost],
   );
 
   useEffect(() => {
-    if (accessToken && user?.role === 'guide') void load(monthStart, monthEnd);
+    if (accessToken && (user?.role === 'guide' || user?.role === 'host')) {
+      void load(monthStart, monthEnd);
+    }
   }, [accessToken, user?.role, monthStart, monthEnd, load]);
 
   // Staged dates belong to the view they were picked in.
@@ -161,28 +194,39 @@ const GuideAvailabilityPage: React.FC = () => {
     setSaving(true);
     setError('');
     setNotice('');
+    const save = (
+      dates: string[],
+      status: 'available' | 'unavailable',
+      maxSlots?: number,
+      pricePerPerson?: number,
+    ) =>
+      isHost
+        ? hostApi.setAvailability(
+            accessToken,
+            dates,
+            status,
+            selectedExperienceId || undefined,
+            maxSlots,
+            pricePerPerson,
+          )
+        : guideDashboardApi.setAvailability(
+            accessToken,
+            dates,
+            status,
+            selectedExperienceId || undefined,
+            maxSlots,
+            pricePerPerson,
+          );
     try {
       const messages: string[] = [];
       if (toOpen.length > 0) {
-        const result = await guideDashboardApi.setAvailability(
-          accessToken,
-          toOpen,
-          'available',
-          selectedExperienceId || undefined,
-          slots,
-          priceValue,
-        );
+        const result = await save(toOpen, 'available', slots, priceValue);
         messages.push(
           `${result.dates.length} date${result.dates.length === 1 ? '' : 's'} opened with ${slots} slot${slots === 1 ? '' : 's'} at ${priceValue.toFixed(2)} per person.`,
         );
       }
       if (toClose.length > 0) {
-        const result = await guideDashboardApi.setAvailability(
-          accessToken,
-          toClose,
-          'unavailable',
-          selectedExperienceId || undefined,
-        );
+        const result = await save(toClose, 'unavailable');
         messages.push(
           `${result.dates.length} date${result.dates.length === 1 ? '' : 's'} closed.`,
         );
@@ -302,7 +346,7 @@ const GuideAvailabilityPage: React.FC = () => {
   }, [days, today]);
 
   if (!isAuthenticated) return <Navigate to="/" replace />;
-  if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
+  if (user?.role !== 'guide' && user?.role !== 'host') return <Navigate to="/bookings" replace />;
 
   const isCurrentMonth =
     anchor.getFullYear() === new Date().getFullYear() &&
@@ -329,7 +373,7 @@ const GuideAvailabilityPage: React.FC = () => {
       <Header />
       <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 pt-6">
         <Link
-          to="/guide/dashboard"
+          to={isHost ? '/agency/dashboard' : '/guide/dashboard'}
           className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:border-[#213448] hover:text-[#213448]"
         >
           <ArrowLeft className="h-4 w-4" /> Back
@@ -339,7 +383,8 @@ const GuideAvailabilityPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 text-3xl font-bold text-gray-900">
-              <CalendarDays className="h-7 w-7" /> Availability calendar
+              <CalendarDays className="h-7 w-7" />{' '}
+              {isHost ? 'Agency availability calendar' : 'Availability calendar'}
             </h1>
             <p className="mt-2 max-w-2xl text-gray-600">
               Travellers can only book dates you open here. Every new date stays closed until you mark it
@@ -347,13 +392,14 @@ const GuideAvailabilityPage: React.FC = () => {
             </p>
           </div>
           <Link
-            to="/guide/bookings"
+            to={isHost ? '/agency/bookings' : '/guide/bookings'}
             className="rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-bold text-gray-800 hover:bg-gray-100"
           >
             Booking requests
           </Link>
         </div>
 
+        {!isHost && (
         <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <label htmlFor="availability-experience" className="text-sm font-bold text-gray-900">
             Listing experience
@@ -388,6 +434,7 @@ const GuideAvailabilityPage: React.FC = () => {
             <p className="mt-2 text-xs text-gray-500">You have no listing experiences yet.</p>
           )}
         </div>
+        )}
 
         <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-bold text-gray-900">What travellers get</h2>

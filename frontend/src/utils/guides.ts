@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { getApiUrl } from '../config/api';
 import { toIsoDate } from './date';
 import { useAuthStore } from '../store/authStore';
-import type { Booking } from '../store/bookingStore';
 
 interface GuideLike {
   id: number | string;
@@ -218,47 +217,19 @@ export function keepSelectedGuide<T extends { id: number | string }>(
  * Guides that can be shown in the "Who you'll meet" section.
  *
  * - Hides the signed-in guide: a guide cannot meet or book themselves.
- * - Hides any guide the traveller already booked on the selected `date` for
- *   this exact experience (matched by experience id + city) — i.e. guides
- *   reserved here for that date. A booking on another date does not hide them.
- * - Always orders the remaining guides by rating (highest first) and, for
- *   equal ratings, by number of reviews (most first) so the best-rated,
- *   most-reviewed guides are prioritised.
+ * - Hides a guide whose `availableSlots` is 0.
+ * - Keeps a guide the traveller already booked: a booking does not close a
+ *   date with slots left. The server's availability check decides who is open.
+ * - Orders the remaining guides by rating, then by number of reviews.
  */
 export function getAvailableGuides<T extends GuideLike>(
   guides: T[],
-  bookings: Booking[],
-  experienceId: number | string,
-  city = '',
-  viewerGuideId: number | null = null,
-  date?: string | null
+  viewerGuideId: number | null = null
 ): T[] {
-  const day = toIsoDate(date);
-  const reservedGuideIds = new Set(
-    bookings
-      .filter((b) => {
-        if (b.status !== 'upcoming' || b.guideId === undefined || b.guideId === null) {
-          return false;
-        }
-        if (String(b.experienceId) !== String(experienceId)) return false;
-        if (String(b.city ?? '') !== String(city)) return false;
-        // A booking reserves its guide only on its own dates.
-        const start = toIsoDate(b.date);
-        if (!day || !start) return false;
-        const end = toIsoDate(b.checkout) ?? start;
-        return day >= start && day <= end;
-      })
-      .map((b) => String(b.guideId))
-  );
-
   return guides
     .filter((guide) => {
       const slots = (guide as any).availableSlots;
-      return (
-        !reservedGuideIds.has(String(guide.id)) &&
-        !isOwnGuide(guide, viewerGuideId) &&
-        (typeof slots === 'number' ? slots > 0 : true)
-      );
+      return !isOwnGuide(guide, viewerGuideId) && (typeof slots === 'number' ? slots > 0 : true);
     })
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0));
 }

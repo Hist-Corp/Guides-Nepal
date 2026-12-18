@@ -84,8 +84,6 @@ const SeoExperiencePage: React.FC = () => {
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [bookingError, setBookingError] = useState('');
 
-  // Active bookings decide which guides are still available to show/select
-  const bookings = useBookingStore((s) => s.bookings);
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   // A signed-in guide never sees (or books) themselves in "Who you'll meet".
@@ -93,9 +91,9 @@ const SeoExperiencePage: React.FC = () => {
   const availableGuides = useMemo(
     () =>
       data
-        ? getAvailableGuides(data.guides ?? [], bookings, data.id, data.location, viewerGuideId)
+        ? getAvailableGuides(data.guides ?? [], viewerGuideId)
         : [],
-    [data, bookings, viewerGuideId]
+    [data, viewerGuideId]
   );
 
   useEffect(() => {
@@ -377,6 +375,9 @@ const SeoExperiencePage: React.FC = () => {
                 <div className="space-y-6 border-b border-gray-200 pb-8">
                   <WhoYoullMeet
                     experienceId={data.id}
+                    date={selectedDate}
+                    checkout={selectedCheckout || undefined}
+                    availabilityStatus="verified"
                     guideCount={availableGuides.length}
                     guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                     selectedAgencyId={selectedAgency?.id ?? null}

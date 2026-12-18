@@ -63,18 +63,23 @@ def booking_availability_month(
     year: int = Query(ge=2020, le=2100),
     month: int = Query(ge=1, le=12),
     guide_id: int | None = Query(default=None),
+    agency_id: int | None = Query(default=None, ge=1),
     experience_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> dict:
     """Dates the traveller cannot pick in the month.
 
-    Availability is opt-in, so this lists every date the guide has not opened
-    (plus any opened date that is now full); traveller calendars disable them.
+    Availability is opt-in, so this lists every date the guide (or agency) has
+    not opened, plus any opened date that is now full.
     """
     return {
         "unavailable": BookingService(db).unavailable_dates(
-            year, month, guide_id=guide_id, experience_id=experience_id
+            year,
+            month,
+            guide_id=guide_id,
+            experience_id=experience_id,
+            agency_id=agency_id,
         )
     }
 
@@ -102,20 +107,24 @@ def booking_availability_month_detail(
     year: int = Query(ge=2020, le=2100),
     month: int = Query(ge=1, le=12),
     guide_id: int | None = Query(default=None),
+    agency_id: int | None = Query(default=None, ge=1),
     experience_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> dict:
-    """Per-date spot counts for a month, keyed by ``YYYY-MM-DD``.
+    """Per-date spot counts and prices for a month, keyed by ``YYYY-MM-DD``.
 
-    Values come from the same ``guide_daily_capacity`` rows bookings are checked
-    against, read in one query for the month. Dates without a row are omitted
-    rather than estimated, so the calendar never shows a count a booking would
-    not honour.
+    Values come from the guide's or agency's own calendar, the same one a
+    booking is checked against. Dates without a real capacity are omitted
+    rather than estimated.
     """
     return {
         "availability": BookingService(db).month_detail(
-            year, month, guide_id=guide_id, experience_id=experience_id
+            year,
+            month,
+            guide_id=guide_id,
+            experience_id=experience_id,
+            agency_id=agency_id,
         )
     }
 

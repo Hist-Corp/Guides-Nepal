@@ -34,4 +34,12 @@ if git diff --cached --name-only | grep -q '^frontend/.*\.tsx\?$'; then
   fi
 fi
 
+if git diff --cached --name-only | grep -qE '^(frontend/src/data/(guidesData|[a-z]+RichData)\.ts|backend/scripts/catalog_guides\.py)$'; then
+  echo "🔎 Guide catalog changed — checking catalog_guides.py is current..."
+  if ! node scripts/export-catalog-guides.mjs --check; then
+    echo "❌ backend/scripts/catalog_guides.py is stale. Run: node scripts/export-catalog-guides.mjs"
+    exit 1
+  fi
+fi
+
 echo "✅ Pre-commit checks passed!"

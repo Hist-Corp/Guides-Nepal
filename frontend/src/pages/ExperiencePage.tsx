@@ -758,7 +758,7 @@ const ExperiencePage: React.FC = () => {
 
   const { isAuthenticated, accessToken } = useAuthStore();
 
-  const { addBooking, bookings } = useBookingStore();
+  const { addBooking } = useBookingStore();
   const [isBooked, setIsBooked] = useState(false);
   const { profile, addBookmark, removeBookmark } = useProfileStore();
 
@@ -822,18 +822,13 @@ const ExperiencePage: React.FC = () => {
     guideIds: guidePool.map((guide) => guide.id),
   });
   const visibleGuides = useMemo(() => {
-    const list = getAvailableGuides(
-      guidePool,
-      bookings,
-      experienceId ?? '',
-      experience?.city ?? '',
-      viewerGuideId,
-      selectedDate
-    );
-    return availableGuideIds
-      ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : [];
-  }, [guidePool, bookings, experienceId, experience, viewerGuideId, availableGuideIds, selectedDate]);
+    const list = getAvailableGuides(guidePool, viewerGuideId);
+    return availableGuideIds === null
+      ? list
+      : availableGuideIds
+        ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
+        : [];
+  }, [guidePool, experienceId, experience, viewerGuideId, availableGuideIds, selectedDate]);
   // The booked guide stays selectable (and keeps their calendar) even after the
   // booking marks them reserved and drops them out of "Who you'll meet".
   const bookedGuide =
@@ -842,14 +837,20 @@ const ExperiencePage: React.FC = () => {
     bookedGuide && !visibleGuides.includes(bookedGuide)
       ? [...visibleGuides, bookedGuide]
       : visibleGuides;
+  // An agency booking follows the agency calendar, so its guide is chosen from
+  // every guide on the page, even when that guide's own calendar is closed.
+  const pageGuides = useMemo(
+    () => getAvailableGuides(guidePool, viewerGuideId),
+    [guidePool, viewerGuideId]
+  );
   const selectedGuide =
     selectedGuideId === null
       ? null
-      : (guidesForBooking.find((g) => g.id === selectedGuideId) ?? null);
-  // Choosing an agency also picks its first available guide so the calendar,
-  // price and booking keep working unchanged.
+      : (guidesForBooking.find((g) => g.id === selectedGuideId) ??
+        pageGuides.find((g) => g.id === selectedGuideId) ??
+        null);
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
-    guides: guidesForBooking,
+    guides: pageGuides,
     selectedGuideId,
     onSelectGuide: (id) => setSelectedGuideId(Number(id)),
     resetKey: experienceId,
@@ -859,7 +860,12 @@ const ExperiencePage: React.FC = () => {
     availability,
     handleMonthChange,
     refresh: refreshAvailability,
-  } = useGuideAvailability({ accessToken, guideId: selectedGuide?.id, experienceId: experience?.id });
+  } = useGuideAvailability({
+    accessToken,
+    guideId: selectedAgency ? null : selectedGuide?.id,
+    agencyId: selectedAgency?.id ?? null,
+    experienceId: experience?.id,
+  });
 
   // A date is only valid on the calendar of the guide it was picked for; when a
   // different guide is selected, drop a date that guide has not opened. A
@@ -868,13 +874,13 @@ const ExperiencePage: React.FC = () => {
   useEffect(() => {
     // A guide's calendar only judges the date once a guide is picked: before
     // that, the date is the first step and it is what reveals the guides.
-    if (!selectedGuide) return;
+    if (!selectedGuide || selectedAgency) return;
     if (guideAvailabilityStatus === 'failed') return;
     if (selectedDate && disabledDates.includes(selectedDate)) {
       setSelectedDate('');
       setBookingError(null);
     }
-  }, [selectedGuide, disabledDates, selectedDate, guideAvailabilityStatus]);
+  }, [selectedGuide, selectedAgency, disabledDates, selectedDate, guideAvailabilityStatus]);
 
   // Load reviews for this experience and check whether the traveller is
   // eligible to leave one (completed booking + not yet reviewed).
@@ -1044,7 +1050,7 @@ const ExperiencePage: React.FC = () => {
       if (m2) return `${m2[3]}-${m2[2]}-${m2[1]}`;
       return null;
     })();
-    if (apiDate) {
+    if (apiDate && !selectedAgency) {
       try {
         const guideParam = selectedGuide ? `&guide_id=${selectedGuide.id}` : '';
         const experienceParam = experience ? `&experience_id=${experience.id}` : '';
@@ -1106,7 +1112,7 @@ const ExperiencePage: React.FC = () => {
       if (m2) return `${m2[3]}-${m2[2]}-${m2[1]}`;
       return null;
     })();
-    if (apiDate) {
+    if (apiDate && !selectedAgency) {
       try {
         const guideParam = selectedGuide ? `&guide_id=${selectedGuide.id}` : '';
         const experienceParam = experience ? `&experience_id=${experience.id}` : '';
@@ -1437,7 +1443,9 @@ const ExperiencePage: React.FC = () => {
               {/* Who you'll meet — guides and agencies assigned to this experience */}
               <WhoYoullMeet
                 experienceId={experience?.id}
-                availableGuideIds={availableGuideIds}
+                date={selectedDate}
+                availabilityStatus={guideAvailabilityStatus}
+                onRetryAvailability={retryGuideAvailability}
                 guideCount={visibleGuides.length}
                 selectedAgencyId={selectedAgency?.id ?? null}
                 onSelectAgency={handleSelectAgency}

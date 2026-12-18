@@ -215,8 +215,8 @@ sequenceDiagram
 - `useGuidesAvailableOnDate` calls
   `GET /bookings/availability/guides?date&experience_id&checkout&guide_ids=...`.
 - Only guides whose linked account opened **every night** for that experience are shown.
-- `getAvailableGuides()` additionally hides the viewer’s own guide card and guides already
-  reserved for the same experience/city, then sorts by rating/reviews.
+- `getAvailableGuides()` additionally hides the viewer’s own guide card and guides with no
+  slots left, then sorts by rating/reviews. A booking does not hide a guide who still has slots.
 - If the check fails, the UI keeps the previously known list rather than assuming availability.
 
 ### 5.3 Price

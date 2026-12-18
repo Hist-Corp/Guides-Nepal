@@ -126,10 +126,12 @@ export const useBookingStore = create<BookingStore>()(
 
         // Re-check the guide right before confirming, because their calendar
         // can change while the form is open (another traveller books, or the
-        // guide closes the date). An unreachable check falls through: the
-        // booking request validates the same night-by-night rules server-side.
+        // guide closes the date). An agency booking uses the agency calendar,
+        // so it skips this guide check. An unreachable check falls through:
+        // the booking request validates the same night-by-night rules server-side.
         const checkIn = toIsoDate(booking.date);
         if (
+          !booking.agencyId &&
           booking.guideId !== undefined &&
           booking.guideId !== null &&
           checkIn

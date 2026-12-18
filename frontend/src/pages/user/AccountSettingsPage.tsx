@@ -99,6 +99,31 @@ const AccountSettingsPage: React.FC = () => {
     });
   }, [user?.email]);
 
+  // A save inside the live preview can change the guide's name and URL slug.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object' || data.type !== 'guide-profile-saved') return;
+      if (typeof data.slug === 'string' && data.slug) setPreviewSlug(data.slug);
+      if (data.firstName !== undefined || data.lastName !== undefined) {
+        setForm((current) => ({
+          ...current,
+          firstName: data.firstName ?? current.firstName,
+          lastName: data.lastName ?? current.lastName,
+        }));
+        if (user) {
+          login({
+            ...user,
+            firstName: data.firstName ?? user.firstName,
+            lastName: data.lastName ?? user.lastName,
+          });
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [user, login]);
+
   const updateField = (key: 'firstName' | 'lastName' | 'bio', value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     // Only the bio is shown on the public guide profile.
@@ -464,7 +489,8 @@ const AccountSettingsPage: React.FC = () => {
                   Live preview of your public profile
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Changes here and in the form stay in sync. Nothing is published until you save.
+                  Edit text and images directly in the preview, then click Save changes to publish.
+                  The offers section stays read-only.
                 </p>
               </div>
               <button
