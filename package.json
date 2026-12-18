@@ -49,13 +49,14 @@
     "sync:guide-docs": "node scripts/export-frontend-guides.mjs && cd backend && python sync_guide_credentials_readme.py",
     "db:migrate": "node scripts/run-py.js -m alembic upgrade head",
     "db:downgrade": "node scripts/run-py.js -m alembic downgrade -1",
-    "checks:backend": "npm run lint:backend && npm run typecheck:backend && npm run test:backend",
+    "checks:backend": "npm run lint:backend && npm run typecheck:backend && npm run test:backend && npm run checks:catalog-guides",
     "security:backend": "node scripts/run-py.js -m bandit -r app",
     "prepare": "npx husky",
     "clean": "npm run clean:frontend && npm run clean:dashboard && npm run clean:backend",
     "clean:frontend": "rimraf frontend/dist frontend/node_modules",
     "clean:dashboard": "rimraf dashboard/dist dashboard/node_modules",
-    "clean:backend": "rimraf backend/.venv backend/__pycache__ backend/.mypy_cache backend/.pytest_cache backend/.ruff_cache"
+    "clean:backend": "rimraf backend/.venv backend/__pycache__ backend/.mypy_cache backend/.pytest_cache backend/.ruff_cache",
+    "checks:catalog-guides": "node scripts/export-catalog-guides.mjs --check"
   },
   "keywords": [
     "nepal",

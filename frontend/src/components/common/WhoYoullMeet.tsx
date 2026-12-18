@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Check, Star } from 'lucide-react';
+import { Check, Star, UserRound } from 'lucide-react';
 import { ExperienceAgency, fetchExperienceAgencies } from '../../services/agenciesApi';
 
 interface WhoYoullMeetProps {
@@ -61,36 +61,47 @@ export function WhoYoullMeet({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Who you'll meet</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            {tab === 'guides'
-              ? guideHint || 'Pick your guide — each one sets their own price.'
-              : 'Pick an agency — its own guides will lead the experience.'}
-          </p>
+      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-center gap-2.5 max-w-[70%]">
+          <UserRound className="h-5 w-5 text-slate-400 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Who you'll meet</h2>
+            <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">
+              {tab === 'guides'
+                ? guideHint || 'Pick your guide — each one sets their own price.'
+                : 'Pick an agency — its own guides will lead the experience.'}
+            </p>
+          </div>
         </div>
-        <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 shrink-0">
           <button
             type="button"
             onClick={() => setTab('guides')}
             aria-pressed={tab === 'guides'}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+            className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
               tab === 'guides' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
             }`}
           >
             Guides{guideCount ? ` (${guideCount})` : ''}
           </button>
-          {agencies.length > 0 && (
+          {agencies.length > 0 ? (
             <button
               type="button"
               onClick={() => setTab('agencies')}
               aria-pressed={tab === 'agencies'}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+              className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
                 tab === 'agencies' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
               }`}
             >
               Agencies ({agencies.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="rounded-lg px-5 py-1.5 text-sm font-semibold text-slate-400"
+            >
+              Agencies (0)
             </button>
           )}
         </div>
@@ -113,7 +124,7 @@ export function WhoYoullMeet({
 
       {tab === 'guides' ? (
         children
-      ) : (
+      ) : agencies.length > 0 ? (
         <div className="flex flex-wrap gap-4">
           {agencies.map((agency) => {
             const isSelected = selectedAgencyId === agency.id;
@@ -200,6 +211,10 @@ export function WhoYoullMeet({
             );
           })}
         </div>
+      ) : (
+        <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500 text-center">
+          No agencies available for this experience.
+        </p>
       )}
     </div>
   );

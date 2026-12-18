@@ -60,6 +60,12 @@ const HostDashboardPage: React.FC = () => {
     },
     {
       icon: CalendarDays,
+      title: 'Availability',
+      description: 'Open the dates your agency takes bookings for itself.',
+      to: '/agency/availability',
+    },
+    {
+      icon: CalendarDays,
       title: 'Bookings',
       description: 'Review, accept, and track upcoming and past bookings.',
       to: '/agency/bookings',

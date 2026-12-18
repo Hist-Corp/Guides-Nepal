@@ -9,6 +9,7 @@ from .review_audit import ReviewAudit as ReviewAudit
 from .bookmark import Bookmark as Bookmark
 from .guide_daily_capacity import GuideDailyCapacity as GuideDailyCapacity
 from .guide_availability import GuideAvailabilityDate as GuideAvailabilityDate
+from .agency_availability import AgencyAvailabilityDate as AgencyAvailabilityDate
 from .guide import Guide as Guide
 from .guide_listing import GuideListing as GuideListing
 from .guide_listing import GuideProfile as GuideProfile

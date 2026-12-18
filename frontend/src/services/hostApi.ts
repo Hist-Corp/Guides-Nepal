@@ -1,4 +1,5 @@
 import { getApiUrl } from '../config/api';
+import type { GuideAvailabilityCalendar } from './guideDashboardApi';
 
 interface HostExperience {
   id: number;
@@ -260,6 +261,45 @@ const hostApi = {
       body: JSON.stringify({ amount }),
     });
     if (!r.ok) throw new Error('Unable to request payout.');
+    return r.json();
+  },
+
+  // Availability calendar (the agency's own dates, separate from its guides')
+  async getAvailability(
+    token: string,
+    start: string,
+    end: string,
+    experienceId?: number
+  ): Promise<GuideAvailabilityCalendar> {
+    const scope = experienceId ? `&experience_id=${experienceId}` : '';
+    const r = await fetch(
+      getApiUrl(`/host/availability?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${scope}`),
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Unable to load availability.');
+    return r.json();
+  },
+
+  async setAvailability(
+    token: string,
+    dates: string[],
+    status: 'available' | 'unavailable',
+    experienceId?: number,
+    maxSlots?: number,
+    pricePerPerson?: number
+  ): Promise<{ status: string; dates: string[]; changed: number }> {
+    const r = await fetch(getApiUrl('/host/availability'), {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dates,
+        status,
+        experience_id: experienceId ?? null,
+        max_slots: maxSlots ?? null,
+        price_per_person: pricePerPerson ?? null,
+      }),
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Unable to update availability.');
     return r.json();
   },
 

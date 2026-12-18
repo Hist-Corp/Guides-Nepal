@@ -15,6 +15,7 @@ import {
   Globe,
   X,
   User,
+  Users,
   MessageCircle,
 } from 'lucide-react';
 import { bhaktapurRichData } from '../../data/bhaktapurRichData';
@@ -110,40 +111,11 @@ const BhaktapurExperiencePage: React.FC = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
 
-  // Active bookings decide which guides are still available to show/select
-  const bookings = useBookingStore((s) => s.bookings);
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const accessToken = useAuthStore((s) => s.accessToken);
   const ensureConversation = useMessageStore((s) => s.ensureConversation);
   const sendMessage = useMessageStore((s) => s.sendMessage);
-
-  const {
-    disabledDates,
-    availability,
-    handleMonthChange,
-    refresh: refreshAvailability,
-  } = useGuideAvailability({ accessToken, guideId: selectedGuide?.id, experienceId: data?.id });
-
-  // The guide can price a date differently from the listing; once that date's
-  // month has loaded, show and send the date's price instead.
-  useEffect(() => {
-    if (!checkIn) return;
-    const isoDate = toIsoDate(checkIn);
-    setPricePerPerson(
-      (isoDate ? availability[isoDate]?.pricePerPerson : null) ?? data?.price ?? 45
-    );
-  }, [availability, checkIn, data]);
-
-  // A date picked in a month the calendar has not read yet carries no price,
-  // so make sure that month's availability is fetched.
-  useEffect(() => {
-    if (!checkIn) return;
-    const isoDate = toIsoDate(checkIn);
-    if (!isoDate) return;
-    const [year, month] = isoDate.split('-').map(Number);
-    if (year && month) void handleMonthChange(year, month);
-  }, [checkIn, handleMonthChange]);
 
   // Guides approved for this experience by a Regional Head (backend catalog).
   const assignedGuides = useAssignedGuides(data?.slug, data?.title);
@@ -168,29 +140,62 @@ const BhaktapurExperiencePage: React.FC = () => {
     checkout: checkOut || undefined,
     guideIds: guidePool.map((guide) => guide.id),
   });
-  const availableGuides = useMemo(() => {
-    if (!data) return [];
-    const list = getAvailableGuides(
-      guidePool,
-      bookings,
-      data.id,
-      data.city ?? '',
-      viewerGuideId,
-      checkIn
-    );
-    return availableGuideIds
-      ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
-      : [];
-  }, [data, bookings, guidePool, viewerGuideId, availableGuideIds, checkIn]);
-
+  // An agency booking follows the agency calendar, so its guide is chosen from
+  // every guide on the page, even when that guide's own calendar is closed.
+  const pageGuides = useMemo(
+    () => getAvailableGuides(guidePool, viewerGuideId),
+    [guidePool, viewerGuideId]
+  );
+  const availableGuides = useMemo(
+    () =>
+      availableGuideIds === null
+        ? pageGuides
+        : availableGuideIds
+          ? pageGuides.filter((guide) => availableGuideIds.has(String(guide.id)))
+          : [],
+    [pageGuides, availableGuideIds]
+  );
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
-    guides: availableGuides,
+    guides: pageGuides,
     selectedGuideId: selectedGuide?.id ?? null,
     onSelectGuide: (id) => {
-      const match = availableGuides.find((guide) => String(guide.id) === String(id));
+      const match = pageGuides.find((guide) => String(guide.id) === String(id));
       if (match) setSelectedGuide(match);
     },
   });
+
+  const {
+    disabledDates,
+    availability,
+    handleMonthChange,
+    refresh: refreshAvailability,
+  } = useGuideAvailability({
+    accessToken,
+    guideId: selectedAgency ? null : selectedGuide?.id,
+    agencyId: selectedAgency?.id ?? null,
+    experienceId: data?.id,
+  });
+
+  // The selected calendar (guide or agency) can price a date differently from
+  // the listing; once that date's month has loaded, show that price instead.
+  useEffect(() => {
+    if (!checkIn) return;
+    const isoDate = toIsoDate(checkIn);
+    setPricePerPerson(
+      (isoDate ? availability[isoDate]?.pricePerPerson : null) ?? data?.price ?? 45
+    );
+  }, [availability, checkIn, data]);
+
+  // A date picked in a month the calendar has not read yet carries no price,
+  // so make sure that month's availability is fetched.
+  useEffect(() => {
+    if (!checkIn) return;
+    const isoDate = toIsoDate(checkIn);
+    if (!isoDate) return;
+    const [year, month] = isoDate.split('-').map(Number);
+    if (year && month) void handleMonthChange(year, month);
+  }, [checkIn, handleMonthChange]);
+
 
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
@@ -326,10 +331,25 @@ const BhaktapurExperiencePage: React.FC = () => {
   // count; any other guide that drops out of "Who you'll meet" (now reserved or
   // fully booked) falls back to the highest-rated available one.
   useEffect(() => {
+    // An agency's guide stays selected even when their own calendar is closed:
+    // the agency calendar decides availability for an agency booking.
+    if (
+      selectedAgency &&
+      selectedGuide &&
+      selectedAgency.guide_ids.includes(Number(selectedGuide.id))
+    ) {
+      return;
+    }
     setSelectedGuide((current) =>
       keepSelectedGuide(availableGuides, current, guideAvailabilityStatus, bookedGuideId)
     );
-  }, [availableGuides, guideAvailabilityStatus, bookedGuideId]);
+  }, [
+    availableGuides,
+    guideAvailabilityStatus,
+    bookedGuideId,
+    selectedAgency,
+    selectedGuide,
+  ]);
 
   const getDaysDifference = () => {
     if (checkIn && checkOut) {
@@ -467,7 +487,10 @@ const BhaktapurExperiencePage: React.FC = () => {
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
                   experienceId={data?.id}
-                  availableGuideIds={availableGuideIds}
+                  date={checkIn}
+                  checkout={checkOut || undefined}
+                  availabilityStatus={guideAvailabilityStatus}
+                  onRetryAvailability={retryGuideAvailability}
                   guideCount={availableGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
@@ -656,7 +679,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                     <div className="flex flex-col">
                       <div className="flex items-baseline gap-1">
                         <span className="text-xl font-bold text-gray-900">
-                          <Price amount={data.price || 45} />
+                          <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500 text-xs">/ person</span>
                       </div>
@@ -705,7 +728,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                       </div>
                       <div className="flex items-baseline space-x-2 mb-6">
                         <span className="text-3xl font-bold text-secondary">
-                          <Price amount={data.price || 45} />
+                          <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>
@@ -730,6 +753,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                           onChange={setGuestCount}
                           maxGuests={6}
                           idPrefix="card"
+                          date={checkIn || undefined}
                         />
 
                         {!singleDateTrip && (
@@ -741,7 +765,11 @@ const BhaktapurExperiencePage: React.FC = () => {
                         )}
 
                         {/* Selected Guide Preview */}
-                        {selectedGuide && (
+                        <div className="space-y-2">
+                          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                            Select guide
+                          </p>
+                          {selectedGuide ? (
                           <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <div
@@ -772,7 +800,18 @@ const BhaktapurExperiencePage: React.FC = () => {
                               Change
                             </button>
                           </div>
+                          ) : (
+                          <button
+                            type="button"
+                            onClick={() => setShowGuideModal(true)}
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
+                          >
+                            <Users className="w-4 h-4 text-gray-400 shrink-0" />
+                            <span className="text-sm font-semibold text-gray-900">Choose a guide</span>
+                            <span className="ml-auto text-[10px] text-gray-400">Tap to select</span>
+                          </button>
                         )}
+                        </div>
                       </div>
 
                       <div className="space-y-3 mb-6">
@@ -1164,7 +1203,11 @@ const BhaktapurExperiencePage: React.FC = () => {
           maxGuests={6}
           bookingTime={bookingTime}
           onTimeChange={setBookingTime}
-          hideTime={false}
+          hideTime={singleDateTrip}
+          onOpenDatePicker={() => {
+            const input = document.getElementById('sheet-mobile-checkin') ?? document.getElementById('sheet-panel-checkin');
+            input?.focus();
+          }}
           guides={availableGuides}
           selectedGuide={selectedGuide}
           onSelectGuide={(g) => setSelectedGuide(g as Guide)}

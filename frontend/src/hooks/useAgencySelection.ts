@@ -8,10 +8,10 @@ interface AgencySelectableGuide {
 /**
  * The traveller's agency choice in "Who you'll meet".
  *
- * Choosing an agency also selects one of its guides, so the calendar, price
- * and booking keep working unchanged, and the agency travels with the booking.
- * The choice is dropped as soon as availability moves the traveller to a guide
- * outside the agency, so a booking is never sent with a mismatched pair.
+ * Choosing an agency also selects one of its guides, and the agency travels
+ * with the booking. The choice is dropped as soon as availability moves the
+ * traveller to a guide outside the agency, so a booking is never sent with a
+ * mismatched pair.
  */
 export function useAgencySelection({
   guides,

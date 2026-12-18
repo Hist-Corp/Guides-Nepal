@@ -19,7 +19,7 @@ export interface Guide {
   cities: string[];
   gallery: string[];
   is_active: boolean;
-  responseTime?: string;
+  responseTime?: string | null;
   // Approved assignment terms for an experience, when the backend knows them.
   price?: number | null;
   slots?: number | null;
@@ -27,6 +27,8 @@ export interface Guide {
 
 export interface GuideProfileExperience {
   slug: string;
+  /** Numeric booking id; links the profile offer to guide availability. */
+  experienceId?: number | null;
   title: string;
   city?: string | null;
   category?: string | null;
@@ -69,6 +71,16 @@ export interface GuideProfileDocsResponse {
   trip_support?: string;
   /** Public `/guidesprofile/:slug` address, used by the live preview. */
   public_slug?: string;
+}
+
+export interface GuideAvailabilityDay {
+  date: string;
+  status: 'available' | 'limited' | 'booked' | 'unavailable' | string;
+}
+
+export interface GuideDayOffer {
+  experience_id: number;
+  price_per_person: number | null;
 }
 
 export interface Experience {
@@ -121,6 +133,29 @@ export const guidesApi = {
     return response.data;
   },
 
+  // Public availability calendar for one month of a guide's profile.
+  getGuideAvailability: async (
+    id: number,
+    year: number,
+    month: number,
+  ): Promise<{ days: GuideAvailabilityDay[] }> => {
+    const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability`, {
+      params: { year, month },
+    });
+    return response.data;
+  },
+
+  // Open offers and their prices for one date on a guide's profile.
+  getGuideDayAvailability: async (
+    id: number,
+    date: string,
+  ): Promise<{ date: string; offers: GuideDayOffer[] }> => {
+    const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability/day`, {
+      params: { date },
+    });
+    return response.data;
+  },
+
   // Get all experiences
   getExperiences: async (city?: string, type?: string, search?: string): Promise<Experience[]> => {
     const params: Record<string, string> = {};
@@ -151,6 +186,33 @@ export const guidesApi = {
     form: FormData,
   ): Promise<GuideProfileDocsResponse> => {
     const { data } = await axios.put(`${API_BASE_URL}/guide/profile/`, form, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data;
+  },
+
+  // Store an image for the guide's public profile and return its URL.
+  uploadProfileImage: async (token: string, file: File): Promise<string> => {
+    const form = new FormData();
+    form.append('file', file);
+    const { data } = await axios.post(`${API_BASE_URL}/guide/profile/image`, form, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.url as string;
+  },
+
+  // Save every guide-owned profile field edited in the live preview.
+  updateProfileSettings: async (
+    token: string,
+    payload: Record<string, unknown>,
+  ): Promise<{
+    status: string;
+    public_slug: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    profile: GuideProfile;
+  }> => {
+    const { data } = await axios.patch(`${API_BASE_URL}/guide/profile/settings`, payload, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data;
