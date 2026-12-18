@@ -52,6 +52,8 @@ const dayState = (
 
 interface GuideAvailabilityCalendarProps {
   guideId: number | null;
+  /** Offer ids shown on this profile; keeps the calendar in step with them. */
+  experienceIds?: number[];
   isPreview?: boolean;
   selectedDate?: string | null;
   onSelectDate?: (date: string) => void;
@@ -61,6 +63,7 @@ interface GuideAvailabilityCalendarProps {
 /** Public month calendar driven by the guide's real booking availability. */
 const GuideAvailabilityCalendar: React.FC<GuideAvailabilityCalendarProps> = ({
   guideId,
+  experienceIds,
   isPreview = false,
   selectedDate = null,
   onSelectDate,
@@ -73,6 +76,17 @@ const GuideAvailabilityCalendar: React.FC<GuideAvailabilityCalendarProps> = ({
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
+  // A profile restored from the browser back-forward cache must fetch fresh
+  // availability instead of showing the snapshot from the earlier visit.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setReloadKey((key) => key + 1);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
+  const experienceIdsKey = (experienceIds ?? []).join(',');
   const year = anchor.getFullYear();
   const month = anchor.getMonth() + 1;
   const todayKey = toDayKey(today);
@@ -87,7 +101,7 @@ const GuideAvailabilityCalendar: React.FC<GuideAvailabilityCalendarProps> = ({
     setLoading(true);
     setError('');
     guidesApi
-      .getGuideAvailability(guideId, year, month)
+      .getGuideAvailability(guideId, year, month, experienceIds)
       .then((data) => {
         if (cancelled) return;
         const map: Record<string, GuideAvailabilityDay> = {};
@@ -105,7 +119,7 @@ const GuideAvailabilityCalendar: React.FC<GuideAvailabilityCalendarProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [guideId, year, month, reloadKey]);
+  }, [guideId, year, month, experienceIdsKey, reloadKey]);
 
   const cells = useMemo(() => {
     const first = new Date(year, month - 1, 1);

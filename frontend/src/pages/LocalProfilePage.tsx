@@ -207,7 +207,8 @@ const buildView = (profile: GuideProfile | null, staticGuide: Guide | undefined)
         ).values()
       ).map((tour) => ({
         key: `local-${tour.slug}`,
-        experienceId: null,
+        // Catalogue-only offers use the same raw id as the guide's calendar scope.
+        experienceId: Number(tour.id) || null,
         title: tour.title,
         city: tour.city,
         description: tour.description,
@@ -426,6 +427,18 @@ const GuideProfilePage: React.FC = () => {
       gallery: editor.gallery,
     };
   }, [baseView, isPreview, editor]);
+
+  const offerExperienceIds = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          view.experiences
+            .map((offer) => offer.experienceId)
+            .filter((id): id is number => typeof id === 'number' && Number.isFinite(id)),
+        ),
+      ),
+    [view.experiences],
+  );
 
   useEffect(() => {
     if (!isPreview) return;
@@ -856,7 +869,11 @@ const GuideProfilePage: React.FC = () => {
     setDayOffersLoading(true);
     setDayOffersError('');
     try {
-      const res = await guidesApi.getGuideDayAvailability(profile.id, date);
+      const res = await guidesApi.getGuideDayAvailability(
+        profile.id,
+        date,
+        offerExperienceIds,
+      );
       if (dayOffersRequestRef.current !== requestId) return;
       const map: Record<number, number | null> = {};
       (res.offers ?? []).forEach((offer) => {
@@ -1598,6 +1615,7 @@ const GuideProfilePage: React.FC = () => {
               {/* Guide availability calendar */}
               <GuideAvailabilityCalendar
                 guideId={profile?.id ?? null}
+                experienceIds={offerExperienceIds}
                 isPreview={isPreview}
                 selectedDate={selectedCalendarDate}
                 onSelectDate={handleCalendarDateClick}

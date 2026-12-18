@@ -138,9 +138,19 @@ export const guidesApi = {
     id: number,
     year: number,
     month: number,
+    experienceIds?: number[],
   ): Promise<{ days: GuideAvailabilityDay[] }> => {
     const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability`, {
-      params: { year, month },
+      // Unique query value and no-cache headers make every profile visit fetch fresh data.
+      params: {
+        year,
+        month,
+        ...(experienceIds?.length
+          ? { experience_ids: experienceIds.join(',') }
+          : {}),
+        _t: Date.now(),
+      },
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
     return response.data;
   },
@@ -149,9 +159,17 @@ export const guidesApi = {
   getGuideDayAvailability: async (
     id: number,
     date: string,
+    experienceIds?: number[],
   ): Promise<{ date: string; offers: GuideDayOffer[] }> => {
     const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability/day`, {
-      params: { date },
+      params: {
+        date,
+        ...(experienceIds?.length
+          ? { experience_ids: experienceIds.join(',') }
+          : {}),
+        _t: Date.now(),
+      },
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
     return response.data;
   },

@@ -11,6 +11,7 @@ from app.core.enums import BookingStatus
 from app.models.booking import Booking
 from app.models.guide import Guide
 from app.models.guide_listing import GuideListing
+from app.models.host_guide import HostExperienceGuide
 from app.models.host_guide import HostGuide
 from app.models.user import User
 from app.services.guide_availability_service import (
@@ -232,6 +233,7 @@ def test_open_date_without_public_offers_is_not_available(client, db_session):
     host = _user(db_session, "no-offer-host@example.com", "host")
     guide_user = _user(db_session, "no-offer-guide@example.com", "guide")
     profile = Guide(
+        id=50000,
         name="No Offer Guide",
         image="/images/placeholder.svg",
         role="Trekking Guide",
@@ -273,6 +275,164 @@ def test_open_date_without_public_offers_is_not_available(client, db_session):
     assert day_response.json()["offers"] == []
 
 
+def test_catalogue_assignment_drives_public_calendar_offers(client, db_session):
+    host = _user(db_session, "catalogue-host@example.com", "host")
+    guide_user = _user(db_session, "catalogue-guide@example.com", "guide")
+    profile = Guide(
+        name="Catalogue Guide",
+        image="/images/placeholder.svg",
+        role="Trekking Guide",
+        bio="Leads a catalogue-only experience.",
+        is_active=True,
+    )
+    db_session.add(profile)
+    db_session.commit()
+    db_session.refresh(profile)
+    db_session.add(
+        HostGuide(
+            host_id=host.id,
+            guide_user_id=guide_user.id,
+            guide_id=profile.id,
+            full_name=profile.name,
+            email=guide_user.email,
+            status="active",
+        )
+    )
+    catalogue_experience_id = 9001
+    db_session.add(
+        HostExperienceGuide(
+            host_id=host.id,
+            experience_id=catalogue_experience_id,
+            guide_id=profile.id,
+            is_primary=True,
+        )
+    )
+    db_session.commit()
+    GuideAvailabilityService(db_session).set_dates(
+        guide_user.id,
+        [AVAILABLE_DAY.isoformat()],
+        "available",
+        catalogue_experience_id,
+        max_slots=5,
+        price_per_person=4997.23,
+    )
+    invalidate_availability_cache()
+
+    month_response = client.get(
+        f"/api/v1/guides/{profile.id}/availability"
+        f"?year={YEAR}&month={MONTH}"
+    )
+    assert month_response.status_code == 200, month_response.text
+    by_date = {entry["date"]: entry for entry in month_response.json()["days"]}
+    assert by_date[AVAILABLE_DAY.isoformat()]["status"] == "available"
+
+    day_response = client.get(
+        f"/api/v1/guides/{profile.id}/availability/day"
+        f"?date={AVAILABLE_DAY.isoformat()}"
+    )
+    assert day_response.status_code == 200, day_response.text
+    assert day_response.json()["offers"] == [
+        {"experience_id": catalogue_experience_id, "price_per_person": 4997.23}
+    ]
+
+
+def test_profile_offer_ids_drive_calendar_for_guides_without_db_experiences(
+    client, db_session
+):
+    host = _user(db_session, "local-offer-host@example.com", "host")
+    guide_user = _user(db_session, "local-offer-guide@example.com", "guide")
+    profile = Guide(
+        id=57,
+        name="Jojo",
+        image="/images/placeholder.svg",
+        role="Local Guide",
+        bio="Offers come from the traveller catalogue.",
+        is_active=True,
+    )
+    db_session.add(profile)
+    db_session.commit()
+    db_session.refresh(profile)
+    db_session.add(
+        HostGuide(
+            host_id=host.id,
+            guide_user_id=guide_user.id,
+            guide_id=profile.id,
+            full_name=profile.name,
+            email=guide_user.email,
+            status="active",
+        )
+    )
+    db_session.commit()
+    local_offer_id = 2
+    GuideAvailabilityService(db_session).set_dates(
+        guide_user.id,
+        [AVAILABLE_DAY.isoformat()],
+        "available",
+        local_offer_id,
+        max_slots=4,
+        price_per_person=35.0,
+    )
+    invalidate_availability_cache()
+
+    month_response = client.get(
+        f"/api/v1/guides/{profile.id}/availability"
+        f"?year={YEAR}&month={MONTH}&experience_ids={local_offer_id}"
+    )
+    assert month_response.status_code == 200, month_response.text
+    by_date = {entry["date"]: entry for entry in month_response.json()["days"]}
+    assert by_date[AVAILABLE_DAY.isoformat()]["status"] == "available"
+
+    day_response = client.get(
+        f"/api/v1/guides/{profile.id}/availability/day"
+        f"?date={AVAILABLE_DAY.isoformat()}&experience_ids={local_offer_id}"
+    )
+    assert day_response.status_code == 200, day_response.text
+    assert day_response.json()["offers"] == [
+        {"experience_id": local_offer_id, "price_per_person": 35.0}
+    ]
+
+
+def test_public_availability_rejects_unrelated_experience_id(client, db_session):
+    profile, guide_user, experience_id = _seed(db_session)
+    unrelated_id = 999999
+    unrelated_day = _month_start.replace(day=9)
+    GuideAvailabilityService(db_session).set_dates(
+        guide_user.id,
+        [unrelated_day.isoformat()],
+        "available",
+        unrelated_id,
+        max_slots=4,
+        price_per_person=10.0,
+    )
+    invalidate_availability_cache()
+    base = f"/api/v1/guides/{profile.id}/availability"
+
+    month_response = client.get(
+        f"{base}?year={YEAR}&month={MONTH}&experience_ids={unrelated_id}"
+    )
+    assert month_response.status_code == 403, month_response.text
+
+    mixed_response = client.get(
+        f"{base}?year={YEAR}&month={MONTH}"
+        f"&experience_ids={experience_id},{unrelated_id}"
+    )
+    assert mixed_response.status_code == 403, mixed_response.text
+
+    day_response = client.get(
+        f"{base}/day?date={unrelated_day.isoformat()}"
+        f"&experience_ids={unrelated_id}"
+    )
+    assert day_response.status_code == 403, day_response.text
+
+    valid_response = client.get(
+        f"{base}?year={YEAR}&month={MONTH}&experience_ids={experience_id}"
+    )
+    assert valid_response.status_code == 200, valid_response.text
+    by_date = {entry["date"]: entry for entry in valid_response.json()["days"]}
+    assert by_date[AVAILABLE_DAY.isoformat()]["status"] == "available"
+    assert by_date[unrelated_day.isoformat()]["status"] == "unavailable"
+
+
 def test_public_availability_rejects_invalid_month_and_date(client, db_session):
     profile, _, _ = _seed(db_session)
     base = f"/api/v1/guides/{profile.id}/availability"
@@ -290,3 +450,9 @@ def test_public_availability_rejects_invalid_month_and_date(client, db_session):
     for value in ("not-a-date", "2026-2-3", "2026-13-40", "2026-02-30"):
         response = client.get(f"{base}/day?date={value}")
         assert response.status_code == 422, (value, response.text)
+
+    for bad_ids in ("abc", "0", "-1", "1,two"):
+        response = client.get(
+            f"{base}?year={YEAR}&month={MONTH}&experience_ids={bad_ids}"
+        )
+        assert response.status_code == 422, (bad_ids, response.text)

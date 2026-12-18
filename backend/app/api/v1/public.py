@@ -6,7 +6,7 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, EmailStr, TypeAdapter
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,42 @@ router = APIRouter()
 # experience must therefore store one of those public ids, not the raw row id.
 HOST_EXPERIENCE_ID_OFFSET = 100000
 GUIDE_LISTING_ID_OFFSET = 200000
+
+# Local traveller-catalogue offers shown on guide profiles. These ids are not
+# stored in the backend catalogue, so keep this map in step with the local
+# RichData files used by the profile page.
+LOCAL_CATALOGUE_OFFERS: dict[int, tuple[int, ...]] = {
+    1: (1, 2, 4, 5, 6, 9),
+    2: (1, 4, 6, 8, 10),
+    3: (1, 3, 5, 7, 8, 10),
+    4: (2, 3, 7, 9),
+    57: (2,),
+    156: (101,),
+    178: (101,),
+    203: (102, 103, 104, 105, 106, 107, 108, 109, 110),
+    287: (102, 103, 104, 105, 106, 107, 108, 109, 110),
+    420: (201, 202),
+    814: (3,),
+    933: (601, 602, 603, 604, 605),
+    1002: (201, 202),
+    9001: (601, 604, 605),
+    9002: (601, 602, 606),
+    9003: (602, 603, 606),
+    9004: (603, 604),
+    9005: (701, 705, 706),
+    9006: (701, 702, 706),
+    9007: (701, 702, 703),
+    9008: (702, 703, 704),
+    9009: (703, 704, 705),
+    9010: (704, 705, 706),
+    9011: (4,),
+    9012: (5,),
+    9013: (6,),
+    9014: (7,),
+    9015: (8,),
+    9016: (9,),
+    9017: (10,),
+}
 
 GUIDE_UPLOAD_FIELDS = (
     "citizenshipFront",
@@ -1121,6 +1157,79 @@ def _guide_profile_experiences(
     return entries
 
 
+def _guide_availability_experience_ids(
+    db: Session, guide: Guide, account_id: Optional[int]
+) -> list[int]:
+    """Experience ids that can drive the public profile calendar.
+
+    Includes published profile experiences plus raw catalogue assignment ids
+    that are not in the backend mock catalogue (the traveller catalogue also
+    has local-only experiences). Those ids match the guide's calendar scope.
+    """
+    ids = [
+        int(entry["experienceId"])
+        for entry in _guide_profile_experiences(db, guide, account_id)
+        if entry.get("experienceId") is not None
+    ]
+    assigned_ids = (
+        db.query(HostExperienceGuide.experience_id)
+        .filter(HostExperienceGuide.guide_id == guide.id)
+        .all()
+    )
+    for (raw_id,) in assigned_ids:
+        value = int(raw_id or 0)
+        if 0 < value < HOST_EXPERIENCE_ID_OFFSET and value not in ids:
+            ids.append(value)
+    for value in LOCAL_CATALOGUE_OFFERS.get(int(guide.id), ()):
+        if value not in ids:
+            ids.append(value)
+    return ids
+
+
+def _parse_public_experience_ids(raw: Optional[str]) -> Optional[list[int]]:
+    """Parse optional comma-separated public experience ids for the calendar."""
+    if raw is None:
+        return None
+    ids: list[int] = []
+    for part in raw.split(","):
+        token = part.strip()
+        if not token:
+            continue
+        try:
+            value = int(token)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=422, detail="experience_ids must be comma-separated integers."
+            ) from exc
+        if value <= 0:
+            raise HTTPException(
+                status_code=422, detail="experience_ids must contain positive integers."
+            )
+        if value not in ids:
+            ids.append(value)
+    return ids
+
+
+def _public_calendar_experience_ids(
+    db: Session,
+    guide: Guide,
+    account_id: Optional[int],
+    raw_experience_ids: Optional[str],
+) -> list[int]:
+    """Return calendar offer ids, rejecting ids outside the public profile."""
+    allowed_ids = _guide_availability_experience_ids(db, guide, account_id)
+    requested_ids = _parse_public_experience_ids(raw_experience_ids)
+    if requested_ids is None:
+        return allowed_ids
+    allowed_set = set(allowed_ids)
+    if any(exp_id not in allowed_set for exp_id in requested_ids):
+        raise HTTPException(
+            status_code=403,
+            detail="One or more offers do not belong to this guide's public profile.",
+        )
+    return requested_ids
+
+
 def _guide_profile_documents(db: Session, guide: Guide) -> list[dict]:
     rows = (
         db.query(GuideProfileDocument)
@@ -1189,11 +1298,14 @@ def get_guide_profile(id: int, db: Session = Depends(get_db)) -> dict:
 @router.get("/guides/{id}/availability")
 def get_guide_availability(
     id: int,
+    response: Response,
     year: int = Query(ge=2020, le=2100),
     month: int = Query(ge=1, le=12),
+    experience_ids: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
 ) -> dict:
     """Public month availability for the guide profile calendar."""
+    response.headers["Cache-Control"] = "no-store"
     guide = db.get(Guide, id)
     if guide is None or not guide.is_active:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -1201,18 +1313,15 @@ def get_guide_availability(
     from app.services.booking_service import BookingService
 
     account_id = _guide_account_ids(db, [guide.id]).get(guide.id)
-    experiences = _guide_profile_experiences(db, guide, account_id)
-    experience_ids = [
-        int(entry["experienceId"])
-        for entry in experiences
-        if entry.get("experienceId") is not None
-    ]
+    requested_ids = _public_calendar_experience_ids(
+        db, guide, account_id, experience_ids
+    )
     return {
         "guide_id": guide.id,
         "year": year,
         "month": month,
         "days": BookingService(db).public_guide_month(
-            guide.id, year, month, experience_ids
+            guide.id, year, month, requested_ids
         ),
     }
 
@@ -1220,10 +1329,13 @@ def get_guide_availability(
 @router.get("/guides/{id}/availability/day")
 def get_guide_day_availability(
     id: int,
+    response: Response,
     date: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    experience_ids: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
 ) -> dict:
     """Open offers and their date prices for one day on a guide's profile."""
+    response.headers["Cache-Control"] = "no-store"
     guide = db.get(Guide, id)
     if guide is None or not guide.is_active:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -1237,16 +1349,13 @@ def get_guide_day_availability(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     account_id = _guide_account_ids(db, [guide.id]).get(guide.id)
-    experiences = _guide_profile_experiences(db, guide, account_id)
-    experience_ids = [
-        int(entry["experienceId"])
-        for entry in experiences
-        if entry.get("experienceId") is not None
-    ]
+    requested_ids = _public_calendar_experience_ids(
+        db, guide, account_id, experience_ids
+    )
     return {
         "date": date,
         "offers": BookingService(db).public_guide_day_offers(
-            guide.id, date, experience_ids
+            guide.id, date, requested_ids
         ),
     }
 

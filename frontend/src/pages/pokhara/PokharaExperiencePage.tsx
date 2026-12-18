@@ -1134,27 +1134,15 @@ const PokharaExperiencePage: React.FC = () => {
                             You won't be charged yet
                           </p>
                         )}
-                        {isTrekPort && (
-                          <button
-                            type="button"
-                            onClick={handleSaveForLater}
-                            aria-pressed={isSaved}
-                            className="w-full border border-gray-200 hover:border-primary text-primary font-bold py-3 rounded-xl mt-1 flex items-center justify-center gap-2 transition-colors"
-                          >
-                            <Bookmark
-                              className={`w-4 h-4 ${isSaved ? 'fill-primary text-primary' : ''}`}
-                            />
-                            {isSaved ? 'Saved' : 'Save for later'}
-                          </button>
-                        )}
-                        {isTrekPort && saveFlash && (
-                          <p className="text-center text-xs font-medium text-green-600">
-                            Saved to your favorites
-                          </p>
-                        )}
                       </div>
 
                       <div className={isTrekPort ? 'space-y-2 pt-4 text-sm' : 'space-y-3 pt-6'}>
+                        <div className="flex justify-between text-base font-bold text-gray-900 pb-4 border-b border-gray-100">
+                          <span>Total</span>
+                          <span>
+                            <Price amount={total} />
+                          </span>
+                        </div>
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -1176,13 +1164,28 @@ const PokharaExperiencePage: React.FC = () => {
                           </span>
                           <span></span>
                         </div>
-                        <div className="flex justify-between text-base font-bold text-gray-900 pt-4 border-t border-gray-100">
-                          <span>Total</span>
-                          <span>
-                            <Price amount={total} />
-                          </span>
-                        </div>
                       </div>
+
+                      {isTrekPort && (
+                        <div className="mt-4">
+                          <button
+                            type="button"
+                            onClick={handleSaveForLater}
+                            aria-pressed={isSaved}
+                            className="w-full border border-gray-200 hover:border-primary text-primary font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                          >
+                            <Bookmark
+                              className={`w-4 h-4 ${isSaved ? 'fill-primary text-primary' : ''}`}
+                            />
+                            {isSaved ? 'Saved' : 'Save for later'}
+                          </button>
+                          {saveFlash && (
+                            <p className="text-center text-xs font-medium text-green-600 mt-2">
+                              Saved to your favorites
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <div className="flex flex-col items-center text-center py-8 animate-in fade-in zoom-in duration-300">
