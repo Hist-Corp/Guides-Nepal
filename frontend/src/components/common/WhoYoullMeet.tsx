@@ -1,18 +1,12 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Check, Star } from 'lucide-react';
+import { Check, Star, UserRound } from 'lucide-react';
 import { ExperienceAgency, fetchExperienceAgencies } from '../../services/agenciesApi';
-import type { GuideAvailabilityStatus } from '../../utils/guides';
-import { GuideAvailabilityNotice } from './GuideAvailabilityNotice';
 
 interface WhoYoullMeetProps {
   /** Public experience id the agencies are read for. */
   experienceId?: number | string | null;
-  /** Selected check-in date and optional check-out, used for agency availability. */
-  date?: string | null;
-  checkout?: string | null;
-  /** What the page knows about the selected date; agencies follow the same rule as guides. */
-  availabilityStatus: GuideAvailabilityStatus;
-  onRetryAvailability?: () => void;
+  /** Catalog guide ids the server confirmed for the selected dates. */
+  availableGuideIds?: Set<string> | null;
   guideCount: number;
   guideHint?: string;
   selectedAgencyId?: number | null;
@@ -30,10 +24,7 @@ interface WhoYoullMeetProps {
  */
 export function WhoYoullMeet({
   experienceId,
-  date,
-  checkout,
-  availabilityStatus,
-  onRetryAvailability,
+  availableGuideIds,
   guideCount,
   guideHint,
   selectedAgencyId,
@@ -42,34 +33,26 @@ export function WhoYoullMeet({
 }: WhoYoullMeetProps) {
   const [tab, setTab] = useState<'guides' | 'agencies'>('guides');
   const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
-  const [agenciesLoading, setAgenciesLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    setAgenciesLoading(true);
-    fetchExperienceAgencies(experienceId, { date, checkout }).then((rows) => {
-      if (cancelled) return;
-      setAgencies(rows);
-      setAgenciesLoading(false);
+    setAgencies([]);
+    fetchExperienceAgencies(experienceId).then((rows) => {
+      if (!cancelled) setAgencies(rows);
     });
     return () => {
       cancelled = true;
     };
-  }, [experienceId, date, checkout]);
+  }, [experienceId]);
 
   const selectedAgency = useMemo(
     () => agencies.find((agency) => agency.id === selectedAgencyId) ?? null,
     [agencies, selectedAgencyId]
   );
 
-  // An agency's availability comes from its own calendar, returned per date.
-  const isAgencyAvailable = (agency: ExperienceAgency) => agency.available !== false;
-  const normalizedStatus =
-    availabilityStatus === 'no-date' ? 'verified' : availabilityStatus;
-  const agencyStatus: GuideAvailabilityStatus = agenciesLoading
-    ? 'checking'
-    : normalizedStatus;
-  const showAgencies = agencyStatus === 'verified' || agencyStatus === 'unfiltered';
+  const isAgencyAvailable = (agency: ExperienceAgency) =>
+    !availableGuideIds ||
+    agency.guide_ids.some((id) => availableGuideIds.has(String(id)));
 
   const choose = (agency: ExperienceAgency) => {
     if (!isAgencyAvailable(agency)) return;
@@ -78,36 +61,47 @@ export function WhoYoullMeet({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Who you'll meet</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            {tab === 'guides'
-              ? guideHint || 'Pick your guide — each one sets their own price.'
-              : 'Pick an agency — its own guides will lead the experience.'}
-          </p>
+      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex items-center gap-2.5 max-w-[70%]">
+          <UserRound className="h-5 w-5 text-slate-400 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Who you'll meet</h2>
+            <p className="mt-0.5 text-sm text-slate-500 leading-relaxed">
+              {tab === 'guides'
+                ? guideHint || 'Pick your guide — each one sets their own price.'
+                : 'Pick an agency — its own guides will lead the experience.'}
+            </p>
+          </div>
         </div>
-        <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 shrink-0">
           <button
             type="button"
             onClick={() => setTab('guides')}
             aria-pressed={tab === 'guides'}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+            className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
               tab === 'guides' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
             }`}
           >
             Guides{guideCount ? ` (${guideCount})` : ''}
           </button>
-          {agencies.length > 0 && (
+          {agencies.length > 0 ? (
             <button
               type="button"
               onClick={() => setTab('agencies')}
               aria-pressed={tab === 'agencies'}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+              className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
                 tab === 'agencies' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
               }`}
             >
               Agencies ({agencies.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="rounded-lg px-5 py-1.5 text-sm font-semibold text-slate-400"
+            >
+              Agencies (0)
             </button>
           )}
         </div>
@@ -130,13 +124,7 @@ export function WhoYoullMeet({
 
       {tab === 'guides' ? (
         children
-      ) : !showAgencies ? (
-        <GuideAvailabilityNotice
-          status={agencyStatus}
-          onRetry={onRetryAvailability ?? (() => {})}
-          noDateMessage="Select Date to see available Agency"
-        />
-      ) : (
+      ) : agencies.length > 0 ? (
         <div className="flex flex-wrap gap-4">
           {agencies.map((agency) => {
             const isSelected = selectedAgencyId === agency.id;
@@ -200,7 +188,7 @@ export function WhoYoullMeet({
                   </div>
                   {!available && (
                     <span className="text-[11px] font-semibold text-red-600">
-                      Agency is not open on this date
+                      No guide open on this date
                     </span>
                   )}
                 </button>
@@ -223,6 +211,10 @@ export function WhoYoullMeet({
             );
           })}
         </div>
+      ) : (
+        <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500 text-center">
+          No agencies available for this experience.
+        </p>
       )}
     </div>
   );

@@ -673,6 +673,7 @@ const SeoExperiencePage: React.FC = () => {
                     onChange={setGuests}
                     maxGuests={6}
                     idPrefix="seo-card"
+                    date={selectedDate || undefined}
                   />
 
                   {/* Selected Guide Display */}

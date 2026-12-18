@@ -59,12 +59,15 @@ describe('BookingCalendar', () => {
 
   it('moves the active outline to check-out when it is tapped', async () => {
     const user = userEvent.setup();
-    render(<Harness initialIn="2026-10-05" />);
+    render(<Harness initialIn="2027-01-15" />);
 
     await user.click(cardField('checkout'));
 
+    // Check-out field becomes active: placeholder switches to the input
+    // hint and the field wrapper gets the active ring outline.
     expect(panelField('checkout')).toHaveAttribute('placeholder', 'DD/MM/YYYY');
-    expect(panelField('checkin')).toHaveValue('05/10/2026');
+    expect(panelField('checkout').closest('.ring-gray-900')).not.toBeNull();
+    expect(panelField('checkin')).toHaveValue('15/01/2027');
   });
 
   it('falls back to the check-in field when check-out is tapped with no check-in', async () => {
@@ -86,15 +89,14 @@ describe('BookingCalendar', () => {
     expect(panelField('checkin')).toHaveValue('05/10/2026');
   });
 
-  it('reads DD/MM/YYYY back as 5 October, not 10 May, and moves on to check-out', async () => {
+  it('reads DD/MM/YYYY back as 15 January, not 12 May, and moves on to check-out', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-
     await user.click(cardField('checkin'));
-    await user.type(panelField('checkin'), '05102026{Enter}');
+    await user.type(panelField('checkin'), '15012027{Enter}');
 
-    // 05/10/2026 is 5 October, and committing it advances to check-out.
-    await waitFor(() => expect(cardField('checkin')).toHaveValue('05/10/2026'));
+    // 15/01/2027 is 15 January, and committing it advances to check-out.
+    await waitFor(() => expect(panelField('checkin')).toHaveValue('15/01/2027'));
     expect(within(dialog()).getByText('Check-out')).toBeInTheDocument();
   });
 
@@ -109,27 +111,24 @@ describe('BookingCalendar', () => {
     expect(panelField('checkin')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('is anchored directly beneath the fields in document flow', async () => {
+  it('renders as a floating overlay portal positioned below the date input', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(cardField('checkin'));
 
     const panel = screen.getByRole('dialog');
-    // Anchored via normal document flow (absolute, top-full) inside the
-    // relative wrapper - so it inherently scrolls one-for-one with the
-    // fields and can never cross over them. No fixed positioning, no
-    // inline top/left tracking, no portal.
-    expect(panel.className).toMatch(/absolute/);
-    expect(panel.className).toMatch(/top-full/);
-    expect((panel as HTMLElement).style.position).not.toBe('fixed');
-    expect((panel as HTMLElement).style.top).toBe('');
-    expect((panel as HTMLElement).style.left).toBe('');
-    // Panel renders after the field row inside the same relative wrapper.
-    const wrapper = panel.parentElement!;
-    expect(wrapper.className).toMatch(/relative/);
-    const row = wrapper.firstElementChild!;
-    expect(row.contains(cardField('checkin'))).toBe(true);
-    expect(row.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Rendered via a portal at document.body level with position: fixed —
+    // completely removed from document flow, never pushing card content.
+    expect(panel.className).not.toMatch(/absolute/);
+    expect(panel.className).not.toMatch(/top-full/);
+    expect((panel as HTMLElement).style.position).toBe('fixed');
+    expect((panel as HTMLElement).style.left).not.toBe('');
+    expect((panel as HTMLElement).style.top).not.toBe('');
+    // Panel is portaled to document.body, not inside the relative wrapper.
+    expect(panel.parentElement?.tagName).toBe('BODY');
+    // The trigger fields stay in place inside the wrapper.
+    const wrapper = document.querySelector('#booking-desktop-checkin')?.parentElement?.parentElement?.parentElement!;
+    expect(wrapper.contains(cardField('checkin'))).toBe(true);
   });
 
   it('keeps Clear dates and Close pinned visible while the months scroll', async () => {

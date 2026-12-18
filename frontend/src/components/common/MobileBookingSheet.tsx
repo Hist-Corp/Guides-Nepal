@@ -32,6 +32,8 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
   /** Single-day experiences commit one date instead of a check-in/check-out range. */
   singleDate?: boolean;
   onDateChange: (checkIn: string, checkOut: string) => void;
+  /** Optional callback to open the date picker after a guide/agency is selected. */
+  onOpenDatePicker?: () => void;
   /** Dates the selected guide has not opened (or has filled). */
   disabledDates?: string[];
   /** Per-date remaining spots for the selected guide. */
@@ -77,10 +79,11 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
   maxGuests = 6,
   bookingTime,
   onTimeChange,
-  hideTime = false,
+  hideTime = singleDate,
   guides,
   selectedGuide,
   onSelectGuide,
+  onOpenDatePicker,
   onConfirm,
   confirmLabel = 'Book Now',
   error,
@@ -189,13 +192,52 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                 onChange={onGuestsChange}
                 maxGuests={maxGuests}
                 idPrefix="sheet"
+                date={checkIn || undefined}
               />
             </section>
             <section aria-label="Select guide">
               <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
                 Select guide
               </p>
-              {guides.length > 0 ? (
+              {guides.length === 0 ? (
+                <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500 text-center">
+                  No guides or agencies available for this experience.
+                </p>
+              ) : selectedGuide ? (
+                <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
+                  <div className="p-3 flex items-center justify-between cursor-pointer" onClick={() => onSelectGuide(null as unknown as TGuide)}>
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={selectedGuide.image}
+                        alt={selectedGuide.name}
+                        className="h-11 w-11 rounded-full object-cover"
+                      />
+                      <div className="min-w-0">
+                        <span className="block truncate text-sm font-bold text-gray-900">
+                          {selectedGuide.name}
+                        </span>
+                        {selectedGuide.role && (
+                          <span className="block truncate text-xs text-gray-500">
+                            {selectedGuide.role}
+                          </span>
+                        )}
+                        {selectedGuide.rating !== undefined && (
+                          <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gray-900">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {selectedGuide.rating}
+                            {selectedGuide.reviews !== undefined && (
+                              <span className="text-gray-400">({selectedGuide.reviews})</span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-primary">
+                      Change
+                    </span>
+                  </div>
+                </div>
+              ) : (
                 <div className="grid grid-cols-1 gap-2">
                   {guides.map((guide) => {
                     const active = selectedGuide?.id === guide.id;
@@ -209,7 +251,11 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                         key={guide.id}
                         type="button"
                         disabled={isFullyBooked}
-                        onClick={() => !isFullyBooked && onSelectGuide(guide)}
+                        onClick={() => {
+                          if (isFullyBooked) return;
+                          onSelectGuide(guide);
+                          if (onOpenDatePicker) onOpenDatePicker();
+                        }}
                         aria-pressed={active}
                         className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900' : isFullyBooked ? 'border-red-100 bg-red-50' : 'border-gray-200 bg-white hover:border-gray-400'}`}
                       >
@@ -261,10 +307,6 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                     );
                   })}
                 </div>
-              ) : (
-                <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500">
-                  All guides for this experience are currently booked.
-                </p>
               )}
             </section>
           </div>

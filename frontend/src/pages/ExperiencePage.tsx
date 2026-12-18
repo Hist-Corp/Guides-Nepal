@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGuideAvailability } from '../hooks/useGuideAvailability';
 import { StickyBarPortal } from '../components/common/StickyBarPortal';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   MapPin,
   CheckCircle,
+  Check,
   ArrowLeft,
   Bookmark,
 } from 'lucide-react';
@@ -760,6 +761,9 @@ const ExperiencePage: React.FC = () => {
   const { addBooking } = useBookingStore();
   const [isBooked, setIsBooked] = useState(false);
   const { profile, addBookmark, removeBookmark } = useProfileStore();
+
+  // Ref to the booking card — used to right-align the calendar panel with the card.
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Booking form state (date + guests)
   const [selectedDate, setSelectedDate] = useState('');
@@ -1635,7 +1639,7 @@ const ExperiencePage: React.FC = () => {
                 </div>
               </StickyBarPortal>
 
-              <div className="sticky top-24 bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+              <div ref={cardRef} className="sticky top-24 bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
                 <div className="flex items-center space-x-1 mb-2">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -1687,6 +1691,7 @@ const ExperiencePage: React.FC = () => {
                       disabledDates={disabledDates}
                       availability={availability}
                       onMonthChange={handleMonthChange}
+                      cardRef={cardRef}
                     />
                   </div>
                   <GuestPicker
@@ -1697,7 +1702,88 @@ const ExperiencePage: React.FC = () => {
                     }}
                     maxGuests={guestCeiling}
                     idPrefix="exp"
+                    date={selectedDate || undefined}
                   />
+                  {/* Select guide — compact vertical list for the booking card sidebar */}
+                  {visibleGuides.length > 0 && (
+                    <div className="space-y-3 mb-4">
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Select guide
+                      </p>
+                      <div className="space-y-2">
+                        {visibleGuides.map((g) => {
+                          const isSelected = selectedGuideId === g.id;
+                          const remainingSlots =
+                            typeof g.availableSlots === 'number' ? g.availableSlots : null;
+                          const isLowStock =
+                            remainingSlots !== null && remainingSlots <= 3 && remainingSlots > 0;
+                          const isFullyBooked = remainingSlots === 0;
+                          return (
+                            <button
+                              key={g.id}
+                              type="button"
+                              disabled={isFullyBooked}
+                              onClick={() =>
+                                !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
+                              }
+                              aria-pressed={isSelected}
+                              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${isSelected
+                                ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                : isFullyBooked
+                                  ? 'border-red-100 bg-red-50'
+                                  : 'border-gray-200 bg-white hover:border-gray-400'}`}
+                            >
+                              <img
+                                src={g.image}
+                                alt={g.name}
+                                className="h-10 w-10 rounded-full object-cover"
+                                onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-bold text-gray-900">
+                                  {g.name}
+                                </span>
+                                {g.role && (
+                                  <span className="block truncate text-xs text-gray-500">
+                                    {g.role}
+                                  </span>
+                                )}
+                                {isFullyBooked && (
+                                  <span className="block truncate text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">
+                                    Fully booked
+                                  </span>
+                                )}
+                                {isLowStock && (
+                                  <span className="block truncate text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                                    ⚠ {remainingSlots} seats left
+                                  </span>
+                                )}
+                                {g.rating !== undefined && (
+                                  <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gray-900">
+                                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                    {g.rating}
+                                    {g.reviews !== undefined && (
+                                      <span className="text-gray-400">({g.reviews})</span>
+                                    )}
+                                  </span>
+                                )}
+                                {remainingSlots !== null && (
+                                  <span className="block text-[10px] text-gray-400">
+                                    {remainingSlots} remaining
+                                  </span>
+                                )}
+                              </span>
+                              {isSelected && (
+                                <span className="rounded-full bg-gray-900 p-1 text-white">
+                                  <Check className="h-3 w-3" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {experience && (
                     <div className="flex justify-between text-sm text-slate-600 border-t border-slate-100 pt-3">
                       <span>

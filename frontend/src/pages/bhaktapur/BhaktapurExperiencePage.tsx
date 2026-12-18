@@ -15,6 +15,7 @@ import {
   Globe,
   X,
   User,
+  Users,
   MessageCircle,
 } from 'lucide-react';
 import { bhaktapurRichData } from '../../data/bhaktapurRichData';
@@ -752,6 +753,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                           onChange={setGuestCount}
                           maxGuests={6}
                           idPrefix="card"
+                          date={checkIn || undefined}
                         />
 
                         {!singleDateTrip && (
@@ -763,7 +765,11 @@ const BhaktapurExperiencePage: React.FC = () => {
                         )}
 
                         {/* Selected Guide Preview */}
-                        {selectedGuide && (
+                        <div className="space-y-2">
+                          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                            Select guide
+                          </p>
+                          {selectedGuide ? (
                           <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <div
@@ -794,7 +800,18 @@ const BhaktapurExperiencePage: React.FC = () => {
                               Change
                             </button>
                           </div>
+                          ) : (
+                          <button
+                            type="button"
+                            onClick={() => setShowGuideModal(true)}
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
+                          >
+                            <Users className="w-4 h-4 text-gray-400 shrink-0" />
+                            <span className="text-sm font-semibold text-gray-900">Choose a guide</span>
+                            <span className="ml-auto text-[10px] text-gray-400">Tap to select</span>
+                          </button>
                         )}
+                        </div>
                       </div>
 
                       <div className="space-y-3 mb-6">
@@ -1186,7 +1203,11 @@ const BhaktapurExperiencePage: React.FC = () => {
           maxGuests={6}
           bookingTime={bookingTime}
           onTimeChange={setBookingTime}
-          hideTime={false}
+          hideTime={singleDateTrip}
+          onOpenDatePicker={() => {
+            const input = document.getElementById('sheet-mobile-checkin') ?? document.getElementById('sheet-panel-checkin');
+            input?.focus();
+          }}
           guides={availableGuides}
           selectedGuide={selectedGuide}
           onSelectGuide={(g) => setSelectedGuide(g as Guide)}
