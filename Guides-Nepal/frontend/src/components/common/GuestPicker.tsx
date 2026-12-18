@@ -167,19 +167,17 @@ export const GuestPicker: React.FC<GuestPickerProps> = ({
           isOpen ? 'border-gray-900 ring-1 ring-gray-900' : 'border-gray-200 hover:border-gray-400'
         }`}
       >
-        <span className="flex w-full items-center justify-between gap-3">
-          <span className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
-              Guests
-            </span>
-            <span className="mt-0.5 block truncate text-sm font-semibold text-gray-900">
-              {summary}
-            </span>
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-500">
+          Guests
+        </span>
+        <div className="flex items-center w-full gap-1 mt-0.5">
+          <span className="block truncate text-base text-gray-900 w-full min-w-0">
+            {summary}
           </span>
           <ChevronRight
-            className={`h-4 w-4 shrink-0 text-gray-500 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
+            className={`h-4 w-4 shrink-0 text-gray-500 transition-transform duration-200 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
           />
-        </span>
+        </div>
       </button>
 
       {isOpen && (

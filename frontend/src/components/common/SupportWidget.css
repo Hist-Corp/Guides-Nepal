@@ -1,6 +1,3 @@
-@media (max-width: 1023px) {
-  .support-widget { display: none !important; }
-}
 .support-widget {
   position: fixed;
   bottom: 24px;
@@ -9,11 +6,15 @@
   font-family: inherit;
 }
 
-/* The sticky Book-Now bar only exists on experience/city pages (flagged by
-   StickyBarPortal as body[data-sticky-bar]). On mobile/tablet (<1024px) lift
-   the bubble fully above it (bar height + gap) instead of sitting on top of
-   the price / Book Now button. Pages without a bar keep the normal
-   bottom: 24px position. */
+/* Desktop: keep widget positioned from bottom-right corner, consistent across all screen sizes */
+@media (min-width: 1024px) {
+  .support-widget {
+    bottom: 24px;
+    right: 24px;
+  }
+}
+
+/* Mobile/tablet (<1024px): lift the bubble above sticky bar */
 @media (max-width: 1023px) {
   .support-widget {
     right: 16px;
@@ -26,12 +27,21 @@
   }
 }
 
+@media (max-width: 768px) {
+  .support-widget {
+    display: none !important;
+  }
+  .support-widget .support-fab {
+    display: none !important;
+  }
+}
+
 .support-fab {
   width: 56px;
   height: 56px;
   border-radius: 50%;
   border: none;
-  background: #213448; /* Brand dark blue */
+  background: #213448;
   color: #fff;
   display: flex;
   align-items: center;
@@ -41,10 +51,7 @@
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.support-fab:hover {
-  background: #1a2a3a;
-  transform: scale(1.06);
-}
+/* Remove the !important hide/show override - React controls visibility via state */
 
 .support-panel {
   width: 320px;
@@ -53,7 +60,7 @@
   border-radius: 14px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   animation: support-slide-up 0.18s ease;
 }
 
@@ -199,11 +206,3 @@
   }
 }
 
-/* Scroll tracking - show widget when scrolling up from footer dark blue line */
-.support-widget.visible .support-fab {
-  display: flex !important;
-}
-
-.support-widget.visible .support-panel {
-  display: block !important;
-}

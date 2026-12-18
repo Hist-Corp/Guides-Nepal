@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Minus, Plus } from 'lucide-react';
+import { formatDate } from '../../utils/date';
 
 export interface GuestPickerProps {
   /**
@@ -18,6 +19,8 @@ export interface GuestPickerProps {
   className?: string;
   /** Accessible label announced for the trigger button. */
   ariaLabel?: string;
+  /** Optional selected date (ISO) shown beside the guest count in the trigger. */
+  date?: string;
 }
 
 const clamp = (n: number, min: number, max: number): number => Math.min(Math.max(n, min), max);
@@ -50,6 +53,7 @@ export const GuestPicker: React.FC<GuestPickerProps> = ({
   idPrefix = 'guest',
   className,
   ariaLabel,
+  date,
 }) => {
   const [adults, setAdults] = useState(() => clamp(value, 1, maxGuests));
   const [children, setChildren] = useState(0);
@@ -163,23 +167,30 @@ export const GuestPicker: React.FC<GuestPickerProps> = ({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={ariaLabel ?? `Select guests. ${summary}`}
-        className={`w-full rounded-xl border px-4 py-3 text-left transition-colors ${
+        className={`w-full rounded-xl border px-4 py-2 text-left transition-colors ${
           isOpen ? 'border-gray-900 ring-1 ring-gray-900' : 'border-gray-200 hover:border-gray-400'
         }`}
       >
-        <span className="flex w-full items-center justify-between gap-3">
-          <span className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
-              Guests
-            </span>
-            <span className="mt-0.5 block truncate text-sm font-semibold text-gray-900">
-              {summary}
-            </span>
+      <div className="relative w-full pr-8">
+        <div className="flex flex-col items-start w-full min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-500">
+            Guests
           </span>
+          <span className="mt-0.5 block truncate text-sm font-semibold text-gray-900">
+            {summary}
+          </span>
+          {date && (
+            <span className="mt-0.5 block truncate text-[10px] text-gray-400">
+              {formatDate(date)}
+            </span>
+          )}
+        </div>
+        <div className="absolute right-3 top-1/2 -translate-y-1/2">
           <ChevronRight
-            className={`h-4 w-4 shrink-0 text-gray-600 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
+            className={`h-4 w-4 text-gray-600 shrink-0 ${isOpen ? '-rotate-90' : 'rotate-90'}`}
           />
-        </span>
+        </div>
+      </div>
       </button>
 
       {isOpen && (

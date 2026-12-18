@@ -101,9 +101,15 @@ const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
  * Falls back to default rates if API fails
  */
 export async function fetchLiveExchangeRates(): Promise<ExchangeRates> {
+  const CONTROLLER = new AbortController();
+  const timeoutId = setTimeout(() => CONTROLLER.abort(), 8000);
+
   try {
-    // Using a free exchange rate API
-    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    // Using a free exchange rate API with an 8s timeout so a hanging
+    // request never leaves the browser stuck in a loading state.
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD', {
+      signal: CONTROLLER.signal,
+    });
     
     if (!response.ok) {
       throw new Error('Failed to fetch exchange rates');
@@ -122,7 +128,11 @@ export async function fetchLiveExchangeRates(): Promise<ExchangeRates> {
       console.log('Exchange rates updated successfully');
     }
   } catch (error) {
-    console.warn('Failed to fetch live exchange rates:', error);
+    if ((error as Error).name === 'AbortError') {
+      console.warn('Exchange rate request timed out — using fallback rates.');
+    } else {
+      console.warn('Failed to fetch live exchange rates:', error);
+    }
     
     // Try to load from localStorage
     const storedRates = localStorage.getItem('exchangeRates');
@@ -139,6 +149,8 @@ export async function fetchLiveExchangeRates(): Promise<ExchangeRates> {
         console.log('Using cached exchange rates');
       }
     }
+  } finally {
+    clearTimeout(timeoutId);
   }
   
   return exchangeRates;

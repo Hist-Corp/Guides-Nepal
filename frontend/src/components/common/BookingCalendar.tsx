@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   formatDate,
@@ -31,6 +32,8 @@ interface BookingCalendarProps {
   compact?: boolean;
   /** Called when the visible month changes (year, month 1-12). */
   onMonthChange?: (year: number, month: number) => void;
+  /** Ref to the booking card — used to right-align the calendar panel with the card. */
+  cardRef?: React.RefObject<HTMLDivElement>;
 }
 
 /** Formats a yyyy-mm-dd key as the DD/MM/YYYY text shown in the inputs. */
@@ -77,23 +80,64 @@ const parseTyped = (text: string): string | null => {
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
+/** Days per month index 1-12 (Feb handled separately for leap years). */
+const DAYS_PER_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** True when the year is a leap year. */
+const isLeapYear = (year: number): boolean =>
+  (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+/** Max days for a given month/year (accounts for leap February). */
+const maxDaysInMonth = (month: number, year: number): number =>
+  month === 2 && isLeapYear(year) ? 29 : DAYS_PER_MONTH[month];
+
+/**
+ * Validates typed DD/MM/YYYY parts against calendar rules.
+ * Returns null when valid, or an error message string when invalid.
+ */
+const validateTypedDate = (day: number, month: number, year: number): string | null => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  const currentDay = now.getDate();
+
+  if (year < currentYear) {
+    return 'Year cannot be in the past.';
+  }
+  if (year === currentYear) {
+    if (month < currentMonth) {
+      return 'Month cannot be in the past.';
+    }
+    if (month === currentMonth && day < currentDay) {
+      return 'Day cannot be in the past.';
+    }
+  }
+  if (month < 1 || month > 12) {
+    return 'Month must be between 01 and 12.';
+  }
+  const maxDays = maxDaysInMonth(month, year);
+  if (day < 1 || day > maxDays) {
+    return `Day must be between 01 and ${maxDays} for this month.`;
+  }
+  return null;
+};
+
 /**
  * Airbnb-style date-range picker used on experience booking cards.
- * The popup is anchored directly beneath the fields (absolute, top-full
- * inside a relative wrapper), so it scrolls one-for-one with them and can
- * never cross over them. Shows a two-month grid with prev/next
- * month navigation; the previous button is disabled at the current
- * month so the calendar never shows past months. Check-in and
- * check-out fields are real inputs — users can type DD/MM/YYYY
- * directly (or pick from the grid), and the panel hangs glued beneath
- * the fields as the page scrolls: always 8px under them, tracking them
- * one-for-one, never lifting up over them. When the room below the
- * fields cannot fit its full height it caps itself to that room (the
- * same model GuestPicker and TimePicker use) so its bottom stays on
- * screen. The card
- * and the popup both show the
- * check-in and check-out fields together; the field being edited is
- * outlined and the other is dimmed, mirroring Airbnb's date picker.
+ * The popup is rendered via a React portal at document.body level with
+ * position: fixed, so it is completely removed from document flow — it
+ * never occupies physical space, never pushes surrounding card content
+ * down, and is never clipped by a parent card's overflow. It is pinned
+ * directly below the date input, aligned to the trigger's left edge
+ * (shifted left, never right-aligned off-screen), and clamped inside the
+ * viewport so it is always fully visible. Shows a two-month grid with
+ * prev/next month navigation; the previous button is disabled at the
+ * current month so the calendar never shows past months. Check-in and
+ * check-out fields are real inputs — users can type DD/MM/YYYY directly
+ * (or pick from the grid), and the panel floats above the card as an
+ * overlay. The card and the popup both show the check-in and check-out
+ * fields together; the field being edited is outlined and the other is
+ * dimmed, mirroring Airbnb's date picker.
  */
 export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   checkIn,
@@ -108,6 +152,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   ariaLabel,
   compact = false,
   onMonthChange,
+  cardRef,
 }) => {
   const today = useMemo(() => {
     const t = new Date();
@@ -135,10 +180,21 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   const [typeErr, setTypeErr] = useState<{ field: 'checkin' | 'checkout'; msg: string } | null>(
     null
   );
+  /** Real-time validation error shown while the user is typing (not yet committed). */
+  const [typingErr, setTypingErr] = useState<{ field: 'checkin' | 'checkout'; msg: string } | null>(
+    null
+  );
   /** Focus target after a typed commit (moves the user on to check-out). */
   const [pendingFocus, setPendingFocus] = useState<'checkin' | 'checkout' | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  /** Ref to the booking card element — used for right-align the calendar panel with the card. */
+  const cardElementRef = useRef<HTMLDivElement>(null);
+  /** Measured screen position of the portal panel (x, y). Null while closed. */
+  const [panelAnchor, setPanelAnchor] = useState<{ x: number; y: number } | null>(null);
+  /** Ref storing the last computed position to avoid React render timing issues. */
+  const panelPositionRef = useRef<{ x: number; y: number } | null>(null);
 
   const activeField: 'checkin' | 'checkout' = single
     ? 'checkin'
@@ -193,21 +249,49 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     if (anchor) setVisibleMonth(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
   };
 
-  const openCalendar = (field?: 'checkin' | 'checkout') => {
+  const openCalendar = (field?: 'checkin' | 'checkout', toggle = false) => {
     // Check-out is meaningless without a check-in, so fall back to check-in.
     const next = field === 'checkout' && !checkIn ? 'checkin' : field;
+    // Toggle: clicking the card date field again while the calendar is already open closes it.
+    // Only applies to card trigger clicks, not panel field focus/clicks.
+    if (toggle && isOpen && next === 'checkin') {
+      setIsOpen(false);
+      setPanelAnchor(null);
+      panelPositionRef.current = null;
+      return;
+    }
     setFocusOverride(next ?? null);
     setIsOpen(true);
+    // Reset anchor so useLayoutEffect re-measures on the next frame.
+    setPanelAnchor(null);
+    panelPositionRef.current = null;
   };
 
   const closeCalendar = () => setIsOpen(false);
 
-  /** Keeps the input text as the user types (digits + slashes only). */
+  /** Keeps the input text as the user types (digits + slashes only) and validates calendar rules in real time. */
   const handleType = (field: 'checkin' | 'checkout', raw: string) => {
     const next = normalizeTyped(raw);
+
+    // Prevent entering invalid calendar numbers: validate complete DD/MM/YYYY
+    // in real-time and reject invalid dates before they are committed to state.
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length === 8) {
+      const day = Number(digits.slice(0, 2));
+      const month = Number(digits.slice(2, 4));
+      const year = Number(digits.slice(4, 8));
+      const err = validateTypedDate(day, month, year);
+      if (err) {
+        // Block invalid dates — do not update text state, show inline error.
+        setTypingErr({ field, msg: err });
+        return;
+      }
+    }
+
     if (field === 'checkin') setCiText(next);
     else setCoText(next);
     if (typeErr?.field === field) setTypeErr(null);
+    setTypingErr(null);
   };
 
   /**
@@ -250,6 +334,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
     if (field === 'checkin') {
       onChange(key, checkOut && checkOut > key ? checkOut : '');
+      setCiText(formatFromKey(key));
       setTypeErr(null);
       // The committed check-in makes check-out the active field, so focus
       // (and the text selection) moves on to it.
@@ -271,6 +356,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       return false;
     }
     onChange(checkIn, key);
+    setCoText(formatFromKey(key));
     setTypeErr(null);
     return true;
   };
@@ -307,10 +393,10 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
           ? 'Update your check-in date'
           : 'Select check-in, then check-out';
 
-  // Escape closes the popup; clicking anywhere outside the wrapper (fields
-  // + inline panel) closes it. No scroll/resize listeners: the panel is
-  // anchored in normal document flow directly beneath the fields, so it
-  // scrolls one-for-one with them and can never cross over them.
+  // Escape closes the popup; clicking anywhere outside the wrapper fields
+  // and the portal-rendered panel closes it. No scroll listeners: the panel
+  // is rendered via a portal at document.body level with position: fixed, so
+  // it is completely removed from document flow and never pushes content.
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -319,9 +405,12 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (wrapperRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
       setIsOpen(false);
     };
-    const onResize = () => setIsOpen(false);
+    const onResize = () => {
+      setIsOpen(false);
+    };
     window.addEventListener('resize', onResize);
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onPointerDown);
@@ -383,6 +472,106 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     setPendingFocus(null);
   }, [pendingFocus, isOpen]);
 
+  /** Measures the trigger and panel, then pins the portal panel directly below
+   *  the date input with its right edge aligned to the booking card's right edge.
+   *  Never floats above the date box. Clamped inside the viewport horizontally.
+   */
+  const measureAndPosition = useCallback(() => {
+    if (!triggerRef.current) return;
+
+    const triggerRect = triggerRef.current.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+
+    // Measure panel dimensions for clamping.
+    let panelW = 280;
+    let panelH = 420;
+    if (panelRef.current) {
+      const panelRect = panelRef.current.getBoundingClientRect();
+      panelW = panelRect.width || 280;
+      panelH = panelRect.height || 420;
+    }
+
+    // Panel X: right-align with the booking card's right edge.
+    const cardEl = cardRef?.current ?? cardElementRef.current;
+    const cardRight = cardEl ? cardEl.getBoundingClientRect().right : triggerRect.right;
+    let x = cardRight - panelW;
+
+    // Horizontal clamp: keep inside viewport with 16px margin.
+    if (x + panelW > viewportW - 16) x = viewportW - panelW - 16;
+    if (x < 16) x = 16;
+
+    // Panel Y: ALWAYS directly below the date input trigger (8px gap).
+    // Never float above the date box — even if the panel extends past the
+    // viewport bottom, keep it pinned below the trigger.
+    let y = triggerRect.bottom + 8;
+    y = Math.max(8, y);
+
+    setPanelAnchor({ x, y });
+  }, [triggerRef.current, panelRef.current]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setPanelAnchor(null);
+      return;
+    }
+    measureAndPosition();
+  }, [isOpen, measureAndPosition]);
+
+  // Fallback: re-measure after short delays to ensure panel ref is ready.
+  useEffect(() => {
+    if (!isOpen) return;
+    const timers: NodeJS.Timeout[] = [];
+    const retryMeasure = () => {
+      if (!isOpen || panelAnchor) return;
+      measureAndPosition();
+      if (!panelAnchor && isOpen) {
+        const t = setTimeout(retryMeasure, 100);
+        timers.push(t);
+      }
+    };
+    retryMeasure();
+    return () => timers.forEach(t => clearTimeout(t));
+  }, [isOpen, panelAnchor, measureAndPosition]);
+
+  // Sync panel position to requestAnimationFrame so it moves smoothly
+  // with the scroll and stays locked below the date box. High z-index so
+  // nothing else (bookmark icon, "Download Brochure", etc.) renders on top.
+  useEffect(() => {
+    if (!isOpen) return;
+    let rafId: number | null = null;
+    const onResize = () => measureAndPosition();
+    const onScroll = () => {
+      if (!triggerRef.current) {
+        setIsOpen(false);
+        setPanelAnchor(null);
+        return;
+      }
+      const triggerRect = triggerRef.current.getBoundingClientRect();
+      const viewportH = window.innerHeight;
+      if (triggerRect.bottom <= 0 || triggerRect.top >= viewportH) {
+        setIsOpen(false);
+        setPanelAnchor(null);
+        return;
+      }
+      // Throttle to one measure per animation frame so the panel position
+      // stays in sync with the page scroll instead of jerking ahead/behind.
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          measureAndPosition();
+        });
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId ?? 0);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [isOpen, measureAndPosition, triggerRef.current]);
+
   /** Earliest browsable month (derived from minDate, defaulting to today). */
   const minMonth = useMemo(() => {
     const m = fromIsoDate(minKey);
@@ -409,12 +598,12 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     return (
       <div className="min-w-0 flex-1">
         {/* Month caption — prev/next chevrons sit at the panel edges */}
-        <div className="mb-2 flex h-8 items-center justify-center px-8 text-center text-sm font-bold text-gray-900">
+        <div className="mb-1 flex h-6 items-center justify-center px-6 text-center text-sm font-bold text-gray-900">
           {label}
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
           {WEEKDAYS.map((w) => (
-            <span key={w} className="text-[11px] font-semibold text-gray-400 py-1">
+            <span key={w} className="text-[10px] font-semibold text-gray-400 py-0.5">
               {w}
             </span>
           ))}
@@ -436,7 +625,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   onClick={() => pickDate(key)}
                   onMouseEnter={() => setHoverKey(key)}
                   className={`
-                    ${single ? 'h-9 w-9 md:h-11 md:w-11' : 'h-9 w-9'} mx-auto rounded-full text-sm flex items-center justify-center
+                    ${single ? 'h-8 w-8 md:h-10 md:w-10' : 'h-8 w-8'} mx-auto rounded-full text-sm flex items-center justify-center
                     transition-colors duration-100
                     ${disabled ? 'text-gray-300 cursor-not-allowed line-through' : ''}
                     ${
@@ -478,6 +667,24 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
   const secondMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
 
+  // Cursor blink animation keyframes injected once per component mount.
+  const cursorBlinkStyle = (
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `
+          @keyframes cursor-blink {
+            0%, 100% { caret-color: #213448; }
+            50% { caret-color: transparent; }
+          }
+          .cursor-blink {
+            caret-color: #213448;
+            animation: cursor-blink 1s infinite step-end;
+          }
+        `,
+      }}
+    />
+  );
+
   /**
    * One Airbnb-style date field: a small uppercase label over a real input
    * the user can type DD/MM/YYYY into (or just focus to open the calendar).
@@ -511,7 +718,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       variant === 'panel'
         ? `block min-w-[124px] flex-1 cursor-text rounded-lg border px-3 py-2 text-left transition-colors ${stateCls}`
         : variant === 'desktop'
-          ? `block flex-1 cursor-text rounded-xl border ${compact ? 'px-3 py-2' : 'px-4 py-3'} text-left transition-colors ${stateCls}`
+          ? `block flex-1 cursor-text rounded-xl border ${compact ? 'px-3 py-2' : 'px-4 py-1'} text-left transition-colors ${stateCls}`
           : `block cursor-text rounded-xl border px-3 py-2.5 text-left transition-colors ${stateCls}`;
 
     const labelCls = `block text-[11px] font-bold uppercase tracking-wider ${
@@ -543,7 +750,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
         };
 
     return (
-      <div className={boxCls} onClick={() => openCalendar(field)}>
+      <div className={boxCls} onClick={() => openCalendar(field, variant !== 'panel')}>
         <span className={labelCls}>{isCheckin ? (single ? 'Date' : 'Check-in') : 'Check-out'}</span>
         <div className="flex items-center w-full gap-1">
           <input
@@ -563,9 +770,9 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 : 'Check-out date, format DD/MM/YYYY'
             }
             {...inputHandlers}
-            className={`mt-0.5 w-full min-w-0 border-0 bg-transparent p-0 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
+            className={`mt-0.5 w-full min-w-0 border-0 bg-white/20 border-transparent rounded-xl p-0 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
               hasErr ? 'text-red-600' : ''
-            }`}
+            } ${variant === 'panel' ? (active ? 'cursor-blink' : '') : 'caret-transparent'}`}
           />
           <button
             type="button"
@@ -584,11 +791,17 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   };
 
   return (
-    <div ref={wrapperRef} className="relative space-y-2">
+    <>
+      {cursorBlinkStyle}
+      <div ref={wrapperRef} className="space-y-2">
       {/* Initial state: the check-in and check-out fields sit side by side.
           They are typed DD/MM/YYYY inputs that also open the calendar — a
-          complete date commits on blur or Enter. */}
-      <div className="flex items-stretch gap-2 md:gap-3">
+          complete date commits on blur or Enter. The calendar panel below is
+          rendered via a portal at document.body level with position: fixed
+          and z-index 9999, so it floats above everything else (bookmark
+          icon, "Download Brochure", etc.) and never gets overlapped. */}
+
+      <div ref={triggerRef} className="flex items-stretch gap-2 md:gap-3">
         {/* Mobile: stacked fields */}
         <div className="flex-1 md:hidden grid grid-cols-2 gap-2">
           {renderInputBox('checkin', 'mobile')}
@@ -601,31 +814,25 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
         </div>
       </div>
 
-      {/* Nights / one-day summary */}
-      <p className="text-xs text-gray-400">
-        {nights > 0 ? `${nights} night${nights === 1 ? '' : 's'}` : ''}
-      </p>
-
-      {/* Popup anchored directly beneath the fields (absolute, top-full) so it
-          scrolls one-for-one with them and can never cross over them. The panel
-          is right-aligned to the fields via right-0; single-date mode scales
-          from 340px (mobile) up to 520/600px on larger screens, two-month mode
-          stays at the wide 680px layout. */}
-      {isOpen && (
+      {isOpen && createPortal(
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="false"
           aria-label="Choose dates"
           onMouseLeave={() => setHoverKey(null)}
-          className={`relative ${single
-              ? 'w-full md:w-[600px] xl:w-[760px] max-w-[calc(100vw-16px)]'
-              : 'w-full md:w-[760px] xl:w-[900px] max-w-[calc(100vw-16px)]'
-            } absolute left-0 md:left-auto md:right-0 top-full z-50 mt-2 max-h-[90vh] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col`}
-        >
+          style={{
+            position: 'fixed',
+            left: panelAnchor?.x ?? 0,
+            top: panelAnchor?.y ?? 0,
+            zIndex: 9999,
+          }}
+          className={`min-w-[280px] max-w-[calc(100vw-32px)] max-h-[92vh] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col transition-opacity duration-150 ${single
+            ? 'md:w-[560px] xl:w-[680px]'
+            : 'md:w-[680px] xl:w-[800px]'}`}>
           {/* Popup header — Airbnb-style "Select dates" with typed
                 check-in / check-out boxes the user can write into */}
-          <div className="px-5 pt-5 pb-4 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
+          <div className="px-4 pt-4 pb-3 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-bold text-gray-900">Select dates</p>
@@ -640,7 +847,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
             </div>
             {typeErr && <p className="mt-1.5 text-xs font-medium text-red-600">{typeErr.msg}</p>}
           </div>
-          <div className="p-4">
+          <div className="p-3">
             {/* Month navigation: chevrons are pinned to the panel edges and
                   each month caption is centred over its own grid, so the
                   calendar never needs scrolling. Previous stays disabled at
@@ -665,7 +872,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
               </button>
 
               {/* Two-month grid */}
-              <div className="flex gap-8">
+              <div className="flex gap-4">
                 {renderMonth(visibleMonth, formatMonthYear(visibleMonth))}
                 {!single && (
                   <div className="hidden min-w-0 flex-1 md:block">
@@ -677,7 +884,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
           </div>
 
           {/* Footer: clear + close — pinned visible while months scroll */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-100 sticky bottom-0 z-20 bg-white rounded-b-2xl shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 py-2 border-t border-gray-100 sticky bottom-0 z-20 bg-white rounded-b-2xl shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -702,9 +909,16 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+      </div>
+
+      {/* Nights / one-day summary */}
+      <p className="text-xs text-gray-400">
+        {nights > 0 ? `${nights} night${nights === 1 ? '' : 's'}` : ''}
+      </p>
+    </>
   );
 };
 

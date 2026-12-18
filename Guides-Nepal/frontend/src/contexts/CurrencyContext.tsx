@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import {
   convertCurrency,
   formatCurrency,
@@ -102,22 +102,23 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
     }
   }, [currentCurrency, defaultCurrency]);
 
-  // Auto-refresh rates if they're outdated
+  // Auto-refresh rates if they're outdated.
+  // Runs once on mount (initialize() already did the initial fetch), then
+  // hourly. Uses a ref for isLoading so the effect doesn't re-run on every
+  // isLoading toggle — that was causing a double API call on mount and
+  // needless re-renders of every Price component.
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
+
   useEffect(() => {
-    const checkAndRefresh = async () => {
-      if (shouldUpdateRates() && !isLoading) {
+    const interval = setInterval(async () => {
+      if (shouldUpdateRates() && !isLoadingRef.current) {
         await refreshRates();
       }
-    };
+    }, 60 * 60 * 1000);
 
-    // Check immediately
-    checkAndRefresh();
-    
-    // Set up interval to check every hour
-    const interval = setInterval(checkAndRefresh, 60 * 60 * 1000);
-    
     return () => clearInterval(interval);
-  }, [isLoading]);
+  }, []);
 
   // Convert price from USD to current currency
   const convertPrice = (amount: number, fromCurrency: string = 'USD'): number => {
