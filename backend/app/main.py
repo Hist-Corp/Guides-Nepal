@@ -12,7 +12,7 @@ from app.core.middleware import (
     InputValidationMiddleware,
     HTTPSEnforcementMiddleware,
 )
-from app.api.v1 import auth, bookings, public, ai, profile, admin, content, operations, host, host_guides, guide, guide_profile, experience_workflow, reviews, messages, regional_manager, agencies
+from app.api.v1 import auth, bookings, public, ai, profile, admin, content, operations, host, host_guides, guide, guide_profile, experience_workflow, reviews, messages, regional_manager, agencies, operation_manager
 import os
 import logging
 import threading
@@ -122,6 +122,11 @@ app.include_router(
 app.include_router(
     operations.router, prefix=f"{settings.API_V1_STR}/operations", tags=["operations"]
 )
+app.include_router(
+    operation_manager.router,
+    prefix=settings.API_V1_STR,
+    tags=["operation-manager"],
+)
 
 # Static file mounting with restrictions
 uploads_dir = os.path.join(os.path.dirname(__file__), "..", "uploads")
@@ -224,13 +229,25 @@ def ensure_database_schema() -> None:
             booking_columns = {
                 column["name"] for column in inspector.get_columns("bookings")
             }
-            if booking_columns and "agency_id" not in booking_columns:
+            booking_additions = {
+                "agency_id": "INTEGER",
+                "payment_status": "VARCHAR NOT NULL DEFAULT 'unpaid'",
+                "payment_method": "VARCHAR",
+                "paid_amount": "FLOAT",
+                "payment_reference": "VARCHAR",
+                "paid_at": "DATETIME",
+            }
+            if booking_columns:
                 with engine.begin() as connection:
-                    connection.execute(
-                        text("ALTER TABLE bookings ADD COLUMN agency_id INTEGER")
-                    )
+                    for column_name, ddl in booking_additions.items():
+                        if column_name not in booking_columns:
+                            connection.execute(
+                                text(
+                                    f"ALTER TABLE bookings ADD COLUMN {column_name} {ddl}"
+                                )
+                            )
         except Exception as exc:  # pragma: no cover - depends on DB availability
-            logger.warning(f"Could not add bookings.agency_id: {exc}")
+            logger.warning(f"Could not add booking payment/agency columns: {exc}")
         logger.info("Database schema verified/created successfully.")
         # Seed per-day capacity rows for all active guide listings so bookings
         # for today and future days respect the max_guests capacity.

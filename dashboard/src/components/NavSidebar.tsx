@@ -215,6 +215,25 @@ export default function NavSidebar() {
             ],
           },
         ]
+      : role === "operation-manager"
+      ? [
+          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
+          {
+            heading: "Analytics",
+            items: [
+              { to: `${base}/analytics`, label: "Analytics", icon: "chart" },
+              { to: `${base}/booking-map`, label: "Booking Map", icon: "map" },
+            ],
+          },
+          {
+            heading: "Operations",
+            items: [
+              { to: `${base}/special-requests`, label: "Special Requests", icon: "ticket" },
+              { to: `${base}/payments`, label: "Payments", icon: "wallet" },
+              { to: `${base}/availability`, label: "Guide Availability", icon: "calendar" },
+            ],
+          },
+        ]
       : role === "customer-support"
       ? [
           { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },

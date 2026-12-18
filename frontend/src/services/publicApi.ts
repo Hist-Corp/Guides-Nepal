@@ -62,6 +62,7 @@ function pathFor(kind: string) {
   if (kind === 'host-application') return '/host-applications';
   if (kind === 'guide-application') return '/guide-applications';
   if (kind === 'support-ticket') return '/operations/support-tickets';
+  if (kind === 'special-booking-request') return '/special-booking-requests';
   return '/inquiries';
 }
 
@@ -91,6 +92,22 @@ export function submitSupportTicket(payload: {
   priority?: string;
 }) {
   return submit('support-ticket', '/operations/support-tickets', payload);
+}
+
+export function submitSpecialBookingRequest(payload: {
+  traveler_name: string;
+  traveler_email: string;
+  traveler_phone?: string;
+  experience_title?: string;
+  city?: string;
+  region?: string;
+  preferred_date?: string;
+  guests: number;
+  budget?: number;
+  currency?: string;
+  message?: string;
+}) {
+  return submit('special-booking-request', '/special-booking-requests', payload);
 }
 
 export function submitHostApplication(payload: {

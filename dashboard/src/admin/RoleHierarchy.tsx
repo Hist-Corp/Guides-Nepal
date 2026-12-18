@@ -5,30 +5,36 @@ import Badge from "../components/Badge";
 const HIERARCHY = [
   { role: "admin", emoji: "⚙️", label: "Admin", note: "Full system", level: 1 },
   { role: "content-manager", emoji: "✍️", label: "Content Manager", note: "CMS & content", level: 2 },
-  { role: "regional-head", emoji: "🗺️", label: "Regional Head", note: "Scoped by region", level: 3 },
-  { role: "customer-support", emoji: "🎧", label: "Customer Support", note: "Tickets & FAQ", level: 4 },
-  { role: "host", emoji: "🏠", label: "Host", note: "Own records", level: 5 },
+  { role: "operation-manager", emoji: "🧭", label: "Operation Manager", note: "Analytics, payments & operations", level: 3 },
+  { role: "regional-head", emoji: "🗺️", label: "Regional Head", note: "Scoped by region", level: 4 },
+  { role: "customer-support", emoji: "🎧", label: "Customer Support", note: "Tickets & FAQ", level: 5 },
+  { role: "host", emoji: "🏠", label: "Host", note: "Own records", level: 6 },
 ];
 
 type Perm = "full" | "own" | "region" | "no";
-const ROLES = ["admin", "content-manager", "regional-head", "customer-support", "host"];
+const ROLES = ["admin", "content-manager", "operation-manager", "regional-head", "customer-support", "host"];
 const ROW_LABELS: Record<string, string> = {
   admin: "Admin",
   "content-manager": "Content\nManager",
+  "operation-manager": "Operation\nManager",
   "regional-head": "Regional\nHead",
   "customer-support": "Cust.\nSupport",
   host: "Host",
 };
 
 const MATRIX: { area: string; perms: Record<string, Perm> }[] = [
-  { area: "Users & roles", perms: { admin: "full", "content-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
-  { area: "Host applications", perms: { admin: "full", "content-manager": "no", "regional-head": "region", "customer-support": "no", host: "no" } },
-  { area: "Support tickets", perms: { admin: "full", "content-manager": "no", "regional-head": "no", "customer-support": "full", host: "no" } },
-  { area: "Website content", perms: { admin: "full", "content-manager": "own", "regional-head": "no", "customer-support": "no", host: "no" } },
-  { area: "Pages, blog & SEO", perms: { admin: "full", "content-manager": "own", "regional-head": "no", "customer-support": "no", host: "no" } },
-  { area: "Media library", perms: { admin: "full", "content-manager": "own", "regional-head": "no", "customer-support": "no", host: "no" } },
-  { area: "Tours & bookings", perms: { admin: "full", "content-manager": "no", "regional-head": "no", "customer-support": "no", host: "own" } },
-  { area: "Earnings & payouts", perms: { admin: "full", "content-manager": "no", "regional-head": "no", "customer-support": "no", host: "own" } },
+  { area: "Users & roles", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Host applications", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "region", "customer-support": "no", host: "no" } },
+  { area: "Support tickets", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "full", host: "no" } },
+  { area: "Website content", perms: { admin: "full", "content-manager": "own", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Pages, blog & SEO", perms: { admin: "full", "content-manager": "own", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Media library", perms: { admin: "full", "content-manager": "own", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Analytics & booking map", perms: { admin: "full", "content-manager": "no", "operation-manager": "full", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Payment events & redirects", perms: { admin: "full", "content-manager": "no", "operation-manager": "full", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Special booking requests", perms: { admin: "full", "content-manager": "no", "operation-manager": "full", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Guide availability monitor", perms: { admin: "full", "content-manager": "no", "operation-manager": "full", "regional-head": "no", "customer-support": "no", host: "no" } },
+  { area: "Tours & bookings", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "own" } },
+  { area: "Earnings & payouts", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "own" } },
 ];
 
 const PERM_CLASS: Record<Perm, { label: string; cls: string }> = {
@@ -42,7 +48,7 @@ export default function RoleHierarchy() {
   return (
     <PageShell
       title="Role Hierarchy"
-      description="Who can do what — the RBAC model powering every console. Admin holds Full content access; content managers and hosts edit only their own."
+      description="Who can do what — the RBAC model powering every console. Admin holds Full content access; operation managers run analytics, payments, special requests and availability; content managers and hosts edit only their own."
       noCard
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -72,12 +78,12 @@ export default function RoleHierarchy() {
         </p>
       </div>
       <div className="mt-2 overflow-x-auto rounded-2xl border border-gray-200/70">
-        <table className="min-w-[820px] w-full text-sm">
+        <table className="min-w-[920px] w-full text-sm">
           <thead className="border-b border-gray-200/70 bg-gray-50/70">
             <tr>
               <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500">Area</th>
               {ROLES.map((r) => (
-                <th key={r} className="px-2 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                <th key={r} className="px-2 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500 whitespace-pre-line">
                   {ROW_LABELS[r] ?? r.replace("-", " ")}
                 </th>
               ))}
@@ -106,7 +112,8 @@ export default function RoleHierarchy() {
       <div className="mt-3 gn-card rounded-2xl border border-gray-200/70 text-xs text-gray-600 dark:text-slate-300">
         🔐 Enforced server-side by <span className="font-mono">require_role(...)</span> on each route
         (<span className="font-mono">/api/v1/admin/*</span>, <span className="font-mono">/api/v1/content/*</span>,
-        …). Admin is implicitly authorised for every guard; every other role must be named explicitly.
+        <span className="font-mono">/api/v1/operation-manager/*</span>, …). Admin is implicitly authorised for every
+        guard; every other role must be named explicitly.
       </div>
     </PageShell>
   );

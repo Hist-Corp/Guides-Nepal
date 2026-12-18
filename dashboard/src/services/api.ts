@@ -612,3 +612,84 @@ export async function deletePageSection(slug: string, sectionId: string) {
   const res = await http.delete(`/content/pages/${slug}/sections/${sectionId}`)
   return res.data
 }
+
+// --- Operation Manager API ---
+export async function getOperationOverview() {
+  const res = await http.get("/operation-manager/analytics/overview")
+  return res.data
+}
+
+export async function getOperationAgencyPerformance() {
+  const res = await http.get("/operation-manager/analytics/agency-performance")
+  return res.data
+}
+
+export async function getOperationGuidePerformance() {
+  const res = await http.get("/operation-manager/analytics/guide-performance")
+  return res.data
+}
+
+export async function getOperationBookingMap(params?: { city?: string; region?: string; status?: string }) {
+  const res = await http.get("/operation-manager/analytics/booking-map", { params })
+  return res.data
+}
+
+export async function getOperationGuides() {
+  const res = await http.get("/operation-manager/guides")
+  return res.data
+}
+
+export async function getOperationGuideAvailability(params?: {
+  start?: string
+  end?: string
+  city?: string
+  region?: string
+  guide_id?: number
+}) {
+  const res = await http.get("/operation-manager/guide-availability", { params })
+  return res.data
+}
+
+export async function getOperationSpecialBookings(status?: string) {
+  const res = await http.get("/operation-manager/special-bookings", { params: status ? { status } : undefined })
+  return res.data
+}
+
+export async function assignOperationSpecialBooking(
+  requestId: number,
+  payload: { guide_id?: number; note?: string },
+) {
+  const res = await http.post(`/operation-manager/special-bookings/${requestId}/assign`, payload)
+  return res.data
+}
+
+export async function updateOperationSpecialBooking(
+  requestId: number,
+  payload: { status: string; note?: string },
+) {
+  const res = await http.patch(`/operation-manager/special-bookings/${requestId}`, payload)
+  return res.data
+}
+
+export async function getOperationPaymentEvents(params?: { status?: string; method?: string }) {
+  const res = await http.get("/operation-manager/payments/events", { params })
+  return res.data
+}
+
+export async function recordOperationPaymentEvent(payload: {
+  booking_id: number
+  method: string
+  status?: string
+  amount?: number
+  currency?: string
+  reference?: string
+  payload?: Record<string, unknown>
+}) {
+  const res = await http.post("/operation-manager/payments/events", payload)
+  return res.data
+}
+
+export async function updateOperationPaymentEvent(eventId: number, status: string) {
+  const res = await http.patch(`/operation-manager/payments/events/${eventId}`, { status })
+  return res.data
+}

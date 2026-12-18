@@ -109,6 +109,7 @@ import HowItWorksPage from './pages/HowItWorksPage';
 import GiftCardsPage from './pages/GiftCardsPage';
 import HostCenterPage from './pages/HostCenterPage';
 import ContactPage from './pages/ContactPage';
+import SpecialBookingRequestPage from './pages/SpecialBookingRequestPage';
 import FaqPage from './pages/FaqPage';
 import TermsPage from './pages/TermsPage';
 import HelpPage from './pages/HelpPage';
@@ -284,6 +285,7 @@ function App() {
             <Route path="/gift-cards" element={<GiftCardsPage />} />
             <Route path="/agency-center" element={<HostCenterPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/special-booking-request" element={<SpecialBookingRequestPage />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/help" element={<HelpPage />} />

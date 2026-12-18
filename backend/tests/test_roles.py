@@ -10,6 +10,7 @@ from app.core.roles import (
     GUIDE,
     GUIDE_CAPABILITIES,
     HOST,
+    OPERATION_MANAGER,
     REGIONAL_HEAD,
     SELF_REGISTERABLE_ROLES,
     TRAVELER,
@@ -26,6 +27,7 @@ from app.core.roles import (
 HIERARCHY = [
     ADMIN,
     CONTENT_MANAGER,
+    OPERATION_MANAGER,
     REGIONAL_HEAD,
     CUSTOMER_SUPPORT,
     HOST,
@@ -45,6 +47,7 @@ class TestRoleHierarchy:
             HOST,
             CUSTOMER_SUPPORT,
             REGIONAL_HEAD,
+            OPERATION_MANAGER,
             CONTENT_MANAGER,
             ADMIN,
         ]
@@ -92,12 +95,12 @@ class TestHasAccess:
             assert has_access(ADMIN, role) is True
 
     def test_admin_guard_is_not_inherited_by_lower_roles(self):
-        for role in [CONTENT_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST, GUIDE]:
+        for role in [CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST, GUIDE]:
             assert has_access(role, ADMIN) is False
 
     def test_guide_passes_only_the_guide_guard(self):
         assert has_access(GUIDE, GUIDE) is True
-        for role in [ADMIN, CONTENT_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST]:
+        for role in [ADMIN, CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST]:
             # Admin is implicitly allowed everywhere; no other role is.
             if role == ADMIN:
                 continue
@@ -110,6 +113,7 @@ class TestHasAccess:
     def test_guard_groups_include_admin(self):
         groups = [
             roles.ADMIN_LEVEL,
+            roles.OPERATIONS_LEVEL,
             roles.REGIONAL_OR_ABOVE,
             roles.SUPPORT_OR_ABOVE,
             roles.CMS_OR_ABOVE,
@@ -131,6 +135,13 @@ class TestHasAccess:
         assert has_access(CONTENT_MANAGER, ADMIN, REGIONAL_HEAD) is False
         assert has_access(HOST, ADMIN, REGIONAL_HEAD) is False
         assert has_access(GUIDE, ADMIN, REGIONAL_HEAD) is False
+        # Operation Manager console: admin + operation-manager
+        assert has_access(ADMIN, ADMIN, OPERATION_MANAGER) is True
+        assert has_access(OPERATION_MANAGER, ADMIN, OPERATION_MANAGER) is True
+        assert has_access(CONTENT_MANAGER, ADMIN, OPERATION_MANAGER) is False
+        assert has_access(REGIONAL_HEAD, ADMIN, OPERATION_MANAGER) is False
+        assert has_access(HOST, ADMIN, OPERATION_MANAGER) is False
+        assert has_access(GUIDE, ADMIN, OPERATION_MANAGER) is False
         # Support tickets: admin + customer-support
         assert has_access(ADMIN, ADMIN, CUSTOMER_SUPPORT) is True
         assert has_access(CUSTOMER_SUPPORT, ADMIN, CUSTOMER_SUPPORT) is True
@@ -161,7 +172,7 @@ class TestRoleAssignmentAllowLists:
     def test_public_roles_are_self_registerable(self, role: str):
         assert can_self_register(role) is True
 
-    @pytest.mark.parametrize("role", [ADMIN, CONTENT_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, GUIDE])
+    @pytest.mark.parametrize("role", [ADMIN, CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, GUIDE])
     def test_elevated_roles_cannot_be_self_registered(self, role: str):
         assert can_self_register(role) is False
 

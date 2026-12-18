@@ -16,6 +16,7 @@ import logoImg from '../assets/logo.png';
 const ROLE_EMOJIS: Record<string, string> = {
   admin: '⚙️',
   'content-manager': '✍️',
+  'operation-manager': '🧭',
   'regional-head': '🗺️',
   'customer-support': '🎧',
   host: '🏠',
@@ -44,6 +45,13 @@ const ROLE_ACCOUNTS: {
     email: 'content@guides-nepal.com',
     password: import.meta.env.VITE_CONTENT_MANAGER_PASSWORD,
     scope: 'Pages · Blog · Media · SEO',
+  },
+  {
+    value: 'operation-manager',
+    label: 'Operation Manager',
+    email: 'operations@guides-nepal.com',
+    password: import.meta.env.VITE_OPERATION_MANAGER_PASSWORD,
+    scope: 'Analytics · Payments · Requests · Availability',
   },
   {
     value: 'regional-head',
@@ -258,7 +266,7 @@ export default function LoginPage() {
             Where your journey becomes a story — book the person, not just the place.
           </p>
           <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/70">
-            Dashboard &amp; CMS demo · 5 role consoles · runs fully in your browser, no backend
+            Dashboard &amp; CMS demo · 6 role consoles · runs fully in your browser, no backend
             connected.
           </p>
 

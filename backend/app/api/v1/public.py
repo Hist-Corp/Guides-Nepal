@@ -11,7 +11,9 @@ from pydantic import BaseModel, EmailStr, TypeAdapter
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.dependencies import get_optional_user
 from app.core.security import get_password_hash, validate_password_strength
+from app.schemas.operation_manager import SpecialBookingRequestCreate
 from app.models.guide import Guide
 from app.models.guide_application import GuideApplication
 from app.models.guide_listing import GuideExperienceRequest, GuideListing
@@ -72,6 +74,29 @@ def create_inquiry(payload: InquiryCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(ticket)
     return {"status": "ok", "id": ticket.id, "message": "Inquiry received"}
+
+
+@router.post("/special-booking-requests", status_code=status.HTTP_201_CREATED)
+def submit_special_booking_request(
+    payload: SpecialBookingRequestCreate,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+):
+    """Public custom-booking request submitted from the traveller frontend.
+
+    The request lands in the Operation Manager dashboard queue as ``pending``;
+    a signed-in traveller is linked by token, never by a body-supplied user id.
+    """
+    # Imported lazily: the operation manager service imports BookingService,
+    # which imports this module for the public experience helpers.
+    from app.services.operation_manager_service import OperationManagerService
+
+    row = OperationManagerService(db).create_special_request(payload, current_user)
+    return {
+        "status": "ok",
+        "id": row["id"],
+        "message": "Special booking request received",
+    }
 
 
 class PublicHostApplicationCreate(BaseModel):

@@ -108,6 +108,14 @@ class Booking(Base):
         Enum(BookingStatus), default=BookingStatus.upcoming
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
+    # Payment state updated by Operation Manager payment events. Booking
+    # creation does not require a payment; these columns start as unpaid/null
+    # so existing payment flows keep working unchanged.
+    payment_status = Column(String(24), nullable=False, default="unpaid")
+    payment_method = Column(String(32), nullable=True)
+    paid_amount = Column(Float, nullable=True)
+    payment_reference = Column(String(120), nullable=True)
+    paid_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

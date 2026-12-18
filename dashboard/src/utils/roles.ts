@@ -1,16 +1,18 @@
 export type Role =
   | "admin"
   | "content-manager"
+  | "operation-manager"
   | "regional-head"
   | "customer-support"
   | "host"
 
 // Hierarchy, lowest privilege first:
-// host < customer-support < regional-head < content-manager < admin
+// host < customer-support < regional-head < operation-manager < content-manager < admin
 const ORDER: Role[] = [
   "host",
   "customer-support",
   "regional-head",
+  "operation-manager",
   "content-manager",
   "admin",
 ]
@@ -25,7 +27,7 @@ export function canAccess(required: Role, actual: Role | null) {
 /**
  * Maps a stored/API role value onto a dashboard role.
  *
- * Only the five dashboard roles resolve; every other value returns `null`, which
+ * Only the six dashboard roles resolve; every other value returns `null`, which
  * keeps those accounts out of every console. That includes the retired
  * `super-admin` role, the public-site `traveler` role, and `guide` — guides are
  * not a dashboard persona, so a guide account gets "no dashboard access" on
@@ -39,6 +41,15 @@ export function normalizeRole(role: string | null | undefined): Role | null {
   if (r === "host") return "host"
   if (r === "regional-head" || r === "regional_head" || r === "regional head") return "regional-head"
   if (r === "customer-support" || r === "customer_support" || r === "customer support" || r === "support") return "customer-support"
+  if (
+    r === "operation-manager" ||
+    r === "operation_manager" ||
+    r === "operation manager" ||
+    r === "operations-manager" ||
+    r === "operations_manager" ||
+    r === "operations manager"
+  )
+    return "operation-manager"
   if (
     r === "content-manager" ||
     r === "content_manager" ||

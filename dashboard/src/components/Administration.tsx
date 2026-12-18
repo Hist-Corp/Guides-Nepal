@@ -19,6 +19,7 @@ type AdminUser = {
 const ROLE_TONE: Record<string, "info" | "primary" | "success" | "default" | "danger" | "warning"> = {
   admin: "primary",
   "content-manager": "info",
+  "operation-manager": "warning",
   "regional-head": "info",
   "customer-support": "warning",
   host: "success",

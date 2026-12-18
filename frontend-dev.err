@@ -1,0 +1,52 @@
+file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:601
+			const error = /* @__PURE__ */ new Error("Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.");
+			                              ^
+
+Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+    at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:601:34
+    at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:9:49
+    ... 2 lines matching cause stack trace ...
+    at async node:internal/modules/esm/loader:647:26 {
+  cause: Error: Cannot find module '@rolldown/binding-wasm32-wasi'
+  Require stack:
+  - C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\node_modules\rolldown\dist\shared\binding-BMtuZhvP.mjs
+      at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:495:18
+      ... 6 lines matching cause stack trace ...
+      at async node:internal/modules/esm/loader:647:26 {
+    cause: Error: Cannot find module './rolldown-binding.wasi.cjs'
+    Require stack:
+    - C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\node_modules\rolldown\dist\shared\binding-BMtuZhvP.mjs
+        at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:495:18
+        ... 6 lines matching cause stack trace ...
+        at async node:internal/modules/esm/loader:647:26 {
+      cause: Error: \\?\C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\node_modules\@rolldown\binding-win32-x64-msvc\rolldown-binding.win32-x64-msvc.node is not a valid Win32 application.
+      \\?\C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\node_modules\@rolldown\binding-win32-x64-msvc\rolldown-binding.win32-x64-msvc.node
+          at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:495:18
+          ... 6 lines matching cause stack trace ...
+          at async node:internal/modules/esm/loader:647:26 {
+        cause: Error: Cannot find module './rolldown-binding.win32-x64-msvc.node'
+        Require stack:
+        - C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\node_modules\rolldown\dist\shared\binding-BMtuZhvP.mjs
+            at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:495:18
+            at Array.reduce (<anonymous>)
+            at createLoadErrorChain (file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:488:17)
+            at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:602:18
+            at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/binding-BMtuZhvP.mjs:9:49
+            at file:///C:/Users/poude/Desktop/Guides%20Nerpal/Guides-Nepal/node_modules/rolldown/dist/shared/parse-B7LUicIJ.mjs:3:46
+            at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+            at async node:internal/modules/esm/loader:647:26 {
+          cause: null
+        }
+      }
+    }
+  }
+}
+
+Node.js v24.21.0
+npm error Lifecycle script `dev` failed with error:
+npm error code 1
+npm error path C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\frontend
+npm error workspace guides-nepal@0.0.0
+npm error location C:\Users\poude\Desktop\Guides Nerpal\Guides-Nepal\frontend
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c vite --port 5175 --host

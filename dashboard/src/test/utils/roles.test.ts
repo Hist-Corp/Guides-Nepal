@@ -2,8 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { canAccess, normalizeRole, type Role } from '../../utils/roles';
 
 // Dashboard hierarchy, highest privilege first:
-// admin > content-manager > regional-head > customer-support > host
-const HIERARCHY: Role[] = ['admin', 'content-manager', 'regional-head', 'customer-support', 'host'];
+// admin > content-manager > operation-manager > regional-head > customer-support > host
+const HIERARCHY: Role[] = [
+  'admin',
+  'content-manager',
+  'operation-manager',
+  'regional-head',
+  'customer-support',
+  'host',
+];
 
 describe('normalizeRole', () => {
   it('resolves every dashboard role', () => {
@@ -16,6 +23,13 @@ describe('normalizeRole', () => {
     expect(normalizeRole('super_admin')).toBeNull();
     expect(normalizeRole('guide')).toBeNull();
     expect(normalizeRole('Guide')).toBeNull();
+  });
+
+  it('maps operation manager aliases onto operation-manager', () => {
+    expect(normalizeRole('operation_manager')).toBe('operation-manager');
+    expect(normalizeRole('operation manager')).toBe('operation-manager');
+    expect(normalizeRole('Operations Manager')).toBe('operation-manager');
+    expect(normalizeRole('operations-manager')).toBe('operation-manager');
   });
 
   it('maps the legacy content-writer name onto content-manager', () => {
@@ -47,6 +61,12 @@ describe('canAccess', () => {
         expect(canAccess(required, actual)).toBe(requiredIndex >= index);
       });
     });
+  });
+
+  it('lets operation-manager reach its console but not content-manager or admin', () => {
+    expect(canAccess('operation-manager', 'operation-manager')).toBe(true);
+    expect(canAccess('content-manager', 'operation-manager')).toBe(false);
+    expect(canAccess('admin', 'operation-manager')).toBe(false);
   });
 
   it('denies access when there is no dashboard role', () => {

@@ -27,6 +27,7 @@ Keeping both as explicit allow-lists is what stops a client from simply posting
 
 ADMIN = "admin"
 CONTENT_MANAGER = "content-manager"
+OPERATION_MANAGER = "operation-manager"
 REGIONAL_HEAD = "regional-head"
 CUSTOMER_SUPPORT = "customer-support"
 HOST = "host"
@@ -37,7 +38,15 @@ TRAVELER = "traveler"
 
 # Roles that can sign into the dashboard.
 DASHBOARD_ROLES = frozenset(
-    {ADMIN, CONTENT_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST, GUIDE}
+    {
+        ADMIN,
+        CONTENT_MANAGER,
+        OPERATION_MANAGER,
+        REGIONAL_HEAD,
+        CUSTOMER_SUPPORT,
+        HOST,
+        GUIDE,
+    }
 )
 
 # Every role name the backend recognises.  Anything outside this set is unknown
@@ -65,6 +74,7 @@ GUIDE_CAPABILITIES = frozenset(
 
 # Convenience groups used by the API guards.
 ADMIN_LEVEL = frozenset({ADMIN})
+OPERATIONS_LEVEL = frozenset({ADMIN, OPERATION_MANAGER})
 REGIONAL_OR_ABOVE = frozenset({ADMIN, REGIONAL_HEAD})
 SUPPORT_OR_ABOVE = frozenset({ADMIN, CUSTOMER_SUPPORT})
 CMS_OR_ABOVE = frozenset({ADMIN, CONTENT_MANAGER})
@@ -79,6 +89,7 @@ ROLE_ORDER = [
     HOST,
     CUSTOMER_SUPPORT,
     REGIONAL_HEAD,
+    OPERATION_MANAGER,
     CONTENT_MANAGER,
     ADMIN,
 ]
@@ -92,6 +103,11 @@ LEGACY_ROLE_ALIASES = {
     "content_writer": CONTENT_MANAGER,
     "content writer": CONTENT_MANAGER,
     "writer": CONTENT_MANAGER,
+    "operation_manager": OPERATION_MANAGER,
+    "operation manager": OPERATION_MANAGER,
+    "operations-manager": OPERATION_MANAGER,
+    "operations_manager": OPERATION_MANAGER,
+    "operations manager": OPERATION_MANAGER,
 }
 
 

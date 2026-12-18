@@ -127,8 +127,8 @@ signed-in host, so each agency sees only its own experiences.
 
 ## User Roles & Permissions
 
-Guides Nepal has a comprehensive role-based access control (RBAC) system with **5 dashboard
-consoles** (admin, content-manager, regional-head, customer-support, host), plus two
+Guides Nepal has a comprehensive role-based access control (RBAC) system with **6 dashboard
+consoles** (admin, content-manager, operation-manager, regional-head, customer-support, host), plus two
 non-dashboard roles: `traveler` for the public site and `guide` for the public frontend.
 Travelers and guides do not sign in to the dashboard.
 
@@ -145,6 +145,7 @@ the dashboard sign-in screen instead of reaching an empty console.
 ```
 Admin
     ├── Content Manager
+    ├── Operational Manager
     ├── Regional Head (by region)
     ├── Customer Support
     └── Host
@@ -160,6 +161,7 @@ Non-dashboard
 |------|-----------------|-----------------|
 | **Admin** | `/dashboard/admin/*` | Full system access, manage users, hosts, guides, content, host applications, support tickets, analytics, revenue reports, role hierarchy |
 | **Content Manager** | `/dashboard/content-manager/*` | Create/edit pages, blog posts, guides content, media uploads, SEO settings |
+| **Operational Manager** | `/dashboard/operations/*` | Operations oversight, cross-region monitoring, system health, staff coordination |
 | **Regional Head** | `/dashboard/regional-head/*` | Manage host applications for assigned region, view regional information |
 | **Customer Support** | `/dashboard/customer-support/*` | View and manage support tickets, respond to customer inquiries |
 | **Host** | `/dashboard/host/*` | Manage own tours, view bookings, track earnings, view performance metrics |
@@ -179,6 +181,7 @@ The system comes with the following pre-configured users for development and tes
 |-------|------|----------|--------------|
 | `admin@guides-nepal.com` | Admin | `Admin@12345` | Full system |
 | `content@guides-nepal.com` | Content Manager | `Content@2024` | Pages · Blog · Media · SEO |
+| `operations@guides-nepal.com` | Operational Manager | `Operations@2024` | Operations · System oversight |
 | `regional-1@guides-nepal.com` | Regional Head | `RegionalManager123!` | Koshi Province |
 | `regional-2@guides-nepal.com` | Regional Head | `RegionalManager123!` | Madhesh Province |
 | `regional-3@guides-nepal.com` | Regional Head | `RegionalManager123!` | Bagmati Province |
@@ -192,7 +195,7 @@ The system comes with the following pre-configured users for development and tes
 | `guide@guides-nepal.com` | Guide | `Guide@2024` | Catalog guide · **cannot sign in to the dashboard** |
 | `traveler@guides-nepal.com` | Traveler | `Traveler@2024` | Public site only · **cannot sign in to the dashboard** |
 
-The first five appear in the dashboard role dropdown and land on their console. The guide
+The first six appear in the dashboard role dropdown and land on their console. The guide
 and traveler accounts are seeded for public-frontend/API testing only.
 
 Every catalog guide account is a seed account. See
@@ -745,6 +748,7 @@ pre-seeded accounts:
 |------|-------|----------|
 | Admin | `admin@guides-nepal.com` | `Admin@12345` |
 | Content Manager | `content@guides-nepal.com` | `Content@2024` |
+| Operational Manager | `operations@guides-nepal.com` | `Operations@2024` |
 | Regional Head | `regional@guides-nepal.com` | `Regional@2024` |
 | Customer Support | `support@guides-nepal.com` | `Support@2024` |
 | Host | `host@guides-nepal.com` | `Host@2024` |
@@ -777,7 +781,7 @@ Sign in at `http://localhost:5175` (Login modal → Traveller/Guide tab) or via
 `POST /api/v1/auth/login` — see [Traveller & Guide Test Credentials](#traveller--guide-test-credentials-public-frontend).
 
 See [Pre-configured Seed Users](#pre-configured-seed-users) for the full table. The
-dashboard login screen has a role dropdown that pre-fills the five console accounts; the
+dashboard login screen has a role dropdown that pre-fills the six console accounts; the
 seeded guide accounts are intentionally absent from that dropdown because guides have no
 dashboard console.
 

@@ -16,6 +16,7 @@ from app.core.roles import (
     CUSTOMER_SUPPORT,
     GUIDE,
     HOST,
+    OPERATION_MANAGER,
     REGIONAL_HEAD,
 )
 from app.core.security import (
@@ -42,6 +43,10 @@ CREDENTIALS = {
     "support@guides-nepal.com": {
         "password": os.environ.get("CUSTOMER_SUPPORT_PASSWORD", "Support@2024"),
         "role": CUSTOMER_SUPPORT,
+    },
+    "operations@guides-nepal.com": {
+        "password": os.environ.get("OPERATION_MANAGER_PASSWORD", "Operations@2024"),
+        "role": OPERATION_MANAGER,
     },
     "host@guides-nepal.com": {
         "password": os.environ.get("HOST_PASSWORD", "Host@2024"),

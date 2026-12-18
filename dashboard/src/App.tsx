@@ -30,6 +30,12 @@ const Administration = lazy(() => import('./components/Administration'));
 const HostApplicationsPanel = lazy(() => import('./components/HostApplicationsPanel'));
 const GuideApplicationsPanel = lazy(() => import('./components/GuideApplicationsPanel'));
 const SupportTicketsPanel = lazy(() => import('./components/SupportTicketsPanel'));
+const OperationOverview = lazy(() => import('./operationmanager/Overview'));
+const OperationAnalytics = lazy(() => import('./operationmanager/Analytics'));
+const OperationBookingMap = lazy(() => import('./operationmanager/BookingMap'));
+const OperationPayments = lazy(() => import('./operationmanager/Payments'));
+const OperationSpecialRequests = lazy(() => import('./operationmanager/SpecialRequests'));
+const OperationAvailability = lazy(() => import('./operationmanager/GuideAvailability'));
 const WriterOverview = lazy(() => import('./writer/Overview'));
 const WriterPages = lazy(() => import('./writer/Pages'));
 const WriterBlog = lazy(() => import('./writer/Blog'));
@@ -129,6 +135,23 @@ export default function App() {
                 }
               />
             </Route>
+          <Route
+            path="operation-manager/*"
+            element={
+              <RequireAuth>
+                <RequireRole role="operation-manager">
+                  <AdminLayout />
+                </RequireRole>
+              </RequireAuth>
+            }
+          >
+            <Route index element={<OperationOverview />} />
+            <Route path="analytics" element={<OperationAnalytics />} />
+            <Route path="booking-map" element={<OperationBookingMap />} />
+            <Route path="payments" element={<OperationPayments />} />
+            <Route path="special-requests" element={<OperationSpecialRequests />} />
+            <Route path="availability" element={<OperationAvailability />} />
+          </Route>
           <Route
             path="customer-support/*"
             element={

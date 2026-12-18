@@ -28,6 +28,8 @@ from .guide_assignment import WorkflowAuditLog as WorkflowAuditLog
 from .guide_assignment import (
     GuideExperienceAssignmentVersion as GuideExperienceAssignmentVersion,
 )
+from .operation_manager import PaymentEvent as PaymentEvent
+from .operation_manager import SpecialBookingRequest as SpecialBookingRequest
 from .support_ticket import SupportTicket as SupportTicket
 from .experience_workflow import ExperienceProposal as ExperienceProposal
 from .experience_workflow import ExperienceChangeRequest as ExperienceChangeRequest

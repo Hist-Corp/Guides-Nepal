@@ -9,7 +9,7 @@ These cover the two halves of RBAC that matter most:
 import pytest
 from pydantic import ValidationError
 
-from app.core.roles import ADMIN, GUIDE, HOST, TRAVELER
+from app.core.roles import ADMIN, GUIDE, HOST, OPERATION_MANAGER, TRAVELER
 from app.core.security import create_access_token, get_password_hash
 from app.models.user import User
 from app.schemas.auth import PrivilegedUserCreate, UserCreate
@@ -46,7 +46,7 @@ def _bearer(user: User) -> dict:
 class TestRegistrationRoleAllowList:
     """``UserCreate`` is the only schema bound to the public signup route."""
 
-    @pytest.mark.parametrize("role", [ADMIN, "content-manager", "regional-head", "customer-support", GUIDE])
+    @pytest.mark.parametrize("role", [ADMIN, "content-manager", "regional-head", "customer-support", OPERATION_MANAGER, GUIDE])
     def test_elevated_roles_are_rejected_by_the_schema(self, role: str):
         with pytest.raises(ValidationError):
             UserCreate(email=f"{role}@example.com", password=STRONG_PASSWORD, role=role)
@@ -137,7 +137,7 @@ class TestGuideConsoleGuard:
         response = client.get(GUIDE_ME, headers=_bearer(admin))
         assert response.status_code == 200
 
-    @pytest.mark.parametrize("role", [TRAVELER, HOST, "customer-support", "regional-head", "content-manager", "super-admin"])
+    @pytest.mark.parametrize("role", [TRAVELER, HOST, "customer-support", "regional-head", "content-manager", OPERATION_MANAGER, "super-admin"])
     def test_every_other_role_is_forbidden(self, client, db_session, role: str):
         user = _make_user(db_session, f"{role}@example.com", role)
         response = client.get(GUIDE_ME, headers=_bearer(user))
