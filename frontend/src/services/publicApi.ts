@@ -98,6 +98,7 @@ export function submitSpecialBookingRequest(payload: {
   traveler_name: string;
   traveler_email: string;
   traveler_phone?: string;
+  experience_id?: number;
   experience_title?: string;
   city?: string;
   region?: string;
