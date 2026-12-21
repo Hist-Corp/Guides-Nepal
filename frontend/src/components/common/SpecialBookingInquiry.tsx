@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Users, MapPin, Send, Clock, Tag } from 'lucide-react';
+import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
 
 interface SpecialBookingInquiryProps {
@@ -19,6 +19,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [travelerEmail, setTravelerEmail] = useState('');
   const [travelerPhone, setTravelerPhone] = useState('');
   const [inquiryDate, setInquiryDate] = useState('');
+  const [preferredProviderId, setPreferredProviderId] = useState<number | null>(null);
+  const [providerType, setProviderType] = useState<'guide' | 'agency' | null>(null);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
@@ -54,7 +56,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         guests: 1,
       };
       if (travelerPhone.trim()) payload.traveler_phone = travelerPhone.trim();
-      if (message.trim()) payload.message = message.trim();
+      if (preferredProviderId && providerType) {
+        payload.message = (payload.message ?? '') +
+          `\nPreferred provider: ${providerType === 'guide' ? 'Guide' : 'Agency'} #${preferredProviderId}`;
+      }
+      if (message.trim()) payload.message = (payload.message ?? '') +
+        (payload.message ? '\n' : '') + message.trim();
 
       const result = await submitSpecialBookingRequest(payload);
       setSent(true);
@@ -62,6 +69,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       setTravelerEmail('');
       setTravelerPhone('');
       setInquiryDate('');
+      setPreferredProviderId(null);
+      setProviderType(null);
       setMessage('');
     } catch {
       setError('Could not submit your request. Please try again.');
@@ -94,6 +103,45 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Preferred guide or agency — at the top */}
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-provider">
+                  Preferred guide or agency
+                </label>
+                <div className="relative">
+                  <select
+                    id="sbi-provider"
+                    value={preferredProviderId ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) {
+                        setPreferredProviderId(null);
+                        setProviderType(null);
+                      } else {
+                        const [type, id] = val.split(':');
+                        setProviderType(type as 'guide' | 'agency');
+                        setPreferredProviderId(Number(id));
+                      }
+                    }}
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all appearance-none pr-10"
+                  >
+                    <option value="">None — let operations assign</option>
+                    <optgroup label="Guides">
+                      <option value="guide:203">Sujal — Kathmandu Cultural Guide</option>
+                      <option value="guide:204">Anjali — Pokhara Trek Guide</option>
+                    </optgroup>
+                    <optgroup label="Agencies">
+                      <option value="agency:101">Himalayan Trails Collective — Kathmandu</option>
+                      <option value="agency:102">Pokhara Mountain Guides — Pokhara</option>
+                    </optgroup>
+                  </select>
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                </div>
+                <p className="text-[10px] text-blue-500 mt-1">
+                  Optional — we will assign the best match if you leave this blank.
+                </p>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-name">
@@ -143,13 +191,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
                     Preferred date
                   </label>
-                  <input
-                    id="sbi-date"
-                    type="date"
-                    value={inquiryDate}
-                    onChange={(e) => setInquiryDate(e.target.value)}
-                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  />
+                  <div className="relative">
+                    <input
+                      id="sbi-date"
+                      type="date"
+                      value={inquiryDate}
+                      onChange={(e) => setInquiryDate(e.target.value)}
+                      className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all appearance-none pl-3.5 pr-10"
+                    />
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <CalendarDays className="w-4 h-4 text-gray-400" />
+                    </div>
+                  </div>
                   <p className="text-[10px] text-blue-500 mt-1">
                     Independent from the Book Now cart — changing this does not affect
                     your instant booking dates.
