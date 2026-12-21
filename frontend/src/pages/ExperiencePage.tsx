@@ -7,7 +7,6 @@ import { Footer } from '../components/common/Footer';
 import { Button } from '../components/common/Button';
 import {
   Star,
-  ChevronDown,
   Clock,
   User,
   ShieldCheck,
@@ -22,7 +21,6 @@ import { BookingLoginPrompt } from '../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../store/authStore';
 import { useProfileStore } from '../store/profileStore';
 import guidesApi from '../services/guidesApi';
-import { fetchExperienceAgencies, type ExperienceAgency } from '../services/agenciesApi';
 import {
   useViewerGuideId,
   getAvailableGuides,
@@ -800,25 +798,6 @@ const ExperiencePage: React.FC = () => {
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
 
   const [selectedGuideId, setSelectedGuideId] = useState<number | null>(null);
-  // Guide/agency picker popup state for the booking card sidebar.
-  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
-  const togglePicker = () => setPickerOpen((p) => !p);
-  const closePicker = () => setPickerOpen(false);
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (popupRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
-      setPickerOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPickerOpen(false); };
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
-  }, [pickerOpen]);
   // Guide whose booking just succeeded; they keep their spot counts even
   // though a reserved guide drops out of "Who you'll meet".
   const [bookedGuideId, setBookedGuideId] = useState<number | null>(null);
@@ -850,13 +829,6 @@ const ExperiencePage: React.FC = () => {
         ? list.filter((guide) => availableGuideIds.has(String(guide.id)))
         : [];
   }, [guidePool, experienceId, experience, viewerGuideId, availableGuideIds, selectedDate]);
-  // Auto-select the highest-rated visible guide (Who you'll meet default).
-  useEffect(() => {
-    if (selectedGuideId === null && visibleGuides.length > 0) {
-      const best = [...visibleGuides].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0))[0];
-      setSelectedGuideId(best.id);
-    }
-  }, [visibleGuides, selectedGuideId]);
   // The booked guide stays selectable (and keeps their calendar) even after the
   // booking marks them reserved and drops them out of "Who you'll meet".
   const bookedGuide =
@@ -909,25 +881,6 @@ const ExperiencePage: React.FC = () => {
       setBookingError(null);
     }
   }, [selectedGuide, selectedAgency, disabledDates, selectedDate, guideAvailabilityStatus]);
-
-  // Fetch the agencies (hosts) that staff this experience for the selected date,
-  // so the booking card picker can offer a guide or an agency.
-  useEffect(() => {
-    let cancelled = false;
-    if (!experience?.id) {
-      setAgencies([]);
-      return;
-    }
-    fetchExperienceAgencies(String(experience.id), {
-      date: selectedDate || undefined,
-    }).then((rows) => {
-      if (!cancelled) setAgencies(rows);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [experience?.id, selectedDate]);
-
 
   // Load reviews for this experience and check whether the traveller is
   // eligible to leave one (completed booking + not yet reviewed).
@@ -1686,8 +1639,8 @@ const ExperiencePage: React.FC = () => {
                 </div>
               </StickyBarPortal>
 
-              <div ref={cardRef} className="sticky top-16 overflow-visible bg-white p-3 rounded-2xl shadow-xl border border-slate-100">
-                <div className="flex items-center space-x-1 mb-1">
+              <div ref={cardRef} className="sticky top-24 bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+                <div className="flex items-center space-x-1 mb-2">
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
@@ -1697,7 +1650,7 @@ const ExperiencePage: React.FC = () => {
                   <span className="text-sm text-gray-500 ml-2">({experience.reviews} reviews)</span>
                 </div>
 
-                <div className="flex items-baseline space-x-2 mb-4">
+                <div className="flex items-baseline space-x-2 mb-6">
                   <span className="text-3xl font-bold text-secondary">
                     {formatPrice(unitPrice, 'USD')}
                   </span>
@@ -1708,7 +1661,7 @@ const ExperiencePage: React.FC = () => {
                 </div>
 
                 {slotsLeft !== null && (
-                  <div className="mb-3">
+                  <div className="mb-4">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                         slotsLeft > 0
@@ -1723,7 +1676,7 @@ const ExperiencePage: React.FC = () => {
                   </div>
                 )}
 
-                  <div className="space-y-2 mb-3">
+                <div className="space-y-4 mb-6">
                   <div>
                     <BookingCalendar
                       checkIn={selectedDate}
@@ -1739,7 +1692,6 @@ const ExperiencePage: React.FC = () => {
                       availability={availability}
                       onMonthChange={handleMonthChange}
                       cardRef={cardRef}
-                      compact
                     />
                   </div>
                   <GuestPicker
@@ -1752,187 +1704,102 @@ const ExperiencePage: React.FC = () => {
                     idPrefix="exp"
                     date={selectedDate || undefined}
                   />
-                  {/* Select guide/agency — opens a popup dropdown in the booking card sidebar */}
-                  <div className="relative mb-3">
-                    <button
-                      type="button"
-                      ref={triggerRef}
-                      onClick={togglePicker}
-                      className="w-full flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-left hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
-                    >
-                      {selectedGuide || selectedAgency ? (
-                        <>
-                          <span className="text-sm font-bold text-gray-900 truncate">
-                            {selectedGuide?.name ?? selectedAgency?.name}
-                          </span>
-                          <span className="ml-auto text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                            Change
-                          </span>
-                          <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-sm font-bold text-gray-900 uppercase tracking-wider">SELECT GUIDE/AGENCY</span>
-                          <ChevronDown className="w-4 h-4 text-gray-400 ml-auto shrink-0" />
-                        </>
-                      )}
-                    </button>
-                    {pickerOpen && (
-                      <>
-                        <div className="fixed inset-0 z-[60]" onClick={closePicker} />
-                        <div
-                          ref={popupRef}
-                          className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col"
-                        >
-                          <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80">
-                            <p className="text-sm font-bold text-gray-900">Select guide/agency</p>
-                            <p className="text-[11px] text-gray-500 mt-0.5">From “Who you'll meet” for this date</p>
-                          </div>
-                          <div className="space-y-2 overflow-y-auto p-3">
-                            {visibleGuides.length > 0 && (
-                              <>
-                                <div className="px-2 py-1">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                                    Guides
-                                  </p>
-                                </div>
-                                {visibleGuides.map((g) => {
-                                  const isSelected = selectedGuideId === g.id;
-                                  const remainingSlots =
-                                    typeof g.availableSlots === 'number' ? g.availableSlots : null;
-                                  const isLowStock =
-                                    remainingSlots !== null && remainingSlots <= 3 && remainingSlots > 0;
-                                  const isFullyBooked = remainingSlots === 0;
-                                  return (
-                                    <button
-                                      key={g.id}
-                                      type="button"
-                                      disabled={isFullyBooked}
-                                      onClick={() => {
-                                        if (isFullyBooked) return;
-                                        setSelectedGuideId(isSelected ? null : g.id);
-                                        handleSelectAgency(null);
-                                        closePicker();
-                                      }}
-                                      className="flex items-center gap-3 rounded-lg border p-2 text-left transition-all disabled:opacity-50 disabled:pointer-events-none"
-                                    >
-                                      <img
-                                        src={g.image}
-                                        alt={g.name}
-                                        className="h-10 w-10 rounded-full object-cover"
-                                        onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                                      />
-                                      <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-sm font-bold text-gray-900">
-                                          {g.name}
-                                        </span>
-                                        {g.role && (
-                                          <span className="block truncate text-xs text-gray-500">
-                                            {g.role}
-                                          </span>
-                                        )}
-                                        {isFullyBooked && (
-                                          <span className="block truncate text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">
-                                            Fully booked
-                                          </span>
-                                        )}
-                                        {isLowStock && (
-                                          <span className="block truncate text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
-                                            ⚠ {remainingSlots} seats left
-                                          </span>
-                                        )}
-                                        {g.rating !== undefined && (
-                                          <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gray-900">
-                                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                                            {g.rating}
-                                            {g.reviews !== undefined && (
-                                              <span className="text-gray-400">({g.reviews})</span>
-                                            )}
-                                          </span>
-                                        )}
-                                        {remainingSlots !== null && (
-                                          <span className="block text-[10px] text-gray-400">
-                                            {remainingSlots} remaining
-                                          </span>
-                                        )}
-                                      </span>
-                                      {isSelected && (
-                                        <span className="rounded-full bg-gray-900 p-1 text-white">
-                                          <Check className="h-3 w-3" />
-                                        </span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </>
-                            )}
-
-                            {agencies.length > 0 && (
-                              <>
-                                <div className="px-2 py-1">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                                    Agencies
-                                  </p>
-                                </div>
-                                {agencies.map((agency) => {
-                                  const isSelected = selectedAgency?.id === agency.id;
-                                  return (
-                                    <button
-                                      key={agency.id}
-                                      type="button"
-                                      onClick={() => {
-                                        handleSelectAgency(isSelected ? null : agency);
-                                        closePicker();
-                                      }}
-                                      className="flex items-center gap-3 rounded-lg border p-2 text-left transition-all"
-                                    >
-                                      <img
-                                        src={agency.image || '/images/placeholder.svg'}
-                                        alt={agency.name}
-                                        className="h-10 w-10 rounded-2xl object-cover border-4 border-white shadow-sm"
-                                        onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                                      />
-                                      <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-sm font-bold text-gray-900">
-                                          {agency.name}
-                                        </span>
-                                        <span className="block truncate text-xs text-gray-500">
-                                          {agency.city || agency.region || 'Nepal'}
-                                        </span>
-                                        <span className="block text-[10px] text-gray-400">
-                                          {agency.guide_count} guide{agency.guide_count === 1 ? '' : 's'}
-                                        </span>
-                                      </span>
-                                      {isSelected && (
-                                        <span className="rounded-full bg-gray-900 p-1 text-white">
-                                          <Check className="h-3 w-3" />
-                                        </span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </>
-                            )}
-                            {visibleGuides.length === 0 && agencies.length === 0 && (
-                              <div className="px-3 py-6 text-sm text-center text-gray-500">
-                                No guides or agencies available for this date.
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  {experience && (
-                    <div className="flex justify-between text-sm text-slate-600 border-t border-slate-100 pt-2">
-                      <span>
-                        {formatPrice(unitPrice, 'USD')} × {guests} guest
-                        {guests === 1 ? '' : 's'}
-                      </span>
-                      <span className="font-bold text-secondary">
-                        {formatPrice(unitPrice * guests, 'USD')}
-                      </span>
+                  {/* Select guide — compact vertical list for the booking card sidebar */}
+                  {visibleGuides.length > 0 && (
+                    <div className="space-y-3 mb-4">
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Select guide
+                      </p>
+                      <div className="space-y-2">
+                        {visibleGuides.map((g) => {
+                          const isSelected = selectedGuideId === g.id;
+                          const remainingSlots =
+                            typeof g.availableSlots === 'number' ? g.availableSlots : null;
+                          const isLowStock =
+                            remainingSlots !== null && remainingSlots <= 3 && remainingSlots > 0;
+                          const isFullyBooked = remainingSlots === 0;
+                          return (
+                            <button
+                              key={g.id}
+                              type="button"
+                              disabled={isFullyBooked}
+                              onClick={() =>
+                                !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
+                              }
+                              aria-pressed={isSelected}
+                              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${isSelected
+                                ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                : isFullyBooked
+                                  ? 'border-red-100 bg-red-50'
+                                  : 'border-gray-200 bg-white hover:border-gray-400'}`}
+                            >
+                              <img
+                                src={g.image}
+                                alt={g.name}
+                                className="h-10 w-10 rounded-full object-cover"
+                                onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-bold text-gray-900">
+                                  {g.name}
+                                </span>
+                                {g.role && (
+                                  <span className="block truncate text-xs text-gray-500">
+                                    {g.role}
+                                  </span>
+                                )}
+                                {isFullyBooked && (
+                                  <span className="block truncate text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">
+                                    Fully booked
+                                  </span>
+                                )}
+                                {isLowStock && (
+                                  <span className="block truncate text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                                    ⚠ {remainingSlots} seats left
+                                  </span>
+                                )}
+                                {g.rating !== undefined && (
+                                  <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gray-900">
+                                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                    {g.rating}
+                                    {g.reviews !== undefined && (
+                                      <span className="text-gray-400">({g.reviews})</span>
+                                    )}
+                                  </span>
+                                )}
+                                {remainingSlots !== null && (
+                                  <span className="block text-[10px] text-gray-400">
+                                    {remainingSlots} remaining
+                                  </span>
+                                )}
+                              </span>
+                              {isSelected && (
+                                <span className="rounded-full bg-gray-900 p-1 text-white">
+                                  <Check className="h-3 w-3" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
+                  )}
+                  {experience && (
+                    <>
+                      <div className="flex justify-between text-base font-bold text-gray-900 pb-3 border-b border-slate-100">
+                        <span>Total</span>
+                        <span>{formatPrice(unitPrice * guests, 'USD')}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-slate-600">
+                        <span>
+                          {formatPrice(unitPrice, 'USD')} × {guests} guest
+                          {guests === 1 ? '' : 's'}
+                        </span>
+                        <span className="font-bold text-secondary">
+                          {formatPrice(unitPrice * guests, 'USD')}
+                        </span>
+                      </div>
+                    </>
                   )}
                   {bookingError && (
                     <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
@@ -1953,22 +1820,25 @@ const ExperiencePage: React.FC = () => {
                 </div>
 
                 <Button
-                  className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 text-base rounded-xl mb-3 shadow-lg shadow-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 text-lg rounded-xl mb-4 shadow-lg shadow-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
                   onClick={handleBooking}
                   disabled={slotsLeft === 0}
                 >
                   {isBooked ? 'Booked!' : slotsLeft === 0 ? 'Sold out' : 'Book Now'}
                 </Button>
-                <p className="mb-2 text-center text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-green-600 shrink-0" />
-                  Free cancellation up to 24h before
-                </p>
 
+                <div className="text-center text-xs text-slate-500 space-y-2">
+                  <p className="flex items-center justify-center gap-1">
+                    <CheckCircle className="w-3 h-3" />
+                    Free cancellation up to 24h before
+                  </p>
+                  <p>No payment required today</p>
+                </div>
                 <button
                   type="button"
                   onClick={handleBookmark}
                   aria-pressed={isBookmarked}
-                  className={`w-full border font-bold py-3 rounded-xl mt-2 flex items-center justify-center gap-2 transition-colors ${
+                  className={`w-full border font-bold py-3 rounded-xl mt-3 flex items-center justify-center gap-2 transition-colors ${
                     isBookmarked
                       ? 'border-primary bg-primary/5 text-primary'
                       : 'border-gray-200 hover:border-primary text-primary'

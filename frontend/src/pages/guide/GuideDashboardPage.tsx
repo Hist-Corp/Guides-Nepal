@@ -16,17 +16,23 @@ import {
   Pencil,
   Clock,
   ChevronDown,
+  X,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { useAuthStore } from '../../store/authStore';
-import { formatDate } from '../../utils/date';
+import { formatDate, toDayKey } from '../../utils/date';
 import {
   guideDashboardApi,
   type GuideDashboardPayload,
+  type GuideOpenedDate,
   type GuideStatusItem,
 } from '../../services/guideDashboardApi';
-import { getGuideListedExperiences } from '../../data/guideListedExperiences';
+import {
+  getCatalogueExperienceIdBySlug,
+  getCatalogueExperienceTitleById,
+  getGuideListedExperiences,
+} from '../../data/guideListedExperiences';
 import {
   guideExperiencesApi,
   type MyListedExperience,
@@ -59,6 +65,10 @@ const GuideDashboardPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
+  const [openedOpen, setOpenedOpen] = useState(false);
+  const [openedDates, setOpenedDates] = useState<GuideOpenedDate[]>([]);
+  const [openedLoading, setOpenedLoading] = useState(false);
+  const [openedError, setOpenedError] = useState('');
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
@@ -129,6 +139,20 @@ const GuideDashboardPage: React.FC = () => {
     }
   };
 
+  const openOpenedDates = async () => {
+    if (!accessToken) return;
+    setOpenedOpen(true);
+    setOpenedLoading(true);
+    setOpenedError('');
+    try {
+      setOpenedDates(await guideDashboardApi.getOpenedDates(accessToken));
+    } catch (err) {
+      setOpenedError(err instanceof Error ? err.message : 'Unable to load opened dates.');
+    } finally {
+      setOpenedLoading(false);
+    }
+  };
+
   const stats = data?.stats;
 
   // City catalogue pages (treks, hikes, tours…) list their guides in static
@@ -151,6 +175,33 @@ const GuideDashboardPage: React.FC = () => {
       !backendTitles.has(experience.title.trim().toLowerCase())
   );
   const totalListings = backendListings.length + extraExperiences.length;
+
+  // Experience names for the opened-date list: catalogue offers on the guide's
+  // profile plus the guide's own/assigned listings.
+  const experienceNames = new Map<number, string>();
+  listedExperiences.forEach((experience) =>
+    experienceNames.set(experience.id, experience.title)
+  );
+  backendListings.forEach((listing) => {
+    const id =
+      listing.source === 'assigned' &&
+      typeof listing.experience_id === 'number' &&
+      listing.experience_id < 100_000
+        ? getCatalogueExperienceIdBySlug(listing.public_slug)
+        : listing.experience_id ?? 200_000 + listing.id;
+    if (id != null) experienceNames.set(id, listing.title);
+  });
+  const experienceName = (id: number): string =>
+    experienceNames.get(id) ??
+    getCatalogueExperienceTitleById(id) ??
+    `Experience #${id}`;
+  const openedName = (entry: GuideOpenedDate): string => {
+    if (entry.experience_id != null) return experienceName(entry.experience_id);
+    if (entry.excluded_ids.length > 0) {
+      return `All experiences except ${entry.excluded_ids.map(experienceName).join(', ')}`;
+    }
+    return 'All experiences';
+  };
 
   const cards = [
     {
@@ -218,6 +269,13 @@ const GuideDashboardPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => void openOpenedDates()}
+              className="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-bold text-gray-800 hover:bg-gray-100"
+            >
+              <CalendarDays className="h-4 w-4" /> Opened dates
+            </button>
             <Link
               to="/guide/availability"
               className="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-bold text-gray-800 hover:bg-gray-100"
@@ -534,6 +592,114 @@ const GuideDashboardPage: React.FC = () => {
           </>
         )}
       </main>
+      {openedOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Dates you opened"
+          onClick={() => setOpenedOpen(false)}
+        >
+          <div
+            className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
+                <CalendarDays className="h-5 w-5" /> Dates you opened
+              </h2>
+              <button
+                type="button"
+                onClick={() => setOpenedOpen(false)}
+                aria-label="Close opened dates"
+                className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {openedLoading ? (
+              <p className="mt-6 text-sm text-gray-500">Loading opened dates...</p>
+            ) : openedError ? (
+              <p className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {openedError}
+              </p>
+            ) : openedDates.length === 0 ? (
+              <p className="mt-6 text-sm text-gray-500">
+                You have not opened any dates yet. Open dates from the availability calendar.
+              </p>
+            ) : (
+              <table className="mt-4 w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 text-xs font-bold uppercase tracking-wide text-gray-500">
+                    <th className="py-2 pr-3">Date</th>
+                    <th className="py-2 pr-3">Experience</th>
+                    <th className="py-2 pr-3 text-right">Slots</th>
+                    <th className="py-2 text-right">Price per person</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...openedDates]
+                    .sort((a, b) => {
+                      const todayKey = toDayKey(new Date());
+                      const aPast = a.date < todayKey;
+                      const bPast = b.date < todayKey;
+                      if (aPast !== bPast) return aPast ? 1 : -1;
+                      // Upcoming dates run soonest first; past dates run newest first.
+                      return aPast
+                        ? b.date.localeCompare(a.date)
+                        : a.date.localeCompare(b.date);
+                    })
+                    .map((entry, index) => {
+                      const isPast = entry.date < toDayKey(new Date());
+                      return (
+                        <tr
+                          key={`${entry.date}-${entry.experience_id ?? 'all'}-${index}`}
+                          className={`border-b border-gray-100 ${isPast ? 'bg-gray-50' : ''}`}
+                        >
+                          <td className="py-2.5 pr-3">
+                            <span
+                              className={`font-semibold ${
+                                isPast ? 'text-gray-400' : 'text-gray-900'
+                              }`}
+                            >
+                              {formatDate(entry.date)}
+                            </span>
+                            {isPast && (
+                              <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-600">
+                                Past
+                              </span>
+                            )}
+                          </td>
+                          <td
+                            className={`py-2.5 pr-3 ${isPast ? 'text-gray-400' : 'text-gray-700'}`}
+                          >
+                            {openedName(entry)}
+                          </td>
+                          <td
+                            className={`py-2.5 pr-3 text-right font-semibold ${
+                              isPast ? 'text-gray-400' : 'text-gray-900'
+                            }`}
+                          >
+                            {entry.slots != null ? entry.slots : '—'}
+                          </td>
+                          <td
+                            className={`py-2.5 text-right font-bold ${
+                              isPast ? 'text-gray-400' : 'text-gray-900'
+                            }`}
+                          >
+                            {entry.price_per_person != null
+                              ? `$${Number(entry.price_per_person).toFixed(2)}`
+                              : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );

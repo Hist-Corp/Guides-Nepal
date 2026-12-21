@@ -145,6 +145,15 @@ export interface GuideAvailabilityCalendar {
   days: GuideAvailabilityDay[];
 }
 
+export interface GuideOpenedDate {
+  date: string;
+  /** Null for a whole-date opening shared by every experience. */
+  experience_id: number | null;
+  excluded_ids: number[];
+  slots: number | null;
+  price_per_person: number | null;
+}
+
 export interface GuideAvailabilitySummary {
   available_days: number;
   booked_days: number;
@@ -308,6 +317,12 @@ export const guideDashboardApi = {
     );
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to load availability.');
     return res.json();
+  },
+  getOpenedDates: async (token: string): Promise<GuideOpenedDate[]> => {
+    const res = await authenticatedFetch(token, `${API_BASE_URL}/guide/opened-dates`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to load opened dates.');
+    const data = await res.json();
+    return data.dates ?? [];
   },
   setAvailability: async (
     token: string,
