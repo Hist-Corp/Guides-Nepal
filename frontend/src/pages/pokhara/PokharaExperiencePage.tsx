@@ -1397,7 +1397,6 @@ const PokharaExperiencePage: React.FC = () => {
           experienceTitle={data.title}
           city={data.city ?? ''}
           region={undefined}
-          guides={pageGuides}
         />
         {/* Reviews Section */}
         <section id="reviews" className="py-16 bg-white">
