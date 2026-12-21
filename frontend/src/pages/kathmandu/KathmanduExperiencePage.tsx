@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useGuideAvailability } from '../../hooks/useGuideAvailability';
 import { StickyBarPortal } from '../../components/common/StickyBarPortal';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -17,7 +17,6 @@ import {
   User,
   Users,
   MessageCircle,
-  CheckCircle,
 } from 'lucide-react';
 import { kathmanduRichData, Guide } from '../../data/kathmanduRichData';
 import { Price } from '../../components/common/Price';
@@ -40,12 +39,10 @@ import {
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
 import { WhoYoullMeet } from '../../components/common/WhoYoullMeet';
 import { useAgencySelection } from '../../hooks/useAgencySelection';
-import { fetchExperienceAgencies, type ExperienceAgency } from '../../services/agenciesApi';
 import { mergeGuides, useAssignedGuides } from '../../utils/approvedGuides';
 import { isPredefinedTrip } from '../../utils/experienceBooking';
 import { BookmarkButton } from '../../components/common/BookmarkButton';
 import { experienceDetailPath } from '../../utils/canonicalExperience';
-import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 
 const sanitizeImageUrl = (url: string): string => {
   try {
@@ -106,22 +103,6 @@ const KathmanduExperiencePage: React.FC = () => {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [viewingGuide, setViewingGuide] = useState<Guide | null>(null);
   const [isChangingGuide, setIsChangingGuide] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (popupRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
-      setPickerOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPickerOpen(false); };
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
-  }, [pickerOpen]);
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
-  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
   const [guestCount, setGuestCount] = useState(1);
   const [pricePerPerson, setPricePerPerson] = useState(45);
 
@@ -192,13 +173,6 @@ const KathmanduExperiencePage: React.FC = () => {
       if (match) setSelectedGuide(match);
     },
   });
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => { if (!cancelled) setAgencies(rows); });
-    return () => { cancelled = true; };
-  }, [data?.id, checkIn]);
-
 
   const {
     disabledDates,
@@ -356,10 +330,9 @@ const KathmanduExperiencePage: React.FC = () => {
       setData(found);
       setBookedGuideId(null);
       setPricePerPerson(found.price || 45);
-      // Default to highest-rated guide from "Who you'll meet".
+      // Default to the first guide if available
       if (found.guides && found.guides.length > 0) {
-        const best = [...found.guides].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0))[0];
-        setSelectedGuide(best);
+        setSelectedGuide(found.guides[0]);
       }
     }
   }, [slug]);
@@ -748,13 +721,13 @@ const KathmanduExperiencePage: React.FC = () => {
                 {/* Desktop Booking Card (hidden on mobile) */}
                 <div
                   id="booking-card-desktop"
-                  className="hidden lg:block bg-white p-4 rounded-2xl shadow-xl border border-gray-100 overflow-visible relative"
+                  className="hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-6 overflow-visible relative"
                 >
                   <div className="absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl"></div>
 
                   {!confirmPopup ? (
                     <>
-                      <div className="flex items-center space-x-1 mb-1">
+                      <div className="flex items-center space-x-1 mb-2">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -766,14 +739,14 @@ const KathmanduExperiencePage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-baseline space-x-2 mb-3">
+                      <div className="flex items-baseline space-x-2 mb-6">
                         <span className="text-3xl font-bold text-secondary">
                           <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>
 
-                      <div className="space-y-2 mb-3">
+                      <div className="space-y-4 mb-6">
                         <BookingCalendar
                           checkIn={checkIn}
                           checkOut={checkOut}
@@ -804,92 +777,58 @@ const KathmanduExperiencePage: React.FC = () => {
                           />
                         )}
 
-                        <div ref={triggerRef} className="space-y-2 relative">
+                        <div className="space-y-2">
                           <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Select guide/agency
+                            Select guide
                           </p>
-                          <div className="bg-white rounded-xl border border-gray-200">
-                            <div className="p-3 flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-3 min-w-0">
-                                {selectedAgency ? (
-                                  <img src={selectedAgency.image || '/images/placeholder.svg'} alt={selectedAgency.name} className="w-10 h-10 rounded-2xl object-cover shrink-0" onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')} />
-                                ) : selectedGuide ? (
-                                  <img src={sanitizeImageUrl(selectedGuide.image)} alt={selectedGuide.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
-                                ) : (
-                                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0"><Users className="w-4 h-4 text-gray-400" /></div>
-                                )}
-                                <div className="min-w-0">
-                                  <p className="text-[10px] font-bold text-gray-500 uppercase">{selectedAgency ? 'Selected Agency' : selectedGuide ? 'Selected Guide' : "Who you'll meet"}</p>
-                                  <p className="text-sm font-bold text-gray-900 truncate">{selectedAgency?.name ?? selectedGuide?.name ?? 'Choose a guide or agency'}</p>
-                                </div>
+                          {selectedGuide ? (
+                          <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={sanitizeImageUrl(selectedGuide.image)}
+                                alt={selectedGuide.name}
+                                className="w-10 h-10 rounded-full object-cover"
+                              />
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-500 uppercase">
+                                  Selected Guide
+                                </p>
+                                <p className="text-sm font-bold text-gray-900">
+                                  {selectedGuide.name}
+                                </p>
                               </div>
-                              <button type="button" aria-expanded={pickerOpen} onClick={() => setPickerOpen((v) => !v)} className="text-xs font-bold underline text-gray-900 shrink-0">{pickerOpen ? 'Close' : 'Change'}</button>
                             </div>
+                            <button
+                              onClick={() => {
+                                const guideSection = document.querySelector(
+                                  'h2:contains("Who you\'ll meet")'
+                                )?.parentElement;
+                                if (guideSection)
+                                  guideSection.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="text-xs font-bold underline text-gray-900"
+                            >
+                              Change
+                            </button>
                           </div>
-                          {pickerOpen && (
-                            <>
-                              <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-                              <div ref={popupRef} className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col">
-                                <div className="p-3 border-b border-gray-100 flex items-center justify-between">
-                                  <div>
-                                    <p className="text-xs font-bold text-gray-900">Select guide/agency</p>
-                                    <p className="text-[10px] text-gray-500">From “Who you'll meet” for this date</p>
-                                  </div>
-                                  <button type="button" onClick={() => setPickerOpen(false)} className="text-xs text-gray-500 hover:text-gray-900">Close</button>
-                                </div>
-                                <div className="max-h-72 overflow-y-auto p-3 space-y-3">
-                                  <div>
-                                    <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">Guides</p>
-                                    {availableGuides.length > 0 ? (
-                                      <div className="space-y-1.5">
-                                        {availableGuides.map((guide) => {
-                                          const active = !selectedAgency && selectedGuide?.id === guide.id;
-                                          return (
-                                            <button key={guide.id} type="button" aria-pressed={active} onClick={() => { handleSelectAgency(null); setSelectedGuide(guide); setPickerOpen(false); }} className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900 shadow-sm' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}`}>
-                                              <img src={sanitizeImageUrl(guide.image)} alt={guide.name} className="w-8 h-8 rounded-full object-cover shrink-0" />
-                                              <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-bold text-gray-900 truncate">{guide.name}</div>
-                                                <div className="text-[10px] text-gray-500 flex items-center gap-1"><Star className="w-2.5 h-2.5 fill-accent text-accent" />{guide.rating} ({guide.reviews})</div>
-                                              </div>
-                                              {active && <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    ) : (<p className="px-1 py-2 text-xs text-gray-500">No guides available for this date.</p>)}
-                                  </div>
-                                  {agencies.length > 0 && (
-                                    <div>
-                                      <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">Agencies</p>
-                                      <div className="space-y-1.5">
-                                        {agencies.map((agency) => {
-                                          const active = selectedAgency?.id === agency.id;
-                                          const available = !availableGuideIds || agency.guide_ids.some((id) => availableGuideIds.has(String(id)));
-                                          return (
-                                            <button key={agency.id} type="button" disabled={!available} aria-pressed={active} onClick={() => { if (!available) return; handleSelectAgency(active ? null : agency); setPickerOpen(false); }} className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900 shadow-sm' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}`}>
-                                              <img src={agency.image || '/images/placeholder.svg'} alt={agency.name} className="w-8 h-8 rounded-xl object-cover shrink-0" onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')} />
-                                              <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-bold text-gray-900 truncate">{agency.name}</div>
-                                                <div className="text-[10px] text-gray-500">{agency.guide_count} guide{agency.guide_count === 1 ? '' : 's'}{!available ? ' · No guide open on this date' : ''}</div>
-                                              </div>
-                                              {active && <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </>
-                          )}
+                          ) : (
+                          <button
+                            type="button"
+                            onClick={() => setShowGuideModal(true)}
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
+                          >
+                            <Users className="w-4 h-4 text-gray-400 shrink-0" />
+                            <span className="text-sm font-semibold text-gray-900">Choose a guide</span>
+                            <span className="ml-auto text-[10px] text-gray-400">Tap to select</span>
+                          </button>
+                        )}
                         </div>
                       </div>
 
-                      <div className="space-y-2 mb-3">
+                      <div className="space-y-3 mb-6">
                         <button
                           onClick={handleBookNow}
-                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
+                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
                         >
                           Book Now
                         </button>
@@ -897,14 +836,19 @@ const KathmanduExperiencePage: React.FC = () => {
                           id="booking-info-message"
                           className="text-center text-xs font-medium hidden transition-all duration-300"
                         ></p>
-                        <p className="text-center text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5">
-                          <CheckCircle className="w-3.5 h-3.5 text-green-600 shrink-0" />
-                          Free cancellation up to 24h before
+                        <p className="text-center text-xs text-gray-500 font-medium">
+                          You won't be charged yet
                         </p>
                       </div>
 
                       {/* Price Breakdown */}
-                      <div className="space-y-2 pt-4 text-sm">
+                      <div className="space-y-3 pt-6">
+                        <div className="flex justify-between text-base font-bold text-gray-900 pb-4 border-b border-gray-100">
+                          <span>Total</span>
+                          <span>
+                            <Price amount={total} />
+                          </span>
+                        </div>
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -918,21 +862,13 @@ const KathmanduExperiencePage: React.FC = () => {
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             Cleaning fee
                           </span>
-                          <span>
-                          </span>
+                          <span></span>
                         </div>
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             Service fee
                           </span>
-                          <span>
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-base font-bold text-gray-900 pt-3 border-t border-gray-100">
-                          <span>Total</span>
-                          <span>
-                            <Price amount={total} />
-                          </span>
+                          <span></span>
                         </div>
                       </div>
                     </>
@@ -991,11 +927,11 @@ const KathmanduExperiencePage: React.FC = () => {
 
                 {/* Similar Experiences */}
                 <div>
-                  <h3 className="font-bold text-xl text-gray-900 mb-4 border-b pb-2">
+                  <h3 className="font-bold text-xl text-gray-900 mb-6 border-b pb-2">
                     Similar experiences
                   </h3>
 
-                  <div className="space-y-4 max-h-72 overflow-y-auto pr-1">
+                  <div className="space-y-6">
                     {kathmanduRichData
                       .filter((d) => d.id !== data.id)
                       .slice(0, 4)
@@ -1034,12 +970,223 @@ const KathmanduExperiencePage: React.FC = () => {
         </div>
 
         {/* Lead Capture / Contact Section */}
-                <SpecialBookingInquiry
-          experienceId={data.id}
-          experienceTitle={data.title}
-          city={data.city ?? ''}
-          region={undefined}
-        />
+        <div id="booking" className="bg-gray-100 py-16">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              {/* Form */}
+              <div>
+                <h2 className="text-4xl font-bold text-gray-900 mb-2">Ready to book?</h2>
+                <p className="text-gray-500 mb-8">
+                  Complete the form below and we'll confirm your spot shortly.
+                </p>
+
+                <form className="space-y-4">
+                  {/* Selected Guide Display in Form */}
+                  {selectedGuide && (
+                    <div className="mb-6">
+                      {!isChangingGuide ? (
+                        <div className="bg-white p-4 rounded-lg border border-primary/20 shadow-sm flex items-center gap-4">
+                          <img
+                            src={sanitizeImageUrl(selectedGuide.image)}
+                            alt={selectedGuide.name}
+                            className="w-12 h-12 rounded-full object-cover"
+                          />
+                          <div>
+                            <span className="text-xs font-bold text-primary uppercase tracking-wider">
+                              Your Guide
+                            </span>
+                            <h3 className="font-bold text-gray-900">{selectedGuide.name}</h3>
+                          </div>
+                          <button
+                            type="button"
+                            className="ml-auto text-xs text-gray-500 underline hover:text-gray-900"
+                            onClick={() => setIsChangingGuide(true)}
+                          >
+                            Change
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
+                          <div className="flex justify-between items-center mb-3">
+                            <span className="text-sm font-bold text-gray-900">Select a guide</span>
+                            <button
+                              type="button"
+                              onClick={() => setIsChangingGuide(false)}
+                              className="text-xs text-gray-500 hover:text-gray-900"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto custom-scrollbar">
+                            {availableGuides.map((guide) => (
+                              <button
+                                key={guide.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedGuide(guide);
+                                  setIsChangingGuide(false);
+                                }}
+                                className={`
+                                  flex items-center gap-3 p-2 rounded-lg border text-left transition-all
+                                  ${
+                                    selectedGuide.id === guide.id
+                                      ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                      : 'border-gray-100 hover:border-gray-300 hover:bg-gray-50'
+                                  }
+                                `}
+                              >
+                                <img
+                                  src={guide.image}
+                                  alt={guide.name}
+                                  className="w-8 h-8 rounded-full object-cover"
+                                />
+                                <div>
+                                  <div className="text-xs font-bold text-gray-900">
+                                    {guide.name}
+                                  </div>
+                                  <div className="text-[10px] text-gray-500 flex items-center gap-1">
+                                    <Star className="w-2 h-2 fill-accent text-accent" />
+                                    {guide.rating}
+                                  </div>
+                                </div>
+                                {selectedGuide.id === guide.id && (
+                                  <Check className="w-3 h-3 text-primary ml-auto" />
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-gray-500 uppercase">Name</label>
+                      <input
+                        type="text"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        placeholder="Your name"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-gray-500 uppercase">
+                        Phone number
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        placeholder="+1 234 567 890"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-gray-500 uppercase">Email</label>
+                      <input
+                        type="email"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                        placeholder="you@example.com"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-gray-500 uppercase">Date</label>
+                      <BookingCalendar
+                        checkIn={checkIn}
+                        checkOut={checkOut}
+                        onChange={(ci, co) => {
+                          setCheckIn(ci);
+                          setCheckOut(singleDateTrip ? '' : co);
+                        }}
+                        idPrefix="form"
+                        single={singleDateTrip}
+                        disabledDates={disabledDates}
+                        availability={availability}
+                        onMonthChange={handleMonthChange}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-gray-500 uppercase">
+                      Special Requests
+                    </label>
+                    <textarea
+                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
+                      placeholder="Any dietary restrictions or preferences?"
+                    ></textarea>
+                  </div>
+
+                  <div className="flex items-center gap-2 mb-4">
+                    <Checkbox
+                      id="consent"
+                      className="mt-0.5"
+                    />
+                    <label htmlFor="consent" className="text-xs text-gray-500">
+                      I agree to the terms and conditions and cancellation policy.
+                    </label>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={sendingRequest || !selectedGuide}
+                    onClick={handleSendRequest}
+                    className="bg-primary hover:bg-primary-hover text-white font-bold py-3 px-8 rounded-full uppercase tracking-wider transition-all shadow-lg shadow-primary/30 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    {sendingRequest ? 'Sending…' : 'Send Request'}
+                  </button>
+                </form>
+              </div>
+
+              {/* Right Illustration/Profile */}
+              <div className="relative hidden lg:block">
+                <div className="relative z-10 text-center">
+                  <div className="w-64 h-64 mx-auto rounded-full p-2 border-4 border-secondary relative bg-white shadow-xl transition-all duration-500">
+                    <img
+                      src={sanitizeImageUrl(selectedGuide ? selectedGuide.image : data.host.image)}
+                      alt={selectedGuide ? selectedGuide.name : data.host.name}
+                      className="w-full h-full rounded-full object-cover grayscale"
+                    />
+                    {/* Decorative elements */}
+                    <div className="absolute -top-4 -right-4 w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-white font-bold text-xs shadow-lg animate-bounce">
+                      100%
+                    </div>
+                    <div className="absolute top-1/2 -left-12 bg-white p-3 rounded-xl shadow-lg flex items-center gap-3">
+                      <div className="w-2 h-2 rounded-full bg-secondary"></div>
+                      <span className="text-xs font-bold">Verified Local</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-bold text-xl text-gray-900">
+                        {selectedGuide ? selectedGuide.name : data.host.name}
+                      </h3>
+                      {selectedGuide && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/messages/guide/${selectedGuide.id}`)}
+                          className="p-2 hover:bg-gray-100 rounded-full text-gray-600 hover:text-primary transition-colors"
+                          title={`Message ${selectedGuide.name}`}
+                          aria-label={`Message ${selectedGuide.name}`}
+                        >
+                          <MessageCircle className="w-5 h-5" />
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-secondary font-medium">
+                      {selectedGuide ? selectedGuide.role : data.host.type}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Background decorative blob */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-secondary/20 to-purple-500/20 rounded-full blur-3xl -z-0"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
 
       {/* Mobile Configure-booking sheet (dates/guests/time/guide) */}

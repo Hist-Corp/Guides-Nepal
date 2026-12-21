@@ -38,13 +38,20 @@ const norm = (s: string) => s.trim().toLowerCase();
 // Assigned catalogue listings carry legacy backend ids that can collide with a
 // city catalogue id, so resolve the real id by the public slug instead.
 const catalogueIdBySlug = new Map<string, number>();
+const catalogueTitleById = new Map<number, string>();
 for (const exp of allRichData) {
   if (exp.slug && !catalogueIdBySlug.has(exp.slug)) catalogueIdBySlug.set(exp.slug, exp.id);
+  if (exp.title && !catalogueTitleById.has(exp.id)) catalogueTitleById.set(exp.id, exp.title);
 }
 
 /** City catalogue id for a public experience slug, if the slug is in a catalogue. */
 export function getCatalogueExperienceIdBySlug(slug?: string | null): number | undefined {
   return slug ? catalogueIdBySlug.get(slug) : undefined;
+}
+
+/** Title of a city catalogue experience by its public id. */
+export function getCatalogueExperienceTitleById(id?: number | null): string | undefined {
+  return id == null ? undefined : catalogueTitleById.get(id);
 }
 
 export function getGuideListedExperiences(names: (string | undefined | null)[]): ListedExperience[] {

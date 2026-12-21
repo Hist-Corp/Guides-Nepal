@@ -276,6 +276,14 @@ def guide_get_availability(
     }
 
 
+@router.get("/opened-dates")
+def guide_opened_dates(
+    guide: User = Depends(GUIDE_ONLY), db: Session = Depends(get_db)
+) -> dict:
+    """Every date the signed-in guide opened, with its experience offers."""
+    return {"dates": GuideAvailabilityService(db).opened_dates(int(guide.id))}
+
+
 @router.put("/availability")
 def guide_set_availability(
     payload: GuideAvailabilityUpdate,

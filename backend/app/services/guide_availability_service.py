@@ -526,6 +526,52 @@ class GuideAvailabilityService:
     ) -> dict:
         return self.calendar(guide_user_id, day, day, experience_id)[0]
 
+    def opened_dates(self, guide_user_id: int) -> List[dict]:
+        """Every date the guide opened, one entry per experience offer.
+
+        A date opened for a list of experiences yields one entry per id with
+        that experience's price per person. A shared (whole-date) opening has
+        no experience id and carries the date's default offer.
+        """
+        rows = (
+            self.db.query(GuideAvailabilityDate)
+            .filter(
+                GuideAvailabilityDate.guide_user_id == int(guide_user_id),
+                GuideAvailabilityDate.status == "available",
+            )
+            .order_by(GuideAvailabilityDate.date)
+            .all()
+        )
+        entries: List[dict] = []
+        for row in rows:
+            excluded, ids = _scope(row.experience_ids)
+            offers = _offers(row.offers)
+            default = offers.get(DEFAULT_OFFER_KEY) or {}
+            day = as_date(row.date).isoformat()
+            if not ids or excluded:
+                entries.append(
+                    {
+                        "date": day,
+                        "experience_id": None,
+                        "excluded_ids": sorted(int(i) for i in ids) if excluded else [],
+                        "slots": default.get("slots"),
+                        "price_per_person": default.get("price"),
+                    }
+                )
+                continue
+            for raw_id in sorted(ids, key=int):
+                entry = {**default, **(offers.get(raw_id) or {})}
+                entries.append(
+                    {
+                        "date": day,
+                        "experience_id": int(raw_id),
+                        "excluded_ids": [],
+                        "slots": entry.get("slots"),
+                        "price_per_person": entry.get("price"),
+                    }
+                )
+        return entries
+
     def open_offer_prices(
         self,
         guide_user_id: int | Sequence[int],
