@@ -271,14 +271,21 @@ const PokharaExperiencePage: React.FC = () => {
       if (popupRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
       setPickerOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPickerOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPickerOpen(false);
+    };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [pickerOpen]);
   const triggerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
-  const [agencies, setAgencies] = useState<import('../../services/agenciesApi').ExperienceAgency[]>([]);
+  const [agencies, setAgencies] = useState<import('../../services/agenciesApi').ExperienceAgency[]>(
+    []
+  );
   const [guestCount, setGuestCount] = useState(1);
   const [pricePerPerson, setPricePerPerson] = useState(45);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -347,8 +354,12 @@ const PokharaExperiencePage: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => { if (!cancelled) setAgencies(rows); });
-    return () => { cancelled = true; };
+    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => {
+      if (!cancelled) setAgencies(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [data?.id, checkIn]);
 
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
@@ -391,7 +402,6 @@ const PokharaExperiencePage: React.FC = () => {
     const [year, month] = isoDate.split('-').map(Number);
     if (year && month) void handleMonthChange(year, month);
   }, [checkIn, handleMonthChange]);
-
 
   const handleSaveForLater = () => {
     if (!data) return;
@@ -523,7 +533,9 @@ const PokharaExperiencePage: React.FC = () => {
       setBookedGuideId(null);
       // Default to highest-rated guide from the "Who you'll meet" list.
       if (found.guides && found.guides.length > 0) {
-        const best = [...found.guides].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0))[0];
+        const best = [...found.guides].sort(
+          (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0)
+        )[0];
         setSelectedGuide(best);
       }
       setPricePerPerson(found.price || 45);
@@ -546,13 +558,7 @@ const PokharaExperiencePage: React.FC = () => {
     setSelectedGuide((current) =>
       keepSelectedGuide(availableGuides, current, guideAvailabilityStatus, bookedGuideId)
     );
-  }, [
-    availableGuides,
-    guideAvailabilityStatus,
-    bookedGuideId,
-    selectedAgency,
-    selectedGuide,
-  ]);
+  }, [availableGuides, guideAvailabilityStatus, bookedGuideId, selectedAgency, selectedGuide]);
 
   const getDaysDifference = () => {
     if (checkIn && checkOut) {
@@ -715,10 +721,7 @@ const PokharaExperiencePage: React.FC = () => {
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
                   experienceId={data?.id}
-                  date={checkIn}
-                  checkout={checkOut || undefined}
-                  availabilityStatus={guideAvailabilityStatus}
-                  onRetryAvailability={retryGuideAvailability}
+                  availableGuideIds={availableGuideIds}
                   guideCount={availableGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
@@ -1030,7 +1033,9 @@ const PokharaExperiencePage: React.FC = () => {
                                     src={selectedAgency.image || '/images/placeholder.svg'}
                                     alt={selectedAgency.name}
                                     className="w-10 h-10 rounded-2xl object-cover shrink-0"
-                                    onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                    onError={(e) =>
+                                      (e.currentTarget.src = '/images/placeholder.svg')
+                                    }
                                   />
                                 ) : selectedGuide ? (
                                   <img
@@ -1045,15 +1050,20 @@ const PokharaExperiencePage: React.FC = () => {
                                 )}
                                 <div className="min-w-0">
                                   <p className="text-[10px] font-bold text-gray-500 uppercase">
-                                    {selectedAgency ? 'Selected Agency' : selectedGuide ? 'Selected Guide' : 'Who you\'ll meet'}
+                                    {selectedAgency
+                                      ? 'Selected Agency'
+                                      : selectedGuide
+                                        ? 'Selected Guide'
+                                        : "Who you'll meet"}
                                   </p>
                                   <p className="text-sm font-bold text-gray-900 truncate">
-                                    {selectedAgency?.name ?? selectedGuide?.name ?? 'Choose a guide or agency'}
+                                    {selectedAgency?.name ??
+                                      selectedGuide?.name ??
+                                      'Choose a guide or agency'}
                                   </p>
                                 </div>
                               </div>
                               <button
-                                
                                 type="button"
                                 aria-expanded={pickerOpen}
                                 onClick={() => setPickerOpen((v) => !v)}
@@ -1065,22 +1075,44 @@ const PokharaExperiencePage: React.FC = () => {
                           </div>
                           {pickerOpen && (
                             <>
-                              <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-                              <div ref={popupRef} className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col">
+                              <div
+                                className="fixed inset-0 z-[60]"
+                                onClick={() => setPickerOpen(false)}
+                              />
+                              <div
+                                ref={popupRef}
+                                className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col"
+                              >
                                 <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between gap-3">
                                   <div>
-                                    <p className="text-sm font-bold text-gray-900">Select guide/agency</p>
-                                    <p className="text-[11px] text-gray-500 mt-0.5">From “Who you\'ll meet” for this date</p>
+                                    <p className="text-sm font-bold text-gray-900">
+                                      Select guide/agency
+                                    </p>
+                                    <p className="text-[11px] text-gray-500 mt-0.5">
+                                      From “Who you\'ll meet” for this date
+                                    </p>
                                   </div>
-                                  <button type="button" onClick={() => setPickerOpen(false)} className="text-xs font-semibold text-gray-500 hover:text-gray-900 px-2 py-1 rounded-md hover:bg-gray-100">Close</button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPickerOpen(false)}
+                                    className="text-xs font-semibold text-gray-500 hover:text-gray-900 px-2 py-1 rounded-md hover:bg-gray-100"
+                                  >
+                                    Close
+                                  </button>
                                 </div>
-                                <div className="overflow-y-auto p-3 space-y-3" style={{maxHeight: 'inherit'}}>
+                                <div
+                                  className="overflow-y-auto p-3 space-y-3"
+                                  style={{ maxHeight: 'inherit' }}
+                                >
                                   <div>
-                                    <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">Guides</p>
+                                    <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                      Guides
+                                    </p>
                                     {availableGuides.length > 0 ? (
                                       <div className="space-y-1.5">
                                         {availableGuides.map((guide) => {
-                                          const active = !selectedAgency && selectedGuide?.id === guide.id;
+                                          const active =
+                                            !selectedAgency && selectedGuide?.id === guide.id;
                                           return (
                                             <button
                                               key={guide.id}
@@ -1092,33 +1124,51 @@ const PokharaExperiencePage: React.FC = () => {
                                                 setPickerOpen(false);
                                               }}
                                               className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
-                                                active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900' : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                active
+                                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                  : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
                                               }`}
                                             >
-                                              <img src={sanitizeImageUrl(guide.image)} alt={guide.name} className="w-8 h-8 rounded-full object-cover shrink-0" />
+                                              <img
+                                                src={sanitizeImageUrl(guide.image)}
+                                                alt={guide.name}
+                                                className="w-8 h-8 rounded-full object-cover shrink-0"
+                                              />
                                               <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-bold text-gray-900 truncate">{guide.name}</div>
+                                                <div className="text-xs font-bold text-gray-900 truncate">
+                                                  {guide.name}
+                                                </div>
                                                 <div className="text-[10px] text-gray-500 flex items-center gap-1">
                                                   <Star className="w-2.5 h-2.5 fill-accent text-accent" />
                                                   {guide.rating} ({guide.reviews})
                                                 </div>
                                               </div>
-                                              {active && <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />}
+                                              {active && (
+                                                <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                              )}
                                             </button>
                                           );
                                         })}
                                       </div>
                                     ) : (
-                                      <p className="px-1 py-2 text-xs text-gray-500">No guides available for this date.</p>
+                                      <p className="px-1 py-2 text-xs text-gray-500">
+                                        No guides available for this date.
+                                      </p>
                                     )}
                                   </div>
                                   {agencies.length > 0 && (
                                     <div>
-                                      <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">Agencies</p>
+                                      <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                        Agencies
+                                      </p>
                                       <div className="space-y-1.5">
                                         {agencies.map((agency) => {
                                           const active = selectedAgency?.id === agency.id;
-                                          const available = !availableGuideIds || agency.guide_ids.some((id) => availableGuideIds.has(String(id)));
+                                          const available =
+                                            !availableGuideIds ||
+                                            agency.guide_ids.some((id) =>
+                                              availableGuideIds.has(String(id))
+                                            );
                                           return (
                                             <button
                                               key={agency.id}
@@ -1131,15 +1181,34 @@ const PokharaExperiencePage: React.FC = () => {
                                                 setPickerOpen(false);
                                               }}
                                               className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
-                                                active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900' : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                active
+                                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                  : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
                                               }`}
                                             >
-                                              <img src={agency.image || '/images/placeholder.svg'} alt={agency.name} className="w-8 h-8 rounded-xl object-cover shrink-0" onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')} />
+                                              <img
+                                                src={agency.image || '/images/placeholder.svg'}
+                                                alt={agency.name}
+                                                className="w-8 h-8 rounded-xl object-cover shrink-0"
+                                                onError={(e) =>
+                                                  (e.currentTarget.src = '/images/placeholder.svg')
+                                                }
+                                              />
                                               <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-bold text-gray-900 truncate">{agency.name}</div>
-                                                <div className="text-[10px] text-gray-500">{agency.guide_count} guide{agency.guide_count === 1 ? '' : 's'}{!available ? ' · No guide open on this date' : ''}</div>
+                                                <div className="text-xs font-bold text-gray-900 truncate">
+                                                  {agency.name}
+                                                </div>
+                                                <div className="text-[10px] text-gray-500">
+                                                  {agency.guide_count} guide
+                                                  {agency.guide_count === 1 ? '' : 's'}
+                                                  {!available
+                                                    ? ' · No guide open on this date'
+                                                    : ''}
+                                                </div>
                                               </div>
-                                              {active && <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />}
+                                              {active && (
+                                                <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                              )}
                                             </button>
                                           );
                                         })}
@@ -1188,7 +1257,9 @@ const PokharaExperiencePage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className={isTrekPort ? 'space-y-2 pt-3 text-sm' : 'space-y-2 pt-4 text-sm'}>
+                      <div
+                        className={isTrekPort ? 'space-y-2 pt-3 text-sm' : 'space-y-2 pt-4 text-sm'}
+                      >
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -1312,7 +1383,7 @@ const PokharaExperiencePage: React.FC = () => {
         </div>
 
         {/* Lead Capture / Contact Section */}
-                <SpecialBookingInquiry
+        <SpecialBookingInquiry
           experienceId={data.id}
           experienceTitle={data.title}
           city={data.city ?? ''}
@@ -1563,7 +1634,9 @@ const PokharaExperiencePage: React.FC = () => {
           onTimeChange={setBookingTime}
           hideTime={false}
           onOpenDatePicker={() => {
-            const input = document.getElementById('sheet-mobile-checkin') ?? document.getElementById('sheet-panel-checkin');
+            const input =
+              document.getElementById('sheet-mobile-checkin') ??
+              document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
           guides={availableGuides}
