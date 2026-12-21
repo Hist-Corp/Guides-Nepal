@@ -206,7 +206,6 @@ const KathmanduExperiencePage: React.FC = () => {
     if (year && month) void handleMonthChange(year, month);
   }, [checkIn, handleMonthChange]);
 
-
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
@@ -353,13 +352,7 @@ const KathmanduExperiencePage: React.FC = () => {
     setSelectedGuide((current) =>
       keepSelectedGuide(availableGuides, current, guideAvailabilityStatus, bookedGuideId)
     );
-  }, [
-    availableGuides,
-    guideAvailabilityStatus,
-    bookedGuideId,
-    selectedAgency,
-    selectedGuide,
-  ]);
+  }, [availableGuides, guideAvailabilityStatus, bookedGuideId, selectedAgency, selectedGuide]);
 
   const getDaysDifference = () => {
     if (checkIn && checkOut) {
@@ -406,7 +399,7 @@ const KathmanduExperiencePage: React.FC = () => {
         price: total,
         image: data.heroImage,
         status: 'upcoming',
-      startTime: bookingTime,
+        startTime: bookingTime,
         guideId: selectedGuide.id,
         guideName: selectedGuide.name,
       });
@@ -500,22 +493,19 @@ const KathmanduExperiencePage: React.FC = () => {
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
                   experienceId={data?.id}
-                  date={checkIn}
-                  checkout={checkOut || undefined}
-                  availabilityStatus={guideAvailabilityStatus}
-                  onRetryAvailability={retryGuideAvailability}
+                  availableGuideIds={availableGuideIds}
                   guideCount={availableGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
                   onSelectAgency={handleSelectAgency}
                 >
-                {data.guides && data.guides.length > 0 ? (
-                  availableGuides.length > 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {availableGuides.map((guide) => (
-                        <div
-                          key={guide.id}
-                          className={`
+                  {data.guides && data.guides.length > 0 ? (
+                    availableGuides.length > 0 ? (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {availableGuides.map((guide) => (
+                          <div
+                            key={guide.id}
+                            className={`
                           relative flex flex-col items-center p-4 rounded-xl border transition-all cursor-pointer group
                           ${
                             selectedGuide?.id === guide.id
@@ -523,68 +513,69 @@ const KathmanduExperiencePage: React.FC = () => {
                               : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
                           }
                         `}
-                          onClick={() => setSelectedGuide(guide)}
-                        >
-                          {selectedGuide?.id === guide.id && (
-                            <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
-                              <Check className="w-3 h-3" />
-                            </div>
-                          )}
-                          <img
-                            src={guide.image}
-                            alt={guide.name}
-                            className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
-                          />
-                          <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
-                          <span className="text-xs text-gray-500 text-center mb-2">
-                            {guide.role}
-                          </span>
-
-                          <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
-                            <Star className="w-3 h-3 fill-accent text-accent" />
-                            {guide.rating} <span className="text-gray-400">({guide.reviews})</span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(guideProfilePath(guide));
-                              window.scrollTo({ top: 0, behavior: 'instant' });
-                            }}
-                            className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            onClick={() => setSelectedGuide(guide)}
                           >
-                            View Profile
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <GuideAvailabilityNotice
-                      status={guideAvailabilityStatus}
-                      onRetry={retryGuideAvailability}
-                    />
-                  )
-                ) : (
-                  // Fallback if no guides defined (using host data)
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full p-1 border-2 border-secondary">
-                      <img
-                        src={data.host.image}
-                        alt={data.host.name}
-                        className="w-full h-full rounded-full object-cover"
+                            {selectedGuide?.id === guide.id && (
+                              <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
+                                <Check className="w-3 h-3" />
+                              </div>
+                            )}
+                            <img
+                              src={guide.image}
+                              alt={guide.name}
+                              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
+                            />
+                            <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
+                            <span className="text-xs text-gray-500 text-center mb-2">
+                              {guide.role}
+                            </span>
+
+                            <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
+                              <Star className="w-3 h-3 fill-accent text-accent" />
+                              {guide.rating}{' '}
+                              <span className="text-gray-400">({guide.reviews})</span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(guideProfilePath(guide));
+                                window.scrollTo({ top: 0, behavior: 'instant' });
+                              }}
+                              className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            >
+                              View Profile
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <GuideAvailabilityNotice
+                        status={guideAvailabilityStatus}
+                        onRetry={retryGuideAvailability}
                       />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900">{data.host.name}</h3>
-                      <p className="text-gray-500 text-sm">{data.host.type}</p>
-                      <div className="flex items-center gap-2 text-secondary text-xs font-bold mt-1">
-                        <Check className="w-3 h-3" />
-                        <span>VERIFIED HOST</span>
+                    )
+                  ) : (
+                    // Fallback if no guides defined (using host data)
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 rounded-full p-1 border-2 border-secondary">
+                        <img
+                          src={data.host.image}
+                          alt={data.host.name}
+                          className="w-full h-full rounded-full object-cover"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg text-gray-900">{data.host.name}</h3>
+                        <p className="text-gray-500 text-sm">{data.host.type}</p>
+                        <div className="flex items-center gap-2 text-secondary text-xs font-bold mt-1">
+                          <Check className="w-3 h-3" />
+                          <span>VERIFIED HOST</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
                 </WhoYoullMeet>
               </div>
 
@@ -782,46 +773,50 @@ const KathmanduExperiencePage: React.FC = () => {
                             Select guide
                           </p>
                           {selectedGuide ? (
-                          <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={sanitizeImageUrl(selectedGuide.image)}
-                                alt={selectedGuide.name}
-                                className="w-10 h-10 rounded-full object-cover"
-                              />
-                              <div>
-                                <p className="text-[10px] font-bold text-gray-500 uppercase">
-                                  Selected Guide
-                                </p>
-                                <p className="text-sm font-bold text-gray-900">
-                                  {selectedGuide.name}
-                                </p>
+                            <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={sanitizeImageUrl(selectedGuide.image)}
+                                  alt={selectedGuide.name}
+                                  className="w-10 h-10 rounded-full object-cover"
+                                />
+                                <div>
+                                  <p className="text-[10px] font-bold text-gray-500 uppercase">
+                                    Selected Guide
+                                  </p>
+                                  <p className="text-sm font-bold text-gray-900">
+                                    {selectedGuide.name}
+                                  </p>
+                                </div>
                               </div>
+                              <button
+                                onClick={() => {
+                                  const guideSection = document.querySelector(
+                                    'h2:contains("Who you\'ll meet")'
+                                  )?.parentElement;
+                                  if (guideSection)
+                                    guideSection.scrollIntoView({ behavior: 'smooth' });
+                                }}
+                                className="text-xs font-bold underline text-gray-900"
+                              >
+                                Change
+                              </button>
                             </div>
-                            <button
-                              onClick={() => {
-                                const guideSection = document.querySelector(
-                                  'h2:contains("Who you\'ll meet")'
-                                )?.parentElement;
-                                if (guideSection)
-                                  guideSection.scrollIntoView({ behavior: 'smooth' });
-                              }}
-                              className="text-xs font-bold underline text-gray-900"
-                            >
-                              Change
-                            </button>
-                          </div>
                           ) : (
-                          <button
-                            type="button"
-                            onClick={() => setShowGuideModal(true)}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
-                          >
-                            <Users className="w-4 h-4 text-gray-400 shrink-0" />
-                            <span className="text-sm font-semibold text-gray-900">Choose a guide</span>
-                            <span className="ml-auto text-[10px] text-gray-400">Tap to select</span>
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              onClick={() => setShowGuideModal(true)}
+                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
+                            >
+                              <Users className="w-4 h-4 text-gray-400 shrink-0" />
+                              <span className="text-sm font-semibold text-gray-900">
+                                Choose a guide
+                              </span>
+                              <span className="ml-auto text-[10px] text-gray-400">
+                                Tap to select
+                              </span>
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1119,10 +1114,7 @@ const KathmanduExperiencePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 mb-4">
-                    <Checkbox
-                      id="consent"
-                      className="mt-0.5"
-                    />
+                    <Checkbox id="consent" className="mt-0.5" />
                     <label htmlFor="consent" className="text-xs text-gray-500">
                       I agree to the terms and conditions and cancellation policy.
                     </label>
@@ -1215,7 +1207,9 @@ const KathmanduExperiencePage: React.FC = () => {
           onTimeChange={setBookingTime}
           hideTime={singleDateTrip}
           onOpenDatePicker={() => {
-            const input = document.getElementById('sheet-mobile-checkin') ?? document.getElementById('sheet-panel-checkin');
+            const input =
+              document.getElementById('sheet-mobile-checkin') ??
+              document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
           guides={availableGuides}

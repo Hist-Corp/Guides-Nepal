@@ -202,7 +202,6 @@ const LalitpurExperiencePage: React.FC = () => {
     if (year && month) void handleMonthChange(year, month);
   }, [checkIn, handleMonthChange]);
 
-
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
@@ -337,13 +336,7 @@ const LalitpurExperiencePage: React.FC = () => {
     setSelectedGuide((current) =>
       keepSelectedGuide(availableGuides, current, guideAvailabilityStatus, bookedGuideId)
     );
-  }, [
-    availableGuides,
-    guideAvailabilityStatus,
-    bookedGuideId,
-    selectedAgency,
-    selectedGuide,
-  ]);
+  }, [availableGuides, guideAvailabilityStatus, bookedGuideId, selectedAgency, selectedGuide]);
 
   const getDaysDifference = () => {
     if (checkIn && checkOut) {
@@ -483,10 +476,7 @@ const LalitpurExperiencePage: React.FC = () => {
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
                   experienceId={data?.id}
-                  date={checkIn}
-                  checkout={checkOut || undefined}
-                  availabilityStatus={guideAvailabilityStatus}
-                  onRetryAvailability={retryGuideAvailability}
+                  availableGuideIds={availableGuideIds}
                   guideCount={availableGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
@@ -761,48 +751,52 @@ const LalitpurExperiencePage: React.FC = () => {
                             Select guide
                           </p>
                           {selectedGuide ? (
-                          <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              {SAFE_IMAGE_URL_PATTERN.test(selectedGuide.image || '') ? (
-                                <img
-                                  src={safeImageUrl(selectedGuide.image)}
-                                  alt={selectedGuide.name}
-                                  className="w-10 h-10 rounded-full object-cover"
-                                />
-                              ) : null}
-                              <div>
-                                <p className="text-[10px] font-bold text-gray-500 uppercase">
-                                  Selected Guide
-                                </p>
-                                <p className="text-sm font-bold text-gray-900">
-                                  {selectedGuide.name}
-                                </p>
+                            <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                {SAFE_IMAGE_URL_PATTERN.test(selectedGuide.image || '') ? (
+                                  <img
+                                    src={safeImageUrl(selectedGuide.image)}
+                                    alt={selectedGuide.name}
+                                    className="w-10 h-10 rounded-full object-cover"
+                                  />
+                                ) : null}
+                                <div>
+                                  <p className="text-[10px] font-bold text-gray-500 uppercase">
+                                    Selected Guide
+                                  </p>
+                                  <p className="text-sm font-bold text-gray-900">
+                                    {selectedGuide.name}
+                                  </p>
+                                </div>
                               </div>
+                              <button
+                                onClick={() => {
+                                  const guideSection = document.querySelector(
+                                    'h2:contains("Who you\'ll meet")'
+                                  )?.parentElement;
+                                  if (guideSection)
+                                    guideSection.scrollIntoView({ behavior: 'smooth' });
+                                }}
+                                className="text-xs font-bold underline text-gray-900"
+                              >
+                                Change
+                              </button>
                             </div>
-                            <button
-                              onClick={() => {
-                                const guideSection = document.querySelector(
-                                  'h2:contains("Who you\'ll meet")'
-                                )?.parentElement;
-                                if (guideSection)
-                                  guideSection.scrollIntoView({ behavior: 'smooth' });
-                              }}
-                              className="text-xs font-bold underline text-gray-900"
-                            >
-                              Change
-                            </button>
-                          </div>
                           ) : (
-                          <button
-                            type="button"
-                            onClick={() => setShowGuideModal(true)}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
-                          >
-                            <Users className="w-4 h-4 text-gray-400 shrink-0" />
-                            <span className="text-sm font-semibold text-gray-900">Choose a guide</span>
-                            <span className="ml-auto text-[10px] text-gray-400">Tap to select</span>
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              onClick={() => setShowGuideModal(true)}
+                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
+                            >
+                              <Users className="w-4 h-4 text-gray-400 shrink-0" />
+                              <span className="text-sm font-semibold text-gray-900">
+                                Choose a guide
+                              </span>
+                              <span className="ml-auto text-[10px] text-gray-400">
+                                Tap to select
+                              </span>
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1097,10 +1091,7 @@ const LalitpurExperiencePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 mb-4">
-                    <Checkbox
-                      id="consent"
-                      className="mt-0.5"
-                    />
+                    <Checkbox id="consent" className="mt-0.5" />
                     <label htmlFor="consent" className="text-xs text-gray-500">
                       I agree to the terms and conditions and cancellation policy.
                     </label>
@@ -1200,7 +1191,9 @@ const LalitpurExperiencePage: React.FC = () => {
           onTimeChange={setBookingTime}
           hideTime={singleDateTrip}
           onOpenDatePicker={() => {
-            const input = document.getElementById('sheet-mobile-checkin') ?? document.getElementById('sheet-panel-checkin');
+            const input =
+              document.getElementById('sheet-mobile-checkin') ??
+              document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
           guides={availableGuides}

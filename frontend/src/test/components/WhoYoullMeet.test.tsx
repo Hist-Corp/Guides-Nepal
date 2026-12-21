@@ -31,7 +31,7 @@ describe('WhoYoullMeet', () => {
 
   it('keeps the Guides tab by default and shows the page guide cards', async () => {
     render(
-      <WhoYoullMeet experienceId={200016} availabilityStatus="verified" guideCount={1}>
+      <WhoYoullMeet experienceId={200016} guideCount={1}>
         <div data-testid="guide-cards">guide card</div>
       </WhoYoullMeet>
     );
@@ -46,8 +46,7 @@ describe('WhoYoullMeet', () => {
     render(
       <WhoYoullMeet
         experienceId={200016}
-        date="2027-01-05"
-        availabilityStatus="verified"
+
         guideCount={1}
         onSelectAgency={onSelectAgency}
       >
@@ -56,7 +55,9 @@ describe('WhoYoullMeet', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'Agencies (1)' }));
-    await waitFor(() => expect(screen.getByText('Himalayan Trails Collective')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Himalayan Trails Collective')).toBeInTheDocument()
+    );
     expect(screen.getByText(/1 guide · Sujal/)).toBeInTheDocument();
     expect(screen.queryByTestId('guide-cards')).toBeNull();
 
@@ -66,14 +67,16 @@ describe('WhoYoullMeet', () => {
 
   it('asks for a date before offering the agency', async () => {
     render(
-      <WhoYoullMeet experienceId={200016} availabilityStatus="no-date" guideCount={0}>
+      <WhoYoullMeet experienceId={200016} guideCount={0}>
         <div />
       </WhoYoullMeet>
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'Agencies (1)' }));
 
-    await waitFor(() => expect(screen.getByText('Himalayan Trails Collective')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Himalayan Trails Collective')).toBeInTheDocument()
+    );
   });
 
   it('does not offer an agency that did not open the date', async () => {
@@ -88,8 +91,7 @@ describe('WhoYoullMeet', () => {
     render(
       <WhoYoullMeet
         experienceId={200016}
-        date="2027-01-05"
-        availabilityStatus="verified"
+
         guideCount={0}
         onSelectAgency={onSelectAgency}
       >
@@ -100,19 +102,14 @@ describe('WhoYoullMeet', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Agencies (1)' }));
 
     expect(await screen.findByText('Agency is not open on this date')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /select agency himalayan/i })
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: /select agency himalayan/i })).toBeDisabled();
     expect(onSelectAgency).not.toHaveBeenCalled();
   });
 
   it('shows no Agencies tab when the experience has none', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
-    );
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
     render(
-      <WhoYoullMeet experienceId={1} availabilityStatus="verified" guideCount={2}>
+      <WhoYoullMeet experienceId={1} guideCount={2}>
         <div data-testid="guide-cards" />
       </WhoYoullMeet>
     );

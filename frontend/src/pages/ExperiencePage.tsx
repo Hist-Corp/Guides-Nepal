@@ -918,7 +918,7 @@ const ExperiencePage: React.FC = () => {
 
   // The price the guide set for the chosen date is what the booking is written
   // with, so it wins over the picked guide's quote and the listing price.
-  const datePrice = selectedDate ? availability[selectedDate]?.pricePerPerson ?? null : null;
+  const datePrice = selectedDate ? (availability[selectedDate]?.pricePerPerson ?? null) : null;
   const unitPrice = datePrice ?? selectedGuide?.price ?? experience?.price ?? 0;
 
   // A date can be picked before its month is read; fetch that month so the
@@ -994,30 +994,31 @@ const ExperiencePage: React.FC = () => {
     // showing their spot counts) once the booking marks them reserved.
     setBookedGuideId(selectedGuide?.id ?? null);
     const bookingId = crypto.randomUUID?.() ?? Math.random().toString(36).substr(2, 9);
-    const bookingSaved = await addBooking({
-      id: bookingId,
-      experienceId: experience.id,
-      experienceTitle: experience.title,
-      city: experience.city,
-      date: selectedDate,
-      guests: guests,
-      price: unitPrice,
-      image: experience.images[0],
-      status: 'upcoming',
-      startTime: bookingTime,
-      ...(selectedGuide ? { guideId: selectedGuide.id, guideName: selectedGuide.name } : {}),
-      ...(selectedAgency
-        ? { agencyId: selectedAgency.id, agencyName: selectedAgency.name }
-        : {}),
-    }, {
-      // Keep the traveller in the confirmation dialog: the refusal is shown
-      // there and the calendar is refreshed with the guide's real availability.
-      onRefused: (message) => {
-        setBookingError(message);
-        setBookedGuideId(null);
-        void refreshAvailability(selectedDate);
+    const bookingSaved = await addBooking(
+      {
+        id: bookingId,
+        experienceId: experience.id,
+        experienceTitle: experience.title,
+        city: experience.city,
+        date: selectedDate,
+        guests: guests,
+        price: unitPrice,
+        image: experience.images[0],
+        status: 'upcoming',
+        startTime: bookingTime,
+        ...(selectedGuide ? { guideId: selectedGuide.id, guideName: selectedGuide.name } : {}),
+        ...(selectedAgency ? { agencyId: selectedAgency.id, agencyName: selectedAgency.name } : {}),
       },
-    });
+      {
+        // Keep the traveller in the confirmation dialog: the refusal is shown
+        // there and the calendar is refreshed with the guide's real availability.
+        onRefused: (message) => {
+          setBookingError(message);
+          setBookedGuideId(null);
+          void refreshAvailability(selectedDate);
+        },
+      }
+    );
     if (bookingSaved) {
       setIsBooked(true);
       setConfirmedDate(selectedDate);
@@ -1443,115 +1444,115 @@ const ExperiencePage: React.FC = () => {
               {/* Who you'll meet — guides and agencies assigned to this experience */}
               <WhoYoullMeet
                 experienceId={experience?.id}
-                date={selectedDate}
-                availabilityStatus={guideAvailabilityStatus}
-                onRetryAvailability={retryGuideAvailability}
+                availableGuideIds={availableGuideIds}
                 guideCount={visibleGuides.length}
                 selectedAgencyId={selectedAgency?.id ?? null}
                 onSelectAgency={handleSelectAgency}
               >
-              {visibleGuides.length === 0 && guideAvailabilityStatus !== 'unfiltered' && (
-                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
-                  <GuideAvailabilityNotice
-                    status={guideAvailabilityStatus}
-                    onRetry={retryGuideAvailability}
-                  />
-                </div>
-              )}
-              {visibleGuides.length > 0 && (
-                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-                  <div className="flex flex-wrap gap-4">
-                    {visibleGuides.map((g) => {
-                      const isSelected = selectedGuideId === g.id;
-                      const profileHref = guideProfileHref(g);
-                      const remainingSlots =
-                        typeof g.availableSlots === 'number' ? g.availableSlots : null;
-                      const isLowStock =
-                        remainingSlots !== null && remainingSlots <= 3 && remainingSlots > 0;
-                      const isFullyBooked = remainingSlots === 0;
-                      return (
-                        <div
-                          key={g.id}
-                          className={`flex w-44 flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-colors ${
-                            isSelected
-                              ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                              : isFullyBooked
-                                ? 'border-red-100 bg-red-50'
-                                : 'border-slate-200 hover:border-slate-400'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            disabled={isFullyBooked}
-                            aria-pressed={isSelected}
-                            aria-label={`Select guide ${g.name}`}
-                            onClick={() =>
-                              !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
-                            }
-                            className="flex w-full flex-col items-center gap-2"
-                          >
-                            <img
-                              src={g.image}
-                              alt={g.name}
-                              className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md"
-                              onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                            />
-                            <div>
-                              <div className="font-bold text-gray-900">{g.name}</div>
-                              {remainingSlots !== null && remainingSlots <= 0 && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold text-red-700 bg-red-100">
-                                  Fully booked
-                                </span>
-                              )}
-                              {isLowStock && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold text-amber-700 bg-amber-100">
-                                  ⚠ {remainingSlots} seats left
-                                </span>
-                              )}
-                              <div className="text-xs text-gray-500">
-                                {g.role || 'Experience Guide'}
-                              </div>
-                              <div className="text-sm text-gray-600">
-                                {g.rating} ★ ({g.reviews} reviews)
-                              </div>
-                            </div>
-                            {typeof g.price === 'number' && (
-                              <div className="text-sm font-bold text-secondary">
-                                {formatPrice(g.price, 'USD')}{' '}
-                                <span className="text-xs font-medium text-slate-500">/ person</span>
-                              </div>
-                            )}
-                            {remainingSlots !== null && (
-                              <div className="text-[10px] text-gray-400">
-                                {remainingSlots} remaining
-                              </div>
-                            )}
-                          </button>
-                          {profileHref && (
-                            <Link
-                              to={profileHref}
-                              aria-label={`View ${g.name}'s profile`}
-                              className="text-xs font-bold text-primary hover:underline"
-                            >
-                              View profile
-                            </Link>
-                          )}
-                          {isSelected && !isFullyBooked && (
-                            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                              Selected
-                            </span>
-                          )}
-                          {isFullyBooked && (
-                            <span className="text-xs font-bold uppercase tracking-wider text-red-600">
-                              Booked out
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
+                {visibleGuides.length === 0 && guideAvailabilityStatus !== 'unfiltered' && (
+                  <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
+                    <GuideAvailabilityNotice
+                      status={guideAvailabilityStatus}
+                      onRetry={retryGuideAvailability}
+                    />
                   </div>
-                </div>
-              )}
+                )}
+                {visibleGuides.length > 0 && (
+                  <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
+                    <div className="flex flex-wrap gap-4">
+                      {visibleGuides.map((g) => {
+                        const isSelected = selectedGuideId === g.id;
+                        const profileHref = guideProfileHref(g);
+                        const remainingSlots =
+                          typeof g.availableSlots === 'number' ? g.availableSlots : null;
+                        const isLowStock =
+                          remainingSlots !== null && remainingSlots <= 3 && remainingSlots > 0;
+                        const isFullyBooked = remainingSlots === 0;
+                        return (
+                          <div
+                            key={g.id}
+                            className={`flex w-44 flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-colors ${
+                              isSelected
+                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                : isFullyBooked
+                                  ? 'border-red-100 bg-red-50'
+                                  : 'border-slate-200 hover:border-slate-400'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              disabled={isFullyBooked}
+                              aria-pressed={isSelected}
+                              aria-label={`Select guide ${g.name}`}
+                              onClick={() =>
+                                !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
+                              }
+                              className="flex w-full flex-col items-center gap-2"
+                            >
+                              <img
+                                src={g.image}
+                                alt={g.name}
+                                className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md"
+                                onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                              />
+                              <div>
+                                <div className="font-bold text-gray-900">{g.name}</div>
+                                {remainingSlots !== null && remainingSlots <= 0 && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold text-red-700 bg-red-100">
+                                    Fully booked
+                                  </span>
+                                )}
+                                {isLowStock && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold text-amber-700 bg-amber-100">
+                                    ⚠ {remainingSlots} seats left
+                                  </span>
+                                )}
+                                <div className="text-xs text-gray-500">
+                                  {g.role || 'Experience Guide'}
+                                </div>
+                                <div className="text-sm text-gray-600">
+                                  {g.rating} ★ ({g.reviews} reviews)
+                                </div>
+                              </div>
+                              {typeof g.price === 'number' && (
+                                <div className="text-sm font-bold text-secondary">
+                                  {formatPrice(g.price, 'USD')}{' '}
+                                  <span className="text-xs font-medium text-slate-500">
+                                    / person
+                                  </span>
+                                </div>
+                              )}
+                              {remainingSlots !== null && (
+                                <div className="text-[10px] text-gray-400">
+                                  {remainingSlots} remaining
+                                </div>
+                              )}
+                            </button>
+                            {profileHref && (
+                              <Link
+                                to={profileHref}
+                                aria-label={`View ${g.name}'s profile`}
+                                className="text-xs font-bold text-primary hover:underline"
+                              >
+                                View profile
+                              </Link>
+                            )}
+                            {isSelected && !isFullyBooked && (
+                              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                                Selected
+                              </span>
+                            )}
+                            {isFullyBooked && (
+                              <span className="text-xs font-bold uppercase tracking-wider text-red-600">
+                                Booked out
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </WhoYoullMeet>
               {/* Reviews Section */}
               <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
@@ -1639,7 +1640,10 @@ const ExperiencePage: React.FC = () => {
                 </div>
               </StickyBarPortal>
 
-              <div ref={cardRef} className="sticky top-24 bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+              <div
+                ref={cardRef}
+                className="sticky top-24 bg-white p-6 rounded-2xl shadow-xl border border-slate-100"
+              >
                 <div className="flex items-center space-x-1 mb-2">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -1727,11 +1731,13 @@ const ExperiencePage: React.FC = () => {
                                 !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
                               }
                               aria-pressed={isSelected}
-                              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${isSelected
-                                ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
-                                : isFullyBooked
-                                  ? 'border-red-100 bg-red-50'
-                                  : 'border-gray-200 bg-white hover:border-gray-400'}`}
+                              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                                isSelected
+                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                  : isFullyBooked
+                                    ? 'border-red-100 bg-red-50'
+                                    : 'border-gray-200 bg-white hover:border-gray-400'
+                              }`}
                             >
                               <img
                                 src={g.image}
