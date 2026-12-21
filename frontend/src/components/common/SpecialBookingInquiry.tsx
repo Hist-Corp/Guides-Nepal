@@ -1,31 +1,37 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown } from 'lucide-react';
+import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown, Star } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
 import { BookingCalendar } from './BookingCalendar';
+import { formatDate } from '../../utils/date';
+import { guidesApi } from '../../services/guidesApi';
+import { fetchExperienceAgencies } from '../../services/agenciesApi';
 
 interface SpecialBookingInquiryProps {
   experienceId: number;
   experienceTitle: string;
   city: string;
   region?: string;
+  /** Experience slug; used to match the backend catalog when ids differ. */
+  experienceSlug?: string;
 }
 
-const guides = [
-  { id: 203, name: 'Sujal', subtitle: 'Kathmandu Cultural Guide', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-  { id: 204, name: 'Anjali', subtitle: 'Pokhara Trek Guide', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-];
+interface ProviderOption {
+  id: number;
+  name: string;
+  subtitle: string;
+  rating: number;
+  image: string;
+}
 
-const agencies = [
-  { id: 101, name: 'Himalayan Trails Collective', subtitle: 'Kathmandu', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-  { id: 102, name: 'Pokhara Mountain Guides', subtitle: 'Pokhara', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-];
+const normalize = (value?: string | null) => (value ?? '').trim().toLowerCase();
 
 const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   experienceId,
   experienceTitle,
   city,
   region,
+  experienceSlug,
 }) => {
   const [travelerName, setTravelerName] = useState('');
   const [travelerEmail, setTravelerEmail] = useState('');
@@ -34,7 +40,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [preferredProviderId, setPreferredProviderId] = useState<number | null>(null);
   const [providerType, setProviderType] = useState<'guide' | 'agency' | null>(null);
   const [message, setMessage] = useState('');
-  const [calendarOpen, setCalendarOpen] = useState(true);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const dateTriggerRef = useRef<HTMLButtonElement>(null);
   const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
   const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
@@ -42,6 +48,77 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guideOptions, setGuideOptions] = useState<ProviderOption[]>([]);
+  const [agencyOptions, setAgencyOptions] = useState<ProviderOption[]>([]);
+  const [providersLoading, setProvidersLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setProvidersLoading(true);
+      try {
+        const [experiences, agencyRows] = await Promise.all([
+          guidesApi.getExperiences(),
+          fetchExperienceAgencies(experienceId),
+        ]);
+        if (cancelled) return;
+
+        const wantedSlug = normalize(experienceSlug);
+        const wantedTitle = normalize(experienceTitle);
+        const match = experiences.find((exp) => {
+          const byId = Number(exp.id) === Number(experienceId);
+          const bySlug = wantedSlug && normalize(exp.slug) === wantedSlug;
+          const byTitle = wantedTitle && normalize(exp.title) === wantedTitle;
+          return byId || bySlug || byTitle;
+        });
+
+        // Only guides explicitly associated with this experience (catalog/assignment list).
+        const guides = (match?.guides ?? [])
+          .filter((g) => g.is_active !== false)
+          .map((g) => ({
+            id: g.id,
+            name: g.name,
+            subtitle: g.role || g.livesIn || city || 'Guide',
+            rating: typeof g.rating === 'number' ? g.rating : 0,
+            image: g.image || '/images/placeholder.svg',
+          }));
+
+        const dedupedGuides = guides.filter((g, i, arr) => arr.findIndex((x) => x.id === g.id) === i);
+        // Agencies are already scoped by experience_id from the backend.
+        const agencies = agencyRows
+          .filter((a) => Array.isArray(a.guides) && a.guides.length > 0)
+          .map((a) => ({
+            id: a.id,
+            name: a.name,
+            subtitle: a.city || a.region || city || 'Agency',
+            rating: typeof a.rating === 'number' ? a.rating : 0,
+            image: a.image || a.guides?.[0]?.image || '/images/placeholder.svg',
+          }));
+
+        setGuideOptions(dedupedGuides);
+        setAgencyOptions(agencies);
+      } catch {
+        if (!cancelled) {
+          setGuideOptions([]);
+          setAgencyOptions([]);
+        }
+      } finally {
+        if (!cancelled) setProvidersLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [experienceId, experienceSlug, experienceTitle, city]);
+
+  useEffect(() => {
+    if (preferredProviderId == null || providerType == null) return;
+    const list = providerType === 'guide' ? guideOptions : agencyOptions;
+    if (!list.some((item) => item.id === preferredProviderId)) {
+      setPreferredProviderId(null);
+      setProviderType(null);
+    }
+  }, [guideOptions, agencyOptions, preferredProviderId, providerType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,6 +137,11 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       }
     }
 
+    const selectedProvider =
+      preferredProviderId != null && providerType != null
+        ? (providerType === 'guide' ? guideOptions : agencyOptions).find((item) => item.id === preferredProviderId) ?? null
+        : null;
+
     setSubmitting(true);
     try {
       const payload: Parameters<typeof submitSpecialBookingRequest>[0] = {
@@ -73,9 +155,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         guests: 1,
       };
       if (travelerPhone.trim()) payload.traveler_phone = travelerPhone.trim();
-      if (preferredProviderId && providerType) {
-        payload.message = (payload.message ?? '') +
-          `\nPreferred provider: ${providerType === 'guide' ? 'Guide' : 'Agency'} #${preferredProviderId}`;
+      if (selectedProvider && providerType) {
+        payload.message =
+          (payload.message ?? '') +
+          `\nPreferred provider: ${providerType === 'guide' ? 'Guide' : 'Agency'}: ${selectedProvider.name} (#${selectedProvider.id})`;
       }
       if (message.trim()) payload.message = (payload.message ?? '') +
         (payload.message ? '\n' : '') + message.trim();
@@ -113,7 +196,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Plan Your Custom Trip
             </h2>
-            <p className="text-blue-600 mb-8 max-w-md leading-relaxed">
+            <p className="text-left text-blue-600 mb-8 max-w-md leading-relaxed">
               Tell us your preferred date and describe your custom trip. Our
               operations team will match you with the right guide or agency and
               get back to you with a personalized quote.
@@ -129,19 +212,35 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     onClick={() => setProviderDropdownOpen((o) => !o)}
                     className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
                   >
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 text-left">
                       {preferredProviderId && providerType ? (
-                        <>
-                          <span className="text-gray-900 text-sm font-medium truncate">
-                            {providerType === 'guide' ? 'Guide: ' : 'Agency: '}
-                            {preferredProviderId === 203 ? 'Sujal' : preferredProviderId === 204 ? 'Anjali' : preferredProviderId === 101 ? 'Himalayan Trails Collective' : 'Pokhara Mountain Guides'}
-                          </span>
-                          <p className="text-[10px] text-gray-400 mt-0.5">Preferred provider</p>
-                        </>
+                        (() => {
+                          const selected = (providerType === 'guide' ? guideOptions : agencyOptions).find((item) => item.id === preferredProviderId);
+                          return selected ? (
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <img
+                                src={selected.image}
+                                alt={selected.name}
+                                className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-gray-100"
+                                onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="truncate text-[13px] font-semibold leading-4 text-gray-900">{selected.name}</span>
+                                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] leading-4 text-gray-500">
+                                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                    <span className="font-medium text-gray-700">{selected.rating.toFixed(1)}</span>
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 truncate text-[11px] leading-4 text-gray-500">{selected.subtitle}</div>
+                              </div>
+                            </div>
+                          ) : null;
+                        })()
                       ) : (
                         <>
-                          <span className="text-gray-500 text-sm truncate">Select guide or agency</span>
-                          <p className="text-[10px] text-gray-400 mt-0.5">Optional</p>
+                          <span className="block text-left text-gray-500 text-base truncate">Select guide or agency</span>
+                          <p className="text-left text-[10px] text-gray-400 mt-0.5">Optional</p>
                         </>
                       )}
                     </div>
@@ -157,7 +256,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       )}
                       {createPortal(
                         <div
-                          className="absolute top-full left-0 mt-2 w-[360px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
+                          className="absolute top-full left-0 mt-2 rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
                           style={{
                             top: providerTriggerRef.current
                               ? providerTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
@@ -165,128 +264,130 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                             left: providerTriggerRef.current
                               ? providerTriggerRef.current.getBoundingClientRect().left + window.scrollX
                               : 0,
+                            width: providerTriggerRef.current?.getBoundingClientRect().width ?? 360,
                           }}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <div className="space-y-3">
-                            <div className="px-2">
-                              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">
+                          <div className="space-y-4">
+                            <div>
+                              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em] mb-3">
                                 Preferred guide or agency
                               </p>
-                              <div className="flex gap-1">
+                              <div className="grid grid-cols-2 gap-2">
                                 <button
                                   type="button"
                                   onClick={() => setProviderTab('guide')}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${providerTab === 'guide' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'guide' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
                                 >
                                   Guides
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setProviderTab('agency')}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${providerTab === 'agency' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'agency' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
                                 >
                                   Agencies
                                 </button>
                               </div>
                             </div>
 
-                            <div className="max-h-[300px] overflow-y-auto pr-1">
-                              {providerTab === 'guide' ? (
-                                <div className="space-y-1">
-                                  {guides.map((guide) => {
-                                    const active = providerType === 'guide' && preferredProviderId === guide.id;
+                            <div className="max-h-[320px] overflow-y-auto pr-1">
+                              <div className="space-y-1.5">
+                                {(() => {
+                                  const list = providerTab === 'guide' ? guideOptions : agencyOptions;
+                                  if (providersLoading) {
+                                    return <p className="px-2 py-3 text-sm text-gray-500">Loading options…</p>;
+                                  }
+                                  if (list.length === 0) {
                                     return (
-                                      <button
-                                        key={guide.id}
-                                        type="button"
-                                        onClick={() => {
-                                          setPreferredProviderId(guide.id);
-                                          setProviderType('guide');
-                                          setProviderDropdownOpen(false);
-                                        }}
-                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
-                                      >
-                                        <img
-                                          src={guide.image}
-                                          alt={guide.name}
-                                          className="w-9 h-9 rounded-xl object-cover shrink-0"
-                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                          <div className="text-sm font-medium text-gray-900 truncate">{guide.name}</div>
-                                          <div className="flex items-center gap-1">
-                                            <span className="text-[10px] text-gray-500">{guide.subtitle}</span>
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                              }}
-                                              className="text-[10px] font-medium text-blue-600 underline hover:text-blue-700 ml-auto"
-                                            >
-                                              View profile
-                                            </button>
-                                          </div>
+                                      <p className="px-2 py-3 text-sm text-gray-500">
+                                        No {providerTab === 'guide' ? 'guides' : 'agencies'} are assigned to this experience yet.
+                                      </p>
+                                    );
+                                  }
+                                  return list.map((item) => {
+                                  const active = providerType === providerTab && preferredProviderId === item.id;
+                                  return (
+                                    <button
+                                      key={item.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setPreferredProviderId(item.id);
+                                        setProviderType(providerTab);
+                                        setProviderDropdownOpen(false);
+                                      }}
+                                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50'}`}
+                                    >
+                                      <img
+                                        src={item.image}
+                                        alt={item.name}
+                                        className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-gray-100"
+                                        onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2">
+                                          <span className="truncate text-[13px] font-semibold leading-4 text-gray-900">{item.name}</span>
+                                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] leading-4 text-gray-500">
+                                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                            <span className="font-medium text-gray-700">{item.rating.toFixed(1)}</span>
+                                          </span>
                                         </div>
-                                        {active && (
-                                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div className="mt-0.5 truncate text-[11px] leading-4 text-gray-500">{item.subtitle}</div>
+                                      </div>
+
+                                      <span
+                                        role="link"
+                                        tabIndex={0}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                        }}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+                                        }}
+                                        className="shrink-0 text-[11px] font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700"
+                                      >
+                                        View profile
+                                      </span>
+
+                                      <span className="flex w-5 shrink-0 justify-end">
+                                        {active ? (
+                                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                            <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                             </svg>
-                                          </div>
+                                          </span>
+                                        ) : (
+                                          <span className="h-5 w-5 rounded-full border border-gray-300 bg-white" aria-hidden="true" />
                                         )}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              ) : (
-                                <div className="space-y-1">
-                                  {agencies.map((agency) => {
-                                    const active = providerType === 'agency' && preferredProviderId === agency.id;
-                                    return (
-                                      <button
-                                        key={agency.id}
-                                        type="button"
-                                        onClick={() => {
-                                          setPreferredProviderId(agency.id);
-                                          setProviderType('agency');
-                                          setProviderDropdownOpen(false);
-                                        }}
-                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
-                                      >
-                                        <img
-                                          src={agency.image}
-                                          alt={agency.name}
-                                          className="w-9 h-9 rounded-xl object-cover shrink-0"
-                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                          <div className="text-sm font-medium text-gray-900 truncate">{agency.name}</div>
-                                          <div className="flex items-center gap-1">
-                                            <span className="text-[10px] text-gray-500">{agency.subtitle}</span>
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                              }}
-                                              className="text-[10px] font-medium text-blue-600 underline hover:text-blue-700 ml-auto"
-                                            >
-                                              View profile
-                                            </button>
-                                          </div>
-                                        </div>
-                                        {active && (
-                                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                          </div>
-                                        )}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
+                                      </span>
+                                    </button>
+                                  );
+                                  });
+                                })()}
+                              </div>
+                            </div>
+
+                            <div className="border-t border-gray-100 pt-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreferredProviderId(null);
+                                  setProviderType(null);
+                                  setProviderDropdownOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${preferredProviderId === null ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}
+                              >
+                                <span>Select none</span>
+                                {preferredProviderId === null ? (
+                                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-700 text-white">
+                                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-gray-400">Clear selection</span>
+                                )}
+                              </button>
                             </div>
                           </div>
                         </div>,
@@ -346,41 +447,49 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
-                    Preferred date
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" id="sbi-date-label">
+                    Preferred Date
                   </label>
-                  <div className="relative" ref={dateTriggerRef}>
+                  <div className="relative">
                     <button
+                      ref={dateTriggerRef}
+                      id="sbi-date"
                       type="button"
-                      onClick={() => setCalendarOpen(true)}
-                      className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                      aria-labelledby="sbi-date-label"
+                      aria-expanded={calendarOpen}
+                      aria-haspopup="dialog"
+                      onClick={() => setCalendarOpen((open) => !open)}
+                      className="w-full flex items-center justify-start gap-3 p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
                     >
-                      <div className="flex-1 min-w-0">
-                        <span className="text-sm text-gray-500">Select date</span>
-                      </div>
-                      <CalendarDays className="w-4 h-4 text-blue-600" />
+                      <span className={`text-left text-base ${inquiryDate ? 'text-gray-900' : 'text-gray-500'}`}>
+                        {inquiryDate
+                          ? formatDate(inquiryDate, 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                          : 'Select date'}
+                      </span>
+                      <CalendarDays className="w-4 h-4 text-blue-600 shrink-0 ml-auto" aria-hidden="true" />
                     </button>
                     {calendarOpen && (
-                      <div className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
-                          onClick={(e) => e.stopPropagation()}
-                      >
+                      <div>
                         <BookingCalendar
                           checkIn={inquiryDate}
                           checkOut=""
-                          onChange={(ci, co) => {
+                          onChange={(ci) => {
                             setInquiryDate(ci);
                             setCalendarOpen(false);
                           }}
                           idPrefix="inquiry"
                           single
-                          disabledDates={[]}
-                          availability={{}}
-                          onMonthChange={() => {}}
+                          showTrigger={false}
+                          showPanelInputs
+                          open={calendarOpen}
+                          onClose={() => setCalendarOpen(false)}
+                          anchorRef={dateTriggerRef}
                         />
                       </div>
                     )}
                   </div>
                 </div>
+              </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
                   Tell us more (optional)

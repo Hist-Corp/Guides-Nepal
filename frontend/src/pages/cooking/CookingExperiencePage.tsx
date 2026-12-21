@@ -1143,6 +1143,7 @@ const CookingExperiencePage: React.FC = () => {
           experienceTitle={data.title}
           city="Kathmandu"
           region={undefined}
+          experienceSlug={data.slug}
         />
       </main>
 
