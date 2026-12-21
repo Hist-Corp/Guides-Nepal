@@ -353,15 +353,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     <button
                       ref={dateTriggerRef}
                       type="button"
-                      onClick={() => setCalendarOpen((open) => !open)}
-                      className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                      onClick={() => setCalendarOpen(true)}
+                      className="w-full flex items-center justify-between p-2.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
                     >
-                      <div className="flex-1 min-w-0">
-                        <span className="text-gray-900 text-sm truncate">
-                          {inquiryDate ? inquiryDate : 'Select date'}
-                        </span>
-                        <p className="text-[10px] text-gray-400 mt-0.5">Preferred date</p>
-                      </div>
+                      <span className="text-[10px] text-gray-500">Select date</span>
                       <CalendarDays className="w-4 h-4 text-blue-600" />
                     </button>
                   </div>
