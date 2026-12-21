@@ -80,11 +80,16 @@ pm run build`, Output: `dist`.
 
 ## 4. Dashboard on Vercel
 
-1. Repeat the above with **Root Directory**: `dashboard`.
-2. Environment variables (from `dashboard/.env.example`):
+1. Repeat the above with **Root Directory**: `dashboard`, Framework preset: Vite.
+2. The dashboard build settings come from `dashboard/vercel.json`
+   (Build Command: `npm run build`, Output: `dist`, base path `/`).
+   Do not set a custom Build Command in the Vercel project settings that points
+   to a root script such as `bash scripts/vercel-build.sh`: the build runs in
+   the `dashboard` folder, where that file does not exist.
+3. Environment variables (from `dashboard/.env.example`):
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`
    - `VITE_API_BASE_URL` = `https://guides-nepal.onrender.com/api/v1`
-3. Deploy and note the URL.
+4. Deploy and note the URL.
 
 ## 5. Update CORS on the backend
 

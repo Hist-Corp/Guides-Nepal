@@ -2,17 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "name": "guides-nepal-dashboard",
   "version": 2,
-  "buildCommand": "npm install && npm run build",
+  "buildCommand": "tsc -b && vite build --base=/",
   "outputDirectory": "dist",
-  "installCommand": "npm install",
-  "devCommand": "npm run dev",
   "framework": "vite",
   "cleanUrls": true,
   "trailingSlash": false,
   "regions": ["iad1"],
   "rewrites": [
-    { "source": "/assets/(.*)", "destination": "/assets/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
@@ -32,8 +32,8 @@
   ],
   "env": {
     "VITE_PUBLIC_BASE_URL": "/",
+    "VITE_BASE_PATH": "/",
     "VITE_FRONTEND_URL": "https://guides-nepal-iota.vercel.app",
     "VITE_API_BASE_URL": "https://guides-nepal.onrender.com/api/v1"
   }
 }
-

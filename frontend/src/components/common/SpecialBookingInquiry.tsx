@@ -12,13 +12,37 @@ interface SpecialBookingInquiryProps {
 }
 
 const guides = [
-  { id: 203, name: 'Sujal', subtitle: 'Kathmandu Cultural Guide', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-  { id: 204, name: 'Anjali', subtitle: 'Pokhara Trek Guide', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+  {
+    id: 203,
+    name: 'Sujal',
+    subtitle: 'Kathmandu Cultural Guide',
+    image:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
+  },
+  {
+    id: 204,
+    name: 'Anjali',
+    subtitle: 'Pokhara Trek Guide',
+    image:
+      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
+  },
 ];
 
 const agencies = [
-  { id: 101, name: 'Himalayan Trails Collective', subtitle: 'Kathmandu', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-  { id: 102, name: 'Pokhara Mountain Guides', subtitle: 'Pokhara', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+  {
+    id: 101,
+    name: 'Himalayan Trails Collective',
+    subtitle: 'Kathmandu',
+    image:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
+  },
+  {
+    id: 102,
+    name: 'Pokhara Mountain Guides',
+    subtitle: 'Pokhara',
+    image:
+      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
+  },
 ];
 
 const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
@@ -39,9 +63,21 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
   const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
   const providerTriggerRef = useRef<HTMLButtonElement>(null);
+  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number } | null>(
+    null
+  );
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!providerDropdownOpen || !providerTriggerRef.current) return;
+    const rect = providerTriggerRef.current.getBoundingClientRect();
+    setDropdownPosition({
+      top: rect.bottom + window.scrollY + 8,
+      left: rect.left + window.scrollX,
+    });
+  }, [providerDropdownOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,11 +110,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       };
       if (travelerPhone.trim()) payload.traveler_phone = travelerPhone.trim();
       if (preferredProviderId && providerType) {
-        payload.message = (payload.message ?? '') +
+        payload.message =
+          (payload.message ?? '') +
           `\nPreferred provider: ${providerType === 'guide' ? 'Guide' : 'Agency'} #${preferredProviderId}`;
       }
-      if (message.trim()) payload.message = (payload.message ?? '') +
-        (payload.message ? '\n' : '') + message.trim();
+      if (message.trim())
+        payload.message = (payload.message ?? '') + (payload.message ? '\n' : '') + message.trim();
 
       const result = await submitSpecialBookingRequest(payload);
       setSent(true);
@@ -114,9 +151,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
               Plan Your Custom Trip
             </h2>
             <p className="text-blue-600 mb-8 max-w-md leading-relaxed">
-              Tell us your preferred date and describe your custom trip. Our
-              operations team will match you with the right guide or agency and
-              get back to you with a personalized quote.
+              Tell us your preferred date and describe your custom trip. Our operations team will
+              match you with the right guide or agency and get back to you with a personalized
+              quote.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -134,37 +171,46 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                         <>
                           <span className="text-gray-900 text-sm font-medium truncate">
                             {providerType === 'guide' ? 'Guide: ' : 'Agency: '}
-                            {preferredProviderId === 203 ? 'Sujal' : preferredProviderId === 204 ? 'Anjali' : preferredProviderId === 101 ? 'Himalayan Trails Collective' : 'Pokhara Mountain Guides'}
+                            {preferredProviderId === 203
+                              ? 'Sujal'
+                              : preferredProviderId === 204
+                                ? 'Anjali'
+                                : preferredProviderId === 101
+                                  ? 'Himalayan Trails Collective'
+                                  : 'Pokhara Mountain Guides'}
                           </span>
                           <p className="text-[10px] text-gray-400 mt-0.5">Preferred provider</p>
                         </>
                       ) : (
                         <>
-                          <span className="text-gray-500 text-sm truncate">Select guide or agency</span>
+                          <span className="text-gray-500 text-sm truncate">
+                            Select guide or agency
+                          </span>
                           <p className="text-[10px] text-gray-400 mt-0.5">Optional</p>
                         </>
                       )}
                     </div>
-                    <ChevronDown className={`w-4 h-4 ${providerDropdownOpen ? 'rotate-180' : ''} text-gray-400 transition-transform duration-200`} />
+                    <ChevronDown
+                      className={`w-4 h-4 ${providerDropdownOpen ? 'rotate-180' : ''} text-gray-400 transition-transform duration-200`}
+                    />
                   </button>
 
                   {/* Dropdown menu */}
                   {providerDropdownOpen && (
                     <div className="relative">
                       {createPortal(
-                        <div className="fixed inset-0 z-50" onClick={() => setProviderDropdownOpen(false)} />,
+                        <div
+                          className="fixed inset-0 z-50"
+                          onClick={() => setProviderDropdownOpen(false)}
+                        />,
                         document.body
                       )}
                       {createPortal(
                         <div
                           className="absolute top-full left-0 mt-2 w-[360px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
                           style={{
-                            top: providerTriggerRef.current
-                              ? providerTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
-                              : 0,
-                            left: providerTriggerRef.current
-                              ? providerTriggerRef.current.getBoundingClientRect().left + window.scrollX
-                              : 0,
+                            top: dropdownPosition?.top ?? 0,
+                            left: dropdownPosition?.left ?? 0,
                           }}
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -195,7 +241,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                               {providerTab === 'guide' ? (
                                 <div className="space-y-1">
                                   {guides.map((guide) => {
-                                    const active = providerType === 'guide' && preferredProviderId === guide.id;
+                                    const active =
+                                      providerType === 'guide' && preferredProviderId === guide.id;
                                     return (
                                       <button
                                         key={guide.id}
@@ -211,12 +258,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                           src={guide.image}
                                           alt={guide.name}
                                           className="w-9 h-9 rounded-xl object-cover shrink-0"
-                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                          onError={(e) =>
+                                            (e.currentTarget.src = '/images/placeholder.svg')
+                                          }
                                         />
                                         <div className="flex-1 min-w-0">
-                                          <div className="text-sm font-medium text-gray-900 truncate">{guide.name}</div>
+                                          <div className="text-sm font-medium text-gray-900 truncate">
+                                            {guide.name}
+                                          </div>
                                           <div className="flex items-center gap-1">
-                                            <span className="text-[10px] text-gray-500">{guide.subtitle}</span>
+                                            <span className="text-[10px] text-gray-500">
+                                              {guide.subtitle}
+                                            </span>
                                             <button
                                               type="button"
                                               onClick={(e) => {
@@ -230,8 +283,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                         </div>
                                         {active && (
                                           <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            <svg
+                                              className="w-3 h-3"
+                                              fill="none"
+                                              stroke="currentColor"
+                                              viewBox="0 0 24 24"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M5 13l4 4L19 7"
+                                              />
                                             </svg>
                                           </div>
                                         )}
@@ -242,7 +305,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                               ) : (
                                 <div className="space-y-1">
                                   {agencies.map((agency) => {
-                                    const active = providerType === 'agency' && preferredProviderId === agency.id;
+                                    const active =
+                                      providerType === 'agency' &&
+                                      preferredProviderId === agency.id;
                                     return (
                                       <button
                                         key={agency.id}
@@ -258,12 +323,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                           src={agency.image}
                                           alt={agency.name}
                                           className="w-9 h-9 rounded-xl object-cover shrink-0"
-                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                          onError={(e) =>
+                                            (e.currentTarget.src = '/images/placeholder.svg')
+                                          }
                                         />
                                         <div className="flex-1 min-w-0">
-                                          <div className="text-sm font-medium text-gray-900 truncate">{agency.name}</div>
+                                          <div className="text-sm font-medium text-gray-900 truncate">
+                                            {agency.name}
+                                          </div>
                                           <div className="flex items-center gap-1">
-                                            <span className="text-[10px] text-gray-500">{agency.subtitle}</span>
+                                            <span className="text-[10px] text-gray-500">
+                                              {agency.subtitle}
+                                            </span>
                                             <button
                                               type="button"
                                               onClick={(e) => {
@@ -277,8 +348,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                         </div>
                                         {active && (
                                           <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            <svg
+                                              className="w-3 h-3"
+                                              fill="none"
+                                              stroke="currentColor"
+                                              viewBox="0 0 24 24"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M5 13l4 4L19 7"
+                                              />
                                             </svg>
                                           </div>
                                         )}
@@ -302,7 +383,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-name">
+                  <label
+                    className="text-[10px] font-bold text-blue-600 uppercase tracking-wider"
+                    htmlFor="sbi-name"
+                  >
                     Full name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -316,7 +400,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-email">
+                  <label
+                    className="text-[10px] font-bold text-blue-600 uppercase tracking-wider"
+                    htmlFor="sbi-email"
+                  >
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -333,7 +420,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-phone">
+                  <label
+                    className="text-[10px] font-bold text-blue-600 uppercase tracking-wider"
+                    htmlFor="sbi-phone"
+                  >
                     Phone (optional)
                   </label>
                   <input
@@ -346,7 +436,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
+                  <label
+                    className="text-[10px] font-bold text-blue-600 uppercase tracking-wider"
+                    htmlFor="sbi-date"
+                  >
                     Preferred date
                   </label>
                   <div className="relative" ref={dateTriggerRef}>
@@ -361,8 +454,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       <CalendarDays className="w-4 h-4 text-blue-600" />
                     </button>
                     {calendarOpen && (
-                      <div className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
-                          onClick={(e) => e.stopPropagation()}
+                      <div
+                        className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
+                        onClick={(e) => e.stopPropagation()}
                       >
                         <BookingCalendar
                           checkIn={inquiryDate}
@@ -381,8 +475,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     )}
                   </div>
                 </div>
+              </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
+                <label
+                  className="text-[10px] font-bold text-blue-600 uppercase tracking-wider"
+                  htmlFor="sbi-message"
+                >
                   Tell us more (optional)
                 </label>
                 <textarea
@@ -394,13 +492,14 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
                   placeholder="Group size, budget per person, preferred guide or agency, duration, dietary needs, accessibility requirements, mobility concerns, or any other details…"
                 />
-                <p className="text-[10px] text-blue-500 mt-1">
-                  {message.length}/2000 characters
-                </p>
+                <p className="text-[10px] text-blue-500 mt-1">{message.length}/2000 characters</p>
               </div>
 
               {error && (
-                <p role="alert" className="text-sm bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3">
+                <p
+                  role="alert"
+                  className="text-sm bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3"
+                >
                   {error}
                 </p>
               )}
@@ -477,8 +576,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <div>
                     <h3 className="font-bold text-gray-900 text-sm">Request sent</h3>
                     <p className="text-sm text-green-700">
-                      Our operations team will review your custom trip request
-                      and get back to you shortly.
+                      Our operations team will review your custom trip request and get back to you
+                      shortly.
                     </p>
                   </div>
                 </div>
