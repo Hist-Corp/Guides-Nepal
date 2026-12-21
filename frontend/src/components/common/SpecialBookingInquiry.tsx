@@ -349,18 +349,19 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
                     Preferred date
                   </label>
-                </div>
-                  <div className="relative">
+                  <div className="relative" ref={dateTriggerRef}>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarOpen(true)}
+                      className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <span className="text-sm text-gray-500">Select date</span>
+                      </div>
+                      <CalendarDays className="w-4 h-4 text-blue-600" />
+                    </button>
                     {calendarOpen && (
                       <div className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
-                          style={{
-                            top: dateTriggerRef.current
-                              ? dateTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
-                              : 0,
-                            left: dateTriggerRef.current
-                              ? dateTriggerRef.current.getBoundingClientRect().left + window.scrollX
-                              : 0,
-                          }}
                           onClick={(e) => e.stopPropagation()}
                       >
                         <BookingCalendar
@@ -379,7 +380,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       </div>
                     )}
                   </div>
-              </div>
+                </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
                   Tell us more (optional)
