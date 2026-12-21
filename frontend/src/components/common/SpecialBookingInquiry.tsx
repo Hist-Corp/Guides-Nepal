@@ -95,25 +95,33 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   };
 
   return (
-    <section id="booking" className="bg-gray-100 py-16">
-      <div className="container mx-auto px-4 max-w-6xl">
+    <section id="booking" className="relative bg-blue-50 py-20 overflow-hidden">
+      <div className="absolute top-0 left-1/4 -translate-x-1/4 w-[600px] h-[600px] bg-blue-200/30 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 translate-x-1/4 w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] pointer-events-none" />
+
+      <div className="container mx-auto px-4 max-w-6xl relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <CalendarDays className="w-5 h-5 text-primary" />
-              <h2 className="text-4xl font-bold text-gray-900">Plan Your Custom Trip</h2>
+          <div className="relative">
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-blue-100 mb-6">
+              <CalendarDays className="w-5 h-5 text-blue-600" />
+              <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">
+                Custom Inquiry
+              </span>
             </div>
-            <p className="text-gray-500 mb-8 max-w-md">
-              Tell us your budget, group size, and preferred dates. Our
-              operations team will match you with the right guide or agency
-              and get back to you with a personalized quote.
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              Plan Your Custom Trip
+            </h2>
+            <p className="text-blue-600 mb-8 max-w-md leading-relaxed">
+              Tell us your budget, group size, and preferred dates. Our operations
+              team will match you with the right guide or agency and get back to
+              you with a personalized quote.
             </p>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-name">
-                    Full name *
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-name">
+                    Full name <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="sbi-name"
@@ -121,13 +129,13 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     required
                     value={travelerName}
                     onChange={(e) => setTravelerName(e.target.value)}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                     placeholder="Your name"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-email">
-                    Email *
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-email">
+                    Email <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="sbi-email"
@@ -135,15 +143,15 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     required
                     value={travelerEmail}
                     onChange={(e) => setTravelerEmail(e.target.value)}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                     placeholder="you@example.com"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-phone">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-phone">
                     Phone (optional)
                   </label>
                   <input
@@ -151,12 +159,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     type="tel"
                     value={travelerPhone}
                     onChange={(e) => setTravelerPhone(e.target.value)}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                     placeholder="+977…"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-date">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
                     Preferred date
                   </label>
                   <input
@@ -164,19 +172,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     type="date"
                     value={inquiryDate}
                     onChange={(e) => setInquiryDate(e.target.value)}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   />
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    Independent from the Book Now cart — changing this does
-                    not affect your instant booking dates.
+                  <p className="text-[10px] text-blue-500 mt-1">
+                    Independent from the Book Now cart — changing this does not affect
+                    your instant booking dates.
                   </p>
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-guests">
-                    Group size *
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-guests">
+                    Group size <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="sbi-guests"
@@ -185,19 +192,19 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     max={50}
                     value={guests}
                     onChange={(e) => setGuests(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-budget">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-budget">
                     Budget per person (optional)
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <select
                       id="sbi-currency"
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value)}
-                      className="w-16 p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all text-sm"
+                      className="w-20 p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm"
                     >
                       <option value="EUR">EUR</option>
                       <option value="USD">USD</option>
@@ -210,13 +217,13 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       step="1"
                       value={budget}
                       onChange={(e) => setBudget(e.target.value)}
-                      className="flex-1 p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="flex-1 p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                       placeholder="0"
                     />
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-provider">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-provider">
                     Preferred guide or agency
                   </label>
                   <select
@@ -233,7 +240,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                         setPreferredProviderId(Number(id));
                       }
                     }}
-                    className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">None — let operations assign</option>
                     <optgroup label="Guides">
@@ -245,14 +252,13 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       <option value="agency:102">Pokhara Mountain Guides — Pokhara</option>
                     </optgroup>
                   </select>
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-[10px] text-blue-500 mt-1">
                     Optional — we will assign the best match if you leave this blank.
                   </p>
                 </div>
               </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500 uppercase" htmlFor="sbi-message">
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
                   Tell us more (optional)
                 </label>
                 <textarea
@@ -261,10 +267,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={2000}
                   rows={4}
-                  className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all resize-none"
+                  className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
                   placeholder="Interests, duration, dietary needs, accessibility requirements, mobility concerns…"
                 />
-                <p className="text-[10px] text-gray-400 mt-1">
+                <p className="text-[10px] text-blue-500 mt-1">
                   {message.length}/2000 characters
                 </p>
               </div>
@@ -278,7 +284,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-primary text-white py-3.5 rounded-lg font-bold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20"
               >
                 {submitting ? (
                   <>
@@ -293,42 +299,43 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
             </form>
           </div>
 
-          <div className="space-y-6">
-            <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
-              <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-primary" />
+          <div className="space-y-8">
+            <div className="bg-white p-8 rounded-2xl shadow-xl border border-blue-100 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-blue-200" />
+              <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-3">
+                <Users className="w-5 h-5 text-blue-600" />
                 How it works
               </h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
-                    <Clock className="w-4 h-4" />
+              <div className="space-y-5">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-600">
+                    <Clock className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="font-bold text-gray-900 text-sm">Operations review</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-blue-600">
                       Our team studies your budget, dates, and group size.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
-                    <MapPin className="w-4 h-4" />
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-600">
+                    <MapPin className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="font-bold text-gray-900 text-sm">Guide assignment</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-blue-600">
                       We match you with an available guide or agency — or use your preferred choice.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
-                    <Tag className="w-4 h-4" />
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-600">
+                    <Tag className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-bold text-gray-900 text-sm">Quote & payment</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="font-bold text-gray-900 text-sm">Quote &amp; payment</p>
+                    <p className="text-sm text-blue-600">
                       Receive a personalized quote and pay securely online.
                     </p>
                   </div>
@@ -337,10 +344,11 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
             </div>
 
             {sent && (
-              <div className="bg-green-50 border border-green-200 rounded-2xl p-6">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 text-green-600">
-                    <Send className="w-4 h-4" />
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-blue-200/50 rounded-full blur-[60px] -mt-6 -mr-6 pointer-events-none" />
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 text-green-600">
+                    <Send className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-bold text-gray-900 text-sm">Request sent</h3>
