@@ -34,7 +34,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [preferredProviderId, setPreferredProviderId] = useState<number | null>(null);
   const [providerType, setProviderType] = useState<'guide' | 'agency' | null>(null);
   const [message, setMessage] = useState('');
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(true);
   const dateTriggerRef = useRef<HTMLButtonElement>(null);
   const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
   const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
@@ -349,58 +349,36 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-date">
                     Preferred date
                   </label>
+                </div>
                   <div className="relative">
-                    <button
-                      ref={dateTriggerRef}
-                      type="button"
-                      onClick={() => setCalendarOpen(true)}
-                      className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
-                    >
-                      <span className="text-sm text-gray-500">Select date</span>
-                      <CalendarDays className="w-4 h-4 text-blue-600" />
-                    </button>
-                  </div>
-                  {calendarOpen && (
-                    <div className="relative">
-                      {createPortal(
-                        <div className="fixed inset-0 z-50" onClick={() => setCalendarOpen(false)} />,
-                        document.body
-                      )}
-                      {createPortal(
-                        <div
-                          className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
+                    {calendarOpen && (
+                      <div className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
                           style={{
                             top: dateTriggerRef.current
-                              ? dateTriggerRef.current.getBoundingClientRect().bottom +
-                                window.scrollY +
-                                8
+                              ? dateTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
                               : 0,
                             left: dateTriggerRef.current
-                              ? dateTriggerRef.current.getBoundingClientRect().left +
-                                window.scrollX
+                              ? dateTriggerRef.current.getBoundingClientRect().left + window.scrollX
                               : 0,
                           }}
                           onClick={(e) => e.stopPropagation()}
-                        >
-                          <BookingCalendar
-                            checkIn={inquiryDate}
-                            checkOut=""
-                            onChange={(ci, co) => {
-                              setInquiryDate(ci);
-                              setCalendarOpen(false);
-                            }}
-                            idPrefix="inquiry"
-                            single
-                            disabledDates={[]}
-                            availability={{}}
-                            onMonthChange={() => {}}
-                          />
-                        </div>,
-                        document.body
-                      )}
-                    </div>
-                  )}
-                </div>
+                      >
+                        <BookingCalendar
+                          checkIn={inquiryDate}
+                          checkOut=""
+                          onChange={(ci, co) => {
+                            setInquiryDate(ci);
+                            setCalendarOpen(false);
+                          }}
+                          idPrefix="inquiry"
+                          single
+                          disabledDates={[]}
+                          availability={{}}
+                          onMonthChange={() => {}}
+                        />
+                      </div>
+                    )}
+                  </div>
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
