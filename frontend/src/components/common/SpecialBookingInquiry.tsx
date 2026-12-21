@@ -19,11 +19,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [travelerEmail, setTravelerEmail] = useState('');
   const [travelerPhone, setTravelerPhone] = useState('');
   const [inquiryDate, setInquiryDate] = useState('');
-  const [guests, setGuests] = useState(1);
-  const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState('EUR');
-  const [preferredProviderId, setPreferredProviderId] = useState<number | null>(null);
-  const [providerType, setProviderType] = useState<'guide' | 'agency' | null>(null);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
@@ -37,10 +32,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       setError('Please enter your name and email.');
       return;
     }
-    if (guests < 1 || guests > 50) {
-      setError('Group size must be between 1 and 50.');
-      return;
-    }
     if (inquiryDate) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -48,10 +39,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         setError('Preferred date cannot be in the past.');
         return;
       }
-    }
-    if (budget && Number(budget) < 0) {
-      setError('Budget must be a positive number.');
-      return;
     }
 
     setSubmitting(true);
@@ -64,16 +51,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         city,
         region: region ?? undefined,
         preferred_date: inquiryDate || undefined,
-        guests,
-        currency,
+        guests: 1,
       };
       if (travelerPhone.trim()) payload.traveler_phone = travelerPhone.trim();
-      if (budget.trim()) payload.budget = Number(budget);
       if (message.trim()) payload.message = message.trim();
-      if (preferredProviderId && providerType) {
-        payload.message = (payload.message ?? '') +
-          `\nPreferred provider: ${providerType === 'guide' ? 'Guide' : 'Agency'} #${preferredProviderId}`;
-      }
 
       const result = await submitSpecialBookingRequest(payload);
       setSent(true);
@@ -81,11 +62,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       setTravelerEmail('');
       setTravelerPhone('');
       setInquiryDate('');
-      setGuests(1);
-      setBudget('');
-      setCurrency('EUR');
-      setPreferredProviderId(null);
-      setProviderType(null);
       setMessage('');
     } catch {
       setError('Could not submit your request. Please try again.');
@@ -112,9 +88,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
               Plan Your Custom Trip
             </h2>
             <p className="text-blue-600 mb-8 max-w-md leading-relaxed">
-              Tell us your budget, group size, and preferred dates. Our operations
-              team will match you with the right guide or agency and get back to
-              you with a personalized quote.
+              Tell us your preferred date and describe your custom trip. Our
+              operations team will match you with the right guide or agency and
+              get back to you with a personalized quote.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -181,92 +157,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-guests">
-                  Group size <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="sbi-guests"
-                  type="number"
-                  min={1}
-                  max={50}
-                  value={guests}
-                  onChange={(e) => setGuests(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-                  className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                />
-                <p className="text-[10px] text-blue-400 mt-1 text-right">Total travelers</p>
-              </div>
-
-              {/* Budget per person — currency + amount side by side */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-budget">
-                  Budget per person (optional)
-                </label>
-                <div className="flex items-end gap-3">
-                  <div className="flex-1 min-w-0">
-                    <select
-                      id="sbi-currency"
-                      value={currency}
-                      onChange={(e) => setCurrency(e.target.value)}
-                      className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm"
-                    >
-                      <option value="EUR">EUR</option>
-                      <option value="USD">USD</option>
-                      <option value="NPR">NPR</option>
-                    </select>
-                    <p className="text-[10px] text-blue-400 mt-1 text-right">Currency</p>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <input
-                      id="sbi-budget"
-                      type="number"
-                      min={0}
-                      step="1"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                      placeholder="0"
-                    />
-                    <p className="text-[10px] text-blue-400 mt-1 text-right">Amount per person</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Preferred guide or agency — full width */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-provider">
-                  Preferred guide or agency
-                </label>
-                <select
-                  id="sbi-provider"
-                  value={preferredProviderId ?? ''}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (!val) {
-                      setPreferredProviderId(null);
-                      setProviderType(null);
-                    } else {
-                      const [type, id] = val.split(':');
-                      setProviderType(type as 'guide' | 'agency');
-                      setPreferredProviderId(Number(id));
-                    }
-                  }}
-                  className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                >
-                  <option value="">None — let operations assign</option>
-                  <optgroup label="Guides">
-                    <option value="guide:203">Sujal — Kathmandu Cultural Guide</option>
-                    <option value="guide:204">Anjali — Pokhara Trek Guide</option>
-                  </optgroup>
-                  <optgroup label="Agencies">
-                    <option value="agency:101">Himalayan Trails Collective — Kathmandu</option>
-                    <option value="agency:102">Pokhara Mountain Guides — Pokhara</option>
-                  </optgroup>
-                </select>
-                <p className="text-[10px] text-blue-500 mt-1">
-                  Optional — we will assign the best match if you leave this blank.
-                </p>
-              </div>
-              <div className="space-y-2">
                 <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
                   Tell us more (optional)
                 </label>
@@ -275,9 +165,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={2000}
-                  rows={4}
+                  rows={5}
                   className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
-                  placeholder="Interests, duration, dietary needs, accessibility requirements, mobility concerns…"
+                  placeholder="Group size, budget per person, preferred guide or agency, duration, dietary needs, accessibility requirements, mobility concerns, or any other details…"
                 />
                 <p className="text-[10px] text-blue-500 mt-1">
                   {message.length}/2000 characters
@@ -323,7 +213,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <div>
                     <p className="font-bold text-gray-900 text-sm">Operations review</p>
                     <p className="text-sm text-blue-600">
-                      Our team studies your budget, dates, and group size.
+                      Our team studies your preferred date and trip details.
                     </p>
                   </div>
                 </div>
@@ -334,7 +224,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <div>
                     <p className="font-bold text-gray-900 text-sm">Guide assignment</p>
                     <p className="text-sm text-blue-600">
-                      We match you with an available guide or agency — or use your preferred choice.
+                      We match you with the best available guide or agency.
                     </p>
                   </div>
                 </div>
