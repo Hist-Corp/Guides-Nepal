@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, Users, MapPin, Send, Clock, Tag } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
+import { BookingCalendar } from './BookingCalendar';
 
 interface SpecialBookingInquiryProps {
   experienceId: number;
@@ -22,6 +24,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [preferredProviderId, setPreferredProviderId] = useState<number | null>(null);
   const [providerType, setProviderType] = useState<'guide' | 'agency' | null>(null);
   const [message, setMessage] = useState('');
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const dateTriggerRef = useRef<HTMLButtonElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -216,21 +220,65 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     Preferred date
                   </label>
                   <div className="relative">
-                    <input
-                      id="sbi-date"
-                      type="date"
-                      value={inquiryDate}
-                      onChange={(e) => setInquiryDate(e.target.value)}
-                      className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all appearance-none pl-3.5 pr-10"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <CalendarDays className="w-4 h-4 text-gray-400" />
-                    </div>
+                    <button
+                      ref={dateTriggerRef}
+                      type="button"
+                      onClick={() => setCalendarOpen((open) => !open)}
+                      className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <span className="text-gray-900 text-sm truncate">
+                          {inquiryDate ? inquiryDate : 'Select date'}
+                        </span>
+                        <p className="text-[10px] text-gray-400 mt-0.5">Preferred date</p>
+                      </div>
+                      <CalendarDays className="w-4 h-4 text-blue-600" />
+                    </button>
                   </div>
                   <p className="text-[10px] text-blue-500 mt-1">
                     Independent from the Book Now cart — changing this does not affect
                     your instant booking dates.
                   </p>
+                  {calendarOpen && (
+                    <div className="relative">
+                      {createPortal(
+                        <div className="fixed inset-0 z-50" onClick={() => setCalendarOpen(false)} />,
+                        document.body
+                      )}
+                      {createPortal(
+                        <div
+                          className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
+                          style={{
+                            top: dateTriggerRef.current
+                              ? dateTriggerRef.current.getBoundingClientRect().bottom +
+                                window.scrollY +
+                                8
+                              : 0,
+                            left: dateTriggerRef.current
+                              ? dateTriggerRef.current.getBoundingClientRect().left +
+                                window.scrollX
+                              : 0,
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <BookingCalendar
+                            checkIn={inquiryDate}
+                            checkOut=""
+                            onChange={(ci, co) => {
+                              setInquiryDate(ci);
+                              setCalendarOpen(false);
+                            }}
+                            idPrefix="inquiry"
+                            single
+                            disabledDates={[]}
+                            availability={{}}
+                            onMonthChange={() => {}}
+                          />
+                        </div>,
+                        document.body
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="space-y-2">
