@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, Users, MapPin, Send, Clock, Tag } from 'lucide-react';
+import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
 import { BookingCalendar } from './BookingCalendar';
 
@@ -10,6 +10,16 @@ interface SpecialBookingInquiryProps {
   city: string;
   region?: string;
 }
+
+const guides = [
+  { id: 203, name: 'Sujal', subtitle: 'Kathmandu Cultural Guide', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+  { id: 204, name: 'Anjali', subtitle: 'Pokhara Trek Guide', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+];
+
+const agencies = [
+  { id: 101, name: 'Himalayan Trails Collective', subtitle: 'Kathmandu', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+  { id: 102, name: 'Pokhara Mountain Guides', subtitle: 'Pokhara', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+];
 
 const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   experienceId,
@@ -26,6 +36,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [message, setMessage] = useState('');
   const [calendarOpen, setCalendarOpen] = useState(false);
   const dateTriggerRef = useRef<HTMLButtonElement>(null);
+  const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
+  const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
+  const providerTriggerRef = useRef<HTMLButtonElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,62 +121,179 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Preferred guide or agency — at the top */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
-                    Preferred guide or agency
-                  </label>
+              <div className="space-y-2">
+                <div className="relative">
                   <button
+                    ref={providerTriggerRef}
                     type="button"
-                    onClick={() => {
-                      setPreferredProviderId(null);
-                      setProviderType(null);
-                    }}
-                    className="text-[10px] font-bold text-blue-500 underline hover:text-blue-700 transition-colors"
+                    onClick={() => setProviderDropdownOpen((o) => !o)}
+                    className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
                   >
-                    Clear selection
+                    <div className="flex-1 min-w-0">
+                      {preferredProviderId && providerType ? (
+                        <>
+                          <span className="text-gray-900 text-sm font-medium truncate">
+                            {providerType === 'guide' ? 'Guide: ' : 'Agency: '}
+                            {preferredProviderId === 203 ? 'Sujal' : preferredProviderId === 204 ? 'Anjali' : preferredProviderId === 101 ? 'Himalayan Trails Collective' : 'Pokhara Mountain Guides'}
+                          </span>
+                          <p className="text-[10px] text-gray-400 mt-0.5">Preferred provider</p>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-gray-500 text-sm truncate">Select guide or agency</span>
+                          <p className="text-[10px] text-gray-400 mt-0.5">Optional</p>
+                        </>
+                      )}
+                    </div>
+                    <ChevronDown className={`w-4 h-4 ${providerDropdownOpen ? 'rotate-180' : ''} text-gray-400 transition-transform duration-200`} />
                   </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { type: 'guide' as 'guide' | 'agency', id: 203, name: 'Sujal', subtitle: 'Kathmandu Cultural Guide', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-                    { type: 'guide' as 'guide' | 'agency', id: 204, name: 'Anjali', subtitle: 'Pokhara Trek Guide', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-                    { type: 'agency' as 'guide' | 'agency', id: 101, name: 'Himalayan Trails Collective', subtitle: 'Kathmandu', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-                    { type: 'agency' as 'guide' | 'agency', id: 102, name: 'Pokhara Mountain Guides', subtitle: 'Pokhara', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
-                  ].map((provider) => {
-                    const active = providerType === provider.type && preferredProviderId === provider.id;
-                    return (
-                      <button
-                        key={`${provider.type}-${provider.id}`}
-                        type="button"
-                        onClick={() => {
-                          setPreferredProviderId(provider.id);
-                          setProviderType(provider.type);
-                        }}
-                        className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-200 ${active
-                          ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm'
-                          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'}`}
-                      >
-                        <img
-                          src={provider.image}
-                          alt={provider.name}
-                          className="w-10 h-10 rounded-full object-cover shrink-0"
-                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold text-gray-900 truncate">{provider.name}</div>
-                          <div className="text-[10px] text-gray-500 truncate">{provider.subtitle}</div>
-                        </div>
-                        {active && (
-                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                            </svg>
+
+                  {/* Dropdown menu */}
+                  {providerDropdownOpen && (
+                    <div className="relative">
+                      {createPortal(
+                        <div className="fixed inset-0 z-50" onClick={() => setProviderDropdownOpen(false)} />,
+                        document.body
+                      )}
+                      {createPortal(
+                        <div
+                          className="absolute top-full left-0 mt-2 w-[360px] rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
+                          style={{
+                            top: providerTriggerRef.current
+                              ? providerTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
+                              : 0,
+                            left: providerTriggerRef.current
+                              ? providerTriggerRef.current.getBoundingClientRect().left + window.scrollX
+                              : 0,
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="space-y-3">
+                            <div className="px-2">
+                              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">
+                                Preferred guide or agency
+                              </p>
+                              <div className="flex gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setProviderTab('guide')}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${providerTab === 'guide' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                                >
+                                  Guides
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setProviderTab('agency')}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${providerTab === 'agency' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                                >
+                                  Agencies
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="max-h-[300px] overflow-y-auto pr-1">
+                              {providerTab === 'guide' ? (
+                                <div className="space-y-1">
+                                  {guides.map((guide) => {
+                                    const active = providerType === 'guide' && preferredProviderId === guide.id;
+                                    return (
+                                      <button
+                                        key={guide.id}
+                                        type="button"
+                                        onClick={() => {
+                                          setPreferredProviderId(guide.id);
+                                          setProviderType('guide');
+                                          setProviderDropdownOpen(false);
+                                        }}
+                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
+                                      >
+                                        <img
+                                          src={guide.image}
+                                          alt={guide.name}
+                                          className="w-9 h-9 rounded-xl object-cover shrink-0"
+                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                          <div className="text-sm font-medium text-gray-900 truncate">{guide.name}</div>
+                                          <div className="flex items-center gap-1">
+                                            <span className="text-[10px] text-gray-500">{guide.subtitle}</span>
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                              }}
+                                              className="text-[10px] font-medium text-blue-600 underline hover:text-blue-700 ml-auto"
+                                            >
+                                              View profile
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {active && (
+                                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
+                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                          </div>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <div className="space-y-1">
+                                  {agencies.map((agency) => {
+                                    const active = providerType === 'agency' && preferredProviderId === agency.id;
+                                    return (
+                                      <button
+                                        key={agency.id}
+                                        type="button"
+                                        onClick={() => {
+                                          setPreferredProviderId(agency.id);
+                                          setProviderType('agency');
+                                          setProviderDropdownOpen(false);
+                                        }}
+                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
+                                      >
+                                        <img
+                                          src={agency.image}
+                                          alt={agency.name}
+                                          className="w-9 h-9 rounded-xl object-cover shrink-0"
+                                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                          <div className="text-sm font-medium text-gray-900 truncate">{agency.name}</div>
+                                          <div className="flex items-center gap-1">
+                                            <span className="text-[10px] text-gray-500">{agency.subtitle}</span>
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                              }}
+                                              className="text-[10px] font-medium text-blue-600 underline hover:text-blue-700 ml-auto"
+                                            >
+                                              View profile
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {active && (
+                                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
+                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                          </div>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        )}
-                      </button>
-                    );
-                  })}
+                        </div>,
+                        document.body
+                      )}
+                    </div>
+                  )}
                 </div>
                 <p className="text-[10px] text-blue-500 mt-1">
                   Optional — we will assign the best match if you leave this blank.
