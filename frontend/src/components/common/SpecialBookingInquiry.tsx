@@ -360,10 +360,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       <CalendarDays className="w-4 h-4 text-blue-600" />
                     </button>
                   </div>
-                  <p className="text-[10px] text-blue-500 mt-1">
-                    Independent from the Book Now cart — changing this does not affect
-                    your instant booking dates.
-                  </p>
                   {calendarOpen && (
                     <div className="relative">
                       {createPortal(
