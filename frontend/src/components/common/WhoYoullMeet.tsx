@@ -7,6 +7,11 @@ interface WhoYoullMeetProps {
   experienceId?: number | string | null;
   /** Catalog guide ids the server confirmed for the selected dates. */
   availableGuideIds?: Set<string> | null;
+  /** Selected dates and guide availability status (kept for page callers). */
+  date?: string;
+  checkout?: string;
+  availabilityStatus?: string;
+  onRetryAvailability?: () => void;
   guideCount: number;
   guideHint?: string;
   selectedAgencyId?: number | null;
