@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApiUrl } from '../config/api';
-import { toIsoDate } from './date';
+import { toDayKey, toIsoDate } from './date';
 import { useAuthStore } from '../store/authStore';
 
 interface GuideLike {
@@ -97,11 +97,17 @@ export async function fetchAvailableGuideIds({
   const last = toIsoDate(checkout);
   if (last) params.set('checkout', last);
 
+  const request = (token: string) =>
+    fetch(getApiUrl(`/bookings/availability/guides?${params.toString()}`), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
   try {
-    const response = await fetch(
-      getApiUrl(`/bookings/availability/guides?${params.toString()}`),
-      { headers: { Authorization: `Bearer ${accessToken}` } }
-    );
+    let response = await request(accessToken);
+    if (response.status === 401) {
+      const refreshed = await useAuthStore.getState().refreshTokens();
+      const nextToken = useAuthStore.getState().accessToken;
+      if (refreshed && nextToken) response = await request(nextToken);
+    }
     if (!response.ok) return null;
     const data = await response.json();
     const ids = Array.isArray(data?.guide_ids) ? data.guide_ids : [];
@@ -109,6 +115,61 @@ export async function fetchAvailableGuideIds({
   } catch {
     return null;
   }
+}
+
+/** First open date (YYYY-MM-DD, today or later) in the next 12 months. */
+async function fetchNearestAvailableDate(
+  guideId: number | string,
+  experienceId?: number | string | null
+): Promise<string | null> {
+  const today = new Date();
+  const todayKey = toDayKey(today);
+  for (let offset = 0; offset < 12; offset += 1) {
+    const month = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+    const params = new URLSearchParams({
+      year: String(month.getFullYear()),
+      month: String(month.getMonth() + 1),
+    });
+    if (experienceId !== null && experienceId !== undefined && experienceId !== '') {
+      params.set('experience_ids', String(experienceId));
+    }
+    try {
+      const response = await fetch(
+        getApiUrl(`/guides/${guideId}/availability?${params.toString()}`)
+      );
+      if (!response.ok) return null;
+      const data = await response.json();
+      const openDates = (Array.isArray(data?.days) ? data.days : [])
+        .filter(
+          (day: { date?: string; status?: string }) =>
+            day?.status === 'available' && typeof day.date === 'string' && day.date >= todayKey
+        )
+        .map((day: { date: string }) => day.date)
+        .sort();
+      if (openDates.length > 0) return openDates[0];
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Picks the nearest open date for a guide picked in "Who you'll meet".
+ * Answers that arrive after a newer guide click are ignored.
+ */
+export function useNearestGuideDate(
+  experienceId?: number | string | null
+): (guideId: number | string, onPick: (date: string) => void) => Promise<void> {
+  const requestRef = useRef(0);
+  return useCallback(
+    async (guideId, onPick) => {
+      const request = ++requestRef.current;
+      const date = await fetchNearestAvailableDate(guideId, experienceId);
+      if (request === requestRef.current && date) onPick(date);
+    },
+    [experienceId]
+  );
 }
 
 export type GuideAvailabilityStatus =
@@ -186,7 +247,8 @@ export function useGuidesAvailableOnDate(
     };
   }, [accessToken, experienceId, date, checkout, idsKey, attempt]);
 
-  return { ...state, retry };
+  // An empty date has no answer yet; never return the previous date's ids.
+  return { ...(date ? state : { status: 'no-date' as const, ids: null }), retry };
 }
 
 /**

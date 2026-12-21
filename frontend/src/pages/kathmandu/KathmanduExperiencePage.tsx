@@ -34,6 +34,7 @@ import {
   getAvailableGuides,
   keepSelectedGuide,
   useGuidesAvailableOnDate,
+  useNearestGuideDate,
   useViewerGuideId,
 } from '../../utils/guides';
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
@@ -165,6 +166,9 @@ const KathmanduExperiencePage: React.FC = () => {
           : [],
     [pageGuides, availableGuideIds]
   );
+  // Keep every guide visible once one is picked, so the traveller can switch
+  // to another guide even when the auto-picked date is closed for them.
+  const whoGuides = selectedGuide ? pageGuides : availableGuides;
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
     guides: pageGuides,
     selectedGuideId: selectedGuide?.id ?? null,
@@ -185,6 +189,7 @@ const KathmanduExperiencePage: React.FC = () => {
     agencyId: selectedAgency?.id ?? null,
     experienceId: data?.id,
   });
+  const pickNearestDate = useNearestGuideDate(data?.id);
 
   // The selected calendar (guide or agency) can price a date differently from
   // the listing; once that date's month has loaded, show that price instead.
@@ -494,15 +499,15 @@ const KathmanduExperiencePage: React.FC = () => {
                 <WhoYoullMeet
                   experienceId={data?.id}
                   availableGuideIds={availableGuideIds}
-                  guideCount={availableGuides.length}
+                  guideCount={whoGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
                   selectedAgencyId={selectedAgency?.id ?? null}
                   onSelectAgency={handleSelectAgency}
                 >
                   {data.guides && data.guides.length > 0 ? (
-                    availableGuides.length > 0 ? (
+                    whoGuides.length > 0 ? (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {availableGuides.map((guide) => (
+                        {whoGuides.map((guide) => (
                           <div
                             key={guide.id}
                             className={`
@@ -513,7 +518,11 @@ const KathmanduExperiencePage: React.FC = () => {
                               : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
                           }
                         `}
-                            onClick={() => setSelectedGuide(guide)}
+                            onClick={() => {
+                              setSelectedGuide(guide);
+                              setCheckIn('');
+                              void pickNearestDate(guide.id, setCheckIn);
+                            }}
                           >
                             {selectedGuide?.id === guide.id && (
                               <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">

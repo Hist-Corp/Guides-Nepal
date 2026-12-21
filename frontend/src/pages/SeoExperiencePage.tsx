@@ -31,7 +31,7 @@ import { BookingCalendar } from '../components/common/BookingCalendar';
 import { GuestPicker } from '../components/common/GuestPicker';
 import { useBookingStore } from '../store/bookingStore';
 import { useAuthStore } from '../store/authStore';
-import { getAvailableGuides, useViewerGuideId } from '../utils/guides';
+import { getAvailableGuides, useNearestGuideDate, useViewerGuideId } from '../utils/guides';
 import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
 import { useAgencySelection } from '../hooks/useAgencySelection';
 import { BookmarkButton } from '../components/common/BookmarkButton';
@@ -108,6 +108,8 @@ const SeoExperiencePage: React.FC = () => {
     },
     resetKey: slug,
   });
+
+  const pickNearestDate = useNearestGuideDate(data?.id);
 
   // Keep the selection on a visible guide: when the current guide becomes
   // booked/reserved, fall back to the highest-rated available guide.
@@ -394,7 +396,11 @@ const SeoExperiencePage: React.FC = () => {
                               : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
                           }
                         `}
-                            onClick={() => setSelectedGuide(guide)}
+                            onClick={() => {
+                              setSelectedGuide(guide);
+                              setSelectedDate('');
+                              void pickNearestDate(guide.id, setSelectedDate);
+                            }}
                           >
                             {selectedGuide?.id === guide.id && (
                               <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">

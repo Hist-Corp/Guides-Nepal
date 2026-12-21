@@ -426,6 +426,10 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   useEffect(() => {
     setCiText(formatFromKey(checkIn));
     setTypeErr((prev) => (prev?.field === 'checkin' ? null : prev));
+    // A date picked for the traveller (for example when they choose a guide)
+    // moves the grid to that date's month so the selection is visible.
+    const anchor = fromIsoDate(checkIn);
+    if (anchor) setVisibleMonth(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
   }, [checkIn]);
   useEffect(() => {
     setCoText(formatFromKey(checkOut));

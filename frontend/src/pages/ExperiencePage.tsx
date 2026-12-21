@@ -26,6 +26,7 @@ import {
   getAvailableGuides,
   guideProfileHref,
   useGuidesAvailableOnDate,
+  useNearestGuideDate,
 } from '../utils/guides';
 import { GuideAvailabilityNotice } from '../components/common/GuideAvailabilityNotice';
 import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
@@ -849,6 +850,9 @@ const ExperiencePage: React.FC = () => {
       : (guidesForBooking.find((g) => g.id === selectedGuideId) ??
         pageGuides.find((g) => g.id === selectedGuideId) ??
         null);
+  // Keep every guide visible once one is picked, so the traveller can switch
+  // to another guide even when the auto-picked date is closed for them.
+  const whoGuides = selectedGuide ? pageGuides : visibleGuides;
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
     guides: pageGuides,
     selectedGuideId,
@@ -866,6 +870,17 @@ const ExperiencePage: React.FC = () => {
     agencyId: selectedAgency?.id ?? null,
     experienceId: experience?.id,
   });
+  const pickNearestDate = useNearestGuideDate(experience?.id);
+  const handleGuideClick = (guide: { id: number }, isSelected: boolean) => {
+    if (isSelected) {
+      setSelectedGuideId(null);
+      return;
+    }
+    setSelectedGuideId(guide.id);
+    setSelectedDate('');
+    setBookingError(null);
+    void pickNearestDate(guide.id, setSelectedDate);
+  };
 
   // A date is only valid on the calendar of the guide it was picked for; when a
   // different guide is selected, drop a date that guide has not opened. A
@@ -1445,11 +1460,11 @@ const ExperiencePage: React.FC = () => {
               <WhoYoullMeet
                 experienceId={experience?.id}
                 availableGuideIds={availableGuideIds}
-                guideCount={visibleGuides.length}
+                guideCount={whoGuides.length}
                 selectedAgencyId={selectedAgency?.id ?? null}
                 onSelectAgency={handleSelectAgency}
               >
-                {visibleGuides.length === 0 && guideAvailabilityStatus !== 'unfiltered' && (
+                {whoGuides.length === 0 && guideAvailabilityStatus !== 'unfiltered' && (
                   <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-2">
                     <GuideAvailabilityNotice
                       status={guideAvailabilityStatus}
@@ -1457,10 +1472,10 @@ const ExperiencePage: React.FC = () => {
                     />
                   </div>
                 )}
-                {visibleGuides.length > 0 && (
+                {whoGuides.length > 0 && (
                   <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                     <div className="flex flex-wrap gap-4">
-                      {visibleGuides.map((g) => {
+                      {whoGuides.map((g) => {
                         const isSelected = selectedGuideId === g.id;
                         const profileHref = guideProfileHref(g);
                         const remainingSlots =
@@ -1484,9 +1499,7 @@ const ExperiencePage: React.FC = () => {
                               disabled={isFullyBooked}
                               aria-pressed={isSelected}
                               aria-label={`Select guide ${g.name}`}
-                              onClick={() =>
-                                !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
-                              }
+                              onClick={() => handleGuideClick(g, isSelected)}
                               className="flex w-full flex-col items-center gap-2"
                             >
                               <img
@@ -1727,9 +1740,7 @@ const ExperiencePage: React.FC = () => {
                               key={g.id}
                               type="button"
                               disabled={isFullyBooked}
-                              onClick={() =>
-                                !isFullyBooked && setSelectedGuideId(isSelected ? null : g.id)
-                              }
+                              onClick={() => handleGuideClick(g, isSelected)}
                               aria-pressed={isSelected}
                               className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                                 isSelected

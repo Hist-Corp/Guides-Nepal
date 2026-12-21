@@ -2,54 +2,61 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
+import { getApiUrl } from '../../config/api';
+import { fetchExperienceAgencies, type ExperienceAgency } from '../../services/agenciesApi';
 import { BookingCalendar } from './BookingCalendar';
+
+export interface InquiryGuide {
+  id: number;
+  name: string;
+  image?: string;
+  role?: string;
+  rating?: number;
+  reviews?: number;
+  cities?: string[];
+}
 
 interface SpecialBookingInquiryProps {
   experienceId: number;
   experienceTitle: string;
   city: string;
   region?: string;
+  /** Real guides for this experience; the nearest available one is auto-selected. */
+  guides?: InquiryGuide[];
 }
 
-const guides = [
-  {
-    id: 203,
-    name: 'Sujal',
-    subtitle: 'Kathmandu Cultural Guide',
-    image:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
-  },
-  {
-    id: 204,
-    name: 'Anjali',
-    subtitle: 'Pokhara Trek Guide',
-    image:
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
-  },
-];
-
-const agencies = [
-  {
-    id: 101,
-    name: 'Himalayan Trails Collective',
-    subtitle: 'Kathmandu',
-    image:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
-  },
-  {
-    id: 102,
-    name: 'Pokhara Mountain Guides',
-    subtitle: 'Pokhara',
-    image:
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80',
-  },
-];
+/** Pick the nearest open guide: city match first, then rating and reviews. */
+function nearestAvailableGuide(
+  guides: InquiryGuide[],
+  available: Set<string> | null,
+  city: string
+): InquiryGuide | null {
+  const candidates =
+    available === null ? guides : guides.filter((guide) => available.has(String(guide.id)));
+  if (candidates.length === 0) return null;
+  const wanted = (city ?? '').trim().toLowerCase();
+  const rank = (guide: InquiryGuide) => {
+    const cityMatch =
+      wanted !== '' &&
+      (guide.cities ?? []).some((name) => {
+        const value = name.trim().toLowerCase();
+        return value !== '' && (wanted.includes(value) || value.includes(wanted));
+      });
+    return [cityMatch ? 0 : 1, -(guide.rating ?? 0), -(guide.reviews ?? 0)] as const;
+  };
+  return [...candidates].sort((a, b) => {
+    const ra = rank(a);
+    const rb = rank(b);
+    return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2] || Number(a.id) - Number(b.id);
+  })[0];
+}
 
 const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   experienceId,
   experienceTitle,
   city,
   region,
+  guides = [],
 }) => {
   const [travelerName, setTravelerName] = useState('');
   const [travelerEmail, setTravelerEmail] = useState('');
@@ -69,6 +76,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guideAvailability, setGuideAvailability] = useState<Set<string> | null>(null);
+  const [checkingGuides, setCheckingGuides] = useState(false);
+  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
+  const guideKey = guides.map((guide) => String(guide.id)).join(',');
 
   useEffect(() => {
     if (!providerDropdownOpen || !providerTriggerRef.current) return;
@@ -78,6 +89,119 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       left: rect.left + window.scrollX,
     });
   }, [providerDropdownOpen]);
+
+  // Real agencies that staff this experience, with the date's availability.
+  useEffect(() => {
+    let cancelled = false;
+    fetchExperienceAgencies(experienceId, { date: inquiryDate || undefined }).then((rows) => {
+      if (!cancelled) setAgencies(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [experienceId, inquiryDate]);
+
+  // Drop a chosen agency when the preferred date's answer says it is closed.
+  useEffect(() => {
+    if (providerType !== 'agency' || !inquiryDate) return;
+    const current = agencies.find((agency) => agency.id === preferredProviderId);
+    if (current && current.available === false) {
+      setPreferredProviderId(null);
+      setProviderType(null);
+    }
+  }, [agencies, inquiryDate, providerType, preferredProviderId]);
+
+  // Ask each guide's public calendar if they are open on the preferred date.
+  useEffect(() => {
+    let cancelled = false;
+    if (!inquiryDate || guides.length === 0) {
+      setGuideAvailability(null);
+      setCheckingGuides(false);
+      return;
+    }
+    const [year, month] = inquiryDate.split('-').map(Number);
+    if (!year || !month) {
+      setGuideAvailability(null);
+      setCheckingGuides(false);
+      return;
+    }
+    setCheckingGuides(true);
+    Promise.all(
+      guides.map(async (guide) => {
+        try {
+          const params = new URLSearchParams({ year: String(year), month: String(month) });
+          if (experienceId) params.set('experience_ids', String(experienceId));
+          const response = await fetch(
+            getApiUrl(`/guides/${guide.id}/availability?${params.toString()}`)
+          );
+          if (!response.ok) return [String(guide.id), false] as const;
+          const data = await response.json();
+          const day = Array.isArray(data?.days)
+            ? data.days.find(
+                (entry: { date?: string; status?: string }) => entry.date === inquiryDate
+              )
+            : null;
+          return [String(guide.id), day?.status === 'available'] as const;
+        } catch {
+          return [String(guide.id), false] as const;
+        }
+      })
+    ).then((rows) => {
+      if (cancelled) return;
+      setGuideAvailability(new Set(rows.filter(([, open]) => open).map(([id]) => id)));
+      setCheckingGuides(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [inquiryDate, experienceId, guideKey]);
+
+  // Auto-select only a guide who is open: as soon as the preferred date's
+  // availability arrives, keep the current open guide or pick the nearest one.
+  useEffect(() => {
+    if (checkingGuides || providerType === 'agency') return;
+    if (providerType !== 'guide' && guideAvailability === null) return;
+    const current =
+      providerType === 'guide'
+        ? guides.find((guide) => String(guide.id) === String(preferredProviderId))
+        : null;
+    const currentOpen =
+      current !== null &&
+      (guideAvailability === null || guideAvailability.has(String(current.id)));
+    if (currentOpen) return;
+    const next = nearestAvailableGuide(guides, guideAvailability, city);
+    if (next) {
+      setPreferredProviderId(next.id);
+      setProviderType('guide');
+    } else if (providerType === 'guide') {
+      setPreferredProviderId(null);
+      setProviderType(null);
+    }
+  }, [guideAvailability, checkingGuides, guideKey, inquiryDate]);
+
+  const selectedGuide = guides.find(
+    (guide) => String(guide.id) === String(preferredProviderId)
+  );
+  const selectedAgency = agencies.find((agency) => agency.id === preferredProviderId);
+
+  const selectGuideTab = () => {
+    setProviderTab('guide');
+    if (checkingGuides) return;
+    const current =
+      providerType === 'guide' ? selectedGuide : null;
+    const currentOpen =
+      current !== null &&
+      (guideAvailability === null || guideAvailability.has(String(current.id)));
+    if (currentOpen) return;
+    const next = nearestAvailableGuide(guides, guideAvailability, city);
+    if (next) {
+      setPreferredProviderId(next.id);
+      setProviderType('guide');
+    } else if (providerType === 'guide') {
+      setPreferredProviderId(null);
+      setProviderType(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,13 +295,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                         <>
                           <span className="text-gray-900 text-sm font-medium truncate">
                             {providerType === 'guide' ? 'Guide: ' : 'Agency: '}
-                            {preferredProviderId === 203
-                              ? 'Sujal'
-                              : preferredProviderId === 204
-                                ? 'Anjali'
-                                : preferredProviderId === 101
-                                  ? 'Himalayan Trails Collective'
-                                  : 'Pokhara Mountain Guides'}
+                            {providerType === 'guide'
+                              ? selectedGuide?.name
+                              : selectedAgency?.name}
                           </span>
                           <p className="text-[10px] text-gray-400 mt-0.5">Preferred provider</p>
                         </>
@@ -222,7 +342,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                               <div className="flex gap-1">
                                 <button
                                   type="button"
-                                  onClick={() => setProviderTab('guide')}
+                                  onClick={selectGuideTab}
                                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${providerTab === 'guide' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
                                 >
                                   Guides
@@ -240,22 +360,32 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                             <div className="max-h-[300px] overflow-y-auto pr-1">
                               {providerTab === 'guide' ? (
                                 <div className="space-y-1">
+                                  {guides.length === 0 && (
+                                    <p className="px-1 py-2 text-xs text-gray-500">
+                                      No guides available for this experience.
+                                    </p>
+                                  )}
                                   {guides.map((guide) => {
                                     const active =
-                                      providerType === 'guide' && preferredProviderId === guide.id;
+                                      providerType === 'guide' &&
+                                      String(preferredProviderId) === String(guide.id);
+                                    const open =
+                                      guideAvailability === null ||
+                                      guideAvailability.has(String(guide.id));
                                     return (
                                       <button
                                         key={guide.id}
                                         type="button"
+                                        disabled={!open}
                                         onClick={() => {
                                           setPreferredProviderId(guide.id);
                                           setProviderType('guide');
                                           setProviderDropdownOpen(false);
                                         }}
-                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
+                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
                                       >
                                         <img
-                                          src={guide.image}
+                                          src={guide.image || '/images/placeholder.svg'}
                                           alt={guide.name}
                                           className="w-9 h-9 rounded-xl object-cover shrink-0"
                                           onError={(e) =>
@@ -268,7 +398,11 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                           </div>
                                           <div className="flex items-center gap-1">
                                             <span className="text-[10px] text-gray-500">
-                                              {guide.subtitle}
+                                              {!open
+                                                ? 'Not available on this date'
+                                                : guide.role ||
+                                                  (guide.cities ?? []).join(', ') ||
+                                                  'Local guide'}
                                             </span>
                                             <button
                                               type="button"
@@ -304,23 +438,30 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                 </div>
                               ) : (
                                 <div className="space-y-1">
+                                  {agencies.length === 0 && (
+                                    <p className="px-1 py-2 text-xs text-gray-500">
+                                      No agencies available for this experience.
+                                    </p>
+                                  )}
                                   {agencies.map((agency) => {
                                     const active =
                                       providerType === 'agency' &&
                                       preferredProviderId === agency.id;
+                                    const open = agency.available !== false;
                                     return (
                                       <button
                                         key={agency.id}
                                         type="button"
+                                        disabled={!open}
                                         onClick={() => {
                                           setPreferredProviderId(agency.id);
                                           setProviderType('agency');
                                           setProviderDropdownOpen(false);
                                         }}
-                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
+                                        className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm' : 'border-transparent hover:border-gray-200 hover:bg-gray-50'}`}
                                       >
                                         <img
-                                          src={agency.image}
+                                          src={agency.image || '/images/placeholder.svg'}
                                           alt={agency.name}
                                           className="w-9 h-9 rounded-xl object-cover shrink-0"
                                           onError={(e) =>
@@ -333,7 +474,9 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                           </div>
                                           <div className="flex items-center gap-1">
                                             <span className="text-[10px] text-gray-500">
-                                              {agency.subtitle}
+                                              {!open
+                                                ? 'Not available on this date'
+                                                : agency.city || agency.region || 'Agency'}
                                             </span>
                                             <button
                                               type="button"
