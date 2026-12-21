@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Users, MapPin, Send, Clock, Tag, ChevronDown } from 'lucide-react';
+import { CalendarDays, Users, MapPin, Send, Clock, Tag } from 'lucide-react';
 import { submitSpecialBookingRequest } from '../../services/publicApi';
 
 interface SpecialBookingInquiryProps {
@@ -104,38 +104,62 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Preferred guide or agency — at the top */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-provider">
-                  Preferred guide or agency
-                </label>
-                <div className="relative">
-                  <select
-                    id="sbi-provider"
-                    value={preferredProviderId ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (!val) {
-                        setPreferredProviderId(null);
-                        setProviderType(null);
-                      } else {
-                        const [type, id] = val.split(':');
-                        setProviderType(type as 'guide' | 'agency');
-                        setPreferredProviderId(Number(id));
-                      }
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
+                    Preferred guide or agency
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreferredProviderId(null);
+                      setProviderType(null);
                     }}
-                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all appearance-none pr-10"
+                    className="text-[10px] font-bold text-blue-500 underline hover:text-blue-700 transition-colors"
                   >
-                    <option value="">None — let operations assign</option>
-                    <optgroup label="Guides">
-                      <option value="guide:203">Sujal — Kathmandu Cultural Guide</option>
-                      <option value="guide:204">Anjali — Pokhara Trek Guide</option>
-                    </optgroup>
-                    <optgroup label="Agencies">
-                      <option value="agency:101">Himalayan Trails Collective — Kathmandu</option>
-                      <option value="agency:102">Pokhara Mountain Guides — Pokhara</option>
-                    </optgroup>
-                  </select>
-                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                    Clear selection
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { type: 'guide' as 'guide' | 'agency', id: 203, name: 'Sujal', subtitle: 'Kathmandu Cultural Guide', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+                    { type: 'guide' as 'guide' | 'agency', id: 204, name: 'Anjali', subtitle: 'Pokhara Trek Guide', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+                    { type: 'agency' as 'guide' | 'agency', id: 101, name: 'Himalayan Trails Collective', subtitle: 'Kathmandu', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+                    { type: 'agency' as 'guide' | 'agency', id: 102, name: 'Pokhara Mountain Guides', subtitle: 'Pokhara', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80&q=80' },
+                  ].map((provider) => {
+                    const active = providerType === provider.type && preferredProviderId === provider.id;
+                    return (
+                      <button
+                        key={`${provider.type}-${provider.id}`}
+                        type="button"
+                        onClick={() => {
+                          setPreferredProviderId(provider.id);
+                          setProviderType(provider.type);
+                        }}
+                        className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-200 ${active
+                          ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-sm'
+                          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'}`}
+                      >
+                        <img
+                          src={provider.image}
+                          alt={provider.name}
+                          className="w-10 h-10 rounded-full object-cover shrink-0"
+                          onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-bold text-gray-900 truncate">{provider.name}</div>
+                          <div className="text-[10px] text-gray-500 truncate">{provider.subtitle}</div>
+                        </div>
+                        {active && (
+                          <div className="bg-blue-600 text-white rounded-full p-0.5 shrink-0">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
                 <p className="text-[10px] text-blue-500 mt-1">
                   Optional — we will assign the best match if you leave this blank.
