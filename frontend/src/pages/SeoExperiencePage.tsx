@@ -638,8 +638,8 @@ const SeoExperiencePage: React.FC = () => {
             <div className="lg:col-span-1">
               <div className="sticky top-28 space-y-6">
                 {/* Booking Widget */}
-                <div className="border border-gray-200 rounded-xl shadow-[0_6px_16px_rgba(0,0,0,0.12)] p-6 bg-white">
-                  <div className="flex justify-between items-end mb-6">
+                <div className="border border-gray-200 rounded-xl shadow-[0_6px_16px_rgba(0,0,0,0.12)] p-4 bg-white max-h-[calc(100dvh-7rem)] overflow-y-auto">
+                  <div className="flex justify-between items-end mb-3">
                     <div>
                       <span className="text-2xl font-bold text-gray-900">
                         <Price amount={data.price} />
@@ -698,7 +698,7 @@ const SeoExperiencePage: React.FC = () => {
                   <button
                     onClick={handleBooking}
                     disabled={bookingConfirmed}
-                    className={`w-full bg-secondary hover:bg-secondary-hover text-white font-bold py-3.5 rounded-lg mb-4 transition-colors text-lg shadow-sm ${
+                    className={`w-full bg-secondary hover:bg-secondary-hover text-white font-bold py-3 rounded-lg mb-2 transition-colors text-lg shadow-sm ${
                       bookingConfirmed ? 'opacity-70 cursor-default' : ''
                     }`}
                   >
@@ -707,15 +707,16 @@ const SeoExperiencePage: React.FC = () => {
 
                   <div className="text-center">
                     {bookingError ? (
-                      <p className="text-sm text-red-500 mb-4">{bookingError}</p>
+                      <p className="text-sm text-red-500 mb-2">{bookingError}</p>
+                    ) : bookingConfirmed ? (
+                      <p className="text-sm text-gray-500 mb-2">Your spot has been reserved.</p>
                     ) : (
-                      <p className="text-sm text-gray-500 mb-4">
-                        {bookingConfirmed
-                          ? 'Your spot has been reserved.'
-                          : "You won't be charged yet"}
+                      <p className="text-xs text-slate-500 mb-2 flex items-center justify-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                        Free cancellation up to 24h before
                       </p>
                     )}
-                    <div className="flex justify-between text-gray-600 mb-3 text-sm">
+                    <div className="flex justify-between text-gray-600 mb-2 text-sm">
                       <span className="underline decoration-gray-300">
                         <Price amount={data.price} /> x {guests} guests
                       </span>
@@ -723,19 +724,19 @@ const SeoExperiencePage: React.FC = () => {
                         <Price amount={data.price * guests} />
                       </span>
                     </div>
-                    <div className="flex justify-between text-gray-600 mb-3 text-sm">
+                    <div className="flex justify-between text-gray-600 mb-2 text-sm">
                       <span className="underline decoration-gray-300">Cleaning fee</span>
                       <span>
                         <Price amount={15} />
                       </span>
                     </div>
-                    <div className="flex justify-between text-gray-600 border-b border-gray-200 pb-4 mb-4 text-sm">
+                    <div className="flex justify-between text-gray-600 border-b border-gray-200 pb-3 mb-3 text-sm">
                       <span className="underline decoration-gray-300">Service fee</span>
                       <span>
                         <Price amount={0} />
                       </span>
                     </div>
-                    <div className="flex justify-between font-bold text-gray-900 text-lg">
+                    <div className="flex justify-between font-bold text-gray-900 text-base">
                       <span>Total</span>
                       <span>
                         <Price amount={data.price * guests + 15} />

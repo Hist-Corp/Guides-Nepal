@@ -716,10 +716,10 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
     const boxCls =
       variant === 'panel'
-        ? `block min-w-[124px] flex-1 cursor-text rounded-lg border px-3 py-2 text-left transition-colors ${stateCls}`
+        ? `block min-w-[124px] flex-1 cursor-text rounded-lg border px-3 py-1.5 text-left transition-colors ${stateCls}`
         : variant === 'desktop'
-          ? `block flex-1 cursor-text rounded-xl border ${compact ? 'px-3 py-2' : 'px-4 py-1'} text-left transition-colors ${stateCls}`
-          : `block cursor-text rounded-xl border px-3 py-2.5 text-left transition-colors ${stateCls}`;
+          ? `block flex-1 cursor-text rounded-xl border ${compact ? 'px-3 py-1.5' : 'px-4 py-1'} text-left transition-colors ${stateCls}`
+          : `block cursor-text rounded-xl border px-3 py-2 text-left transition-colors ${stateCls}`;
 
     const labelCls = `block text-[11px] font-bold uppercase tracking-wider ${
       hasErr
@@ -770,7 +770,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 : 'Check-out date, format DD/MM/YYYY'
             }
             {...inputHandlers}
-            className={`mt-0.5 w-full min-w-0 border-0 bg-white/20 border-transparent rounded-xl p-0 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
+            className={`mt-0 w-full min-w-0 border-0 bg-white/20 border-transparent rounded-xl p-0 leading-5 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
               hasErr ? 'text-red-600' : ''
             } ${variant === 'panel' ? (active ? 'cursor-blink' : '') : 'caret-transparent'}`}
           />
