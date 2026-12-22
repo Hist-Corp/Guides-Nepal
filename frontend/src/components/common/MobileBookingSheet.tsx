@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, Check, Clock3, Star, Users, X } from 'lucide-react';
+import { CalendarDays, Check, Star, Users, X } from 'lucide-react';
 import { BookingCalendar } from './BookingCalendar';
 import { GuestPicker } from './GuestPicker';
-import { TimePicker } from './TimePicker';
 import { Price } from './Price';
 import { useUIStore } from '../../store/uiStore';
 
@@ -34,6 +33,8 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
   onDateChange: (checkIn: string, checkOut: string) => void;
   /** Optional callback to open the date picker after a guide/agency is selected. */
   onOpenDatePicker?: () => void;
+  /** Called when the visible month changes, so availability can be loaded. */
+  onMonthChange?: (year: number, month: number) => void;
   /** Dates the selected guide has not opened (or has filled). */
   disabledDates?: string[];
   /** Per-date remaining spots for the selected guide. */
@@ -41,9 +42,11 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
   guests: number;
   onGuestsChange: (total: number) => void;
   maxGuests?: number;
-  bookingTime: string;
-  onTimeChange: (value: string) => void;
-  /** Hides the start-time section (e.g. multi-day treks with no fixed start). */
+  /** Deprecated: the mobile sheet no longer shows start time. */
+  bookingTime?: string;
+  /** Deprecated: the mobile sheet no longer shows start time. */
+  onTimeChange?: (value: string) => void;
+  /** Deprecated: the mobile sheet no longer shows start time. */
   hideTime?: boolean;
   guides: TGuide[];
   selectedGuide: TGuide | null;
@@ -56,7 +59,7 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
 /**
  * Mobile/tablet Configure booking bottom sheet.
  * The fixed bottom bar only shows price + Book Now, so the whole session -
- * check-in/check-out calendar, guests, start time and guide selection -
+ * check-in/check-out calendar, guests and guide selection -
  * lives here. Locks body scroll, closes on Escape/backdrop/X.
  */
 export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
@@ -77,9 +80,6 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
   guests,
   onGuestsChange,
   maxGuests = 6,
-  bookingTime,
-  onTimeChange,
-  hideTime = singleDate,
   guides,
   selectedGuide,
   onSelectGuide,
@@ -87,13 +87,19 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
   onConfirm,
   confirmLabel = 'Book Now',
   error,
+  onMonthChange,
 }: MobileBookingSheetProps<TGuide>) {
+  // "Change" opens the guide list without clearing the selected guide.
+  const [changingGuide, setChangingGuide] = useState(false);
   // Let the global support widget know a sheet overlay is up so its
   // floating bubble doesn't sit on top of the sheet (z-index 1000 > 90).
   // Keyed only on `open` so parent re-renders (inline onClose) can't flicker it.
   useEffect(() => {
     useUIStore.getState().setBookingSheetOpen(open);
     return () => useUIStore.getState().setBookingSheetOpen(false);
+  }, [open]);
+  useEffect(() => {
+    if (!open) setChangingGuide(false);
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -173,16 +179,9 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                 single={singleDate}
                 disabledDates={disabledDates}
                 availability={availability}
+                onMonthChange={onMonthChange}
               />
             </section>
-            {!hideTime && (
-              <section aria-label="Select start time">
-                <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
-                  <Clock3 className="h-4 w-4" /> Start time
-                </p>
-                <TimePicker value={bookingTime} onChange={onTimeChange} idPrefix="sheet" />
-              </section>
-            )}
             <section aria-label="Select guests">
               <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
                 <Users className="h-4 w-4" /> Guests
@@ -203,9 +202,9 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                 <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500 text-center">
                   No guides or agencies available for this experience.
                 </p>
-              ) : selectedGuide ? (
+              ) : selectedGuide && !changingGuide ? (
                 <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
-                  <div className="p-3 flex items-center justify-between cursor-pointer" onClick={() => onSelectGuide(null as unknown as TGuide)}>
+                  <div className="p-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <img
                         src={selectedGuide.image}
@@ -232,9 +231,13 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                         )}
                       </div>
                     </div>
-                    <span className="text-xs font-semibold text-primary">
+                    <button
+                      type="button"
+                      onClick={() => setChangingGuide(true)}
+                      className="text-xs font-semibold text-primary"
+                    >
                       Change
-                    </span>
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -253,6 +256,7 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                         disabled={isFullyBooked}
                         onClick={() => {
                           if (isFullyBooked) return;
+                          setChangingGuide(false);
                           onSelectGuide(guide);
                           if (onOpenDatePicker) onOpenDatePicker();
                         }}

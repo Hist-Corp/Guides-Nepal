@@ -6,7 +6,7 @@ import { kathmanduRichData } from '../../data/kathmanduRichData';
 import { lalitpurRichData } from '../../data/lalitpurRichData';
 import { pokharaRichData } from '../../data/pokharaRichData';
 import { buildLocalGuideProfile } from '../../utils/guideProfile';
-import { findGuideBySlug, guideContactPath, guideProfilePath, guideSlug } from '../../utils/guideUrl';
+import { findGuideBySlug, guideProfilePath, guideSlug } from '../../utils/guideUrl';
 
 const experienceCatalogs = [
   kathmanduRichData,
@@ -58,7 +58,6 @@ describe('guide catalog', () => {
   it('builds canonical slug profile URLs and resolves them', () => {
     const priya = findGuideById(3)!;
     expect(guideProfilePath(priya)).toBe('/guidesprofile/priya');
-    expect(guideContactPath(priya)).toBe('/guidesprofile/priya/contact');
     expect(findGuideBySlug('priya')?.id).toBe(3);
 
     // Duplicate display names stay distinct instead of borrowing the first one.

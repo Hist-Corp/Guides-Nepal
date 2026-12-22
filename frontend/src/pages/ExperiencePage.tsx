@@ -32,7 +32,6 @@ import { GuideAvailabilityNotice } from '../components/common/GuideAvailabilityN
 import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
 import { useAgencySelection } from '../hooks/useAgencySelection';
 import { mergeGuides, useAssignedGuides } from '../utils/approvedGuides';
-import { guideContactPath } from '../utils/guideUrl';
 import { guideDashboardApi } from '../services/guideDashboardApi';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { getApiUrl } from '../config/api';
@@ -963,7 +962,7 @@ const ExperiencePage: React.FC = () => {
       }
     : null;
   const sheetGuides: SheetGuide[] = (
-    guidesForBooking.length ? guidesForBooking : hostGuide ? [hostGuide] : []
+    whoGuides.length ? whoGuides : hostGuide ? [hostGuide] : []
   ).map((guide) => ({ ...guide, role: guide.role || 'Experience Guide' }));
 
   // Live remaining capacity of a published guide listing. Catalog experiences
@@ -1443,16 +1442,6 @@ const ExperiencePage: React.FC = () => {
                   </div>
                   <div>
                     <p className="italic text-slate-600 mb-4">"{experience.host.about}"</p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full"
-                      onClick={() =>
-                        navigate(visibleGuides[0] ? guideContactPath(visibleGuides[0]) : '/contact')
-                      }
-                    >
-                      Contact Host
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -1898,9 +1887,17 @@ const ExperiencePage: React.FC = () => {
           onTimeChange={setBookingTime}
           guides={sheetGuides}
           selectedGuide={selectedGuide}
-          onSelectGuide={(g) => setSelectedGuideId(typeof g.id === 'number' ? g.id : null)}
+          onSelectGuide={(g) => {
+            if (typeof g.id !== 'number') {
+              setSelectedGuideId(null);
+              return;
+            }
+            handleGuideClick({ id: g.id }, selectedGuideId === g.id);
+            setBookingError(null);
+          }}
           onConfirm={handleSheetConfirm}
           error={sheetError}
+          onMonthChange={handleMonthChange}
         />
       )}
 

@@ -65,7 +65,7 @@ describe('MobileBookingSheet', () => {
     expect(vi.mocked(useUIStore.getState).mock.results[0].value.isBookingSheetOpen).toBe(false);
   });
 
-  it('shows every booking section: dates, start time, guests, guide', () => {
+  it('shows every booking section: dates, guests, guide (no start time)', () => {
     render(
       <MobileBookingSheet
         {...baseProps}
@@ -75,14 +75,10 @@ describe('MobileBookingSheet', () => {
     );
     const dialog = screen.getByRole('dialog', { name: /configure booking/i });
     expect(dialog).toBeInTheDocument();
-    for (const section of [
-      /select dates/i,
-      /select start time/i,
-      /select guests/i,
-      /select guide/i,
-    ]) {
+    for (const section of [/select dates/i, /select guests/i, /select guide/i]) {
       expect(screen.getAllByLabelText(section).length).toBeGreaterThan(0);
     }
+    expect(screen.queryByLabelText(/select start time/i)).toBeNull();
     expect(screen.getByText('Apicha')).toBeInTheDocument();
   });
 

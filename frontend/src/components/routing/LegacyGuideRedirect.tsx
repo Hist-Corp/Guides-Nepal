@@ -1,8 +1,8 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { findGuideById } from '../../data/guidesData';
-import { guideContactPath, guideGalleryPath, guideProfilePath } from '../../utils/guideUrl';
+import { guideGalleryPath, guideProfilePath } from '../../utils/guideUrl';
 
-type Section = 'gallery' | 'contact';
+type Section = 'gallery';
 
 /**
  * Keeps old `/local/:id` bookmarks working while every new link uses the
@@ -17,12 +17,7 @@ const LegacyGuideRedirect = ({ section }: { section?: Section }) => {
     return <Navigate to={id ? `/guides/${encodeURIComponent(id)}` : '/'} replace />;
   }
 
-  const target =
-    section === 'gallery'
-      ? guideGalleryPath(guide)
-      : section === 'contact'
-        ? guideContactPath(guide)
-        : guideProfilePath(guide);
+  const target = section === 'gallery' ? guideGalleryPath(guide) : guideProfilePath(guide);
 
   return <Navigate to={target} replace />;
 };

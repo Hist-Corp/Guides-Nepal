@@ -1217,13 +1217,18 @@ const BhaktapurExperiencePage: React.FC = () => {
               document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
-          guides={availableGuides}
+          guides={whoGuides}
           selectedGuide={selectedGuide}
-          onSelectGuide={(g) => setSelectedGuide(g as Guide)}
+          onSelectGuide={(g) => {
+            setSelectedGuide(g as Guide);
+            setCheckIn('');
+            void pickNearestDate(g.id, setCheckIn);
+          }}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}
           availability={availability}
+          onMonthChange={handleMonthChange}
         />
       )}
       {/* Guide Profile Modal */}

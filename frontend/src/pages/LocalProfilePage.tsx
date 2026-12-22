@@ -596,7 +596,6 @@ const GuideProfilePage: React.FC = () => {
   const coverPhoto = heroSrc ?? galleryPhotos[0] ?? safeGuideImage;
   const joined = formatMonthYear(view.memberSince);
   const profileSlug = view.slug ?? slug ?? String(view.id);
-  const contactPath = `/guidesprofile/${profileSlug}/contact`;
   const galleryPath = `/guidesprofile/${profileSlug}/gallery`;
   const livesIn = view.livesIn || view.cities[0];
   const responseTime = view.responseTime || 'within a few hours';
@@ -1258,16 +1257,6 @@ const GuideProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                    <button
-                      onClick={() => {
-                        navigate(contactPath);
-                        window.scrollTo({ top: 0, behavior: 'instant' });
-                      }}
-                      className="w-full mt-6 bg-[#213448] hover:bg-[#1a2a3a] text-white font-bold py-2.5 rounded-full transition-colors shadow-lg shadow-primary/20 text-sm"
-                    >
-                      Contact me
-                    </button>
-
                     <div className="mt-3 flex gap-2 w-full">
                       <button
                         onClick={handleShare}
@@ -1784,7 +1773,7 @@ const GuideProfilePage: React.FC = () => {
                       <p className="text-gray-500">
                         {selectedCalendarDate
                           ? 'No offers are open on this date. Try another date or contact me for a custom tour!'
-                          : 'No specific offers listed yet. Contact me for a custom tour!'}
+                          : 'No specific offers listed yet. Ask me for a custom tour!'}
                       </p>
                     </div>
                   )}

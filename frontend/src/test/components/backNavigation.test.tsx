@@ -71,10 +71,9 @@ describe('resolveBackTarget', () => {
   });
 
   it('resolves guide profile sub-pages to the profile page', () => {
-    expect(resolveBackTarget('/guidesprofile/priya/contact')).toBe('/guidesprofile/priya');
     expect(resolveBackTarget('/guidesprofile/priya/gallery')).toBe('/guidesprofile/priya');
     // Legacy numeric URLs still resolve while their redirects stay registered.
-    expect(resolveBackTarget('/local/42/contact')).toBe('/local/42');
+    expect(resolveBackTarget('/local/42/gallery')).toBe('/local/42');
   });
 
   it('resolves guide sub-pages to their nearest registered parent', () => {

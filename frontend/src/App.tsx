@@ -42,7 +42,6 @@ import BharatpurExperiencesPage from './pages/bharatpur/BharatpurExperiencesPage
 import BharatpurExperiencePage from './pages/bharatpur/BharatpurExperiencePage';
 import LocalProfilePage from './pages/LocalProfilePage';
 import GalleryPage from './pages/GalleryPage';
-import ContactGuidePage from './pages/ContactGuidePage';
 import ImpactReportPage from './pages/ImpactReportPage';
 import NightTourPage from './pages/NightTourPage';
 import BikeTourPage from './pages/BikeTourPage';
@@ -266,12 +265,10 @@ function App() {
 
             <Route path="/guidesprofile/:slug" element={<LocalProfilePage />} />
             <Route path="/guidesprofile/:slug/gallery" element={<GalleryPage />} />
-            <Route path="/guidesprofile/:slug/contact" element={<ContactGuidePage />} />
 
             {/* Legacy numeric profile URLs permanently redirect to the slug URL. */}
             <Route path="/local/:id" element={<LegacyGuideRedirect />} />
             <Route path="/local/:id/gallery" element={<LegacyGuideRedirect section="gallery" />} />
-            <Route path="/local/:id/contact" element={<LegacyGuideRedirect section="contact" />} />
             <Route path="/city/:cityId" element={<CityPage />} />
 
             {/* Footer Pages */}

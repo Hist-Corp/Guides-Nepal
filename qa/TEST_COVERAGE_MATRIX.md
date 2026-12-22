@@ -29,7 +29,6 @@
 | 11 | /city/:city/experience/:slug | CityExperienceRoute | All | No | NOT TESTED | PUB-011 |
 | 12 | /guidesprofile/:slug | LocalProfilePage | All | No | NOT TESTED | PUB-012 |
 | 13 | /guidesprofile/:slug/gallery | GalleryPage | All | No | NOT TESTED | PUB-013 |
-| 14 | /guidesprofile/:slug/contact | ContactGuidePage | All | No | NOT TESTED | PUB-014 |
 | 15 | /host | BecomeHostPage | All | No | NOT TESTED | PUB-015 |
 | 16 | /host/... | HostApplicationWizard | All | No | NOT TESTED | PUB-016 |
 | 17 | /guide/register | GuideRegistrationWizard | All | No | NOT TESTED | PUB-017 |

@@ -90,6 +90,9 @@ const parseTyped = (text: string): string | null => {
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
+/** Error shown when a typed or picked date is outside the one-month window. */
+const OUT_OF_WINDOW_MSG = 'Choose a date within one month from today.';
+
 /** Days per month index 1-12 (Feb handled separately for leap years). */
 const DAYS_PER_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -106,22 +109,6 @@ const maxDaysInMonth = (month: number, year: number): number =>
  * Returns null when valid, or an error message string when invalid.
  */
 const validateTypedDate = (day: number, month: number, year: number): string | null => {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-  const currentDay = now.getDate();
-
-  if (year < currentYear) {
-    return 'Year cannot be in the past.';
-  }
-  if (year === currentYear) {
-    if (month < currentMonth) {
-      return 'Month cannot be in the past.';
-    }
-    if (month === currentMonth && day < currentDay) {
-      return 'Day cannot be in the past.';
-    }
-  }
   if (month < 1 || month > 12) {
     return 'Month must be between 01 and 12.';
   }
@@ -201,10 +188,6 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   const [typeErr, setTypeErr] = useState<{ field: 'checkin' | 'checkout'; msg: string } | null>(
     null
   );
-  /** Real-time validation error shown while the user is typing (not yet committed). */
-  const [typingErr, setTypingErr] = useState<{ field: 'checkin' | 'checkout'; msg: string } | null>(
-    null
-  );
   /** Focus target after a typed commit (moves the user on to check-out). */
   const [pendingFocus, setPendingFocus] = useState<'checkin' | 'checkout' | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -216,13 +199,20 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     : (focusOverride ?? (!checkIn || (checkIn && checkOut) ? 'checkin' : 'checkout'));
 
   const minKey = minDate || toDayKey(today);
-  const isDisabled = (key: string): boolean => {
-    if (key < minKey) return true;
-    if (maxDate && key > maxDate) return true;
-    // Manual selection is always allowed for future dates; guide availability
-    // is validated server-side when the booking is submitted.
-    return false;
-  };
+  // Latest allowed date: one month from today, clamped to the end of that month
+  // (31 Jan + 1 month is 28/29 Feb). A caller's maxDate overrides this.
+  const maxKey =
+    maxDate ??
+    toDayKey(
+      new Date(
+        today.getFullYear(),
+        today.getMonth() + 1,
+        Math.min(today.getDate(), new Date(today.getFullYear(), today.getMonth() + 2, 0).getDate())
+      )
+    );
+  const outOfWindow = (key: string): boolean => key < minKey || key > maxKey;
+  // Selection is limited to the next month; guide availability is checked server-side.
+  const isDisabled = outOfWindow;
 
   const pickDate = (key: string) => {
     if (isDisabled(key)) return;
@@ -283,17 +273,18 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   const handleType = (field: 'checkin' | 'checkout', raw: string) => {
     const next = normalizeTyped(raw);
 
-    // Prevent entering invalid calendar numbers: validate complete DD/MM/YYYY
-    // in real-time and reject invalid dates before they are committed to state.
+    // Reject an invalid or out-of-window date as soon as the last digit is typed.
     const digits = raw.replace(/\D/g, '');
     if (digits.length === 8) {
       const day = Number(digits.slice(0, 2));
       const month = Number(digits.slice(2, 4));
       const year = Number(digits.slice(4, 8));
-      const err = validateTypedDate(day, month, year);
+      const key = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const err =
+        validateTypedDate(day, month, year) ?? (outOfWindow(key) ? OUT_OF_WINDOW_MSG : null);
       if (err) {
-        // Block invalid dates — do not update text state, show inline error.
-        setTypingErr({ field, msg: err });
+        // Block the date — do not update text state, show the error instead.
+        setTypeErr({ field, msg: err });
         return;
       }
     }
@@ -301,7 +292,6 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     if (field === 'checkin') setCiText(next);
     else setCoText(next);
     if (typeErr?.field === field) setTypeErr(null);
-    setTypingErr(null);
   };
 
   /**
@@ -330,7 +320,11 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       }
       setTypeErr({
         field,
-        msg: key ? 'This date is not available.' : 'Enter a valid date as DD/MM/YYYY.',
+        msg: key
+          ? outOfWindow(key)
+            ? OUT_OF_WINDOW_MSG
+            : 'This date is not available.'
+          : 'Enter a valid date as DD/MM/YYYY.',
       });
       return false;
     }
@@ -441,16 +435,17 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     setCoText(formatFromKey(checkOut));
     setTypeErr((prev) => (prev?.field === 'checkout' ? null : prev));
   }, [checkOut]);
-  // If a previously committed date becomes unavailable (e.g. the guide was
-  // booked for it), clear the selection so only free dates remain selected.
+  // Clear a committed date that is now in the past. Dates beyond the one-month
+  // window stay when a guide picks them, because only manual selection and
+  // typing use the window.
   useEffect(() => {
-    if (checkIn && isDisabled(checkIn)) {
+    if (checkIn && checkIn < minKey) {
       onChange('', '');
     }
-    if (!single && checkOut && isDisabled(checkOut)) {
+    if (!single && checkOut && checkOut < minKey) {
       onChange(checkIn, '');
     }
-  }, [checkIn, checkOut, disabledDates, minDate, maxDate, single, onChange, isDisabled]);
+  }, [checkIn, checkOut, minKey, single, onChange]);
   useEffect(() => {
     if (!isOpen) {
       // Never leave a rejected or half-typed date sitting in the card fields.
@@ -566,6 +561,11 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
   const shiftMonth = (delta: number) =>
     setVisibleMonth((m) => new Date(m.getFullYear(), m.getMonth() + delta, 1));
 
+  /** Latest browsable month; the next arrow stops there. */
+  const maxDay = fromIsoDate(maxKey) ?? today;
+  const lastMonth = new Date(maxDay.getFullYear(), maxDay.getMonth(), 1);
+  const atMaxMonth = visibleMonth.getTime() >= lastMonth.getTime();
+
   const renderMonth = (monthStart: Date, label: string) => {
     const year = monthStart.getFullYear();
     const month = monthStart.getMonth();
@@ -646,7 +646,9 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     );
   };
 
-  const secondMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+  const monthAfter = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+  // Only show the second month when it still has at least one allowed date.
+  const secondMonth = monthAfter.getTime() <= lastMonth.getTime() ? monthAfter : null;
 
   // Cursor blink animation keyframes injected once per component mount.
   const cursorBlinkStyle = (
@@ -846,8 +848,9 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   <button
                     type="button"
                     onClick={() => shiftMonth(1)}
+                    disabled={atMaxMonth}
                     aria-label="Next month"
-                    className="absolute right-0 top-0 z-10 rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100"
+                    className="absolute right-0 top-0 z-10 rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -855,7 +858,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   {/* Two-month grid */}
                   <div className="flex gap-4">
                     {renderMonth(visibleMonth, formatMonthYear(visibleMonth))}
-                    {!single && (
+                    {!single && secondMonth && (
                       <div className="hidden min-w-0 flex-1 md:block">
                         {renderMonth(secondMonth, formatMonthYear(secondMonth))}
                       </div>

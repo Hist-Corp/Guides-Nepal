@@ -69,6 +69,3 @@ export const guideProfilePath = (guide: GuideLike): string => `/guidesprofile/${
 
 export const guideGalleryPath = (guide: GuideLike): string =>
   `${guideProfilePath(guide)}/gallery`;
-
-export const guideContactPath = (guide: GuideLike): string =>
-  `${guideProfilePath(guide)}/contact`;

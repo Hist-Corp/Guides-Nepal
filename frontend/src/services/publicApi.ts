@@ -2,8 +2,8 @@ import axios from 'axios';
 import { API_BASE_URL } from '../config/api';
 
 /**
- * Public (no-auth) form submissions: contact page, guide personalization
- * requests and guide/host registration. Every call degrades gracefully:
+ * Public (no-auth) form submissions: contact page and guide/host
+ * registration. Every call degrades gracefully:
  * if the backend is unreachable the submission is queued in localStorage
  * so the user flow always completes.
  */
@@ -84,15 +84,6 @@ export function sendContactMessage(payload: {
   message: string;
 }) {
   return submit('contact', '/inquiries', { ...payload, category: 'contact' });
-}
-
-export function sendGuideRequest(payload: {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}) {
-  return submit('guide-request', '/inquiries', { ...payload, category: 'guide-request' });
 }
 
 export function submitSupportTicket(payload: {

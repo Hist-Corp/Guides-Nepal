@@ -562,9 +562,6 @@ const SeoExperiencePage: React.FC = () => {
                       Response rate: {data.author.responseRate}%<br />
                       Response time: {data.author.responseTime}
                     </p>
-                    <button className="border border-black bg-white text-gray-900 font-bold py-3 px-6 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                      Contact Host
-                    </button>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-gray-500 pt-4">

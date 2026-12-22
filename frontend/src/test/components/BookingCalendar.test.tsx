@@ -84,9 +84,9 @@ describe('BookingCalendar', () => {
     render(<Harness />);
 
     await user.click(cardField('checkin'));
-    await user.type(panelField('checkin'), '05102026');
+    await user.type(panelField('checkin'), '05012027');
 
-    expect(panelField('checkin')).toHaveValue('05/10/2026');
+    expect(panelField('checkin')).toHaveValue('05/01/2027');
   });
 
   it('reads DD/MM/YYYY back as 15 January, not 12 May, and moves on to check-out', async () => {
