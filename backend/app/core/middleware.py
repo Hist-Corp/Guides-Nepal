@@ -5,6 +5,7 @@ Includes rate limiting, security headers, request logging, and input validation
 
 import logging
 import time
+import uuid
 from typing import Callable
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
@@ -52,8 +53,14 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Log all incoming requests for security monitoring"""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        # One id per request ties frontend errors to backend log lines.
+        request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+        request.state.request_id = request_id
+
         if not settings.ENABLE_REQUEST_LOGGING:
-            return await call_next(request)  # type: ignore[no-any-return]
+            response: Response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id
+            return response
 
         start_time = time.time()
 
@@ -62,25 +69,30 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         user_agent = request.headers.get("user-agent", "unknown")[:100]  # Limit length
 
         logger.info(
-            f"REQUEST | Method: {request.method} | Path: {request.url.path} | "
-            f"Client: {client_ip} | User-Agent: {user_agent}"
+            f"REQUEST | id={request_id} | Method: {request.method} | "
+            f"Path: {request.url.path} | Client: {client_ip} | "
+            f"User-Agent: {user_agent}"
         )
 
         try:
-            response: Response = await call_next(request)
+            response = await call_next(request)
             process_time = time.time() - start_time
+            response.headers["X-Request-ID"] = request_id
 
-            # Log response
-            logger.info(
-                f"RESPONSE | Method: {request.method} | Path: {request.url.path} | "
-                f"Status: {response.status_code} | Duration: {process_time:.3f}s"
+            # Slow or failed requests are logged at WARNING so monitoring can
+            # alert on them without scanning every INFO line.
+            log = logger.warning if (process_time > 1.0 or response.status_code >= 500) else logger.info
+            log(
+                f"RESPONSE | id={request_id} | Method: {request.method} | "
+                f"Path: {request.url.path} | Status: {response.status_code} | "
+                f"Duration: {process_time:.3f}s"
             )
 
             return response
         except Exception as exc:
             logger.error(
-                f"ERROR | Method: {request.method} | Path: {request.url.path} | "
-                f"Exception: {type(exc).__name__}"
+                f"ERROR | id={request_id} | Method: {request.method} | "
+                f"Path: {request.url.path} | Exception: {type(exc).__name__}: {exc}"
             )
             raise
 

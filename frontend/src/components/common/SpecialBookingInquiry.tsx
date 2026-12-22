@@ -164,6 +164,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         (payload.message ? '\n' : '') + message.trim();
 
       const result = await submitSpecialBookingRequest(payload);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
       setSent(true);
       setTravelerName('');
       setTravelerEmail('');

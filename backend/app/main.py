@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import inspect, text
 from app.core.config import settings
 from app.core.database import Base, engine, SessionLocal
+from app.core.schema_sync import sync_missing_columns
 from app import models  # noqa: F401  (registers all models on Base.metadata)
 from app.core.middleware import (
     SecurityHeadersMiddleware,
@@ -17,6 +18,7 @@ import os
 import logging
 import threading
 import time
+import traceback
 from datetime import datetime, timezone, timedelta
 
 logger = logging.getLogger(__name__)
@@ -150,6 +152,9 @@ def _ensure_workflow_columns(inspector, engine_) -> None:
     workflow.  Every statement is additive, so the migration stays reversible
     by dropping the columns.
     """
+    # Use TIMESTAMP (not DATETIME, which is not a PostgreSQL type) so the same
+    # additive statements work on SQLite and PostgreSQL.  Each column gets its
+    # own transaction: one failing ALTER must not roll back the other columns.
     additions = {
         "guide_assignment_change_requests": {
             "reference": "VARCHAR(24)",
@@ -158,9 +163,9 @@ def _ensure_workflow_columns(inspector, engine_) -> None:
             "before_snapshot": "JSON",
             "after_snapshot": "JSON",
             "request_note": "TEXT",
-            "applied_at": "DATETIME",
+            "applied_at": "TIMESTAMP",
             "applied_version": "INTEGER",
-            "withdrawn_at": "DATETIME",
+            "withdrawn_at": "TIMESTAMP",
             "idempotency_key": "VARCHAR(64)",
         },
         "guide_experience_assignment_details": {
@@ -174,21 +179,24 @@ def _ensure_workflow_columns(inspector, engine_) -> None:
         },
     }
     tables = set(inspector.get_table_names())
-    try:
-        with engine_.begin() as connection:
-            for table, columns in additions.items():
-                if table not in tables:
-                    continue
-                existing = {
-                    column["name"] for column in inspector.get_columns(table)
-                }
-                for name, ddl in columns.items():
-                    if name not in existing:
-                        connection.execute(
-                            text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
-                        )
-    except Exception as exc:  # pragma: no cover - depends on DB availability
-        logger.warning(f"Could not add workflow columns: {exc}")
+    for table, columns in additions.items():
+        if table not in tables:
+            continue
+        try:
+            existing = {column["name"] for column in inspector.get_columns(table)}
+        except Exception as exc:  # pragma: no cover - depends on DB availability
+            logger.warning(f"Could not inspect {table}: {exc}")
+            continue
+        for name, ddl in columns.items():
+            if name in existing:
+                continue
+            try:
+                with engine_.begin() as connection:
+                    connection.execute(
+                        text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+                    )
+            except Exception as exc:  # pragma: no cover - depends on DB availability
+                logger.warning(f"Could not add {table}.{name}: {exc}")
 
 
 @app.on_event("startup")
@@ -202,6 +210,14 @@ def ensure_database_schema() -> None:
     """
     try:
         Base.metadata.create_all(bind=engine)
+        # Additive drift repair: add any model column missing from an existing
+        # table so queries never fail on an outdated schema (see schema_sync).
+        try:
+            added = sync_missing_columns(engine, Base.metadata)
+            if added:
+                logger.info("Schema sync added columns: %s", ", ".join(added))
+        except Exception as exc:  # pragma: no cover - depends on DB availability
+            logger.error(f"Schema sync failed: {exc}")
         inspector = inspect(engine)
         # Add credential-lifecycle columns to guide_applications if missing
         # (mirrors the host_applications columns so guides can be approved
@@ -339,10 +355,60 @@ def api_health_check() -> dict:
     return {"status": "ok", "version": "1.0"}
 
 
+_READY_TABLES = (
+    "users",
+    "bookings",
+    "guides",
+    "special_booking_requests",
+    "payment_events",
+)
+
+
+@app.get("/health/ready")
+def readiness_check() -> JSONResponse:
+    """Readiness probe: database reachable and required tables present.
+
+    Load balancers and uptime monitors can poll this endpoint.  A 503 means
+    the instance cannot serve data and should be removed from rotation.
+    """
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        tables = set(inspect(engine).get_table_names())
+        missing = [name for name in _READY_TABLES if name not in tables]
+        if missing:
+            logger.error("Readiness check failed: missing tables %s", missing)
+            return JSONResponse(
+                status_code=503,
+                content={"status": "error", "missing_tables": missing},
+            )
+        return JSONResponse(
+            status_code=200, content={"status": "ok", "database": "up"}
+        )
+    except Exception as exc:
+        logger.error("Readiness check failed: %s", exc)
+        return JSONResponse(
+            status_code=503, content={"status": "error", "database": "down"}
+        )
+
+
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Global exception handler to prevent information leakage"""
-    logger.error(f"Unhandled exception: {exc}")
+    """Log the full error server-side and return a safe response to the client."""
+    request_id = getattr(request.state, "request_id", None)
+    logger.error(
+        "Unhandled exception | request_id=%s | method=%s | path=%s | %s: %s\n%s",
+        request_id,
+        request.method,
+        request.url.path,
+        type(exc).__name__,
+        exc,
+        traceback.format_exc(),
+    )
     if settings.DEBUG:
         raise exc
-    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "request_id": request_id},
+        headers={"X-Request-ID": request_id} if request_id else None,
+    )

@@ -25,7 +25,18 @@ async function submit(kind: string, path: string, payload: Record<string, unknow
   try {
     await axios.post(`${API_BASE_URL}${path}`, payload, { timeout: 8000 });
     return { ok: true as const, synced: true };
-  } catch {
+  } catch (error) {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    // A 4xx is a validation or permission error from the server. Queueing it
+    // would retry forever and never reach the dashboard, so report it instead.
+    if (status && status >= 400 && status < 500 && status !== 429) {
+      const detail =
+        axios.isAxiosError(error) && typeof error.response?.data?.detail === 'string'
+          ? (error.response.data.detail as string)
+          : 'Could not submit your request. Please check your details and try again.';
+      return { ok: false as const, synced: false, error: detail };
+    }
+    // Network failure or server overload: keep the submission and retry later.
     queueOffline(kind, payload);
     return { ok: true as const, synced: false };
   }

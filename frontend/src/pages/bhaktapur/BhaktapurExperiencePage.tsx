@@ -19,6 +19,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { bhaktapurRichData } from '../../data/bhaktapurRichData';
+import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Guide } from '../../data/kathmanduRichData'; // Reuse Guide type or import from shared types if available
 
 import { Price } from '../../components/common/Price';
@@ -1177,6 +1178,12 @@ const BhaktapurExperiencePage: React.FC = () => {
             </div>
           </div>
         </div>
+        <SpecialBookingInquiry
+          experienceId={data.id}
+          experienceTitle={data.title}
+          city={data.city ?? ''}
+          experienceSlug={data.slug}
+        />
       </main>
 
       {/* Mobile Configure-booking sheet (dates/guests/time/guide) */}

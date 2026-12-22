@@ -433,6 +433,7 @@
     "region": "Bagmati Province",
     "city": "Patan",
     "cities": [
+      "Lalitpur",
       "Patan",
       "Kathmandu",
       "Bhaktapur"
@@ -585,6 +586,7 @@
     "region": "Bagmati Province",
     "city": "Patan",
     "cities": [
+      "Lalitpur",
       "Patan",
       "Kathmandu",
       "Bhaktapur"
@@ -844,7 +846,7 @@
       "Tharu"
     ],
     "bio": "I have guided safaris in Chitwan National Park for more than fifteen years. Rhinos, tigers, elephants and the birds of the grassland — I know where to look, when to be quiet, and how to keep both guests and wildlife safe.",
-    "image": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=128&q=80",
+    "image": "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?auto=format&fit=crop&w=128&q=80",
     "rating": 4.9,
     "reviews": 76,
     "verified": true,

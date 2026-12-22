@@ -31,6 +31,7 @@ import { BookingLoginPrompt } from '../../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../../store/authStore';
 import { useMessageStore } from '../../store/messageStore';
 import { MobileBookingSheet } from '../../components/common/MobileBookingSheet';
+import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import {
   getAvailableGuides,
   keepSelectedGuide,
@@ -1338,6 +1339,12 @@ const CookingExperiencePage: React.FC = () => {
             </div>
           </div>
         </div>
+        <SpecialBookingInquiry
+          experienceId={data.id}
+          experienceTitle={data.title}
+          city=""
+          experienceSlug={data.slug}
+        />
       </main>
 
       {/* Mobile Configure-booking sheet (dates/guests/time/guide) */}

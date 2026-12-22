@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios, { type InternalAxiosRequestConfig } from "axios"
 import { useAuthStore } from "../state/authStore"
 import { API_BASE_URL } from "../config/api"
 
@@ -6,6 +6,8 @@ export const http = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true
 })
+
+type RetryableConfig = InternalAxiosRequestConfig & { __retryCount?: number }
 
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
@@ -24,8 +26,28 @@ http.interceptors.request.use((config) => {
 // the session or bounce the user anywhere.
 http.interceptors.response.use(
   (res) => res,
-  (error) => {
-    if (error?.response?.status === 401) {
+  async (error) => {
+    const config = error?.config as RetryableConfig | undefined
+    const status: number | undefined = error?.response?.status
+
+    // Safe read retries: a GET that fails with a network error, rate limit or
+    // gateway/overload error is retried once after a short pause. This keeps
+    // dashboard modules loading during brief backend restarts or spikes.
+    if (config && config.method?.toLowerCase() === "get") {
+      const retryable =
+        !error?.response ||
+        status === 429 ||
+        status === 502 ||
+        status === 503 ||
+        status === 504
+      if (retryable && (config.__retryCount ?? 0) < 1) {
+        config.__retryCount = (config.__retryCount ?? 0) + 1
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        return http(config)
+      }
+    }
+
+    if (status === 401) {
       const hadToken = Boolean(error?.config?.headers?.Authorization)
       if (hadToken) {
         useAuthStore.getState().reset()

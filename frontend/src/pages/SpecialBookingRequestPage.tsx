@@ -55,6 +55,10 @@ const SpecialBookingRequestPage: React.FC = () => {
       if (budget.trim()) payload.budget = Number(budget);
       if (message.trim()) payload.message = message.trim();
       const result = await submitSpecialBookingRequest(payload);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
       setSent(
         result.synced
           ? 'Your special booking request was sent! Our operations team will assign a guide and get back to you.'
