@@ -16,32 +16,42 @@ ADMIN_ONLY = require_role(ADMIN)
 # Columns an admin may never set through PATCH /users/{id}.  ``hashed_password``
 # in particular would let a single unguarded setattr mint a login for any
 # account, so role and credential changes go through their own endpoints.
-PROTECTED_USER_FIELDS = frozenset(
-    {"hashed_password", "id", "created_at", "updated_at"}
-)
+PROTECTED_USER_FIELDS = frozenset({"hashed_password", "id", "created_at", "updated_at"})
 
 
 # --- User Management ---
 @router.get("/users")
-def list_users(role: Optional[str] = None, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> List[dict]:
+def list_users(
+    role: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> List[dict]:
     query = db.query(User)
     if role:
         query = query.filter(User.role == role)
     users = query.all()
-    return [{
-        "id": u.id,
-        "email": u.email,
-        "firstName": u.firstName,
-        "lastName": u.lastName,
-        "role": u.role,
-        "region": u.region,
-        "is_active": u.is_active,
-        "phone": u.phone,
-    } for u in users]
+    return [
+        {
+            "id": u.id,
+            "email": u.email,
+            "firstName": u.firstName,
+            "lastName": u.lastName,
+            "role": u.role,
+            "region": u.region,
+            "is_active": u.is_active,
+            "phone": u.phone,
+        }
+        for u in users
+    ]
 
 
 @router.patch("/users/{user_id}")
-def update_user(user_id: int, payload: dict, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def update_user(
+    user_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -77,7 +87,11 @@ def update_user(user_id: int, payload: dict, db: Session = Depends(get_db), curr
 
 
 @router.post("/users/{user_id}/suspend")
-def suspend_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def suspend_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -87,7 +101,11 @@ def suspend_user(user_id: int, db: Session = Depends(get_db), current_user: User
 
 
 @router.post("/users/{user_id}/activate")
-def activate_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def activate_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -97,7 +115,11 @@ def activate_user(user_id: int, db: Session = Depends(get_db), current_user: Use
 
 
 @router.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -108,26 +130,38 @@ def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User 
 
 # --- Guide Management ---
 @router.get("/guides")
-def list_guides_admin(city: Optional[str] = None, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> List[dict]:
+def list_guides_admin(
+    city: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> List[dict]:
     query = db.query(Guide)
     if city:
         query = query.filter(Guide.cities.contains([city]))
     guides = query.all()
-    return [{
-        "id": g.id,
-        "name": g.name,
-        "role": g.role,
-        "rating": g.rating,
-        "reviews": g.reviews,
-        "verified": g.verified,
-        "is_active": g.is_active,
-        "cities": g.cities,
-        "languages": g.languages,
-    } for g in guides]
+    return [
+        {
+            "id": g.id,
+            "name": g.name,
+            "role": g.role,
+            "rating": g.rating,
+            "reviews": g.reviews,
+            "verified": g.verified,
+            "is_active": g.is_active,
+            "cities": g.cities,
+            "languages": g.languages,
+        }
+        for g in guides
+    ]
 
 
 @router.patch("/guides/{guide_id}")
-def update_guide(guide_id: int, payload: dict, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def update_guide(
+    guide_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     guide = db.query(Guide).filter(Guide.id == guide_id).first()
     if not guide:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -140,7 +174,11 @@ def update_guide(guide_id: int, payload: dict, db: Session = Depends(get_db), cu
 
 
 @router.post("/guides/{guide_id}/verify")
-def verify_guide(guide_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def verify_guide(
+    guide_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     guide = db.query(Guide).filter(Guide.id == guide_id).first()
     if not guide:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -150,7 +188,11 @@ def verify_guide(guide_id: int, db: Session = Depends(get_db), current_user: Use
 
 
 @router.post("/guides/{guide_id}/suspend")
-def suspend_guide(guide_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def suspend_guide(
+    guide_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     guide = db.query(Guide).filter(Guide.id == guide_id).first()
     if not guide:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -160,7 +202,11 @@ def suspend_guide(guide_id: int, db: Session = Depends(get_db), current_user: Us
 
 
 @router.delete("/guides/{guide_id}")
-def delete_guide(guide_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def delete_guide(
+    guide_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     guide = db.query(Guide).filter(Guide.id == guide_id).first()
     if not guide:
         raise HTTPException(status_code=404, detail="Guide not found")
@@ -171,8 +217,13 @@ def delete_guide(guide_id: int, db: Session = Depends(get_db), current_user: Use
 
 # --- Experience Management ---
 @router.get("/experiences")
-def list_experiences_admin(city: Optional[str] = None, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> List[dict]:
+def list_experiences_admin(
+    city: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> List[dict]:
     from app.api.v1.public import MOCK_EXPERIENCES
+
     results = MOCK_EXPERIENCES.copy()
     if city:
         results = [e for e in results if e.get("city", "").lower() == city.lower()]
@@ -180,8 +231,13 @@ def list_experiences_admin(city: Optional[str] = None, db: Session = Depends(get
 
 
 @router.post("/experiences")
-def create_experience(payload: dict, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def create_experience(
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     from app.api.v1.public import MOCK_EXPERIENCES
+
     new_id = max(e["id"] for e in MOCK_EXPERIENCES) + 1 if MOCK_EXPERIENCES else 1
     new_exp = {"id": new_id, **payload}
     MOCK_EXPERIENCES.append(new_exp)
@@ -189,8 +245,14 @@ def create_experience(payload: dict, db: Session = Depends(get_db), current_user
 
 
 @router.patch("/experiences/{exp_id}")
-def update_experience(exp_id: int, payload: dict, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def update_experience(
+    exp_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     from app.api.v1.public import MOCK_EXPERIENCES
+
     for i, exp in enumerate(MOCK_EXPERIENCES):
         if exp["id"] == exp_id:
             MOCK_EXPERIENCES[i] = {**exp, **payload}
@@ -199,8 +261,11 @@ def update_experience(exp_id: int, payload: dict, db: Session = Depends(get_db),
 
 
 @router.delete("/experiences/{exp_id}")
-def delete_experience(exp_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def delete_experience(
+    exp_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)
+) -> dict:
     from app.api.v1.public import MOCK_EXPERIENCES
+
     for i, exp in enumerate(MOCK_EXPERIENCES):
         if exp["id"] == exp_id:
             MOCK_EXPERIENCES.pop(i)
@@ -210,24 +275,36 @@ def delete_experience(exp_id: int, db: Session = Depends(get_db), current_user: 
 
 # --- Booking Management ---
 @router.get("/bookings")
-def list_bookings(status: Optional[str] = None, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> List[dict]:
+def list_bookings(
+    status: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> List[dict]:
     query = db.query(Booking)
     if status:
         query = query.filter(Booking.status == status)
     bookings = query.all()
-    return [{
-        "id": b.id,
-        "user_id": b.user_id,
-        "experience_id": b.experience_id,
-        "date": str(b.date) if b.date else None,
-        "guests": b.guests,
-        "status": b.status,
-        "total_price": b.total_price,
-    } for b in bookings]
+    return [
+        {
+            "id": b.id,
+            "user_id": b.user_id,
+            "experience_id": b.experience_id,
+            "date": str(b.date) if b.date else None,
+            "guests": b.guests,
+            "status": b.status,
+            "total_price": b.total_price,
+        }
+        for b in bookings
+    ]
 
 
 @router.patch("/bookings/{booking_id}")
-def update_booking(booking_id: int, payload: dict, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def update_booking(
+    booking_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     booking = db.query(Booking).filter(Booking.id == booking_id).first()
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
@@ -240,7 +317,11 @@ def update_booking(booking_id: int, payload: dict, db: Session = Depends(get_db)
 
 
 @router.post("/bookings/{booking_id}/cancel")
-def cancel_booking(booking_id: int, db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def cancel_booking(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(ADMIN_ONLY),
+) -> dict:
     booking = db.query(Booking).filter(Booking.id == booking_id).first()
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
@@ -255,18 +336,18 @@ def sync_check(
     limit: int = 100,
     offset: int = 0,
     db: Session = Depends(get_db),
-    current_user: User = Depends(ADMIN_ONLY)
+    current_user: User = Depends(ADMIN_ONLY),
 ) -> Dict[str, Any]:
     """
     Check synchronization status between backend DB and Supabase Auth.
     Returns users that exist in backend but may not be properly synced to Supabase.
     """
     auth_service = AuthService(db)
-    
+
     # Get users from backend
     users_query = db.query(User).offset(offset).limit(limit)
     users = users_query.all()
-    
+
     results = []
     for user in users:
         supabase_check = auth_service.check_supabase_user_exists(str(user.email))
@@ -278,18 +359,18 @@ def sync_check(
             "role": user.role,
             "is_active": user.is_active,
             "sync_status": "synced" if supabase_check.get("exists") else "not_synced",
-            "supabase_check": supabase_check
+            "supabase_check": supabase_check,
         }
         results.append(user_result)
-    
+
     out_of_sync = sum(1 for r in results if r["sync_status"] == "not_synced")
-    
+
     return {
         "total_checked": len(results),
         "out_of_sync": out_of_sync,
         "offset": offset,
         "limit": limit,
-        "users": results
+        "users": results,
     }
 
 
@@ -297,24 +378,24 @@ def sync_check(
 def sync_fix(
     user_ids: Optional[List[int]] = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(ADMIN_ONLY)
+    current_user: User = Depends(ADMIN_ONLY),
 ) -> Dict[str, Any]:
     """
     Fix synchronization issues for specific users or all users.
     Ensures users exist in Supabase Auth.
     """
     auth_service = AuthService(db)
-    
+
     if user_ids:
         # Fix specific users
         users = db.query(User).filter(User.id.in_(user_ids)).all()
     else:
         # Fix all users
         users = db.query(User).all()
-    
+
     fixed_count = 0
     errors = []
-    
+
     for user in users:
         try:
             # We need the plaintext password to create the Supabase user.
@@ -325,36 +406,32 @@ def sync_fix(
             supabase_check = auth_service.check_supabase_user_exists(str(user.email))
             if not supabase_check.get("exists"):
                 # Can't actually fix without password, but we can report
-                errors.append({
-                    "user_id": user.id,
-                    "email": user.email,
-                    "error": "User not in Supabase; needs login or manual sync"
-                })
+                errors.append(
+                    {
+                        "user_id": user.id,
+                        "email": user.email,
+                        "error": "User not in Supabase; needs login or manual sync",
+                    }
+                )
             else:
                 fixed_count += 1
         except Exception as e:
-            errors.append({
-                "user_id": user.id,
-                "email": user.email,
-                "error": str(e)
-            })
-    
-    return {
-        "processed": len(users),
-        "already_synced": fixed_count,
-        "errors": errors
-    }
+            errors.append({"user_id": user.id, "email": user.email, "error": str(e)})
+
+    return {"processed": len(users), "already_synced": fixed_count, "errors": errors}
 
 
 # --- Dashboard Stats ---
 @router.get("/stats")
-def get_stats(db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)) -> dict:
+def get_stats(
+    db: Session = Depends(get_db), current_user: User = Depends(ADMIN_ONLY)
+) -> dict:
     total_users = db.query(User).count()
     total_guides = db.query(Guide).count()
     total_bookings = db.query(Booking).count()
     active_guides = db.query(Guide).filter(Guide.is_active == True).count()
     verified_guides = db.query(Guide).filter(Guide.verified == True).count()
-    
+
     return {
         "total_users": total_users,
         "total_guides": total_guides,

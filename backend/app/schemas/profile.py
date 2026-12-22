@@ -9,6 +9,7 @@ class ProfileUpdate(BaseModel):
     email: Optional[str] = None
     phone: Optional[str] = None
     bio: Optional[str] = None
+    region: Optional[str] = None
 
 
 class BookmarkBase(BaseModel):

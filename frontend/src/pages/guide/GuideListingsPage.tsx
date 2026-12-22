@@ -76,9 +76,6 @@ const GuideListingsPage: React.FC = () => {
     return () => clearInterval(id);
   }, [accessToken, user?.role, load]);
 
-  if (!isAuthenticated) return <Navigate to="/" replace />;
-  if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
-
   const assigned = listings.filter((listing) => listing.source === 'assigned');
 
   // City catalogue pages list their guides in static data, so those
@@ -116,6 +113,9 @@ const GuideListingsPage: React.FC = () => {
       ),
     [catalogue, removedIds, searchQuery]
   );
+
+  if (!isAuthenticated) return <Navigate to="/" replace />;
+  if (user?.role !== 'guide') return <Navigate to="/bookings" replace />;
 
   const handleRemove = (id: number) => {
     if (!window.confirm('Remove this experience from your catalogue view?')) return;

@@ -1,4 +1,14 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, Text, JSON, ForeignKey
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    Boolean,
+    DateTime,
+    Text,
+    JSON,
+    ForeignKey,
+)
 from sqlalchemy.sql import func
 from app.core.database import Base
 
@@ -17,8 +27,12 @@ class GuideListing(Base):
     id = Column(Integer, primary_key=True, index=True)
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     title = Column(String, nullable=False)
-    category = Column(String, nullable=False, default="tour")  # trekking | tour | specialized
-    city = Column(String, nullable=False, default="Kathmandu")  # area of expertise / event location
+    category = Column(
+        String, nullable=False, default="tour"
+    )  # trekking | tour | specialized
+    city = Column(
+        String, nullable=False, default="Kathmandu"
+    )  # area of expertise / event location
     area = Column(String, nullable=True)  # finer area, e.g. "Annapurna Circuit"
     description = Column(Text, nullable=False, default="")
     itinerary = Column(Text, nullable=True)
@@ -30,10 +44,18 @@ class GuideListing(Base):
     booked_guests = Column(Integer, nullable=False, default=0)
     is_active = Column(Boolean, nullable=False, default=True)
     # Capacity management fields
-    capacity_threshold = Column(Integer, nullable=False, default=3)  # low-stock alert below this remaining seats
-    recharge_days = Column(Integer, nullable=False, default=0)  # forced cooldown period in days after last booking
-    availability_status = Column(String, nullable=False, default="open")  # open | closed | paused
-    next_available_date = Column(DateTime(timezone=True), nullable=True)  # pre-scheduled next open date
+    capacity_threshold = Column(
+        Integer, nullable=False, default=3
+    )  # low-stock alert below this remaining seats
+    recharge_days = Column(
+        Integer, nullable=False, default=0
+    )  # forced cooldown period in days after last booking
+    availability_status = Column(
+        String, nullable=False, default="open"
+    )  # open | closed | paused
+    next_available_date = Column(
+        DateTime(timezone=True), nullable=True
+    )  # pre-scheduled next open date
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -48,7 +70,9 @@ class GuideStatusUpdate(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    listing_id = Column(Integer, ForeignKey("guide_listings.id"), nullable=True, index=True)
+    listing_id = Column(
+        Integer, ForeignKey("guide_listings.id"), nullable=True, index=True
+    )
     update_type = Column(String, nullable=False, default="announcement")
     message = Column(Text, nullable=False)
     area = Column(String, nullable=True)
@@ -78,15 +102,21 @@ class GuideExperienceRequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    experience_id = Column(Integer, ForeignKey("host_experiences.id"), nullable=True, index=True)
-    booking_id = Column(Integer, ForeignKey("host_bookings.id"), nullable=True, index=True)
+    experience_id = Column(
+        Integer, ForeignKey("host_experiences.id"), nullable=True, index=True
+    )
+    booking_id = Column(
+        Integer, ForeignKey("host_bookings.id"), nullable=True, index=True
+    )
     request_type = Column(String, nullable=False)  # 'experience' | 'booking'
     # Commercial terms the guide offers to the Regional Head for this assignment.
     price_per_person = Column(Float, nullable=True)
     slots = Column(Integer, nullable=True)
     # Where the guide meets travellers for the experience they are requesting.
     meeting_point = Column(String, nullable=True)
-    status = Column(String, nullable=False, default="pending", index=True)  # pending | approved | rejected
+    status = Column(
+        String, nullable=False, default="pending", index=True
+    )  # pending | approved | rejected
     reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
@@ -100,9 +130,13 @@ class GuideProfile(Base):
     __tablename__ = "guide_profiles"
 
     id = Column(Integer, primary_key=True, index=True)
-    guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True)
+    guide_user_id = Column(
+        Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True
+    )
     display_name = Column(String, nullable=True)
-    expertise_areas = Column(JSON, nullable=False, default=list)  # e.g. ["trekking", "tour", "specialized"]
+    expertise_areas = Column(
+        JSON, nullable=False, default=list
+    )  # e.g. ["trekking", "tour", "specialized"]
     cities = Column(JSON, nullable=False, default=list)
     languages = Column(JSON, nullable=False, default=list)
     bio = Column(Text, nullable=True)

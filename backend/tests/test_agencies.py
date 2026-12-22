@@ -182,9 +182,7 @@ def test_agency_month_availability_reads_its_own_calendar(client, db_session):
     assert day_detail["max_capacity"] == 5
     assert day_detail["price_per_person"] == 55.0
 
-    month = client.get(
-        f"/api/v1/bookings/availability/month?{scope}", headers=headers
-    )
+    month = client.get(f"/api/v1/bookings/availability/month?{scope}", headers=headers)
     assert month.status_code == 200, month.text
     assert DAY.isoformat() not in month.json()["unavailable"]
 

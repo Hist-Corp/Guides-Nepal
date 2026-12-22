@@ -11,12 +11,27 @@ interface HostExperience {
   price: number;
   duration: string;
   hero_image: string | null;
+  host_id?: number;
   is_active: boolean;
+  participant_host_ids?: number[];
+  is_participant?: boolean;
   created_at: string;
   updated_at: string;
   bookings_count: number;
   rating: number;
   review_count: number;
+}
+
+interface HostProfile {
+  id: number;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  bio: string | null;
+  region: string | null;
+  avatarUrl: string | null;
+  role?: string;
 }
 
 interface HostExperienceCreate {
@@ -346,22 +361,40 @@ const hostApi = {
     return r.json();
   },
 
+  async getProfile(token: string): Promise<HostProfile> {
+    const r = await fetch(getApiUrl('/profile/me'), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!r.ok) throw new Error('Unable to load profile.');
+    return r.json();
+  },
+
   async updateProfile(
     token: string,
-    payload: { firstName?: string; lastName?: string; phone?: string }
+    payload: {
+      firstName?: string;
+      lastName?: string;
+      phone?: string;
+      bio?: string;
+      region?: string;
+    }
   ): Promise<void> {
     const r = await fetch(getApiUrl('/profile/me'), {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!r.ok) throw new Error('Unable to update profile.');
+    if (!r.ok) {
+      const data = await r.json().catch(() => ({}));
+      throw new Error(data.detail || 'Unable to update profile.');
+    }
   },
 };
 
 export default hostApi;
 export type {
   HostExperience,
+  HostProfile,
   HostExperienceCreate,
   HostBooking,
   HostEarnings,

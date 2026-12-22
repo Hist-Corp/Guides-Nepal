@@ -1,6 +1,7 @@
 """
 Pytest configuration and fixtures for backend tests.
 """
+
 import os
 
 import pytest

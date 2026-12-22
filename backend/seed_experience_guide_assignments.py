@@ -13,12 +13,12 @@ Usage (from ``backend/``)::
 
     python seed_experience_guide_assignments.py
 """
+
 from __future__ import annotations
 
 from app import models  # noqa: F401  (register all models)
 from app.core.database import Base, SessionLocal, engine
 from app.models.host_guide import HostExperienceGuide
-
 
 # ---------------------------------------------------------------------------
 # Seed data from README.md — "Experience Guide Assignments" and "Default mapping"

@@ -8,6 +8,7 @@ These cover the two approval gates end-to-end:
 Plus the SOP-aligned state machine (draft → submitted → approved →
 published/applied) and ownership scoping.
 """
+
 import pytest
 
 from app.core.roles import ADMIN, CONTENT_MANAGER, GUIDE, REGIONAL_HEAD, TRAVELER
@@ -35,7 +36,9 @@ VALID_PROPOSAL = {
     "difficulty": "Easy",
     "price": 45.0,
     "max_guests": 8,
-    "documents": [{"name": "Risk assessment", "url": "https://docs.example.com/risk.pdf"}],
+    "documents": [
+        {"name": "Risk assessment", "url": "https://docs.example.com/risk.pdf"}
+    ],
 }
 
 
@@ -122,7 +125,9 @@ class TestProposalLifecycle:
         assert body["decided_by_role"] == REGIONAL_HEAD
 
         # Guide publishes within the SLA — listing goes live.
-        res = client.post(f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide))
+        res = client.post(
+            f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide)
+        )
         assert res.status_code == 200
         assert res.json()["status"] == "published"
         listing_id = res.json()["listing_id"]
@@ -203,9 +208,16 @@ class TestProposalLifecycle:
         res = client.post(PROPOSALS, json=VALID_PROPOSAL, headers=_bearer(guide_a))
         proposal_id = res.json()["id"]
         # Guide B cannot read, edit or submit Guide A's proposal.
-        assert client.get(f"{PROPOSALS}/{proposal_id}", headers=_bearer(guide_b)).status_code == 404
         assert (
-            client.post(f"{PROPOSALS}/{proposal_id}/submit", headers=_bearer(guide_b)).status_code
+            client.get(
+                f"{PROPOSALS}/{proposal_id}", headers=_bearer(guide_b)
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(
+                f"{PROPOSALS}/{proposal_id}/submit", headers=_bearer(guide_b)
+            ).status_code
             == 404
         )
         assert client.get(PROPOSALS, headers=_bearer(guide_b)).json() == []
@@ -231,7 +243,9 @@ class TestProposalLifecycle:
             headers=_bearer(guide),
         )
         assert res.status_code == 200
-        res = client.post(f"{PROPOSALS}/{proposal['id']}/submit", headers=_bearer(guide))
+        res = client.post(
+            f"{PROPOSALS}/{proposal['id']}/submit", headers=_bearer(guide)
+        )
         body = res.json()
         assert body["status"] == "submitted"
         assert body["decided_at"] is None
@@ -240,7 +254,9 @@ class TestProposalLifecycle:
     def test_withdraw(self, client, db_session):
         guide = _make_user(db_session, "withdraw@example.com", GUIDE)
         proposal = _create_and_submit_proposal(client, guide)
-        res = client.post(f"{PROPOSALS}/{proposal['id']}/withdraw", headers=_bearer(guide))
+        res = client.post(
+            f"{PROPOSALS}/{proposal['id']}/withdraw", headers=_bearer(guide)
+        )
         assert res.status_code == 200
         assert res.json()["status"] == "cancelled"
 
@@ -258,7 +274,9 @@ class TestProposalLifecycle:
         assert body["status"] == "rejected"
         assert "Duplicates" in body["decision_notes"]
         # A rejected proposal can never be published.
-        res = client.post(f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide))
+        res = client.post(
+            f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide)
+        )
         assert res.status_code == 422
 
 
@@ -302,9 +320,10 @@ class TestChangeRequestLifecycle:
         )
         assert res.status_code == 403
 
-
     @pytest.mark.parametrize("role", [GUIDE, TRAVELER, "customer-support", "host"])
-    def test_unauthorized_roles_cannot_decide_change_requests(self, client, db_session, role):
+    def test_unauthorized_roles_cannot_decide_change_requests(
+        self, client, db_session, role
+    ):
         guide = _make_user(db_session, f"cr-gate-{role}@example.com", GUIDE)
         listing = _make_listing(db_session, guide)
         cr = _create_and_submit_cr(client, guide, listing.id)
@@ -324,7 +343,12 @@ class TestChangeRequestLifecycle:
             json={
                 "listing_id": listing.id,
                 "reason": "Polished the description wording.",
-                "changes": [{"field": "description", "proposed": "A gentle walk through Bhaktapur's pottery square, palace lanes and hidden courtyards."}],
+                "changes": [
+                    {
+                        "field": "description",
+                        "proposed": "A gentle walk through Bhaktapur's pottery square, palace lanes and hidden courtyards.",
+                    }
+                ],
             },
             headers=_bearer(guide),
         )
@@ -403,7 +427,10 @@ class TestApproverQueues:
     def test_proposal_queue_visible_to_both_approver_roles(self, client, db_session):
         guide = _make_user(db_session, "queue-guide@example.com", GUIDE)
         _create_and_submit_proposal(client, guide)
-        for role, email in ((REGIONAL_HEAD, "queue-rm@example.com"), (CONTENT_MANAGER, "queue-cw@example.com")):
+        for role, email in (
+            (REGIONAL_HEAD, "queue-rm@example.com"),
+            (CONTENT_MANAGER, "queue-cw@example.com"),
+        ):
             user = _make_user(db_session, email, role)
             res = client.get(PROPOSAL_QUEUE, headers=_bearer(user))
             assert res.status_code == 200
@@ -424,6 +451,6 @@ class TestApproverQueues:
     def test_guide_cannot_read_any_queue(self, client, db_session):
         guide = _make_user(db_session, "nosy@example.com", GUIDE)
         assert client.get(PROPOSAL_QUEUE, headers=_bearer(guide)).status_code == 403
-        assert client.get(CHANGE_REQUEST_QUEUE, headers=_bearer(guide)).status_code == 403
-
-
+        assert (
+            client.get(CHANGE_REQUEST_QUEUE, headers=_bearer(guide)).status_code == 403
+        )

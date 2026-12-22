@@ -10,6 +10,7 @@ Documents are keyed on the catalog ``guides.id`` (the row the public profile
 page is addressed by), so the profile page can surface them.  The signed-in
 account is mapped to that catalog row through ``host_guides``.
 """
+
 import re
 import unicodedata
 from typing import Optional
@@ -84,7 +85,9 @@ def _documents(db: Session, guide_id: int) -> list[dict]:
     rows = (
         db.query(GuideProfileDocument)
         .filter(GuideProfileDocument.guide_id == guide_id)
-        .order_by(GuideProfileDocument.uploaded_at.desc(), GuideProfileDocument.id.desc())
+        .order_by(
+            GuideProfileDocument.uploaded_at.desc(), GuideProfileDocument.id.desc()
+        )
         .all()
     )
     return [
@@ -133,7 +136,10 @@ def update_trip_support(
     db.commit()
     db.refresh(guide)
 
-    return {"trip_support": guide.trip_support or "", "public_slug": _profile_slug(guide.name)}
+    return {
+        "trip_support": guide.trip_support or "",
+        "public_slug": _profile_slug(guide.name),
+    }
 
 
 @router.patch("/settings")
@@ -180,7 +186,9 @@ def update_profile_settings(
     if "languages" in data:
         guide.languages = [str(c).strip() for c in data["languages"] if str(c).strip()]
     if "gallery" in data:
-        guide.gallery = [str(url).strip() for url in data["gallery"] if str(url).strip()]
+        guide.gallery = [
+            str(url).strip() for url in data["gallery"] if str(url).strip()
+        ]
     if "response_time" in data:
         guide.response_time = (data["response_time"] or "").strip() or None
     if "image" in data:
@@ -239,7 +247,9 @@ def upload_certificate(
     if certificate is None:
         raise HTTPException(status_code=422, detail="Send a certificate file.")
 
-    label = (certificate_label or certificate.filename or "Certificate").strip() or "Certificate"
+    label = (
+        certificate_label or certificate.filename or "Certificate"
+    ).strip() or "Certificate"
     stored_name, content_type = save_profile_file(certificate, prefix="cert")
     add_profile_document(
         db,

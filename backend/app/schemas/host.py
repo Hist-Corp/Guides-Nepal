@@ -18,8 +18,18 @@ class HostExperienceCreate(BaseModel):
 class HostExperienceResponse(HostExperienceCreate):
     id: int
     slug: str
+    host_id: int
     is_active: bool
     status: Literal["draft", "listed", "archived"] = "draft"
+    # Host accounts explicitly linked to this experience: the owner plus any
+    # agency with a host_experience_guides participation row.
+    participant_host_ids: list[int] = Field(default_factory=list)
+    is_participant: bool = True
+    bookings_count: int = 0
+    rating: float = 0.0
+    review_count: int = 0
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class HostTourCreate(BaseModel):

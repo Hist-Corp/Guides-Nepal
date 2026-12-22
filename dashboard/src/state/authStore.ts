@@ -6,6 +6,10 @@ type User = {
   email: string
   firstName?: string
   lastName?: string
+  phone?: string
+  bio?: string
+  region?: string
+  avatarUrl?: string
   role: Role
 }
 

@@ -120,9 +120,8 @@ def test_concurrent_bookings_cannot_overbook_a_day(tmp_path):
                 check.query(GuideDailyCapacity)
                 .filter(
                     GuideDailyCapacity.guide_user_id == guide_id,
-                    GuideDailyCapacity.booking_date == datetime(
-                        DAY.year, DAY.month, DAY.day, tzinfo=UTC
-                    ),
+                    GuideDailyCapacity.booking_date
+                    == datetime(DAY.year, DAY.month, DAY.day, tzinfo=UTC),
                 )
                 .one()
             )

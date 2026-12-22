@@ -46,6 +46,7 @@ const StatusBadge = ({ is_active }: { is_active: boolean }) => getStatusBadge(is
 
 const HostExperiencesPage: React.FC = () => {
   const { isAuthenticated, user, accessToken } = useAuthStore();
+  const userId = user?.id;
   const [experiences, setExperiences] = useState<HostExperience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -70,13 +71,26 @@ const HostExperiencesPage: React.FC = () => {
     setError('');
     try {
       const data = await hostApi.getExperiences(accessToken);
-      setExperiences(data);
+      // Strict filter: keep only experiences where this agency is explicitly
+      // listed as a participant (owner or host_experience_guides row).
+      const agencyId = userId;
+      const scoped = data.filter((exp) => {
+        if (exp.is_participant === false) return false;
+        const participants = [
+          ...(exp.participant_host_ids ?? []),
+          ...(exp.host_id !== undefined && exp.host_id !== null ? [exp.host_id] : []),
+        ];
+        if (agencyId === undefined || agencyId === null) return true;
+        if (participants.length === 0) return true; // older API: already scoped
+        return participants.includes(agencyId);
+      });
+      setExperiences(scoped);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load experiences.');
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, userId]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {

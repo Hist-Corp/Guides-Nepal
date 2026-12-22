@@ -6,6 +6,7 @@
   dashboard table shows exactly what writers created.
 - Writes stay restricted to staff.
 """
+
 from fastapi.testclient import TestClient
 
 from app.core.security import create_access_token, get_password_hash
@@ -91,6 +92,4 @@ class TestBlogVisibility:
         assert created.status_code == 200
         assert created.json()["status"] == "draft"
         # …so it stays hidden from the frontend until published.
-        assert all(
-            p["slug"] != "untitled-thoughts" for p in client.get(BLOG).json()
-        )
+        assert all(p["slug"] != "untitled-thoughts" for p in client.get(BLOG).json())

@@ -99,7 +99,9 @@ def scenario(db_session):
     other_guide, other_profile = _guide(db_session, "other@example.com", "Bagmati")
 
     cooking = _experience(db_session, host, "Dal Bhat Cooking Class", "Cooking Class")
-    trek = _experience(db_session, host, "Annapurna Base Camp Trek", "Trekking", "Pokhara")
+    trek = _experience(
+        db_session, host, "Annapurna Base Camp Trek", "Trekking", "Pokhara"
+    )
     unassigned = _experience(db_session, host, "Unrelated Tour", "Cultural Tour")
 
     assignment = _assign(db_session, host, profile, cooking)
@@ -278,7 +280,11 @@ def test_approval_applies_values_and_logs_audit(client, db_session, scenario):
     assert len(details) == 1 and details[0].assignment_id == assignment_id
 
     actions = {log.action for log in db_session.query(WorkflowAuditLog).all()}
-    assert {"change_request_submitted", "change_request_approved", "assignment_details_updated"} <= actions
+    assert {
+        "change_request_submitted",
+        "change_request_approved",
+        "assignment_details_updated",
+    } <= actions
 
     again = client.patch(
         f"/api/v1/operations/guide-assignment-requests/{request_id}/review",

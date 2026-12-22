@@ -1,6 +1,7 @@
 from app.core.database import SessionLocal
 from app.models.booking import Booking, BookingStatus
 from datetime import datetime, timezone
+
 db = SessionLocal()
 b = db.query(Booking).filter(Booking.id == 49).first()
 print("before:", b.id, b.status, b.experience_id)

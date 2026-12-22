@@ -77,7 +77,9 @@ def list_conversations(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[ConversationOut]:
-    rows, _ = MessageService(db).list_conversations(current_user, limit=limit, offset=offset)
+    rows, _ = MessageService(db).list_conversations(
+        current_user, limit=limit, offset=offset
+    )
     return [ConversationOut.model_validate(r) for r in rows]
 
 
@@ -95,7 +97,9 @@ def unread_count(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/conversations/{conversation_id}/messages", response_model=list[MessageOut])
+@router.get(
+    "/conversations/{conversation_id}/messages", response_model=list[MessageOut]
+)
 def list_messages(
     conversation_id: int,
     db: Session = Depends(get_db),
@@ -103,18 +107,26 @@ def list_messages(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[MessageOut]:
-    rows, _ = MessageService(db).list_messages(current_user, str(conversation_id), limit=limit, offset=offset)
+    rows, _ = MessageService(db).list_messages(
+        current_user, str(conversation_id), limit=limit, offset=offset
+    )
     return [MessageOut.model_validate(r) for r in rows]
 
 
-@router.post("/conversations/{conversation_id}/messages", response_model=MessageOut, status_code=201)
+@router.post(
+    "/conversations/{conversation_id}/messages",
+    response_model=MessageOut,
+    status_code=201,
+)
 def send_message(
     conversation_id: int,
     payload: MessageCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(TRAVELER_OR_GUIDE),
 ) -> MessageOut:
-    message = MessageService(db).send_message(current_user, str(conversation_id), payload.body)
+    message = MessageService(db).send_message(
+        current_user, str(conversation_id), payload.body
+    )
     return MessageOut.model_validate(message)
 
 
@@ -130,7 +142,9 @@ def mark_conversation_read(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="conversation_id mismatch.",
         )
-    count = MessageService(db).mark_conversation_read(current_user, str(conversation_id))
+    count = MessageService(db).mark_conversation_read(
+        current_user, str(conversation_id)
+    )
     return {"marked_read": count}
 
 
@@ -146,7 +160,9 @@ def list_notifications(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[NotificationOut]:
-    rows, _ = MessageService(db).list_notifications(current_user, limit=limit, offset=offset)
+    rows, _ = MessageService(db).list_notifications(
+        current_user, limit=limit, offset=offset
+    )
     return [NotificationOut.model_validate(r) for r in rows]
 
 
@@ -158,7 +174,9 @@ def mark_notification_read(
 ) -> dict:
     ok = MessageService(db).mark_notification_read(current_user, notification_id)
     if not ok:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found"
+        )
     return {"status": "ok"}
 
 
@@ -174,7 +192,9 @@ def admin_list_conversations(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[ConversationOut]:
-    rows, _ = MessageService(db).list_conversations(current_user, limit=limit, offset=offset)
+    rows, _ = MessageService(db).list_conversations(
+        current_user, limit=limit, offset=offset
+    )
     return [ConversationOut.model_validate(r) for r in rows]
 
 
@@ -187,15 +207,22 @@ async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User:
     token = websocket.query_params.get("token")
     if not token:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing token"
+        )
     user_id = get_user_id_from_token(token)
     if user_id is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
     user = db.get(User, user_id)
     if user is None or not user.is_active:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found or inactive",
+        )
     return user
 
 
@@ -228,13 +255,24 @@ async def websocket_conversation(
     if conversation is None or not conversation.is_active:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
-    if current_user.id not in {conversation.traveler_id, conversation.guide_id} and not has_access(
-        current_user.role, ADMIN, CUSTOMER_SUPPORT
-    ):
-        await websocket.close(code=status.WS_4003_FORBIDDEN if hasattr(status, "WS_4003_FORBIDDEN") else status.WS_1008_POLICY_VIOLATION)
+    if current_user.id not in {
+        conversation.traveler_id,
+        conversation.guide_id,
+    } and not has_access(current_user.role, ADMIN, CUSTOMER_SUPPORT):
+        await websocket.close(
+            code=(
+                status.WS_4003_FORBIDDEN
+                if hasattr(status, "WS_4003_FORBIDDEN")
+                else status.WS_1008_POLICY_VIOLATION
+            )
+        )
         return
 
-    recipient_id = conversation.guide_id if current_user.id == conversation.traveler_id else conversation.traveler_id
+    recipient_id = (
+        conversation.guide_id
+        if current_user.id == conversation.traveler_id
+        else conversation.traveler_id
+    )
 
     manager.connect(websocket, current_user.id)
     service.record_session(current_user.id, str(id(websocket)), is_online=True)
@@ -248,7 +286,9 @@ async def websocket_conversation(
         .filter(
             Message.conversation_id == conversation_id,
             Message.recipient_id == current_user.id,
-            Message.status.in_([MessageStatus.sent.value, MessageStatus.delivered.value]),
+            Message.status.in_(
+                [MessageStatus.sent.value, MessageStatus.delivered.value]
+            ),
         )
         .all()
     )
@@ -265,7 +305,8 @@ async def websocket_conversation(
                 "id": m.id,
                 "conversation_id": str(conversation_id),
                 "sender_id": m.sender_id,
-                "sender_name": f"{sender.firstName or ''} {sender.lastName or ''}".strip() or sender.email,
+                "sender_name": f"{sender.firstName or ''} {sender.lastName or ''}".strip()
+                or sender.email,
                 "sender_role": sender.role,
                 "body": m.body,
                 "status": m.status,
@@ -286,16 +327,21 @@ async def websocket_conversation(
 
             if frame.type == "message":
                 if not frame.body or not frame.body.strip():
-                    await websocket.send_json({"type": "error", "detail": "Empty message body"})
+                    await websocket.send_json(
+                        {"type": "error", "detail": "Empty message body"}
+                    )
                     continue
-                message = service.send_message(current_user, str(conversation_id), frame.body.strip())
+                message = service.send_message(
+                    current_user, str(conversation_id), frame.body.strip()
+                )
                 sender = current_user
                 out = WSMessageOut(
                     type="message",
                     id=message.id,
                     conversation_id=str(conversation_id),
                     sender_id=message.sender_id,
-                    sender_name=f"{sender.firstName or ''} {sender.lastName or ''}".strip() or sender.email,
+                    sender_name=f"{sender.firstName or ''} {sender.lastName or ''}".strip()
+                    or sender.email,
                     sender_role=sender.role,
                     body=message.body,
                     status=MessageStatus(message.status),
@@ -304,24 +350,40 @@ async def websocket_conversation(
                 # Echo to sender (confirmation) + deliver to recipient if online.
                 payload = out.model_dump()
                 payload["_participants"] = [current_user.id, recipient_id]
-                await manager.broadcast_conversation(str(conversation_id), payload, exclude=None)
+                await manager.broadcast_conversation(
+                    str(conversation_id), payload, exclude=None
+                )
                 # Sender ack.
                 await websocket.send_json(
-                    WSAckOut(type="ack", message_id=message.id, status=MessageStatus(message.status), conversation_id=str(conversation_id)).model_dump()
+                    WSAckOut(
+                        type="ack",
+                        message_id=message.id,
+                        status=MessageStatus(message.status),
+                        conversation_id=str(conversation_id),
+                    ).model_dump()
                 )
 
             elif frame.type == "read":
-                count = service.mark_conversation_read(current_user, str(conversation_id))
-                await websocket.send_json({"type": "read_ack", "marked_read": count, "conversation_id": str(conversation_id)})
+                count = service.mark_conversation_read(
+                    current_user, str(conversation_id)
+                )
+                await websocket.send_json(
+                    {
+                        "type": "read_ack",
+                        "marked_read": count,
+                        "conversation_id": str(conversation_id),
+                    }
+                )
 
             elif frame.type == "ping":
                 await websocket.send_json({"type": "pong"})
             else:
-                await websocket.send_json({"type": "error", "detail": f"Unknown frame type: {frame.type}"})
+                await websocket.send_json(
+                    {"type": "error", "detail": f"Unknown frame type: {frame.type}"}
+                )
 
     except WebSocketDisconnect:
         pass
     finally:
         manager.disconnect(websocket)
         service.set_offline(str(id(websocket)))
-

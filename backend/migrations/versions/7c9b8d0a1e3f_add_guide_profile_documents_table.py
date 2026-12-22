@@ -9,6 +9,7 @@ Revision ID: 7c9b8d0a1e3f
 Revises: a0c77518d5df
 Create Date: 2026-11-21
 """
+
 from typing import Sequence, Union
 
 from alembic import op

@@ -45,6 +45,11 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
   const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
   const providerTriggerRef = useRef<HTMLButtonElement>(null);
+  const [providerDropdownPosition, setProviderDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 360,
+  });
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +124,18 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       setProviderType(null);
     }
   }, [guideOptions, agencyOptions, preferredProviderId, providerType]);
+
+  const toggleProviderDropdown = () => {
+    if (!providerDropdownOpen) {
+      const rect = providerTriggerRef.current?.getBoundingClientRect();
+      setProviderDropdownPosition({
+        top: (rect?.bottom ?? 0) + window.scrollY + 8,
+        left: (rect?.left ?? 0) + window.scrollX,
+        width: rect?.width ?? 360,
+      });
+    }
+    setProviderDropdownOpen((open) => !open);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,7 +230,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <button
                     ref={providerTriggerRef}
                     type="button"
-                    onClick={() => setProviderDropdownOpen((o) => !o)}
+                    onClick={toggleProviderDropdown}
                     className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
                   >
                     <div className="flex-1 min-w-0 text-left">
@@ -261,15 +278,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       {createPortal(
                         <div
                           className="absolute top-full left-0 mt-2 rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
-                          style={{
-                            top: providerTriggerRef.current
-                              ? providerTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
-                              : 0,
-                            left: providerTriggerRef.current
-                              ? providerTriggerRef.current.getBoundingClientRect().left + window.scrollX
-                              : 0,
-                            width: providerTriggerRef.current?.getBoundingClientRect().width ?? 360,
-                          }}
+                          style={providerDropdownPosition}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="space-y-4">

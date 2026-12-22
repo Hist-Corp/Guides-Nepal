@@ -54,7 +54,7 @@ AGENCIES = [
 
 # catalog guide id -> guide login account id (existing seed accounts)
 GUIDES = {
-    1: 8,   # Apicha
+    1: 8,  # Apicha
     2: 17,  # Sujal
     3: 18,  # Priya
     4: 19,  # Rohan
@@ -68,14 +68,14 @@ GUIDES = {
     9008: 52,  # Kumar
     9009: 53,  # Ramesh
     9010: 54,  # Pandit
-    57: 21,    # Jojo
-    156: 22,   # Mingma
-    178: 23,   # Ang
-    203: 27,   # Pasang
-    287: 30,   # Pema
-    420: 33,   # Araya
-    445: 34,   # Lhakpa
-    933: 37,   # Zarut
+    57: 21,  # Jojo
+    156: 22,  # Mingma
+    178: 23,  # Ang
+    203: 27,  # Pasang
+    287: 30,  # Pema
+    420: 33,  # Araya
+    445: 34,  # Lhakpa
+    933: 37,  # Zarut
     1002: 39,  # Chef Sita
     1003: 40,  # Maya
     1005: 42,  # Bikash
@@ -135,7 +135,9 @@ ASSIGNMENTS = {
 }
 
 
-def _ensure_agency(db, email: str, first: str, last: str, region: str, bio: str) -> User:
+def _ensure_agency(
+    db, email: str, first: str, last: str, region: str, bio: str
+) -> User:
     agency = db.query(User).filter(User.email == email).first()
     if agency is None:
         agency = User(

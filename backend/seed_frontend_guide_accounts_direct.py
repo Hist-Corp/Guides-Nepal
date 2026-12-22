@@ -5,6 +5,7 @@ circular import in app.api.v1.operations / app.api.v1.public.
 Replicates seed_frontend_guide_accounts.py + _activate_guide_account logic
 without importing app.api.v1.* modules.
 """
+
 import argparse
 import json
 from datetime import datetime, timezone
@@ -50,7 +51,11 @@ def _details_for(account):
 
 
 def _activate_guide_account(db, app, guide_user, reviewer=None):
-    details = json.loads(app.details_json or "{}") if isinstance(app.details_json, str) else (app.details_json or {})
+    details = (
+        json.loads(app.details_json or "{}")
+        if isinstance(app.details_json, str)
+        else (app.details_json or {})
+    )
     if not isinstance(details, dict):
         details = {}
 
@@ -70,7 +75,12 @@ def _activate_guide_account(db, app, guide_user, reviewer=None):
     except (TypeError, ValueError):
         catalog_id = None
 
-    catalog_name = str(details.get("catalog_guide_name") or app.full_name or guide_user.email or "Guide").strip()
+    catalog_name = str(
+        details.get("catalog_guide_name")
+        or app.full_name
+        or guide_user.email
+        or "Guide"
+    ).strip()
     name_is_unique = bool(details.get("catalog_name_is_unique", True))
 
     profile = None
@@ -99,7 +109,10 @@ def _activate_guide_account(db, app, guide_user, reviewer=None):
             languages=list(details.get("languages") or ["English", "Nepali"]),
             verified=True,
             lives_in=details.get("city") or guide_user.region,
-            cities=list(details.get("cities") or ([guide_user.region] if guide_user.region else [])),
+            cities=list(
+                details.get("cities")
+                or ([guide_user.region] if guide_user.region else [])
+            ),
             gallery=[image],
             is_active=True,
             created_at=now,
@@ -154,13 +167,21 @@ def _activate_guide_account(db, app, guide_user, reviewer=None):
         onboarding = GuideProfile(guide_user_id=guide_user.id)
         db.add(onboarding)
     onboarding.display_name = onboarding.display_name or app.full_name or profile.name
-    onboarding.cities = onboarding.cities or list(details.get("cities") or profile.cities or [])
-    onboarding.languages = onboarding.languages or list(details.get("languages") or profile.languages or [])
+    onboarding.cities = onboarding.cities or list(
+        details.get("cities") or profile.cities or []
+    )
+    onboarding.languages = onboarding.languages or list(
+        details.get("languages") or profile.languages or []
+    )
     onboarding.bio = onboarding.bio or details.get("bio") or profile.bio
-    onboarding.expertise_areas = onboarding.expertise_areas or list(details.get("expertise_areas") or ["tour"])
-    onboarding.years_experience = onboarding.years_experience or details.get("years_experience")
-    onboarding.default_max_guests = (
-        onboarding.default_max_guests or int(details.get("default_max_guests") or 10)
+    onboarding.expertise_areas = onboarding.expertise_areas or list(
+        details.get("expertise_areas") or ["tour"]
+    )
+    onboarding.years_experience = onboarding.years_experience or details.get(
+        "years_experience"
+    )
+    onboarding.default_max_guests = onboarding.default_max_guests or int(
+        details.get("default_max_guests") or 10
     )
     if details.get("onboarding_completed") is True:
         onboarding.onboarding_completed = True
@@ -182,7 +203,9 @@ def main():
     args = parser.parse_args()
 
     if not ACCOUNTS_PATH.is_file():
-        raise SystemExit(f"Missing {ACCOUNTS_PATH}. Run `node scripts/export-frontend-guides.mjs` first.")
+        raise SystemExit(
+            f"Missing {ACCOUNTS_PATH}. Run `node scripts/export-frontend-guides.mjs` first."
+        )
     accounts = json.loads(ACCOUNTS_PATH.read_text(encoding="utf-8"))
     if not isinstance(accounts, list) or not accounts:
         raise SystemExit("Guide account manifest is empty or invalid.")
@@ -266,7 +289,9 @@ def main():
                 db.add(application)
 
             if approved:
-                application.reviewed_by = account.get("reviewed_by") or "seed:regional-manager"
+                application.reviewed_by = (
+                    account.get("reviewed_by") or "seed:regional-manager"
+                )
                 application.reviewed_at = datetime.now(timezone.utc)
             db.commit()
             db.refresh(application)
@@ -275,7 +300,9 @@ def main():
                 reviewer = None
                 if account.get("reviewed_by"):
                     reviewer = (
-                        db.query(User).filter(User.email == account["reviewed_by"]).first()
+                        db.query(User)
+                        .filter(User.email == account["reviewed_by"])
+                        .first()
                     )
                 _activate_guide_account(db, application, user, reviewer)
                 approved_count += 1

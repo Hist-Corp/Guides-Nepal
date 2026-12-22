@@ -13,10 +13,10 @@ Both follow the same lifecycle: ``draft`` → ``submitted`` →
 live ``GuideListing`` without an approval decision recorded on the row
 (`decided_at` / `decided_by_user_id` / `decided_by_role`).
 """
+
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON
 from sqlalchemy.sql import func
 from app.core.database import Base
-
 
 # Status lifecycles (shared vocabulary for both workflows).
 STATUS_DRAFT = "draft"
@@ -25,7 +25,7 @@ STATUS_APPROVED = "approved"
 STATUS_CHANGES_REQUESTED = "changes_requested"
 STATUS_REJECTED = "rejected"
 STATUS_PUBLISHED = "published"  # proposals only: approved + listing created
-STATUS_APPLIED = "applied"      # change requests only: approved + listing updated
+STATUS_APPLIED = "applied"  # change requests only: approved + listing updated
 STATUS_CANCELLED = "cancelled"
 
 PROPOSAL_STATUSES = frozenset(
@@ -72,7 +72,9 @@ class ExperienceProposal(Base):
 
     # Proposed listing content.
     title = Column(String, nullable=False)
-    category = Column(String, nullable=False, default="tour")  # trekking | tour | specialized
+    category = Column(
+        String, nullable=False, default="tour"
+    )  # trekking | tour | specialized
     city = Column(String, nullable=False, default="Kathmandu")
     area = Column(String, nullable=True)
     description = Column(Text, nullable=False, default="")
@@ -91,7 +93,9 @@ class ExperienceProposal(Base):
     submitted_at = Column(DateTime(timezone=True), nullable=True)
     decided_at = Column(DateTime(timezone=True), nullable=True)
     decided_by_user_id = Column(Integer, nullable=True)
-    decided_by_role = Column(String, nullable=True)  # role held at decision time (audit)
+    decided_by_role = Column(
+        String, nullable=True
+    )  # role held at decision time (audit)
     decision_notes = Column(Text, nullable=True)
     published_at = Column(DateTime(timezone=True), nullable=True)
     listing_id = Column(Integer, nullable=True)  # GuideListing created on publish
@@ -114,9 +118,13 @@ class ExperienceChangeRequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    listing_id = Column(Integer, ForeignKey("guide_listings.id"), nullable=False, index=True)
+    listing_id = Column(
+        Integer, ForeignKey("guide_listings.id"), nullable=False, index=True
+    )
 
-    change_class = Column(String, nullable=False, default=CHANGE_CLASS_MATERIAL)  # material | minor
+    change_class = Column(
+        String, nullable=False, default=CHANGE_CLASS_MATERIAL
+    )  # material | minor
     reason = Column(Text, nullable=False, default="")
     changes = Column(JSON, nullable=False, default=list)
     documents = Column(JSON, nullable=False, default=list)
@@ -126,7 +134,9 @@ class ExperienceChangeRequest(Base):
     submitted_at = Column(DateTime(timezone=True), nullable=True)
     decided_at = Column(DateTime(timezone=True), nullable=True)
     decided_by_user_id = Column(Integer, nullable=True)
-    decided_by_role = Column(String, nullable=True)  # role held at decision time (audit)
+    decided_by_role = Column(
+        String, nullable=True
+    )  # role held at decision time (audit)
     decision_notes = Column(Text, nullable=True)
     applied_at = Column(DateTime(timezone=True), nullable=True)
 

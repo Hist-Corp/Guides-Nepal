@@ -45,7 +45,14 @@ export default function HostSettings() {
   const [success, setSuccess] = useState("")
 
   // Profile
-  const [profile, setProfile] = useState({ firstName: "", lastName: "", phone: "", email: "" })
+  const [profile, setProfile] = useState({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+    region: "",
+    bio: "",
+  })
   // Notifications
   const [notifications, setNotifications] = useState<NotificationSettings>(initialNotifications)
   // Payout
@@ -53,12 +60,33 @@ export default function HostSettings() {
   // Security
   const [passwordForm, setPasswordForm] = useState({ current: "", new: "", confirm: "" })
 
-  useEffect(() => {
-    if (user) {
-      setProfile({ firstName: user.firstName || "", lastName: user.lastName || "", phone: "", email: user.email })
+  const loadProfile = async () => {
+    try {
+      const data = await getProfile()
+      if (!data) return
+      setProfile({
+        firstName: data.firstName || "",
+        lastName: data.lastName || "",
+        phone: data.phone || "",
+        email: data.email || user?.email || "",
+        region: data.region || "",
+        bio: data.bio || "",
+      })
+      if (user) {
+        setUser({
+          ...user,
+          firstName: data.firstName || user.firstName,
+          lastName: data.lastName || user.lastName,
+          phone: data.phone || user.phone,
+          region: data.region || user.region,
+          bio: data.bio || user.bio,
+          avatarUrl: data.avatarUrl || user.avatarUrl,
+        })
+      }
+    } catch (e) {
+      console.error("Failed to load profile", e)
     }
-    loadSettings()
-  }, [user])
+  }
 
   const loadSettings = async () => {
     try {
@@ -73,14 +101,42 @@ export default function HostSettings() {
     }
   }
 
+  useEffect(() => {
+    if (user) {
+      setProfile({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        phone: "",
+        email: user.email,
+        region: "",
+        bio: "",
+      })
+    }
+    loadProfile()
+    loadSettings()
+  }, [user])
+
   const saveProfile = async (e: FormEvent) => {
     e.preventDefault()
     setSaving(true)
     setError("")
     setSuccess("")
     try {
-      await updateProfile({ firstName: profile.firstName, lastName: profile.lastName, phone: profile.phone })
-      setUser({ ...user!, firstName: profile.firstName, lastName: profile.lastName })
+      await updateProfile({
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        phone: profile.phone,
+        region: profile.region,
+        bio: profile.bio,
+      })
+      setUser({
+        ...user!,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        phone: profile.phone,
+        region: profile.region,
+        bio: profile.bio,
+      })
       setSuccess("Profile updated successfully")
     } catch (e: any) {
       setError(e?.response?.data?.detail || "Failed to update profile")
@@ -183,12 +239,16 @@ export default function HostSettings() {
           {activeTab === "profile" && (
             <Card className="p-6">
               <form onSubmit={saveProfile}>
-                <h3 className="text-lg font-semibold mb-4">Personal information</h3>
+                <h3 className="text-lg font-semibold mb-4">Agency profile</h3>
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field label="First name" required value={profile.firstName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfile(p => ({ ...p, firstName: e.target.value }))} />
                   <Field label="Last name" required value={profile.lastName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfile(p => ({ ...p, lastName: e.target.value }))} />
                   <Field label="Email" type="email" value={profile.email} disabled />
                   <Field label="Phone" type="tel" value={profile.phone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfile(p => ({ ...p, phone: e.target.value }))} placeholder="+977 98XXXXXXXX" />
+                  <Field label="City / region" value={profile.region} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfile(p => ({ ...p, region: e.target.value }))} placeholder="e.g., Kathmandu, Bagmati Province" />
+                </div>
+                <div className="mt-4">
+                  <Field as="textarea" rows={4} label="About your agency" value={profile.bio} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfile(p => ({ ...p, bio: e.target.value }))} placeholder="Tell travelers about your agency, your team, and the trips you run." />
                 </div>
                 <div className="mt-6 flex justify-end">
                   <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>

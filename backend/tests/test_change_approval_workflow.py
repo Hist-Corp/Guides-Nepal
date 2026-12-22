@@ -96,9 +96,7 @@ def scenario(db_session):
     bagmati_rm = _user(
         db_session, "bagmati.rm@example.com", REGIONAL_HEAD, "Bagmati Province"
     )
-    gandaki_rm = _user(
-        db_session, "gandaki.rm@example.com", REGIONAL_HEAD, "Gandaki"
-    )
+    gandaki_rm = _user(db_session, "gandaki.rm@example.com", REGIONAL_HEAD, "Gandaki")
     no_region_rm = _user(db_session, "nowhere.rm@example.com", REGIONAL_HEAD, None)
     admin = _user(db_session, "admin@example.com", ADMIN)
 
@@ -352,8 +350,7 @@ def test_stale_approval_is_rejected(client, db_session, scenario):
     # A failed approval must not decide the request.
     db_session.expire_all()
     assert (
-        db_session.get(GuideAssignmentChangeRequest, created["id"]).status
-        == "pending"
+        db_session.get(GuideAssignmentChangeRequest, created["id"]).status == "pending"
     )
 
 

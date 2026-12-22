@@ -99,6 +99,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         }
         setRememberMe(remember);
         login({
+          id: data.user.id,
           firstName: data.user.firstName || (userType === 'traveler' ? 'John' : 'Guide'),
           lastName: data.user.lastName || (userType === 'traveler' ? 'Doe' : 'Agency'),
           email: data.user.email || email,

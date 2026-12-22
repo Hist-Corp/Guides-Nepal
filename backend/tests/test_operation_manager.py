@@ -25,7 +25,9 @@ from app.models.operation_manager import PaymentEvent, SpecialBookingRequest
 from app.models.user import User
 from app.services.guide_availability_service import GuideAvailabilityService
 
-STRONG_PASSWORD = os.environ.get("TEST_STRONG_PASSWORD") or secrets.token_urlsafe(16) + "Aa1@"
+STRONG_PASSWORD = (
+    os.environ.get("TEST_STRONG_PASSWORD") or secrets.token_urlsafe(16) + "Aa1@"
+)
 BASE = "/api/v1/operation-manager"
 
 
@@ -71,7 +73,9 @@ def _future_day(days: int = 5) -> date:
     return date.today() + timedelta(days=days)
 
 
-def _make_booking(db_session, traveler: User, guide_user_id=None, day=None, **overrides) -> Booking:
+def _make_booking(
+    db_session, traveler: User, guide_user_id=None, day=None, **overrides
+) -> Booking:
     booking = Booking(
         user_id=traveler.id,
         guide_user_id=guide_user_id,
@@ -175,7 +179,9 @@ class TestSpecialBookingRequests:
         )
         assert response.status_code == 422
 
-    def test_auto_assignment_uses_availability_and_notifies_guide(self, client, db_session):
+    def test_auto_assignment_uses_availability_and_notifies_guide(
+        self, client, db_session
+    ):
         operator = _make_user(db_session, "operations@example.com", OPERATION_MANAGER)
         host = _make_user(db_session, "agency@example.com", HOST)
         guide_user, catalog = _make_guide(db_session, "guide@example.com")
@@ -194,7 +200,11 @@ class TestSpecialBookingRequests:
         db_session.commit()
         day = _future_day(10)
         GuideAvailabilityService(db_session).set_dates(
-            guide_user.id, [day.isoformat()], "available", max_slots=4, price_per_person=25
+            guide_user.id,
+            [day.isoformat()],
+            "available",
+            max_slots=4,
+            price_per_person=25,
         )
 
         created = client.post(
@@ -222,10 +232,15 @@ class TestSpecialBookingRequests:
         assert data["status"] == "assigned"
         assert data["assigned_guide_user_id"] == guide_user.id
         assert data["assigned_guide"]["name"]
-        assert db_session.query(Notification).filter(
-            Notification.user_id == guide_user.id,
-            Notification.type == "special_booking_assigned",
-        ).count() == 1
+        assert (
+            db_session.query(Notification)
+            .filter(
+                Notification.user_id == guide_user.id,
+                Notification.type == "special_booking_assigned",
+            )
+            .count()
+            == 1
+        )
 
     def test_auto_assignment_fails_when_no_guide_is_open(self, client, db_session):
         operator = _make_user(db_session, "operations@example.com", OPERATION_MANAGER)
@@ -277,7 +292,9 @@ class TestSpecialBookingRequests:
 
 
 class TestPaymentEvents:
-    def test_successful_payment_updates_booking_and_redirects_guide(self, client, db_session):
+    def test_successful_payment_updates_booking_and_redirects_guide(
+        self, client, db_session
+    ):
         operator = _make_user(db_session, "operations@example.com", OPERATION_MANAGER)
         traveler = _make_user(db_session, "traveller@example.com", TRAVELER)
         guide_user, _ = _make_guide(db_session, "paid-guide@example.com")
@@ -307,14 +324,24 @@ class TestPaymentEvents:
         assert booking.paid_amount == 50
         assert booking.payment_reference == "khalti-ref-001"
         assert booking.paid_at is not None
-        assert db_session.query(Notification).filter(
-            Notification.user_id == guide_user.id,
-            Notification.type == "payment_received",
-        ).count() == 1
-        assert db_session.query(Notification).filter(
-            Notification.user_id == traveler.id,
-            Notification.type == "payment_confirmed",
-        ).count() == 1
+        assert (
+            db_session.query(Notification)
+            .filter(
+                Notification.user_id == guide_user.id,
+                Notification.type == "payment_received",
+            )
+            .count()
+            == 1
+        )
+        assert (
+            db_session.query(Notification)
+            .filter(
+                Notification.user_id == traveler.id,
+                Notification.type == "payment_confirmed",
+            )
+            .count()
+            == 1
+        )
 
         duplicate = client.post(
             f"{BASE}/payments/events",
@@ -330,7 +357,9 @@ class TestPaymentEvents:
         assert duplicate.json()["duplicate"] is True
         assert db_session.query(PaymentEvent).count() == 1
 
-    def test_unassigned_booking_payment_resolves_an_active_guide(self, client, db_session):
+    def test_unassigned_booking_payment_resolves_an_active_guide(
+        self, client, db_session
+    ):
         operator = _make_user(db_session, "operations@example.com", OPERATION_MANAGER)
         traveler = _make_user(db_session, "traveller@example.com", TRAVELER)
         guide_user, catalog = _make_guide(db_session, "fallback-guide@example.com")
@@ -389,14 +418,20 @@ class TestPaymentEvents:
         )
         assert response.status_code == 422
 
-    def test_operation_manager_can_mark_pending_event_successful(self, client, db_session):
+    def test_operation_manager_can_mark_pending_event_successful(
+        self, client, db_session
+    ):
         operator = _make_user(db_session, "operations@example.com", OPERATION_MANAGER)
         traveler = _make_user(db_session, "traveller@example.com", TRAVELER)
         guide_user, _ = _make_guide(db_session, "retry-guide@example.com")
         booking = _make_booking(db_session, traveler, guide_user_id=guide_user.id)
         created = client.post(
             f"{BASE}/payments/events",
-            json={"booking_id": booking.id, "method": "bank_transfer", "status": "pending"},
+            json={
+                "booking_id": booking.id,
+                "method": "bank_transfer",
+                "status": "pending",
+            },
             headers=_bearer(operator),
         )
         assert created.status_code == 201

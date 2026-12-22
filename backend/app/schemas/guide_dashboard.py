@@ -2,9 +2,10 @@ from datetime import datetime
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
-
 GuideCategory = Literal["trekking", "tour", "specialized"]
-GuideUpdateType = Literal["availability", "capacity", "booking", "schedule", "announcement"]
+GuideUpdateType = Literal[
+    "availability", "capacity", "booking", "schedule", "announcement"
+]
 GuideExperienceRequestType = Literal["experience", "booking"]
 GuideExperienceRequestStatus = Literal["pending", "approved", "rejected"]
 
@@ -65,7 +66,9 @@ class GuideListingAvailabilityUpdate(BaseModel):
     ``next_available_date`` is the pre-scheduled date the guide re-opens.
     """
 
-    availability_status: Optional[str] = Field(default=None, pattern=r"^(open|closed|paused)$")
+    availability_status: Optional[str] = Field(
+        default=None, pattern=r"^(open|closed|paused)$"
+    )
     recharge_days: Optional[int] = Field(default=None, ge=0, le=365)
     next_available_date: Optional[str] = Field(default=None)  # ISO date string
     capacity_threshold: Optional[int] = Field(default=None, ge=1, le=100)

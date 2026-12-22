@@ -41,7 +41,9 @@ def get_me(
         "lastName": user.lastName,
         "phone": user.phone,
         "bio": user.bio,
+        "region": user.region,
         "avatarUrl": user.avatar_url,
+        "role": user.role,
     }
 
 

@@ -1,4 +1,16 @@
-from sqlalchemy import Column, Date, Integer, String, Float, Text, Boolean, DateTime, ForeignKey, Enum, UniqueConstraint
+from sqlalchemy import (
+    Column,
+    Date,
+    Integer,
+    String,
+    Float,
+    Text,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Enum,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -47,7 +59,9 @@ class HostBooking(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     host_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    experience_id = Column(Integer, ForeignKey("host_experiences.id"), nullable=False, index=True)
+    experience_id = Column(
+        Integer, ForeignKey("host_experiences.id"), nullable=False, index=True
+    )
     guest_name = Column(String, nullable=False)
     guest_email = Column(String, nullable=False)
     guest_phone = Column(String, nullable=True)
@@ -120,4 +134,6 @@ class Booking(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     user = relationship("User", foreign_keys=[user_id], backref="bookings")
-    guide = relationship("User", foreign_keys=[guide_user_id], backref="assigned_bookings")
+    guide = relationship(
+        "User", foreign_keys=[guide_user_id], backref="assigned_bookings"
+    )

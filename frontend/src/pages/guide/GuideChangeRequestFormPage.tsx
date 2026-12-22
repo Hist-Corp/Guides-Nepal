@@ -56,6 +56,7 @@ const GuideChangeRequestFormPage: React.FC = () => {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const goBack = useGoBack('/guide/listings');
 
   // Static catalogue experiences keyed by their raw id, so Edit works for every
   // catalogue experience even when it is not (yet) present in the API listings.
@@ -185,7 +186,7 @@ const GuideChangeRequestFormPage: React.FC = () => {
         <div className="flex items-center gap-2 mb-6">
           <button
             type="button"
-            onClick={useGoBack('/guide/listings')}
+            onClick={goBack}
             className="flex items-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:border-[#213448] hover:text-[#213448] hover:shadow-md active:scale-[0.98]"
           >
             <ArrowLeft className="h-4 w-4" />

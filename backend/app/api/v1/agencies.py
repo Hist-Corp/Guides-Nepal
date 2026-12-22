@@ -16,7 +16,11 @@ from app.core.database import get_db
 from app.models.user import User
 from app.schemas.agency import AgencyResponse
 from app.services.agency_availability_service import AgencyAvailabilityService
-from app.services.agency_service import agency_catalog_guide_ids, list_agencies
+from app.services.agency_service import (
+    agency_catalog_guide_ids,
+    get_agency,
+    list_agencies,
+)
 from app.services.guide_availability_service import _nights, as_date
 
 router = APIRouter(prefix="/agencies", tags=["agencies"])
@@ -31,6 +35,19 @@ def list_experience_agencies(
 ) -> list[dict]:
     """Active agencies that staff this experience (or all, without a filter)."""
     return list_agencies(db, experience_id, date=date, checkout=checkout)
+
+
+@router.get("/{agency_id}", response_model=AgencyResponse)
+def get_experience_agency(
+    agency_id: int,
+    experience_id: Optional[int] = Query(default=None, ge=1),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Fresh public profile of one agency, for the experience booking page."""
+    card = get_agency(db, agency_id, experience_id)
+    if card is None:
+        raise HTTPException(status_code=404, detail="Agency not found")
+    return card
 
 
 @router.get("/{agency_id}/availability")

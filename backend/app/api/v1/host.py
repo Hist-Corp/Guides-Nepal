@@ -4,11 +4,13 @@ from collections import defaultdict
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_user_id_from_token
 from app.models.booking import HostBooking, HostExperience, HostTour
+from app.models.host_guide import HostExperienceGuide
 from app.models.user import User
 from app.schemas.guide_availability import GuideAvailabilityUpdate
 from app.schemas.host import (
@@ -26,6 +28,11 @@ from app.schemas.host import (
 from app.services.agency_availability_service import AgencyAvailabilityService
 
 router = APIRouter(prefix="/host", tags=["host"])
+
+# Public experience ids carry their source: host ``100000 + id`` and guide
+# listing ``200000 + id``.  Participation rows may hold either form.
+HOST_EXPERIENCE_ID_OFFSET = 100000
+GUIDE_LISTING_ID_OFFSET = 200000
 
 
 def current_host(request: Request, db: Session = Depends(get_db)) -> User:
@@ -89,12 +96,89 @@ def host_set_availability(
 def list_host_experiences(
     db: Session = Depends(get_db), host: User = Depends(current_host)
 ):
-    return (
+    """Experiences this agency owns or is explicitly linked to as a participant.
+
+    The list is strictly scoped: an experience appears only when the agency is
+    its owner (``host_experiences.host_id``) or has a participation row in
+    ``host_experience_guides``.  Experiences related only through another
+    agency or a public catalogue entry are never returned.
+    """
+    host_id = int(host.id)
+    participant_rows = db.query(
+        HostExperienceGuide.experience_id, HostExperienceGuide.host_id
+    ).all()
+    host_experience_ids: set[int] = set()
+    participants_by_experience: dict[int, set[int]] = defaultdict(set)
+    for raw_experience_id, row_host_id in participant_rows:
+        try:
+            value = int(raw_experience_id)
+        except (TypeError, ValueError):
+            continue
+        # host_experience_guides can address a host experience by its raw row
+        # id, its public ``100000 + id`` id, or a guide listing (``200000 +``).
+        if HOST_EXPERIENCE_ID_OFFSET <= value < GUIDE_LISTING_ID_OFFSET:
+            internal_id = value - HOST_EXPERIENCE_ID_OFFSET
+        elif 0 < value < HOST_EXPERIENCE_ID_OFFSET:
+            internal_id = value
+        else:
+            continue
+        if row_host_id is not None:
+            participants_by_experience[internal_id].add(int(row_host_id))
+        if row_host_id is not None and int(row_host_id) == host_id:
+            host_experience_ids.add(internal_id)
+
+    owned = db.query(HostExperience).filter(HostExperience.host_id == host_id).all()
+    for experience in owned:
+        host_experience_ids.add(int(experience.id))
+        participants_by_experience[int(experience.id)].add(host_id)
+
+    if not host_experience_ids:
+        return []
+
+    experiences = (
         db.query(HostExperience)
-        .filter(HostExperience.host_id == host.id)
-        .order_by(HostExperience.created_at.desc())
+        .filter(HostExperience.id.in_(sorted(host_experience_ids)))
+        .order_by(HostExperience.created_at.desc(), HostExperience.id.desc())
         .all()
     )
+    booking_counts = dict(
+        db.query(HostBooking.experience_id, func.count(HostBooking.id))
+        .filter(HostBooking.experience_id.in_([int(e.id) for e in experiences]))
+        .group_by(HostBooking.experience_id)
+        .all()
+    )
+    rows: list[dict] = []
+    for experience in experiences:
+        exp_id = int(experience.id)
+        participant_ids = sorted(participants_by_experience.get(exp_id, set()))
+        rows.append(
+            {
+                "id": exp_id,
+                "slug": experience.slug,
+                "title": experience.title,
+                "city": experience.city,
+                "category": experience.category,
+                "description": experience.description,
+                "price": experience.price,
+                "duration": experience.duration,
+                "hero_image": experience.hero_image,
+                "host_id": int(experience.host_id),
+                "is_active": bool(experience.is_active),
+                "status": "listed" if experience.is_active else "draft",
+                "participant_host_ids": participant_ids,
+                "is_participant": host_id in participant_ids,
+                "bookings_count": int(booking_counts.get(exp_id, 0)),
+                "rating": 0.0,
+                "review_count": 0,
+                "created_at": (
+                    experience.created_at.isoformat() if experience.created_at else None
+                ),
+                "updated_at": (
+                    experience.updated_at.isoformat() if experience.updated_at else None
+                ),
+            }
+        )
+    return rows
 
 
 @router.post("/experiences", response_model=HostExperienceResponse, status_code=201)
@@ -270,6 +354,7 @@ def create_host_booking(
     # Basic capacity guard: host bookings share a default ceiling per
     # experience/date so a host cannot silently over-book the same day.
     from datetime import date as _date
+
     booking_day = payload.date.date() if hasattr(payload.date, "date") else payload.date
     existing_guests = (
         db.query(HostBooking)

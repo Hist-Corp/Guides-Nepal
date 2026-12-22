@@ -217,9 +217,7 @@ class BookingService:
                 pass
             lock()
 
-        row = (
-            self.db.query(GuideDailyCapacity).filter(*scope).populate_existing().one()
-        )
+        row = self.db.query(GuideDailyCapacity).filter(*scope).populate_existing().one()
         capacity = GuideAvailabilityService(self.db).day_capacity(
             guide_user_id, night, int(fallback_limit or 1)
         )
@@ -385,9 +383,7 @@ class BookingService:
                 listing
                 for listing in listings
                 if int(listing.guide_user_id) == guide_user_id
-                and availability.opens(
-                    scope, _public_guide_listing_id(listing.id)
-                )
+                and availability.opens(scope, _public_guide_listing_id(listing.id))
             ]
             if not guide_listings:
                 continue
@@ -531,14 +527,15 @@ class BookingService:
             accounts = [
                 account_id
                 for account_id in self._guide_user_ids(catalog_guide_id)
-                if exclude_user_id is None
-                or int(account_id) != int(exclude_user_id)
+                if exclude_user_id is None or int(account_id) != int(exclude_user_id)
             ]
             # One range read per account instead of one day_entry per night.
             opened_every_night = any(
-                (days := availability.calendar(
-                    account_id, nights[0], nights[-1], experience_id
-                ))
+                (
+                    days := availability.calendar(
+                        account_id, nights[0], nights[-1], experience_id
+                    )
+                )
                 and len(days) == len(nights)
                 and all(entry["status"] == "available" for entry in days)
                 for account_id in accounts
@@ -754,9 +751,7 @@ class BookingService:
         count. ``price_per_person`` is the price for the date that a booking
         will be written with.
         """
-        entries = self._month_entries(
-            year, month, guide_id, experience_id, agency_id
-        )
+        entries = self._month_entries(year, month, guide_id, experience_id, agency_id)
         if entries is None:
             return {}
         detail: dict[str, dict] = {}
@@ -853,9 +848,7 @@ class BookingService:
                     if exp_id is not None and entry.get("status") == "available"
                 ]
                 prices = (
-                    service.open_offer_prices(
-                        guide_user_ids, as_date(day), open_ids
-                    )
+                    service.open_offer_prices(guide_user_ids, as_date(day), open_ids)
                     if open_ids
                     else {}
                 )
@@ -906,9 +899,7 @@ class BookingService:
         Availability is opt-in, so this is every date the guide (or agency) has
         not opened, plus opened dates that are now full.
         """
-        entries = self._month_entries(
-            year, month, guide_id, experience_id, agency_id
-        )
+        entries = self._month_entries(year, month, guide_id, experience_id, agency_id)
         if entries is None:
             _, days_in_month = monthrange(year, month)
             return [
@@ -929,9 +920,7 @@ class BookingService:
         return self.db.get(GuideListing, resolved["record_id"])
 
     @staticmethod
-    def _listing_closed_reason(
-        listing: GuideListing, booking_date: date
-    ) -> str | None:
+    def _listing_closed_reason(listing: GuideListing, booking_date: date) -> str | None:
         """Why the listing itself refuses this date, or ``None`` when open.
 
         Availability is opt-in per date, but a guide can also pause the whole
@@ -1054,9 +1043,11 @@ class BookingService:
             stay_days = AgencyAvailabilityService(self.db).calendar(
                 int(agency_id), nights[0], nights[-1], experience_id
             )
-            return guide, account_ids, {
-                as_date(entry["date"]): entry for entry in stay_days
-            }
+            return (
+                guide,
+                account_ids,
+                {as_date(entry["date"]): entry for entry in stay_days},
+            )
 
         availability = GuideAvailabilityService(self.db)
         for account_id in account_ids:
@@ -1067,17 +1058,15 @@ class BookingService:
                 entry["status"] == "available" for entry in days
             ):
                 guide = self.db.query(User).filter(User.id == account_id).first()
-                return guide, [account_id], {
-                    as_date(entry["date"]): entry for entry in days
-                }
+                return (
+                    guide,
+                    [account_id],
+                    {as_date(entry["date"]): entry for entry in days},
+                )
         guide = self.db.query(User).filter(User.id == account_ids[0]).first()
         calendar_ids = [int(account_ids[0])]
-        days = availability.calendar(
-            calendar_ids, nights[0], nights[-1], experience_id
-        )
-        return guide, calendar_ids, {
-            as_date(entry["date"]): entry for entry in days
-        }
+        days = availability.calendar(calendar_ids, nights[0], nights[-1], experience_id)
+        return guide, calendar_ids, {as_date(entry["date"]): entry for entry in days}
 
     def _refuse_closed_stay(
         self,
@@ -1172,7 +1161,9 @@ class BookingService:
             "experience_id": booking_in.experience_id,
             "guide_id": booking_in.guide_id,
             "date": booking_in.date.isoformat(),
-            "checkout": booking_in.checkout.isoformat() if booking_in.checkout else None,
+            "checkout": (
+                booking_in.checkout.isoformat() if booking_in.checkout else None
+            ),
             "guests": guests,
             "unit_price": unit_price,
             "total_price": total_price,
@@ -1331,7 +1322,12 @@ class BookingService:
         quote_id = getattr(booking_in, "quote_id", None)
         if quote_id and quote_id in getattr(BookingService, "_quotes", {}):
             q = BookingService._quotes.pop(quote_id, None)
-            if q and q.get("user_id") == int(user_id) and q.get("experience_id") == booking_in.experience_id and q.get("guests") == int(terms.get("guests") or 1):
+            if (
+                q
+                and q.get("user_id") == int(user_id)
+                and q.get("experience_id") == booking_in.experience_id
+                and q.get("guests") == int(terms.get("guests") or 1)
+            ):
                 try:
                     if datetime.fromisoformat(q["expires_at"]) > datetime.now(UTC):
                         terms["price"] = float(q["unit_price"])
@@ -1421,7 +1417,9 @@ class BookingService:
             if reason:
                 booking.cancellation_reason = reason
             self.db.flush()
-            self._log_event(booking.id, from_status, "cancelled", actor_id=user_id, reason=reason)
+            self._log_event(
+                booking.id, from_status, "cancelled", actor_id=user_id, reason=reason
+            )
             self.db.commit()
             self.db.refresh(booking)
             invalidate_availability_cache()
@@ -1429,7 +1427,11 @@ class BookingService:
         return booking
 
     def decide_booking(
-        self, guide_user_id: int, booking_id: int, status: str, reason: str | None = None
+        self,
+        guide_user_id: int,
+        booking_id: int,
+        status: str,
+        reason: str | None = None,
     ) -> Booking:
         """Accept, decline or complete a booking assigned to this guide.
 
@@ -1460,7 +1462,9 @@ class BookingService:
         if reason and status in {"rejected", "cancelled"}:
             booking.cancellation_reason = reason
         self.db.flush()
-        self._log_event(booking.id, from_status, status, actor_id=guide_user_id, reason=reason)
+        self._log_event(
+            booking.id, from_status, status, actor_id=guide_user_id, reason=reason
+        )
         self.db.commit()
         invalidate_availability_cache()
         self.db.refresh(booking)

@@ -7,6 +7,7 @@ from app.core.enums import BookingStatus
 
 class GuidePortfolio(BaseModel):
     """Professional portfolio of a guide for traveler booking view."""
+
     id: int
     name: str
     image: str

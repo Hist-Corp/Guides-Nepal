@@ -1,5 +1,6 @@
 from app.core.database import engine
 from sqlalchemy import text
+
 with engine.connect() as conn:
     for col, ddl in [("guide_id", "INTEGER"), ("status", "VARCHAR(32)")]:
         try:

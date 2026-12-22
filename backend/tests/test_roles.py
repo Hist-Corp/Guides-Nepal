@@ -1,4 +1,5 @@
 """Tests for the canonical role hierarchy and the ``has_access`` role guards."""
+
 import pytest
 
 from app.core import roles
@@ -95,12 +96,26 @@ class TestHasAccess:
             assert has_access(ADMIN, role) is True
 
     def test_admin_guard_is_not_inherited_by_lower_roles(self):
-        for role in [CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST, GUIDE]:
+        for role in [
+            CONTENT_MANAGER,
+            OPERATION_MANAGER,
+            REGIONAL_HEAD,
+            CUSTOMER_SUPPORT,
+            HOST,
+            GUIDE,
+        ]:
             assert has_access(role, ADMIN) is False
 
     def test_guide_passes_only_the_guide_guard(self):
         assert has_access(GUIDE, GUIDE) is True
-        for role in [ADMIN, CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, HOST]:
+        for role in [
+            ADMIN,
+            CONTENT_MANAGER,
+            OPERATION_MANAGER,
+            REGIONAL_HEAD,
+            CUSTOMER_SUPPORT,
+            HOST,
+        ]:
             # Admin is implicitly allowed everywhere; no other role is.
             if role == ADMIN:
                 continue
@@ -172,7 +187,17 @@ class TestRoleAssignmentAllowLists:
     def test_public_roles_are_self_registerable(self, role: str):
         assert can_self_register(role) is True
 
-    @pytest.mark.parametrize("role", [ADMIN, CONTENT_MANAGER, OPERATION_MANAGER, REGIONAL_HEAD, CUSTOMER_SUPPORT, GUIDE])
+    @pytest.mark.parametrize(
+        "role",
+        [
+            ADMIN,
+            CONTENT_MANAGER,
+            OPERATION_MANAGER,
+            REGIONAL_HEAD,
+            CUSTOMER_SUPPORT,
+            GUIDE,
+        ],
+    )
     def test_elevated_roles_cannot_be_self_registered(self, role: str):
         assert can_self_register(role) is False
 
@@ -197,5 +222,8 @@ class TestRoleAssignmentAllowLists:
 
     def test_guide_capabilities_are_scoped_to_own_records(self):
         assert GUIDE_CAPABILITIES
-        assert all(cap.startswith("own_") or cap.endswith(":read") for cap in GUIDE_CAPABILITIES)
+        assert all(
+            cap.startswith("own_") or cap.endswith(":read")
+            for cap in GUIDE_CAPABILITIES
+        )
         assert "users:write" not in GUIDE_CAPABILITIES

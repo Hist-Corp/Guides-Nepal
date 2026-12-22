@@ -1,7 +1,7 @@
 """create users table
 
 Revision ID: 5da9b06e2e4f
-Revises: 
+Revises:
 Create Date: 2026-01-24 08:23:18.948071
 
 """
@@ -58,4 +58,3 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_users_id"), table_name="users")
     op.drop_constraint("uq_users_email", "users", type_="unique")
     op.drop_table("users")
-

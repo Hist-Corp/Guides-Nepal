@@ -6,6 +6,7 @@ import Field from "../components/Field"
 import Badge from "../components/Badge"
 import Modal from "../components/Modal"
 import { getHostExperiences, createHostExperience, updateHostExperience, deleteHostExperience, publishHostExperience, unpublishHostExperience } from "../services/api"
+import { useAuthStore } from "../state/authStore"
 
 type Experience = {
   id: number
@@ -16,6 +17,9 @@ type Experience = {
   price: number
   duration: string
   hero_image: string
+  host_id?: number
+  participant_host_ids?: number[]
+  is_participant?: boolean
   is_active: boolean
   status: "draft" | "listed" | "archived"
   created_at: string
@@ -32,6 +36,7 @@ const cities = ["Kathmandu", "Pokhara", "Lalitpur", "Bhaktapur", "Bharatpur"]
 const categories = ["Heritage & Culture", "Nature & Adventure", "Food & Drink", "Wellness", "Arts & Crafts", "Photography"]
 
 export default function HostExperiences() {
+  const { user } = useAuthStore()
   const [experiences, setExperiences] = useState<Experience[]>([])
   const [form, setForm] = useState<FormData>(initial)
   const [showForm, setShowForm] = useState(false)
@@ -42,8 +47,27 @@ export default function HostExperiences() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null)
   const navigate = useNavigate()
 
-  const load = () => getHostExperiences().then(setExperiences).catch(() => setError("Unable to load experiences."))
-  useEffect(() => { load() }, [])
+  const load = () =>
+    getHostExperiences()
+      .then((rows: Experience[]) => {
+        // Strict filter: show only experiences where this agency is explicitly
+        // listed as a participant (owner or host_experience_guides row).
+        const agencyId = user?.id
+        setExperiences(
+          rows.filter((exp) => {
+            if (exp.is_participant === false) return false
+            const participants = [
+              ...(exp.participant_host_ids ?? []),
+              ...(exp.host_id !== undefined && exp.host_id !== null ? [exp.host_id] : []),
+            ]
+            if (agencyId === undefined || agencyId === null) return true
+            if (participants.length === 0) return true
+            return participants.includes(agencyId)
+          })
+        )
+      })
+      .catch(() => setError("Unable to load experiences."))
+  useEffect(() => { load() }, [user?.id])
 
   const setField = (key: keyof FormData, value: string) => setForm((current) => ({ ...current, [key]: value }))
 

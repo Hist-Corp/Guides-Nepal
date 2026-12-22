@@ -8,7 +8,6 @@ from app.models.booking import HostBooking, HostExperience, HostTour
 from app.models.host_guide import HostExperienceGuide
 from app.models.user import User
 
-
 HOST_EMAIL = "host@guides-nepal.com"
 
 
@@ -77,7 +76,11 @@ def main() -> None:
         created_experiences = []
         for data in experiences_data:
             slug = data["title"].lower().replace(" ", "-")
-            row = db.query(HostExperience).filter(HostExperience.host_id == host.id, HostExperience.slug == slug).first()
+            row = (
+                db.query(HostExperience)
+                .filter(HostExperience.host_id == host.id, HostExperience.slug == slug)
+                .first()
+            )
             if row:
                 print("Updating existing experience: {}".format(row.title))
                 for key, value in data.items():
@@ -120,7 +123,11 @@ def main() -> None:
             },
         ]
         for data in tours_data:
-            row = db.query(HostTour).filter(HostTour.host_id == host.id, HostTour.title == data["title"]).first()
+            row = (
+                db.query(HostTour)
+                .filter(HostTour.host_id == host.id, HostTour.title == data["title"])
+                .first()
+            )
             if row:
                 for key, value in data.items():
                     setattr(row, key, value)
@@ -131,47 +138,114 @@ def main() -> None:
 
         # Assign at least 2 guides to each experience
         from app.models.guide_listing import GuideListing
+
         for i, exp in enumerate(created_experiences):
-            print("Assigning guides to experience: {} (id={})".format(exp.title, exp.id))
+            print(
+                "Assigning guides to experience: {} (id={})".format(exp.title, exp.id)
+            )
             # Clear existing guide assignments for this experience
-            db.query(HostExperienceGuide).filter(HostExperienceGuide.experience_id == exp.id).delete()
-            
+            db.query(HostExperienceGuide).filter(
+                HostExperienceGuide.experience_id == exp.id
+            ).delete()
+
             # Assign 2 guides per experience (rotating through available guides)
             guide1 = guide_users[i % len(guide_users)]
             guide2 = guide_users[(i + 1) % len(guide_users)]
-            
+
             # Get the guide catalog profile IDs
-            guide_listing1 = db.query(GuideListing).filter(GuideListing.guide_user_id == guide1.id).first()
-            guide_listing2 = db.query(GuideListing).filter(GuideListing.guide_user_id == guide2.id).first()
-            
-            print("  Guide 1: {} -> listing_id={}".format(guide1.email, guide_listing1.id if guide_listing1 else None))
-            print("  Guide 2: {} -> listing_id={}".format(guide2.email, guide_listing2.id if guide_listing2 else None))
-            
+            guide_listing1 = (
+                db.query(GuideListing)
+                .filter(GuideListing.guide_user_id == guide1.id)
+                .first()
+            )
+            guide_listing2 = (
+                db.query(GuideListing)
+                .filter(GuideListing.guide_user_id == guide2.id)
+                .first()
+            )
+
+            print(
+                "  Guide 1: {} -> listing_id={}".format(
+                    guide1.email, guide_listing1.id if guide_listing1 else None
+                )
+            )
+            print(
+                "  Guide 2: {} -> listing_id={}".format(
+                    guide2.email, guide_listing2.id if guide_listing2 else None
+                )
+            )
+
             if guide_listing1 and guide_listing2:
-                db.add(HostExperienceGuide(
-                    host_id=host.id,
-                    experience_id=exp.id,
-                    guide_id=guide_listing1.id,
-                    is_primary=True
-                ))
-                db.add(HostExperienceGuide(
-                    host_id=host.id,
-                    experience_id=exp.id,
-                    guide_id=guide_listing2.id,
-                    is_primary=False
-                ))
-                print('Assigned guides to {}: {} (primary), {}'.format(exp.title, guide1.email, guide2.email))
+                db.add(
+                    HostExperienceGuide(
+                        host_id=host.id,
+                        experience_id=exp.id,
+                        guide_id=guide_listing1.id,
+                        is_primary=True,
+                    )
+                )
+                db.add(
+                    HostExperienceGuide(
+                        host_id=host.id,
+                        experience_id=exp.id,
+                        guide_id=guide_listing2.id,
+                        is_primary=False,
+                    )
+                )
+                print(
+                    "Assigned guides to {}: {} (primary), {}".format(
+                        exp.title, guide1.email, guide2.email
+                    )
+                )
             else:
-                print('Warning: Could not find guide listings for {} or {}'.format(guide1.email, guide2.email))
+                print(
+                    "Warning: Could not find guide listings for {} or {}".format(
+                        guide1.email, guide2.email
+                    )
+                )
 
         # Create some demo bookings
-        experience = db.query(HostExperience).filter(HostExperience.host_id == host.id, HostExperience.title == "Pokhara Lakeside Sunrise Walk").first()
-        if experience and not db.query(HostBooking).filter(HostBooking.host_id == host.id).count():
+        experience = (
+            db.query(HostExperience)
+            .filter(
+                HostExperience.host_id == host.id,
+                HostExperience.title == "Pokhara Lakeside Sunrise Walk",
+            )
+            .first()
+        )
+        if (
+            experience
+            and not db.query(HostBooking).filter(HostBooking.host_id == host.id).count()
+        ):
             now = datetime.now(timezone.utc)
-            db.add_all([
-                HostBooking(host_id=host.id, experience_id=experience.id, guest_name="Maya Thompson", guest_email="maya@example.com", guest_phone="+1 555 0101", date=now + timedelta(days=5), guests=2, total_price=84.0, notes="We love photography and would like to join the sunrise walk.", status="upcoming"),
-                HostBooking(host_id=host.id, experience_id=experience.id, guest_name="Daniel Ortiz", guest_email="daniel@example.com", guest_phone="+1 555 0102", date=now + timedelta(days=9), guests=3, total_price=126.0, notes="Celebrating an anniversary with my partner.", status="accepted"),
-            ])
+            db.add_all(
+                [
+                    HostBooking(
+                        host_id=host.id,
+                        experience_id=experience.id,
+                        guest_name="Maya Thompson",
+                        guest_email="maya@example.com",
+                        guest_phone="+1 555 0101",
+                        date=now + timedelta(days=5),
+                        guests=2,
+                        total_price=84.0,
+                        notes="We love photography and would like to join the sunrise walk.",
+                        status="upcoming",
+                    ),
+                    HostBooking(
+                        host_id=host.id,
+                        experience_id=experience.id,
+                        guest_name="Daniel Ortiz",
+                        guest_email="daniel@example.com",
+                        guest_phone="+1 555 0102",
+                        date=now + timedelta(days=9),
+                        guests=3,
+                        total_price=126.0,
+                        notes="Celebrating an anniversary with my partner.",
+                        status="accepted",
+                    ),
+                ]
+            )
 
         db.commit()
         print("Host dashboard demo data with guide assignments is ready.")

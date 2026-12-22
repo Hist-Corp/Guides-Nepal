@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { User, RotateCcw, Bell, CreditCard, Lock, Eye, EyeOff, ChevronDown } from 'lucide-react';
+import { User, RotateCcw, Bell, CreditCard, Lock, Eye, EyeOff, ChevronDown, Camera } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { PageBackButton } from '../../components/common/PageBackButton';
 import { Checkbox } from '../../components/common/Checkbox';
 import { useAuthStore } from '../../store/authStore';
 import hostApi, { type NotificationSettings, type PayoutSettings } from '../../services/hostApi';
+import { isSafeImageUrl, useAvatarUpload } from '../../hooks/useAvatarUpload';
 
 const initialNotifications: NotificationSettings = {
   email_bookings: true,
@@ -44,8 +45,16 @@ const HostSettingsPage: React.FC = () => {
     lastName: user?.lastName || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    region: '',
+    region: user?.region || '',
+    bio: user?.bio || '',
+    avatarUrl: user?.avatarUrl || '',
   });
+  const {
+    inputRef: avatarInputRef,
+    uploading: uploadingAvatar,
+    error: avatarError,
+    onChange: uploadAvatar,
+  } = useAvatarUpload();
   // Notifications
   const [notifications, setNotifications] = useState<NotificationSettings>(initialNotifications);
   // Payout
@@ -57,16 +66,53 @@ const HostSettingsPage: React.FC = () => {
   const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
-    // Load settings on mount — only reads external API, no setState
-    if (accessToken) {
-      hostApi.getNotificationSettings(accessToken).then((notif) => {
+    // Load the agency's live profile and settings on mount.
+    if (!accessToken) return;
+    hostApi
+      .getProfile(accessToken)
+      .then((data) => {
+        setProfile({
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.email || user?.email || '',
+          phone: data.phone || '',
+          region: data.region || '',
+          bio: data.bio || '',
+          avatarUrl: data.avatarUrl || '',
+        });
+        if (user) {
+          login({
+            ...user,
+            id: data.id ?? user.id,
+            firstName: data.firstName || user.firstName,
+            lastName: data.lastName || user.lastName,
+            phone: data.phone || user.phone,
+            region: data.region || user.region,
+            bio: data.bio || user.bio,
+            avatarUrl: data.avatarUrl || user.avatarUrl,
+          });
+        }
+      })
+      .catch(() => {
+        /* keep the cached account details when the request fails */
+      });
+    hostApi
+      .getNotificationSettings(accessToken)
+      .then((notif) => {
         if (notif) setNotifications(notif);
+      })
+      .catch(() => {
+        /* notification settings are optional */
       });
-      hostApi.getPayoutSettings(accessToken).then((payoutData) => {
+    hostApi
+      .getPayoutSettings(accessToken)
+      .then((payoutData) => {
         if (payoutData) setPayout(payoutData);
+      })
+      .catch(() => {
+        /* payout settings are optional */
       });
-    }
-  }, [accessToken]);
+  }, [accessToken, user?.email]);
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,12 +125,17 @@ const HostSettingsPage: React.FC = () => {
         firstName: profile.firstName,
         lastName: profile.lastName,
         phone: profile.phone,
+        bio: profile.bio,
+        region: profile.region,
       });
       login({
         ...user,
         firstName: profile.firstName,
         lastName: profile.lastName,
         phone: profile.phone,
+        bio: profile.bio,
+        region: profile.region,
+        avatarUrl: profile.avatarUrl || user?.avatarUrl,
       });
       setSuccess(true);
     } catch (e: unknown) {
@@ -149,6 +200,15 @@ const HostSettingsPage: React.FC = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const onAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError('');
+    setSuccess(false);
+    const url = await uploadAvatar(e);
+    if (!url) return;
+    setProfile((current) => ({ ...current, avatarUrl: url }));
+    setSuccess(true);
   };
 
   const toggleNotif = (key: keyof NotificationSettings) => {
@@ -230,8 +290,48 @@ const HostSettingsPage: React.FC = () => {
 
           <div className="flex-1">
             {activeTab === 'profile' && (
-              <SettingsCard title="Personal information" Icon={User}>
+              <SettingsCard title="Agency profile" Icon={User}>
                 <form onSubmit={saveProfile}>
+                  {avatarError && (
+                    <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">{avatarError}</p>
+                  )}
+                  <div className="mb-6 flex flex-wrap items-center gap-4">
+                    <div className="h-20 w-20 overflow-hidden rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center shrink-0">
+                      {isSafeImageUrl(profile.avatarUrl) ? (
+                        <img
+                          src={profile.avatarUrl}
+                          alt="Agency profile"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-2xl font-bold text-gray-500">
+                          {(profile.firstName || 'A').charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => avatarInputRef.current?.click()}
+                        disabled={uploadingAvatar}
+                        className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-200 disabled:opacity-60"
+                      >
+                        <Camera className="h-4 w-4" />
+                        {uploadingAvatar ? 'Uploading…' : 'Change photo'}
+                      </button>
+                      <p className="mt-1 text-xs text-gray-500">
+                        This photo appears on your agency profile for travelers.
+                      </p>
+                      <input
+                        ref={avatarInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        className="hidden"
+                        onChange={onAvatarChange}
+                        aria-label="Agency profile photo"
+                      />
+                    </div>
+                  </div>
                   <div className="grid gap-4 md:grid-cols-2">
                     <Field
                       label="First name"
@@ -266,6 +366,26 @@ const HostSettingsPage: React.FC = () => {
                         setProfile((p) => ({ ...p, phone: e.target.value }))
                       }
                       placeholder="+977 98XXXXXXXX"
+                    />
+                    <Field
+                      label="City / region"
+                      value={profile.region}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setProfile((p) => ({ ...p, region: e.target.value }))
+                      }
+                      placeholder="e.g., Kathmandu, Bagmati Province"
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <Field
+                      label="About your agency"
+                      as="textarea"
+                      rows={4}
+                      value={profile.bio}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setProfile((p) => ({ ...p, bio: e.target.value }))
+                      }
+                      placeholder="Tell travelers about your agency, your team, and the trips you run."
                     />
                   </div>
                   <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:justify-end">

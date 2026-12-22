@@ -19,6 +19,7 @@ class AgencyResponse(BaseModel):
     name: str
     image: str
     bio: Optional[str] = None
+    phone: Optional[str] = None
     city: Optional[str] = None
     region: Optional[str] = None
     verified: bool = False

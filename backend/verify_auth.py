@@ -21,7 +21,9 @@ client = TestClient(app)
 
 TEST_PASSWORD = os.environ.get("TEST_USER_PASSWORD")
 if not TEST_PASSWORD:
-    raise RuntimeError("TEST_USER_PASSWORD environment variable must be set to run this verification script")
+    raise RuntimeError(
+        "TEST_USER_PASSWORD environment variable must be set to run this verification script"
+    )
 
 results: list[tuple[str, bool]] = []
 

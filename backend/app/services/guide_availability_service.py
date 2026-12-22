@@ -53,7 +53,12 @@ _AVAIL_TTL = 15.0
 
 def _cache_key(guide_user_id, start, end, experience_id):
     ids = _account_ids(guide_user_id)
-    return (tuple(ids), str(start), str(end), None if experience_id is None else int(experience_id))
+    return (
+        tuple(ids),
+        str(start),
+        str(end),
+        None if experience_id is None else int(experience_id),
+    )
 
 
 def _cache_get(key):
@@ -297,7 +302,9 @@ class GuideAvailabilityService:
                 # ``start``/``end`` are ``date`` objects; normalise both sides.
                 night_date = night.date() if isinstance(night, datetime) else night
                 if start <= night_date <= end:
-                    held[night_date] = held.get(night_date, 0) + int(booking.guests or 0)
+                    held[night_date] = held.get(night_date, 0) + int(
+                        booking.guests or 0
+                    )
         return held
 
     def booked_guests(
@@ -460,7 +467,11 @@ class GuideAvailabilityService:
 
         by_day: dict[date, List[Booking]] = {}
         for booking in self._active_bookings(guide_user_id, start, end, experience_id):
-            booking_day = booking.date.date() if isinstance(booking.date, datetime) else booking.date
+            booking_day = (
+                booking.date.date()
+                if isinstance(booking.date, datetime)
+                else booking.date
+            )
             by_day.setdefault(booking_day, []).append(booking)
 
         # Spots left count the guests a date still holds (completed trips too),
@@ -489,9 +500,7 @@ class GuideAvailabilityService:
             # experience when one is asked for), so one experience's slots and
             # bookings never squeeze another's.
             remaining = (
-                None
-                if capacity is None
-                else max(capacity - held_by_day.get(day, 0), 0)
+                None if capacity is None else max(capacity - held_by_day.get(day, 0), 0)
             )
 
             if day in opened and (remaining is None or remaining > 0):
@@ -631,9 +640,13 @@ class GuideAvailabilityService:
     def summary(self, guide_user_id: int, window_days: int = 30) -> dict:
         """Counts of open and fully-booked days over the next window."""
         today = today_local()
-        entries = self.calendar(guide_user_id, today, today + timedelta(days=max(window_days, 1) - 1))
+        entries = self.calendar(
+            guide_user_id, today, today + timedelta(days=max(window_days, 1) - 1)
+        )
         return {
-            "available_days": sum(1 for entry in entries if entry["status"] == "available"),
+            "available_days": sum(
+                1 for entry in entries if entry["status"] == "available"
+            ),
             "booked_days": sum(1 for entry in entries if entry["status"] == "booked"),
         }
 
@@ -666,16 +679,23 @@ class GuideAvailabilityService:
           block it.
         """
         if status not in ("available", "unavailable"):
-            raise HTTPException(status_code=422, detail="status must be available or unavailable")
+            raise HTTPException(
+                status_code=422, detail="status must be available or unavailable"
+            )
 
         try:
             days = sorted({as_date(value) for value in dates})
         except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="Dates must be ISO dates (YYYY-MM-DD).")
+            raise HTTPException(
+                status_code=422, detail="Dates must be ISO dates (YYYY-MM-DD)."
+            )
         if not days:
             raise HTTPException(status_code=422, detail="Select at least one date.")
         if len(days) > MAX_RANGE_DAYS:
-            raise HTTPException(status_code=422, detail=f"At most {MAX_RANGE_DAYS} dates can be changed at once.")
+            raise HTTPException(
+                status_code=422,
+                detail=f"At most {MAX_RANGE_DAYS} dates can be changed at once.",
+            )
 
         today = today_local()
         if days[0] < today:
@@ -786,4 +806,8 @@ class GuideAvailabilityService:
         except IntegrityError:  # pragma: no cover - concurrent double submit
             self.db.rollback()
         invalidate_availability_cache()
-        return {"status": status, "dates": [day.isoformat() for day in days], "changed": changed}
+        return {
+            "status": status,
+            "dates": [day.isoformat() for day in days],
+            "changed": changed,
+        }

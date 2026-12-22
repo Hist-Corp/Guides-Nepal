@@ -41,7 +41,9 @@ def _make_regional_head(db_session, region: str | None) -> User:
     return user
 
 
-def _submit_application(client, email: str = "guide@example.com", region: str = "Bagmati"):
+def _submit_application(
+    client, email: str = "guide@example.com", region: str = "Bagmati"
+):
     return client.post(
         GUIDE_APPLICATIONS,
         data={
@@ -153,7 +155,9 @@ def test_admin_can_assign_regional_head_region_and_scope_application_queue(
         headers=_bearer(admin.id),
     )
     assert users_response.status_code == 200
-    head_row = next(row for row in users_response.json() if row["id"] == regional_head.id)
+    head_row = next(
+        row for row in users_response.json() if row["id"] == regional_head.id
+    )
     assert head_row["region"] is None
 
     update_response = client.patch(
@@ -178,7 +182,11 @@ def test_admin_can_assign_regional_head_region_and_scope_application_queue(
 def test_guide_application_requires_password(client):
     response = client.post(
         GUIDE_APPLICATIONS,
-        data={"full_name": "No Password", "email": "nopassword@example.com", "region": "Bagmati"},
+        data={
+            "full_name": "No Password",
+            "email": "nopassword@example.com",
+            "region": "Bagmati",
+        },
     )
     assert response.status_code == 422
 

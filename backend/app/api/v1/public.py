@@ -6,7 +6,17 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
 from pydantic import BaseModel, EmailStr, TypeAdapter
 from sqlalchemy.orm import Session
 
@@ -79,8 +89,15 @@ GUIDE_UPLOAD_FIELDS = (
     "certificate",
 )
 MAX_GUIDE_UPLOAD_BYTES = 10 * 1024 * 1024
-ALLOWED_GUIDE_UPLOAD_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
-GUIDE_APPLICATION_UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "private_guide_applications"
+ALLOWED_GUIDE_UPLOAD_TYPES = {
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+}
+GUIDE_APPLICATION_UPLOAD_ROOT = (
+    Path(__file__).resolve().parents[2] / "private_guide_applications"
+)
 
 
 # ---------------- Public inquiry / application forms ----------------
@@ -205,9 +222,13 @@ async def submit_guide_application(
     if not valid_password:
         raise HTTPException(status_code=422, detail=password_error)
     try:
-        normalized_email = str(TypeAdapter(EmailStr).validate_python(email)).strip().lower()
+        normalized_email = (
+            str(TypeAdapter(EmailStr).validate_python(email)).strip().lower()
+        )
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail="Enter a valid email address.") from exc
+        raise HTTPException(
+            status_code=422, detail="Enter a valid email address."
+        ) from exc
 
     uploads = {
         "citizenshipFront": citizenshipFront,
@@ -228,7 +249,10 @@ async def submit_guide_application(
                     status_code=422,
                     detail=f"{field_name}: upload a JPG, PNG, WebP, or PDF file.",
                 )
-            if field_name in {"liveSelfie", "holdingCitizenship"} and not content_type.startswith("image/"):
+            if field_name in {
+                "liveSelfie",
+                "holdingCitizenship",
+            } and not content_type.startswith("image/"):
                 raise HTTPException(
                     status_code=422,
                     detail=f"{field_name}: upload an image.",
@@ -286,24 +310,66 @@ async def submit_guide_application(
 
 @router.post("/host-applications/submit", status_code=status.HTTP_201_CREATED)
 async def submit_host_application_wizard(
-    first_name: str = Form(...), last_name: str = Form(...), date_of_birth: str = Form(...),
-    nationality: str = Form(...), email: str = Form(...), phone: str = Form(...), address: str = Form(...),
-    city: str = Form(...), district: str = Form(...), languages: str = Form(...), host_type: str = Form(...),
-    business_name: str = Form(""), registration_number: str = Form(""), primary_city: str = Form(...),
-    years_experience: str = Form(...), expertise: str = Form(...), experience: str = Form(...),
-    proposedTitle: str = Form(...), proposedDescription: str = Form(...), proposedCategory: str = Form(...),
-    proposedDuration: str = Form(...), maxGuests: str = Form("8"), price: str = Form(...), availability: str = Form(...),
+    first_name: str = Form(...),
+    last_name: str = Form(...),
+    date_of_birth: str = Form(...),
+    nationality: str = Form(...),
+    email: str = Form(...),
+    phone: str = Form(...),
+    address: str = Form(...),
+    city: str = Form(...),
+    district: str = Form(...),
+    languages: str = Form(...),
+    host_type: str = Form(...),
+    business_name: str = Form(""),
+    registration_number: str = Form(""),
+    primary_city: str = Form(...),
+    years_experience: str = Form(...),
+    expertise: str = Form(...),
+    experience: str = Form(...),
+    proposedTitle: str = Form(...),
+    proposedDescription: str = Form(...),
+    proposedCategory: str = Form(...),
+    proposedDuration: str = Form(...),
+    maxGuests: str = Form("8"),
+    price: str = Form(...),
+    availability: str = Form(...),
     password: str = Form(...),
-    terms: bool = Form(False), privacy: bool = Form(False), accuracy: bool = Form(False),
-    identity: UploadFile = File(None), photo: UploadFile = File(None), license: UploadFile = File(None), certificate: UploadFile = File(None),
+    terms: bool = Form(False),
+    privacy: bool = Form(False),
+    accuracy: bool = Form(False),
+    identity: UploadFile = File(None),
+    photo: UploadFile = File(None),
+    license: UploadFile = File(None),
+    certificate: UploadFile = File(None),
     db: Session = Depends(get_db),
 ):
-    if not all([first_name.strip(), last_name.strip(), date_of_birth, nationality.strip(), email.strip(), phone.strip(), address.strip(), city.strip(), district.strip(), primary_city.strip(), proposedTitle.strip(), proposedDescription.strip()]):
-        raise HTTPException(status_code=422, detail="Please complete all required fields")
+    if not all(
+        [
+            first_name.strip(),
+            last_name.strip(),
+            date_of_birth,
+            nationality.strip(),
+            email.strip(),
+            phone.strip(),
+            address.strip(),
+            city.strip(),
+            district.strip(),
+            primary_city.strip(),
+            proposedTitle.strip(),
+            proposedDescription.strip(),
+        ]
+    ):
+        raise HTTPException(
+            status_code=422, detail="Please complete all required fields"
+        )
     if not (terms and privacy and accuracy):
         raise HTTPException(status_code=422, detail="All declarations must be accepted")
     if len(experience.strip()) < 50 or len(proposedDescription.strip()) < 30:
-        raise HTTPException(status_code=422, detail="Please provide more detail in the experience sections")
+        raise HTTPException(
+            status_code=422,
+            detail="Please provide more detail in the experience sections",
+        )
     # Capture the applicant's chosen password now, but only as a hash on the
     # application row. The real login account is minted when a regional head
     # or admin approves (operations.review_host_application).
@@ -312,19 +378,72 @@ async def submit_host_application_wizard(
         raise HTTPException(status_code=422, detail=pw_msg)
     password_hash = get_password_hash(password)
     documents = {}
-    upload_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../private_host_applications"))
+    upload_root = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../../private_host_applications")
+    )
     os.makedirs(upload_root, exist_ok=True)
-    for key, upload in {"identity": identity, "photo": photo, "license": license, "certificate": certificate}.items():
-        if not upload: continue
+    for key, upload in {
+        "identity": identity,
+        "photo": photo,
+        "license": license,
+        "certificate": certificate,
+    }.items():
+        if not upload:
+            continue
         content = await upload.read()
-        if len(content) > 10 * 1024 * 1024 or upload.content_type not in {"application/pdf", "image/jpeg", "image/png"}:
-            raise HTTPException(status_code=422, detail=f"{key}: use PDF, JPG, or PNG files under 10 MB")
-        filename = f"{uuid.uuid4().hex}_{os.path.basename(upload.filename or 'document')}"
-        with open(os.path.join(upload_root, filename), "wb") as target: target.write(content)
+        if len(content) > 10 * 1024 * 1024 or upload.content_type not in {
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+        }:
+            raise HTTPException(
+                status_code=422, detail=f"{key}: use PDF, JPG, or PNG files under 10 MB"
+            )
+        filename = (
+            f"{uuid.uuid4().hex}_{os.path.basename(upload.filename or 'document')}"
+        )
+        with open(os.path.join(upload_root, filename), "wb") as target:
+            target.write(content)
         documents[key] = filename
-    application = HostApplication(host_name=f"{first_name} {last_name}", email=email, phone=phone, city=city, region=district, experience=json.dumps({"host_type":host_type,"business_name":business_name,"registration_number":registration_number,"primary_city":primary_city,"years_experience":years_experience,"expertise":expertise,"languages":languages,"proposed_experience":{"title":proposedTitle,"description":proposedDescription,"category":proposedCategory,"duration":proposedDuration,"max_guests":maxGuests,"price":price,"availability":availability},"documents":documents}, ensure_ascii=False), credential_password_hash=password_hash, status="pending")
-    db.add(application); db.commit(); db.refresh(application)
-    return {"id": application.id, "status": application.status, "message": "Application received"}
+    application = HostApplication(
+        host_name=f"{first_name} {last_name}",
+        email=email,
+        phone=phone,
+        city=city,
+        region=district,
+        experience=json.dumps(
+            {
+                "host_type": host_type,
+                "business_name": business_name,
+                "registration_number": registration_number,
+                "primary_city": primary_city,
+                "years_experience": years_experience,
+                "expertise": expertise,
+                "languages": languages,
+                "proposed_experience": {
+                    "title": proposedTitle,
+                    "description": proposedDescription,
+                    "category": proposedCategory,
+                    "duration": proposedDuration,
+                    "max_guests": maxGuests,
+                    "price": price,
+                    "availability": availability,
+                },
+                "documents": documents,
+            },
+            ensure_ascii=False,
+        ),
+        credential_password_hash=password_hash,
+        status="pending",
+    )
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    return {
+        "id": application.id,
+        "status": application.status,
+        "message": "Application received",
+    }
 
 
 # Mock Data to match frontend types exactly
@@ -559,7 +678,9 @@ MOCK_EXPERIENCES = [
 ]
 
 
-def resolve_experience_reference(db: Session, experience_id: Optional[int]) -> Optional[dict]:
+def resolve_experience_reference(
+    db: Session, experience_id: Optional[int]
+) -> Optional[dict]:
     """Resolve a public experience id to the database record behind it.
 
     Returns ``id`` (public id), ``title``, ``city``, ``price`` and ``source``
@@ -658,7 +779,9 @@ def _guide_account_ids(db: Session, guide_ids: list[int]) -> dict[int, int]:
         .filter(HostGuide.guide_id.in_(ids), HostGuide.guide_user_id.isnot(None))
         .all()
     )
-    return {int(gid): int(uid) for gid, uid in rows if gid is not None and uid is not None}
+    return {
+        int(gid): int(uid) for gid, uid in rows if gid is not None and uid is not None
+    }
 
 
 def _approved_guide_terms(db: Session, experience_id: int) -> dict[int, dict]:
@@ -687,7 +810,11 @@ def _approved_guide_terms(db: Session, experience_id: int) -> dict[int, dict]:
         if account_id in terms:
             continue
         terms[account_id] = {
-            "price": float(row.price_per_person) if row.price_per_person is not None else None,
+            "price": (
+                float(row.price_per_person)
+                if row.price_per_person is not None
+                else None
+            ),
             "slots": row.slots,
         }
     return terms
@@ -732,7 +859,9 @@ def _experience_guides(db: Session, experience_id: int) -> list[dict]:
             HostExperienceGuide.experience_id == experience_id,
             Guide.is_active.is_(True),
         )
-        .order_by(HostExperienceGuide.is_primary.desc(), HostExperienceGuide.created_at.desc())
+        .order_by(
+            HostExperienceGuide.is_primary.desc(), HostExperienceGuide.created_at.desc()
+        )
         .all()
     )
     account_ids = _guide_account_ids(db, [g.id for _, g in rows])
@@ -756,7 +885,9 @@ def _enrich_experience_with_guides(db: Session, experience: dict) -> dict:
     return enriched
 
 
-def _host_experience_to_public(db: Session, experience: HostExperience) -> Optional[dict]:
+def _host_experience_to_public(
+    db: Session, experience: HostExperience
+) -> Optional[dict]:
     """Host-owned experience enriched with its assigned guide for travelers."""
     rows = (
         db.query(HostExperienceGuide, Guide)
@@ -765,7 +896,9 @@ def _host_experience_to_public(db: Session, experience: HostExperience) -> Optio
             HostExperienceGuide.experience_id == experience.id,
             Guide.is_active.is_(True),
         )
-        .order_by(HostExperienceGuide.is_primary.desc(), HostExperienceGuide.created_at.desc())
+        .order_by(
+            HostExperienceGuide.is_primary.desc(), HostExperienceGuide.created_at.desc()
+        )
         .all()
     )
     rows = _unique_guide_rows(rows)
@@ -808,7 +941,9 @@ def _user_to_host_payload(user: Optional[User]) -> dict:
         "id": int(user.id) if user else 0,
         "userId": int(user.id) if user else None,
         "name": name or (user.email if user else "Guide"),
-        "image": user.avatar_url if (user and user.avatar_url) else MOCK_GUIDES[0]["image"],
+        "image": (
+            user.avatar_url if (user and user.avatar_url) else MOCK_GUIDES[0]["image"]
+        ),
         "role": "Experience Guide",
         "rating": 4.8,
         "reviews": 0,
@@ -924,7 +1059,9 @@ def list_experiences(
 
     # Live host experiences with an assigned guide surface alongside mocks.
     try:
-        host_rows = db.query(HostExperience).filter(HostExperience.is_active.is_(True)).all()
+        host_rows = (
+            db.query(HostExperience).filter(HostExperience.is_active.is_(True)).all()
+        )
         for experience in host_rows:
             public_row = _host_experience_to_public(db, experience)
             if public_row:
@@ -935,7 +1072,9 @@ def list_experiences(
     # Live approved guide proposals (published via Content Manager approval)
     # surface on the public Traveller pages.
     try:
-        guide_rows = db.query(GuideListing).filter(GuideListing.is_active.is_(True)).all()
+        guide_rows = (
+            db.query(GuideListing).filter(GuideListing.is_active.is_(True)).all()
+        )
         for listing in guide_rows:
             public_row = _guide_listing_to_public(db, listing)
             if public_row:
@@ -993,7 +1132,10 @@ def get_experience(slug: str, db: Session = Depends(get_db)) -> dict:
         try:
             experience = (
                 db.query(HostExperience)
-                .filter(HostExperience.slug == slug.removeprefix("host-"), HostExperience.is_active.is_(True))
+                .filter(
+                    HostExperience.slug == slug.removeprefix("host-"),
+                    HostExperience.is_active.is_(True),
+                )
                 .first()
             )
             if experience:
@@ -1081,7 +1223,10 @@ def _guide_profile_experiences(
     # Catalogue experiences the guide is assigned to (ids below the host offset).
     for experience in MOCK_EXPERIENCES:
         experience_id = int(experience.get("id") or 0)
-        if experience_id in assignment_ids and experience_id < HOST_EXPERIENCE_ID_OFFSET:
+        if (
+            experience_id in assignment_ids
+            and experience_id < HOST_EXPERIENCE_ID_OFFSET
+        ):
             add({**experience, "experienceId": experience_id})
 
     # Host-created experiences, addressed publicly as 100000 + row id.
@@ -1148,9 +1293,11 @@ def _guide_profile_experiences(
                     "capacityThreshold": listing.capacity_threshold,
                     "rechargeDays": listing.recharge_days,
                     "availabilityStatus": listing.availability_status,
-                    "nextAvailableDate": listing.next_available_date.isoformat()
-                    if listing.next_available_date
-                    else None,
+                    "nextAvailableDate": (
+                        listing.next_available_date.isoformat()
+                        if listing.next_available_date
+                        else None
+                    ),
                 }
             )
 
@@ -1199,7 +1346,8 @@ def _parse_public_experience_ids(raw: Optional[str]) -> Optional[list[int]]:
             value = int(token)
         except ValueError as exc:
             raise HTTPException(
-                status_code=422, detail="experience_ids must be comma-separated integers."
+                status_code=422,
+                detail="experience_ids must be comma-separated integers.",
             ) from exc
         if value <= 0:
             raise HTTPException(
@@ -1368,12 +1516,7 @@ def get_guide_profile_by_slug(slug: str, db: Session = Depends(get_db)) -> dict:
     second URL gets the id appended, so ``-<id>`` is honoured as well.
     """
     target = slug.strip().lower()
-    guides = (
-        db.query(Guide)
-        .filter(Guide.is_active.is_(True))
-        .order_by(Guide.id)
-        .all()
-    )
+    guides = db.query(Guide).filter(Guide.is_active.is_(True)).order_by(Guide.id).all()
 
     for guide in guides:
         if _slugify_guide_name(guide.name) == target:

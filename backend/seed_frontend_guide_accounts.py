@@ -18,6 +18,7 @@ Usage (from ``backend/``)::
     python seed_frontend_guide_accounts.py --pending
     python seed_frontend_guide_accounts.py --email priya@guides-nepal.com
 """
+
 from __future__ import annotations
 
 import argparse
@@ -73,7 +74,9 @@ def _load_accounts() -> list[dict]:
     return accounts
 
 
-def _upsert_application(db, account: dict, user: User, approved: bool) -> GuideApplication:
+def _upsert_application(
+    db, account: dict, user: User, approved: bool
+) -> GuideApplication:
     application = (
         db.query(GuideApplication)
         .filter(GuideApplication.email == user.email)

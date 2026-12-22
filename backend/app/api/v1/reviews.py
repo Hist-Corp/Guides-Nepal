@@ -11,7 +11,12 @@ from app.models.booking import Booking, BookingStatus
 from app.models.review import Review
 from app.models.review_audit import ReviewAudit
 from app.models.user import User
-from app.schemas.review import ReviewCreate, ReviewUpdate, ReviewResponse, CanReviewResponse
+from app.schemas.review import (
+    ReviewCreate,
+    ReviewUpdate,
+    ReviewResponse,
+    CanReviewResponse,
+)
 
 router = APIRouter()
 
@@ -68,7 +73,9 @@ def _require_traveler(current_user: User) -> User:
 
 @router.get("/", response_model=List[ReviewResponse])
 def list_reviews(
-    experience_id: Optional[int] = Query(None, description="Experience to list reviews for."),
+    experience_id: Optional[int] = Query(
+        None, description="Experience to list reviews for."
+    ),
     guide_id: Optional[int] = Query(None, description="Guide to list reviews for."),
     db: Session = Depends(get_db),
 ) -> List[Review]:
@@ -102,7 +109,9 @@ def can_review(
     experience_id: Optional[int] = Query(
         None, description="Experience to check eligibility for."
     ),
-    guide_id: Optional[int] = Query(None, description="Guide to check eligibility for."),
+    guide_id: Optional[int] = Query(
+        None, description="Guide to check eligibility for."
+    ),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> CanReviewResponse:
@@ -227,7 +236,9 @@ def update_review(
 
     review = db.query(Review).filter(Review.id == review_id).first()
     if not review:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Review not found"
+        )
     if review.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -258,7 +269,9 @@ def delete_review(
 
     review = db.query(Review).filter(Review.id == review_id).first()
     if not review:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Review not found"
+        )
     if review.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -266,9 +279,15 @@ def delete_review(
         )
 
     from datetime import datetime, timezone
+
     review.deleted_at = datetime.now(timezone.utc).replace(tzinfo=None)
     review.status = "hidden"
-    audit = ReviewAudit(review_id=review.id, actor_id=current_user.id, action="deleted", notes="soft delete")
+    audit = ReviewAudit(
+        review_id=review.id,
+        actor_id=current_user.id,
+        action="deleted",
+        notes="soft delete",
+    )
     db.add(audit)
     db.commit()
     return None

@@ -10,6 +10,7 @@ Run from the backend directory::
 
     python seed_guides_catalog.py
 """
+
 from datetime import datetime, timezone
 
 from app.core.database import Base, SessionLocal, engine
@@ -54,9 +55,14 @@ def _upsert_user(db, email, first_name, last_name, role):
     return u, True
 
 
-def _upsert_guide_catalog(db, name, role_text, rating, reviews, bio, languages, city, image=None):
+def _upsert_guide_catalog(
+    db, name, role_text, rating, reviews, bio, languages, city, image=None
+):
     now = datetime.now(timezone.utc)
-    img = image or f"https://images.unsplash.com/photo-1500000000000-{abs(hash(name)) % 10000}?auto=format&fit=crop&w=128&q=80"
+    img = (
+        image
+        or f"https://images.unsplash.com/photo-1500000000000-{abs(hash(name)) % 10000}?auto=format&fit=crop&w=128&q=80"
+    )
     row = db.query(Guide).filter(Guide.name == name).first()
     if row:
         row.role = role_text
@@ -300,7 +306,11 @@ def main() -> None:
 
         for email, data in profile_map.items():
             u = db.query(User).filter(User.email == email).first()
-            prof = db.query(GuideProfile).filter(GuideProfile.guide_user_id == u.id).first()
+            prof = (
+                db.query(GuideProfile)
+                .filter(GuideProfile.guide_user_id == u.id)
+                .first()
+            )
             if not prof:
                 db.add(
                     GuideProfile(
@@ -423,7 +433,10 @@ def main() -> None:
             u = db.query(User).filter(User.email == data["guide_email"]).first()
             row = (
                 db.query(GuideListing)
-                .filter(GuideListing.guide_user_id == u.id, GuideListing.title == data["title"])
+                .filter(
+                    GuideListing.guide_user_id == u.id,
+                    GuideListing.title == data["title"],
+                )
                 .first()
             )
             if not row:
@@ -494,7 +507,9 @@ def main() -> None:
         db.commit()
 
         print("Guide catalog + experience seed complete.")
-        print(f"Users: {db.query(User).filter(User.role == GUIDE).count()} guide accounts")
+        print(
+            f"Users: {db.query(User).filter(User.role == GUIDE).count()} guide accounts"
+        )
         print(f"Catalog guides: {db.query(Guide).count()}")
         print(f"Guide profiles: {db.query(GuideProfile).count()}")
         print(f"Host-guide links: {db.query(HostGuide).count()}")

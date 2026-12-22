@@ -22,7 +22,10 @@ export default function useFetch<T>(fn: () => Promise<T>) {
   // Keep the latest loader without making it an effect dependency, so an
   // inline function from the caller cannot trigger an endless refetch loop.
   const fnRef = useRef(fn)
-  fnRef.current = fn
+
+  useEffect(() => {
+    fnRef.current = fn
+  }, [fn])
 
   useEffect(() => {
     let active = true

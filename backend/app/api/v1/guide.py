@@ -270,9 +270,7 @@ def guide_get_availability(
     return {
         "start": start_date.isoformat(),
         "end": end_date.isoformat(),
-        "days": service.calendar(
-            int(guide.id), start_date, end_date, experience_id
-        ),
+        "days": service.calendar(int(guide.id), start_date, end_date, experience_id),
     }
 
 
@@ -448,14 +446,14 @@ def guide_create_experience_request(
         if reference is not None:
             # Only experiences that live in the database can carry an assignment:
             # approving one creates a ``host_experience_guides`` row for it.
-            if (
-                reference["source"] == "mock"
-                or not reference["is_active"]
-            ):
-                raise HTTPException(status_code=404, detail="Active experience not found")
+            if reference["source"] == "mock" or not reference["is_active"]:
+                raise HTTPException(
+                    status_code=404, detail="Active experience not found"
+                )
             if (
                 reference["source"] == "guide_listing"
-                and db.get(GuideListing, reference["record_id"]).guide_user_id == guide.id
+                and db.get(GuideListing, reference["record_id"]).guide_user_id
+                == guide.id
             ):
                 raise HTTPException(
                     status_code=422, detail="You already own this experience listing."

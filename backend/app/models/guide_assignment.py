@@ -54,9 +54,7 @@ CHANGE_REQUEST_REJECTED = STATUS_REJECTED
 # A change request is "open" while it still blocks a second edit of the same
 # assignment: drafts, requests awaiting review, and requests sent back to the
 # guide for rework.
-OPEN_STATUSES = frozenset(
-    {STATUS_DRAFT, STATUS_PENDING, STATUS_CHANGES_REQUESTED}
-)
+OPEN_STATUSES = frozenset({STATUS_DRAFT, STATUS_PENDING, STATUS_CHANGES_REQUESTED})
 # Statuses a guide may still edit or withdraw.
 GUIDE_EDITABLE_STATUSES = frozenset({STATUS_DRAFT, STATUS_CHANGES_REQUESTED})
 WITHDRAWABLE_STATUSES = frozenset(
@@ -92,7 +90,9 @@ class GuideExperienceAssignmentDetails(Base):
 
     __tablename__ = "guide_experience_assignment_details"
     __table_args__ = (
-        UniqueConstraint("assignment_id", name="uq_guide_assignment_details_assignment"),
+        UniqueConstraint(
+            "assignment_id", name="uq_guide_assignment_details_assignment"
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)

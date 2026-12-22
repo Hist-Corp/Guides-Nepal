@@ -86,7 +86,9 @@ def test_host_guide_workflow(client, db_session):
     )
     assert assigned.status_code == 201, assigned.text
 
-    rows = client.get(f"/api/v1/host/guides/experiences/{experience_id}/guides", headers=headers)
+    rows = client.get(
+        f"/api/v1/host/guides/experiences/{experience_id}/guides", headers=headers
+    )
     assert rows.status_code == 200
     assert rows.json()[0]["guide"]["name"] == "Ram Bahadur"
 
@@ -105,6 +107,10 @@ def test_host_guide_workflow(client, db_session):
     suspend = client.post(f"/api/v1/host/guides/{guide['id']}/suspend", headers=headers)
     assert suspend.status_code == 200
     feed_after = client.get("/api/v1/experiences")
-    assert not [e for e in feed_after.json() if str(e.get("slug", "")).startswith("host-")]
-    reactivate = client.post(f"/api/v1/host/guides/{guide['id']}/reactivate", headers=headers)
+    assert not [
+        e for e in feed_after.json() if str(e.get("slug", "")).startswith("host-")
+    ]
+    reactivate = client.post(
+        f"/api/v1/host/guides/{guide['id']}/reactivate", headers=headers
+    )
     assert reactivate.status_code == 200

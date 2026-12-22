@@ -81,7 +81,11 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
             # Slow or failed requests are logged at WARNING so monitoring can
             # alert on them without scanning every INFO line.
-            log = logger.warning if (process_time > 1.0 or response.status_code >= 500) else logger.info
+            log = (
+                logger.warning
+                if (process_time > 1.0 or response.status_code >= 500)
+                else logger.info
+            )
             log(
                 f"RESPONSE | id={request_id} | Method: {request.method} | "
                 f"Path: {request.url.path} | Status: {response.status_code} | "

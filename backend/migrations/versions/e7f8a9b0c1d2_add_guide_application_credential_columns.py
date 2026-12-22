@@ -5,15 +5,15 @@ Revises: da122086b5a8
 Create Date: 2026-11-04 14:00:00.000000
 
 """
+
 from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
 
-
 # revision identifiers, used by Alembic.
-revision: str = 'e7f8a9b0c1d2'
-down_revision: Union[str, Sequence[str], None] = 'da122086b5a8'
+revision: str = "e7f8a9b0c1d2"
+down_revision: Union[str, Sequence[str], None] = "da122086b5a8"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -25,7 +25,9 @@ def upgrade() -> None:
     if "guide_applications" not in inspector.get_table_names():
         return
 
-    existing = {column["name"] for column in inspector.get_columns("guide_applications")}
+    existing = {
+        column["name"] for column in inspector.get_columns("guide_applications")
+    }
     columns = (
         ("credential_token_hash", sa.String()),
         ("credential_password_hash", sa.String()),
@@ -48,7 +50,9 @@ def downgrade() -> None:
     if "guide_applications" not in inspector.get_table_names():
         return
 
-    existing = {column["name"] for column in inspector.get_columns("guide_applications")}
+    existing = {
+        column["name"] for column in inspector.get_columns("guide_applications")
+    }
     columns = (
         "reviewed_at",
         "review_note",

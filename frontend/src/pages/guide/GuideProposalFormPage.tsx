@@ -55,6 +55,7 @@ const GuideProposalFormPage: React.FC = () => {
   const [docUrl, setDocUrl] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const goBack = useGoBack('/guide/proposals');
 
   useEffect(() => {
     if (!accessToken || !editingId) return;
@@ -77,7 +78,6 @@ const GuideProposalFormPage: React.FC = () => {
         }),
       )
       .catch(() => setError('Unable to load proposal.'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken, editingId]);
 
   if (!isAuthenticated) return <Navigate to="/" replace />;
@@ -151,7 +151,7 @@ const GuideProposalFormPage: React.FC = () => {
       <div className="flex items-center gap-4 px-4 pt-6">
         <button
           type="button"
-          onClick={useGoBack('/guide/proposals')}
+          onClick={goBack}
           className="flex items-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:border-[#213448] hover:text-[#213448] hover:shadow-md active:scale-[0.98]"
         >
           <ArrowLeft className="h-4 w-4" />

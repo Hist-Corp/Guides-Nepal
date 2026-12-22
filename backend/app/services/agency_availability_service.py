@@ -100,7 +100,9 @@ class AgencyAvailabilityService:
             for night in _nights(booking.date, booking.checkout):
                 night_date = night.date() if hasattr(night, "date") else night
                 if start <= night_date <= end:
-                    held[night_date] = held.get(night_date, 0) + int(booking.guests or 0)
+                    held[night_date] = held.get(night_date, 0) + int(
+                        booking.guests or 0
+                    )
         return held
 
     def calendar(
@@ -141,9 +143,7 @@ class AgencyAvailabilityService:
             slots, price = opened.get(day, (None, None))
             capacity = slots
             remaining = (
-                None
-                if capacity is None
-                else max(capacity - held_by_day.get(day, 0), 0)
+                None if capacity is None else max(capacity - held_by_day.get(day, 0), 0)
             )
             if day in opened and (remaining is None or remaining > 0):
                 status = "available"
@@ -191,15 +191,22 @@ class AgencyAvailabilityService:
         price_per_person: float | None = None,
     ) -> dict:
         if status not in ("available", "unavailable"):
-            raise HTTPException(status_code=422, detail="status must be available or unavailable")
+            raise HTTPException(
+                status_code=422, detail="status must be available or unavailable"
+            )
         try:
             days = sorted({as_date(value) for value in dates})
         except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="Dates must be ISO dates (YYYY-MM-DD).")
+            raise HTTPException(
+                status_code=422, detail="Dates must be ISO dates (YYYY-MM-DD)."
+            )
         if not days:
             raise HTTPException(status_code=422, detail="Select at least one date.")
         if len(days) > MAX_RANGE_DAYS:
-            raise HTTPException(status_code=422, detail=f"At most {MAX_RANGE_DAYS} dates can be changed at once.")
+            raise HTTPException(
+                status_code=422,
+                detail=f"At most {MAX_RANGE_DAYS} dates can be changed at once.",
+            )
         today = today_local()
         if days[0] < today:
             raise HTTPException(
@@ -225,7 +232,9 @@ class AgencyAvailabilityService:
             raise HTTPException(status_code=422, detail="The price cannot be negative.")
         if opening and slots is not None:
             for day in days:
-                booked = self._held_by_day(agency_id, day, day, experience_id).get(day, 0)
+                booked = self._held_by_day(agency_id, day, day, experience_id).get(
+                    day, 0
+                )
                 if booked > slots:
                     raise HTTPException(
                         status_code=409,
@@ -298,5 +307,8 @@ class AgencyAvailabilityService:
             self.db.commit()
         except IntegrityError:  # pragma: no cover - concurrent double submit
             self.db.rollback()
-        return {"status": status, "dates": [day.isoformat() for day in days], "changed": changed}
-
+        return {
+            "status": status,
+            "dates": [day.isoformat() for day in days],
+            "changed": changed,
+        }

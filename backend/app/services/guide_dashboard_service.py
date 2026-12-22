@@ -1,6 +1,5 @@
 """Business logic for the guide dashboard (listings, capacity, status, onboarding)."""
 
-
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 

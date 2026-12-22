@@ -74,13 +74,16 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_index(
-        op.f("ix_guide_experience_requests_status"), table_name="guide_experience_requests"
+        op.f("ix_guide_experience_requests_status"),
+        table_name="guide_experience_requests",
     )
     op.drop_index(
         op.f("ix_guide_experience_requests_guide_user_id"),
         table_name="guide_experience_requests",
     )
-    op.drop_index(op.f("ix_guide_experience_requests_id"), table_name="guide_experience_requests")
+    op.drop_index(
+        op.f("ix_guide_experience_requests_id"), table_name="guide_experience_requests"
+    )
     op.drop_index(
         op.f("ix_guide_experience_requests_experience_id"),
         table_name="guide_experience_requests",

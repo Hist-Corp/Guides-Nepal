@@ -150,6 +150,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose, onSwi
       if (resp.ok) {
         const data = await resp.json();
         login({
+          id: data.user.id,
           firstName: data.user.firstName,
           lastName: data.user.lastName,
           email: data.user.email,

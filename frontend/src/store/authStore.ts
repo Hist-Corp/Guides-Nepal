@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { getApiUrl } from '../config/api';
 
 interface User {
+  id?: number;
   firstName: string;
   lastName: string;
   email: string;
@@ -10,6 +11,7 @@ interface User {
   phone?: string;
   role?: string;
   region?: string;
+  bio?: string;
 }
 
 interface AuthStore {

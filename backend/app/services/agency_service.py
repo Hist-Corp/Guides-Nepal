@@ -70,7 +70,9 @@ def agency_catalog_guide_ids(
         if not direct and internal is not None:
             query = query.filter(HostExperienceGuide.experience_id == internal)
         else:
-            query = query.filter(HostExperienceGuide.experience_id == int(experience_id))
+            query = query.filter(
+                HostExperienceGuide.experience_id == int(experience_id)
+            )
     ids: list[int] = []
     for (guide_id,) in query.all():
         if guide_id is not None and int(guide_id) not in ids:
@@ -110,6 +112,76 @@ def agency_name(user: User) -> str:
     return name or user.email
 
 
+def _agency_card(
+    db: Session,
+    host: User,
+    experience_id: Optional[int],
+    availability: Optional[AgencyAvailabilityService] = None,
+    first=None,
+    last=None,
+) -> Optional[dict]:
+    """Build one traveller-facing agency card from the live account row."""
+    catalog_ids = agency_catalog_guide_ids(db, int(host.id), experience_id)
+    guides = (
+        db.query(Guide).filter(Guide.id.in_(catalog_ids), Guide.is_active.is_(True))
+        # Sorted so the card's city (its first guide's first city) and the
+        # cover image never depend on the order the rows come back in.
+        .order_by(Guide.id.asc()).all()
+        if catalog_ids
+        else []
+    )
+    if experience_id is not None and not guides:
+        # The agency has nothing staffed on this experience (its guide may
+        # have been removed), so it is not a choice a traveller can make.
+        return None
+    accounts = agency_guide_account_ids(db, int(host.id), [g.id for g in guides])
+    reviews = (
+        db.query(Review)
+        .filter(
+            Review.guide_id.in_(accounts),
+            Review.status == "published",
+        )
+        .all()
+        if accounts
+        else []
+    )
+    rating = (
+        round(sum(int(r.rating) for r in reviews) / len(reviews), 2) if reviews else 0.0
+    )
+    cities = [c for g in guides for c in (g.cities or [])]
+    available = True
+    if availability is not None and first is not None:
+        available = availability.available_for_stay(
+            int(host.id), experience_id, first, last
+        )
+    return {
+        "id": int(host.id),
+        "name": agency_name(host),
+        "image": host.avatar_url or (guides[0].image if guides else ""),
+        "bio": host.bio,
+        "phone": host.phone,
+        # The agency's own region is the live field it can edit in settings;
+        # show it first so profile updates reach the traveller-facing card.
+        "city": host.region or (cities[0] if cities else None),
+        "region": host.region,
+        "verified": bool(guides) and all(bool(g.verified) for g in guides),
+        "rating": rating,
+        "reviews": len(reviews),
+        "guide_count": len(guides),
+        "guide_ids": [g.id for g in guides],
+        "available": available,
+        "guides": [
+            {
+                "id": g.id,
+                "name": g.name,
+                "image": g.image,
+                "role": g.role,
+            }
+            for g in guides
+        ],
+    }
+
+
 def list_agencies(
     db: Session,
     experience_id: Optional[int] = None,
@@ -140,67 +212,36 @@ def list_agencies(
     )
     agencies: list[dict] = []
     for host in hosts:
-        catalog_ids = agency_catalog_guide_ids(db, int(host.id), experience_id)
-        guides = (
-            db.query(Guide)
-            .filter(Guide.id.in_(catalog_ids), Guide.is_active.is_(True))
-            # Sorted so the card's city (its first guide's first city) and the
-            # cover image never depend on the order the rows come back in.
-            .order_by(Guide.id.asc())
-            .all()
-            if catalog_ids
-            else []
+        card = _agency_card(
+            db, host, experience_id, availability=availability, first=first, last=last
         )
-        if experience_id is not None and not guides:
-            # The agency has nothing staffed on this experience (its guide may
-            # have been removed), so it is not a choice a traveller can make.
-            continue
-        accounts = agency_guide_account_ids(db, int(host.id), [g.id for g in guides])
-        reviews = (
-            db.query(Review)
-            .filter(
-                Review.guide_id.in_(accounts),
-                Review.status == "published",
-            )
-            .all()
-            if accounts
-            else []
-        )
-        rating = (
-            round(sum(int(r.rating) for r in reviews) / len(reviews), 2) if reviews else 0.0
-        )
-        cities = [c for g in guides for c in (g.cities or [])]
-        available = True
-        if availability is not None and first is not None:
-            available = availability.available_for_stay(
-                int(host.id), experience_id, first, last
-            )
-        agencies.append(
-            {
-                "id": int(host.id),
-                "name": agency_name(host),
-                "image": host.avatar_url or (guides[0].image if guides else ""),
-                "bio": host.bio,
-                "city": cities[0] if cities else host.region,
-                "region": host.region,
-                "verified": bool(guides) and all(bool(g.verified) for g in guides),
-                "rating": rating,
-                "reviews": len(reviews),
-                "guide_count": len(guides),
-                "guide_ids": [g.id for g in guides],
-                "available": available,
-                "guides": [
-                    {
-                        "id": g.id,
-                        "name": g.name,
-                        "image": g.image,
-                        "role": g.role,
-                    }
-                    for g in guides
-                ],
-            }
-        )
+        if card is not None:
+            agencies.append(card)
     return agencies
+
+
+def get_agency(
+    db: Session,
+    agency_id: int,
+    experience_id: Optional[int] = None,
+) -> Optional[dict]:
+    """Fresh public profile of one active agency, read from its live account."""
+    host = (
+        db.query(User)
+        .filter(
+            User.id == int(agency_id),
+            User.role == "host",
+            User.is_active.is_(True),
+        )
+        .first()
+    )
+    if host is None:
+        return None
+    if experience_id is not None and not agency_catalog_guide_ids(
+        db, int(host.id), experience_id
+    ):
+        return None
+    return _agency_card(db, host, experience_id)
 
 
 def agency_offers_experience(db: Session, agency_id: int, experience_id: int) -> bool:

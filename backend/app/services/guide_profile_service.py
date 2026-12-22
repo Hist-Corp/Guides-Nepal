@@ -1,4 +1,5 @@
 """Certificate/document storage for the signed-in guide's public profile."""
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,8 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.models.guide_profile_document import GuideProfileDocument
 
-GUIDE_PROFILE_UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "uploads" / "guide-profiles"
-ALLOWED_PROFILE_FILE_TYPES = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
+GUIDE_PROFILE_UPLOAD_ROOT = (
+    Path(__file__).resolve().parents[2] / "uploads" / "guide-profiles"
+)
+ALLOWED_PROFILE_FILE_TYPES = {
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "application/pdf",
+}
 MAX_PROFILE_FILE_BYTES = 10 * 1024 * 1024
 
 
@@ -68,11 +76,13 @@ def add_profile_document(
 def delete_profile_document(db: Session, guide_id: int, document_id: int) -> None:
     row = (
         db.query(GuideProfileDocument)
-        .filter(GuideProfileDocument.id == document_id, GuideProfileDocument.guide_id == guide_id)
+        .filter(
+            GuideProfileDocument.id == document_id,
+            GuideProfileDocument.guide_id == guide_id,
+        )
         .first()
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Document not found")
     db.delete(row)
     db.commit()
-

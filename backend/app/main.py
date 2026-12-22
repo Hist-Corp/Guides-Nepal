@@ -13,7 +13,26 @@ from app.core.middleware import (
     InputValidationMiddleware,
     HTTPSEnforcementMiddleware,
 )
-from app.api.v1 import auth, bookings, public, ai, profile, admin, content, operations, host, host_guides, guide, guide_profile, experience_workflow, reviews, messages, regional_manager, agencies, operation_manager
+from app.api.v1 import (
+    auth,
+    bookings,
+    public,
+    ai,
+    profile,
+    admin,
+    content,
+    operations,
+    host,
+    host_guides,
+    guide,
+    guide_profile,
+    experience_workflow,
+    reviews,
+    messages,
+    regional_manager,
+    agencies,
+    operation_manager,
+)
 import os
 import logging
 import threading
@@ -42,13 +61,17 @@ def _daily_reset_loop() -> None:
             db = SessionLocal()
             try:
                 from app.services.booking_service import BookingService
+
                 reset_count = BookingService(db).reset_daily_capacity()
-                logger.info(f"Daily capacity reset: {reset_count} guide rows refreshed.")
+                logger.info(
+                    f"Daily capacity reset: {reset_count} guide rows refreshed."
+                )
             finally:
                 db.close()
         except Exception as e:
             logger.warning(f"Daily reset loop error: {e}")
             time.sleep(300)  # Retry in 5 minutes on failure
+
 
 # Initialize FastAPI app with security settings
 app = FastAPI(
@@ -90,15 +113,11 @@ app.include_router(
 )
 app.include_router(host.router, prefix=settings.API_V1_STR, tags=["host"])
 app.include_router(host_guides.router, prefix=settings.API_V1_STR, tags=["host-guides"])
-app.include_router(
-    guide.router, prefix=settings.API_V1_STR, tags=["guide"]
-)
+app.include_router(guide.router, prefix=settings.API_V1_STR, tags=["guide"])
 app.include_router(
     guide_profile.router, prefix=settings.API_V1_STR, tags=["guide-profile"]
 )
-app.include_router(
-    messages.router, prefix=settings.API_V1_STR, tags=["messages"]
-)
+app.include_router(messages.router, prefix=settings.API_V1_STR, tags=["messages"])
 app.include_router(
     experience_workflow.router, prefix=settings.API_V1_STR, tags=["experience-workflow"]
 )
@@ -108,16 +127,12 @@ app.include_router(
     tags=["regional-manager"],
 )
 app.include_router(public.router, prefix=f"{settings.API_V1_STR}", tags=["public"])
-app.include_router(
-    agencies.router, prefix=f"{settings.API_V1_STR}", tags=["agencies"]
-)
+app.include_router(agencies.router, prefix=f"{settings.API_V1_STR}", tags=["agencies"])
 app.include_router(ai.router, prefix=f"{settings.API_V1_STR}/ai", tags=["ai"])
 app.include_router(
     profile.router, prefix=f"{settings.API_V1_STR}/profile", tags=["profile"]
 )
-app.include_router(
-    admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["admin"]
-)
+app.include_router(admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["admin"])
 app.include_router(
     content.router, prefix=f"{settings.API_V1_STR}/content", tags=["content"]
 )
@@ -222,7 +237,9 @@ def ensure_database_schema() -> None:
         # Add credential-lifecycle columns to guide_applications if missing
         # (mirrors the host_applications columns so guides can be approved
         # and provisioned a login account by a regional head/admin).
-        guide_app_columns = {column["name"] for column in inspector.get_columns("guide_applications")}
+        guide_app_columns = {
+            column["name"] for column in inspector.get_columns("guide_applications")
+        }
         if guide_app_columns:
             with engine.begin() as connection:
                 for name, ddl in {
@@ -235,7 +252,11 @@ def ensure_database_schema() -> None:
                     "reviewed_at": "DATETIME",
                 }.items():
                     if name not in guide_app_columns:
-                        connection.execute(text(f"ALTER TABLE guide_applications ADD COLUMN {name} {ddl}"))
+                        connection.execute(
+                            text(
+                                f"ALTER TABLE guide_applications ADD COLUMN {name} {ddl}"
+                            )
+                        )
         # Add the workflow columns introduced by the change-approval TRD to
         # databases created before it (create_all only creates whole tables).
         _ensure_workflow_columns(inspector, engine)
@@ -283,11 +304,16 @@ def ensure_database_schema() -> None:
             from app.models.guide_daily_capacity import GuideDailyCapacity
             from app.services.booking_service import BookingService
             from app.models.guide_listing import GuideListing
+
             db = SessionLocal()
             try:
                 from app.core.time import today_local
 
-                listings = db.query(GuideListing).filter(GuideListing.is_active.is_(True)).all()
+                listings = (
+                    db.query(GuideListing)
+                    .filter(GuideListing.is_active.is_(True))
+                    .all()
+                )
                 local_today = today_local()
                 today = datetime(
                     local_today.year,
@@ -314,7 +340,9 @@ def ensure_database_schema() -> None:
                         )
                         db.add(row)
                 db.commit()
-                logger.info(f"Seeded daily capacity for {len(listings)} active listings.")
+                logger.info(
+                    f"Seeded daily capacity for {len(listings)} active listings."
+                )
             finally:
                 db.close()
         except Exception as e:
@@ -322,7 +350,9 @@ def ensure_database_schema() -> None:
 
         # Start the background daily-reset thread (midnight UTC refresh).
         try:
-            t = threading.Thread(target=_daily_reset_loop, daemon=True, name="daily-capacity-reset")
+            t = threading.Thread(
+                target=_daily_reset_loop, daemon=True, name="daily-capacity-reset"
+            )
             t.start()
             logger.info("Daily capacity reset scheduler started.")
         except Exception as e:
@@ -382,9 +412,7 @@ def readiness_check() -> JSONResponse:
                 status_code=503,
                 content={"status": "error", "missing_tables": missing},
             )
-        return JSONResponse(
-            status_code=200, content={"status": "ok", "database": "up"}
-        )
+        return JSONResponse(status_code=200, content={"status": "ok", "database": "up"})
     except Exception as exc:
         logger.error("Readiness check failed: %s", exc)
         return JSONResponse(

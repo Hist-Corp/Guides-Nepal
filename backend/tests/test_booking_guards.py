@@ -115,9 +115,12 @@ def test_listing_recharge_date_blocks_earlier_bookings(db_session):
     # Once the recharge date is reached the same booking goes through.
     listing.next_available_date = datetime(DAY.year, DAY.month, DAY.day, tzinfo=UTC)
     db_session.commit()
-    assert GuideAvailabilityService(db_session).set_dates(
-        guide.id, [reopen.isoformat()], "available", experience_id, max_slots=4
-    )["changed"] == 1
+    assert (
+        GuideAvailabilityService(db_session).set_dates(
+            guide.id, [reopen.isoformat()], "available", experience_id, max_slots=4
+        )["changed"]
+        == 1
+    )
     booking = BookingService(db_session).create_booking(
         traveller.id, _booking(experience_id, guide.id, date=reopen)
     )
@@ -152,9 +155,7 @@ def test_closing_a_night_inside_a_stay_is_rejected(db_session):
 
     # The check-in day is still guarded too.
     with pytest.raises(HTTPException) as check_in:
-        service.set_dates(
-            guide.id, [DAY.isoformat()], "unavailable", experience_id
-        )
+        service.set_dates(guide.id, [DAY.isoformat()], "unavailable", experience_id)
     assert check_in.value.status_code == 409
 
 
@@ -262,9 +263,8 @@ def test_capacity_row_carries_the_days_offer_not_the_listing_limit(db_session):
         db_session.query(GuideDailyCapacity)
         .filter(
             GuideDailyCapacity.guide_user_id == guide.id,
-            GuideDailyCapacity.booking_date == datetime(
-                DAY.year, DAY.month, DAY.day, tzinfo=UTC
-            ),
+            GuideDailyCapacity.booking_date
+            == datetime(DAY.year, DAY.month, DAY.day, tzinfo=UTC),
         )
         .one()
     )

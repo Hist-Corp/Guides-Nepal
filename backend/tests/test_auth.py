@@ -1,6 +1,7 @@
 """
 Tests for authentication endpoints.
 """
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -16,10 +17,13 @@ class TestAuthEndpoints:
 
     def test_login_user(self, client: TestClient, sample_user_data):
         """Test user login."""
-        response = client.post("/api/v1/auth/login", json={
-            "email": sample_user_data["email"],
-            "password": sample_user_data["password"],
-        })
+        response = client.post(
+            "/api/v1/auth/login",
+            json={
+                "email": sample_user_data["email"],
+                "password": sample_user_data["password"],
+            },
+        )
         # Note: This test may need adjustment based on actual auth implementation
         assert response.status_code in [200, 401, 422]
 

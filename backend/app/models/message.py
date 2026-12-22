@@ -43,9 +43,7 @@ class Conversation(Base):
     id = Column(Integer, primary_key=True, index=True)
     traveler_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     guide_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    booking_id = Column(
-        Integer, ForeignKey("bookings.id"), nullable=True, index=True
-    )
+    booking_id = Column(Integer, ForeignKey("bookings.id"), nullable=True, index=True)
     subject = Column(String(200), nullable=True)
     is_active = Column(Boolean, nullable=False, default=True, index=True)
     last_message_at = Column(DateTime(timezone=True), nullable=True)
@@ -55,11 +53,19 @@ class Conversation(Base):
     traveler = relationship("User", foreign_keys=[traveler_id])
     guide = relationship("User", foreign_keys=[guide_id])
     booking = relationship("Booking", foreign_keys=[booking_id])
-    messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
+    messages = relationship(
+        "Message", back_populates="conversation", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         # One active thread per (traveler, guide) pair.
-        Index("ix_conversations_traveler_guide_active", "traveler_id", "guide_id", "is_active", unique=True),
+        Index(
+            "ix_conversations_traveler_guide_active",
+            "traveler_id",
+            "guide_id",
+            "is_active",
+            unique=True,
+        ),
         Index("ix_conversations_last_message_at", "last_message_at"),
     )
 
@@ -72,12 +78,17 @@ class Message(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     conversation_id = Column(
-        Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     sender_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     recipient_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     body = Column(Text, nullable=False)
-    status = Column(String(20), nullable=False, default=MessageStatus.sent.value, index=True)
+    status = Column(
+        String(20), nullable=False, default=MessageStatus.sent.value, index=True
+    )
     sent_at = Column(DateTime(timezone=True), server_default=func.now())
     delivered_at = Column(DateTime(timezone=True), nullable=True)
     read_at = Column(DateTime(timezone=True), nullable=True)
@@ -87,7 +98,9 @@ class Message(Base):
     conversation = relationship("Conversation", back_populates="messages")
     sender = relationship("User", foreign_keys=[sender_id])
     recipient = relationship("User", foreign_keys=[recipient_id])
-    statuses = relationship("MessageReceipt", back_populates="message", cascade="all, delete-orphan")
+    statuses = relationship(
+        "MessageReceipt", back_populates="message", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         Index("ix_messages_conversation_created", "conversation_id", "created_at"),
@@ -102,7 +115,10 @@ class MessageReceipt(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     message_id = Column(
-        Integer, ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("messages.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     status = Column(String(20), nullable=False, default=MessageStatus.sent.value)
@@ -113,7 +129,11 @@ class MessageReceipt(Base):
     message = relationship("Message", back_populates="statuses")
     user = relationship("User")
 
-    __table_args__ = (UniqueConstraint("message_id", "user_id", name="uq_message_status_message_user"),)
+    __table_args__ = (
+        UniqueConstraint(
+            "message_id", "user_id", name="uq_message_status_message_user"
+        ),
+    )
 
 
 class UserSession(Base):
@@ -125,7 +145,9 @@ class UserSession(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     connection_id = Column(String, nullable=False, index=True)
     connected_at = Column(DateTime(timezone=True), server_default=func.now())
-    last_seen = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    last_seen = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
     is_online = Column(Boolean, nullable=False, default=True, index=True)
 
     user = relationship("User")
@@ -143,7 +165,9 @@ class Notification(Base):
     type = Column(String(50), nullable=False, default="message_received")
     title = Column(String(200), nullable=False)
     body = Column(Text, nullable=False)
-    data = Column(String, nullable=True)  # JSON string: conversation_id, message_id, sender_id
+    data = Column(
+        String, nullable=True
+    )  # JSON string: conversation_id, message_id, sender_id
     is_read = Column(Boolean, nullable=False, default=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

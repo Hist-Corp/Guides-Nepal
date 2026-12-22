@@ -5,9 +5,9 @@ Revises: 8f795c139451
 Create Date: 2026-11-16 14:00:00.000000
 
 """
+
 from alembic import op
 import sqlalchemy as sa
-
 
 # revision identifiers, used by Alembic.
 revision = "a1b2c3d4e5f6_daily_capacity"
@@ -26,16 +26,33 @@ def upgrade() -> None:
         sa.Column("booked_capacity", sa.Integer(), nullable=False, server_default="0"),
         sa.Column("is_active", sa.Boolean(), nullable=False, server_default="1"),
         sa.Column("reset_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=True),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=True,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=True,
+        ),
         sa.ForeignKeyConstraint(
             ["guide_user_id"],
             ["users.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("guide_user_id", "booking_date", name="uq_guide_daily_capacity"),
+        sa.UniqueConstraint(
+            "guide_user_id", "booking_date", name="uq_guide_daily_capacity"
+        ),
     )
-    op.create_index("ix_guide_capacity_date", "guide_daily_capacity", ["guide_user_id", "booking_date"], unique=False)
+    op.create_index(
+        "ix_guide_capacity_date",
+        "guide_daily_capacity",
+        ["guide_user_id", "booking_date"],
+        unique=False,
+    )
 
 
 def downgrade() -> None:

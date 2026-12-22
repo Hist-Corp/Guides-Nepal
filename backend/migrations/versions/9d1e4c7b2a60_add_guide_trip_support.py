@@ -8,6 +8,7 @@ Revision ID: 9d1e4c7b2a60
 Revises: 7c9b8d0a1e3f
 Create Date: 2026-11-22
 """
+
 from typing import Sequence, Union
 
 from alembic import op

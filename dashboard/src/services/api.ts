@@ -186,6 +186,8 @@ export async function updateProfile(payload: {
   firstName?: string
   lastName?: string
   phone?: string
+  bio?: string
+  region?: string
 }) {
   const res = await http.patch("/profile/me", payload)
   return res.data

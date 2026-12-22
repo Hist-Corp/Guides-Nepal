@@ -232,7 +232,9 @@ def change_password(
     auth_service = AuthService(db)
 
     # Ensure the current password matches what we have on file.
-    if not auth_service.authenticate_user(str(current_user.email), request.current_password):
+    if not auth_service.authenticate_user(
+        str(current_user.email), request.current_password
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current password is incorrect",

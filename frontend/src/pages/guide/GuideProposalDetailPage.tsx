@@ -18,6 +18,7 @@ const GuideProposalDetailPage: React.FC = () => {
   const [proposal, setProposal] = useState<ExperienceProposal | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const goBack = useGoBack('/guide/proposals');
 
   const load = async () => {
     if (!accessToken) return;
@@ -64,7 +65,7 @@ const GuideProposalDetailPage: React.FC = () => {
       <div className="flex items-center gap-4 px-4 pt-6">
         <button
           type="button"
-          onClick={useGoBack('/guide/proposals')}
+          onClick={goBack}
           className="flex items-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-200 hover:border-[#213448] hover:text-[#213448] hover:shadow-md active:scale-[0.98]"
         >
           <ArrowLeft className="h-4 w-4" />

@@ -12,7 +12,7 @@ import os
 
 PROVINCES = [
     "Koshi Province",
-    "Madhesh Province", 
+    "Madhesh Province",
     "Bagmati Province",
     "Gandaki Province",
     "Lumbini Province",
@@ -53,18 +53,24 @@ def main() -> None:
                 existing.hashed_password = get_password_hash(u["password"])
                 if u.get("region"):
                     existing.region = u["region"]
-                print(f"Updated existing user: {u['email']} ({u['role']}) - Region: {u['region']}")
+                print(
+                    f"Updated existing user: {u['email']} ({u['role']}) - Region: {u['region']}"
+                )
             else:
-                db.add(User(
-                    email=u["email"],
-                    firstName=u["firstName"],
-                    lastName=u["lastName"],
-                    hashed_password=get_password_hash(u["password"]),
-                    role=u["role"],
-                    region=u.get("region"),
-                    is_active=True,
-                ))
-                print(f"Created user: {u['email']} ({u['role']}) - Region: {u['region']}")
+                db.add(
+                    User(
+                        email=u["email"],
+                        firstName=u["firstName"],
+                        lastName=u["lastName"],
+                        hashed_password=get_password_hash(u["password"]),
+                        role=u["role"],
+                        region=u.get("region"),
+                        is_active=True,
+                    )
+                )
+                print(
+                    f"Created user: {u['email']} ({u['role']}) - Region: {u['region']}"
+                )
 
         db.commit()
         print("Done.")

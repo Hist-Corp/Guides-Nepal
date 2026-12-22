@@ -165,7 +165,9 @@ def test_traveller_calendar_respects_experience_scope(db_session):
 
     # The default bookable guide the traveller calendar reads.
     guide = _make_user(db_session, "guide@guides-nepal.com", "guide")
-    GuideAvailabilityService(db_session).set_dates(guide.id, [DAY.isoformat()], "available", 201)
+    GuideAvailabilityService(db_session).set_dates(
+        guide.id, [DAY.isoformat()], "available", 201
+    )
     bookings = BookingService(db_session)
 
     # Availability must resolve the same guide the booking will use; the
@@ -217,14 +219,26 @@ def test_slots_and_price_are_per_experience_on_the_same_day(db_session):
     service = GuideAvailabilityService(db_session)
     day = DAY.isoformat()
 
-    service.set_dates(guide.id, [day], "available", 200001, max_slots=3, price_per_person=100)
-    service.set_dates(guide.id, [day], "available", 200002, max_slots=8, price_per_person=120)
+    service.set_dates(
+        guide.id, [day], "available", 200001, max_slots=3, price_per_person=100
+    )
+    service.set_dates(
+        guide.id, [day], "available", 200002, max_slots=8, price_per_person=120
+    )
 
     # Opening the second experience must not rewrite the first one's offer.
     first = service.day_entry(guide.id, DAY, 200001)
     second = service.day_entry(guide.id, DAY, 200002)
-    assert (first["max_slots"], first["price_per_person"], first["capacity"]) == (3, 100, 3)
-    assert (second["max_slots"], second["price_per_person"], second["capacity"]) == (8, 120, 8)
+    assert (first["max_slots"], first["price_per_person"], first["capacity"]) == (
+        3,
+        100,
+        3,
+    )
+    assert (second["max_slots"], second["price_per_person"], second["capacity"]) == (
+        8,
+        120,
+        8,
+    )
 
     # The traveller calendar receives the date price with the spots.
     detail = BookingService(db_session).month_detail(
@@ -347,9 +361,7 @@ def test_closing_only_checks_that_experiences_bookings(booked_day):
 
     # The booked experience, and the shared date, still refuse to close.
     with pytest.raises(HTTPException) as scoped:
-        service.set_dates(
-            guide.id, [day], "unavailable", booking.experience_id
-        )
+        service.set_dates(guide.id, [day], "unavailable", booking.experience_id)
     assert scoped.value.status_code == 409
     with pytest.raises(HTTPException) as shared:
         service.set_dates(guide.id, [day], "unavailable")
@@ -363,7 +375,15 @@ def _link_profile(db, profile_id, *accounts):
 
     host = _make_user(db, f"host-{profile_id}-{accounts[0].id}@example.com", "host")
     if db.get(Guide, profile_id) is None:
-        db.add(Guide(id=profile_id, name="Linked Guide", image="/x.png", role="Guide", bio="bio"))
+        db.add(
+            Guide(
+                id=profile_id,
+                name="Linked Guide",
+                image="/x.png",
+                role="Guide",
+                bio="bio",
+            )
+        )
         db.commit()
     for account in accounts:
         db.add(
@@ -477,18 +497,15 @@ def test_multi_night_booking_needs_every_night_open(db_session):
     booking = book(3)
     assert booking.checkout == DAY + timedelta(days=3)
     for offset in (0, 1, 2):
-        entry = service.day_entry(
-            guide.id, DAY + timedelta(days=offset), experience_id
-        )
+        entry = service.day_entry(guide.id, DAY + timedelta(days=offset), experience_id)
         assert entry["remaining"] == 4
 
     # Cancelling gives every night's slot back, not just the check-in day.
     BookingService(db_session).cancel_booking(traveller.id, booking.id)
     for offset in (0, 1, 2):
-        entry = service.day_entry(
-            guide.id, DAY + timedelta(days=offset), experience_id
-        )
+        entry = service.day_entry(guide.id, DAY + timedelta(days=offset), experience_id)
         assert entry["remaining"] == 5
+
 
 def test_available_guide_ids_only_lists_guides_open_for_the_whole_stay(db_session):
     from app.services.guide_availability_service import GuideAvailabilityService

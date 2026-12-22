@@ -127,8 +127,9 @@ describe('BookingCalendar', () => {
     // Panel is portaled to document.body, not inside the relative wrapper.
     expect(panel.parentElement?.tagName).toBe('BODY');
     // The trigger fields stay in place inside the wrapper.
-    const wrapper = document.querySelector('#booking-desktop-checkin')?.parentElement?.parentElement?.parentElement!;
-    expect(wrapper.contains(cardField('checkin'))).toBe(true);
+    const wrapper = document.querySelector('#booking-desktop-checkin')?.parentElement?.parentElement?.parentElement;
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.contains(cardField('checkin'))).toBe(true);
   });
 
   it('keeps Clear dates and Close pinned visible while the months scroll', async () => {

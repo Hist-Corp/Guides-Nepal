@@ -11,6 +11,7 @@ from the accounts seeded into the backend.  Run after
 ``--check`` exits non-zero when the README block is stale, which makes it usable
 in CI without rewriting files.
 """
+
 from __future__ import annotations
 
 import argparse

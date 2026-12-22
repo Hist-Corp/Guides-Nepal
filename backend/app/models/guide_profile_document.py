@@ -17,7 +17,9 @@ class GuideProfileDocument(Base):
         Integer, ForeignKey("guides.id", ondelete="CASCADE"), nullable=False, index=True
     )
     label = Column(String, nullable=False, default="Document")
-    doc_type = Column(String, nullable=False, default="certificate")  # certificate | id_photo | other
+    doc_type = Column(
+        String, nullable=False, default="certificate"
+    )  # certificate | id_photo | other
     stored_name = Column(String, nullable=False)
     content_type = Column(String, nullable=False)
     uploaded_at = Column(DateTime(timezone=True), server_default=func.now())

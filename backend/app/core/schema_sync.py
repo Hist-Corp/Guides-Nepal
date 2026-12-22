@@ -97,16 +97,13 @@ def sync_missing_columns(engine: Engine, metadata: MetaData) -> List[str]:
                 )
 
             statement = (
-                f"ALTER TABLE {preparer.quote(table_name)} "
-                f"ADD COLUMN {column_sql}"
+                f"ALTER TABLE {preparer.quote(table_name)} " f"ADD COLUMN {column_sql}"
             )
             try:
                 with engine.begin() as connection:
                     connection.exec_driver_sql(statement)
                 added.append(f"{table_name}.{column.name}")
-                logger.info(
-                    "Schema sync added column %s.%s", table_name, column.name
-                )
+                logger.info("Schema sync added column %s.%s", table_name, column.name)
             except Exception as exc:
                 logger.error(
                     "Schema sync could not add %s.%s: %s",

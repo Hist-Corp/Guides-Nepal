@@ -29,7 +29,6 @@ from app.models.message import (
     MessageStatus,
 )
 
-
 # ---------------------------------------------------------------------------
 # WebSocket connection manager (singleton)
 # ---------------------------------------------------------------------------
@@ -117,7 +116,9 @@ class MessageService:
             return True
         return has_access(current_user.role, ADMIN, CUSTOMER_SUPPORT)
 
-    def _resolve_counterpart(self, current_user: User, conversation: Conversation) -> int:
+    def _resolve_counterpart(
+        self, current_user: User, conversation: Conversation
+    ) -> int:
         """Return the id of the other participant in a 1:1 conversation."""
         if current_user.id == conversation.traveler_id:
             return conversation.guide_id
@@ -136,7 +137,9 @@ class MessageService:
 
         counterpart = self.db.get(User, counterpart_id)
         if counterpart is None or not counterpart.is_active:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+            )
 
         # Allowed pairs: traveller<->guide (existing) and guide<->guide (new).
         # traveller<->traveller remains blocked for privacy/security.
@@ -150,7 +153,9 @@ class MessageService:
         if booking_id is not None:
             booking = self.db.get(Booking, booking_id)
             if booking is None:
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found"
+                )
             involved = {booking.user_id, booking.guide_user_id}
             if current_user.id not in involved or counterpart_id not in involved:
                 raise HTTPException(
@@ -213,7 +218,10 @@ class MessageService:
                 ),
                 Conversation.is_active.is_(True),
             )
-            .order_by(Conversation.last_message_at.desc().nullslast(), Conversation.created_at.desc())
+            .order_by(
+                Conversation.last_message_at.desc().nullslast(),
+                Conversation.created_at.desc(),
+            )
         )
         total = q.count()
         rows = q.offset(offset).limit(limit).all()
@@ -224,7 +232,9 @@ class MessageService:
                 .filter(
                     Message.conversation_id == str(c.id),
                     Message.recipient_id == current_user.id,
-                    Message.status.in_([MessageStatus.sent.value, MessageStatus.delivered.value]),
+                    Message.status.in_(
+                        [MessageStatus.sent.value, MessageStatus.delivered.value]
+                    ),
                 )
                 .count()
             )
@@ -234,7 +244,9 @@ class MessageService:
                 .order_by(Message.created_at.desc())
                 .first()
             )
-            counterpart_id = c.guide_id if current_user.id == c.traveler_id else c.traveler_id
+            counterpart_id = (
+                c.guide_id if current_user.id == c.traveler_id else c.traveler_id
+            )
             counterpart = self.db.get(User, counterpart_id)
             results.append(
                 {
@@ -251,7 +263,8 @@ class MessageService:
                     "updated_at": c.updated_at,
                     "counterpart": {
                         "id": counterpart.id,
-                        "name": f"{counterpart.firstName or ''} {counterpart.lastName or ''}".strip() or counterpart.email,
+                        "name": f"{counterpart.firstName or ''} {counterpart.lastName or ''}".strip()
+                        or counterpart.email,
                         "role": counterpart.role,
                         "avatar_url": counterpart.avatar_url,
                     },
@@ -266,11 +279,16 @@ class MessageService:
     ) -> None:
         receipt = (
             self.db.query(MessageStatusModel)
-            .filter(MessageStatusModel.message_id == message.id, MessageStatusModel.user_id == user_id)
+            .filter(
+                MessageStatusModel.message_id == message.id,
+                MessageStatusModel.user_id == user_id,
+            )
             .first()
         )
         if receipt is None:
-            receipt = MessageStatusModel(message_id=message.id, user_id=user_id, status=status_value)
+            receipt = MessageStatusModel(
+                message_id=message.id, user_id=user_id, status=status_value
+            )
             self.db.add(receipt)
         if status_value == MessageStatus.delivered.value:
             receipt.delivered_at = now
@@ -299,9 +317,14 @@ class MessageService:
             .first()
         )
         if conversation is None or not conversation.is_active:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found"
+            )
         if not self._can_access(current_user, conversation):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a participant of this conversation")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not a participant of this conversation",
+            )
 
         recipient_id = self._resolve_counterpart(current_user, conversation)
         now = datetime.now(timezone.utc)
@@ -325,7 +348,9 @@ class MessageService:
         self._mark_receipt(message, recipient_id, MessageStatus.sent.value, now)
         recipient_online = manager.is_online(recipient_id)
         if recipient_online:
-            self._mark_receipt(message, recipient_id, MessageStatus.delivered.value, now)
+            self._mark_receipt(
+                message, recipient_id, MessageStatus.delivered.value, now
+            )
             message.delivered_at = now
 
         conversation.last_message_at = now
@@ -341,7 +366,11 @@ class MessageService:
                 "New message",
                 f"You have a new message from {current_user.firstName or ''} {current_user.lastName or ''}".strip()
                 or current_user.email,
-                {"conversation_id": str(conversation_id), "message_id": message.id, "sender_id": current_user.id},
+                {
+                    "conversation_id": str(conversation_id),
+                    "message_id": message.id,
+                    "sender_id": current_user.id,
+                },
             )
 
         return message
@@ -355,9 +384,14 @@ class MessageService:
             .first()
         )
         if conversation is None or not conversation.is_active:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found"
+            )
         if not self._can_access(current_user, conversation):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a participant of this conversation")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not a participant of this conversation",
+            )
 
         q = (
             self.db.query(Message)
@@ -374,7 +408,8 @@ class MessageService:
                     "id": m.id,
                     "conversation_id": str(conversation_id),
                     "sender_id": m.sender_id,
-                    "sender_name": f"{sender.firstName or ''} {sender.lastName or ''}".strip() or sender.email,
+                    "sender_name": f"{sender.firstName or ''} {sender.lastName or ''}".strip()
+                    or sender.email,
                     "sender_role": sender.role,
                     "recipient_id": m.recipient_id,
                     "body": m.body,
@@ -395,9 +430,14 @@ class MessageService:
             .first()
         )
         if conversation is None or not conversation.is_active:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found"
+            )
         if not self._can_access(current_user, conversation):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a participant of this conversation")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not a participant of this conversation",
+            )
 
         now = datetime.now(timezone.utc)
         unread = (
@@ -405,7 +445,9 @@ class MessageService:
             .filter(
                 Message.conversation_id == int(conversation_id),
                 Message.recipient_id == current_user.id,
-                Message.status.in_([MessageStatus.sent.value, MessageStatus.delivered.value]),
+                Message.status.in_(
+                    [MessageStatus.sent.value, MessageStatus.delivered.value]
+                ),
             )
             .all()
         )
@@ -425,7 +467,9 @@ class MessageService:
             self.db.query(Message)
             .filter(
                 Message.recipient_id == current_user.id,
-                Message.status.in_([MessageStatus.sent.value, MessageStatus.delivered.value]),
+                Message.status.in_(
+                    [MessageStatus.sent.value, MessageStatus.delivered.value]
+                ),
             )
             .join(Conversation, Message.conversation_id == Conversation.id)
             .filter(
@@ -440,7 +484,9 @@ class MessageService:
 
     # -- presence -----------------------------------------------------------
 
-    def record_session(self, user_id: int, connection_id: str, is_online: bool = True) -> None:
+    def record_session(
+        self, user_id: int, connection_id: str, is_online: bool = True
+    ) -> None:
         row = (
             self.db.query(UserSession)
             .filter(UserSession.connection_id == connection_id)
@@ -525,7 +571,10 @@ class MessageService:
     def mark_notification_read(self, current_user: User, notification_id: int) -> bool:
         n = (
             self.db.query(Notification)
-            .filter(Notification.id == notification_id, Notification.user_id == current_user.id)
+            .filter(
+                Notification.id == notification_id,
+                Notification.user_id == current_user.id,
+            )
             .first()
         )
         if n is None:

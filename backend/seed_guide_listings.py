@@ -137,7 +137,14 @@ def main() -> None:
         for data in guide_listings_data:
             if data["guide_user_id"] is None:
                 continue
-            row = db.query(GuideListing).filter(GuideListing.guide_user_id == data["guide_user_id"], GuideListing.title == data["title"]).first()
+            row = (
+                db.query(GuideListing)
+                .filter(
+                    GuideListing.guide_user_id == data["guide_user_id"],
+                    GuideListing.title == data["title"],
+                )
+                .first()
+            )
             if row:
                 for key, value in data.items():
                     setattr(row, key, value)
@@ -146,17 +153,29 @@ def main() -> None:
                 db.add(row)
             db.flush()
             created_listings.append(row)
-            print(f"Created/Updated guide listing: {data['title']} for guide_user_id={data['guide_user_id']}")
+            print(
+                f"Created/Updated guide listing: {data['title']} for guide_user_id={data['guide_user_id']}"
+            )
 
         # Create guide profiles for each guide user
         for user in guide_users:
-            profile = db.query(GuideProfile).filter(GuideProfile.guide_user_id == user.id).first()
+            profile = (
+                db.query(GuideProfile)
+                .filter(GuideProfile.guide_user_id == user.id)
+                .first()
+            )
             if not profile:
                 profile = GuideProfile(
                     guide_user_id=user.id,
                     display_name=f"{user.firstName} {user.lastName}",
                     expertise_areas=["Culture", "Nature", "Food"],
-                    cities=["Kathmandu", "Pokhara", "Lalitpur", "Bhaktapur", "Bharatpur"],
+                    cities=[
+                        "Kathmandu",
+                        "Pokhara",
+                        "Lalitpur",
+                        "Bhaktapur",
+                        "Bharatpur",
+                    ],
                     languages=["English", "Nepali"],
                     bio=f"Experienced local guide {user.firstName} {user.lastName} showing you the best of Nepal.",
                     years_experience="5+",

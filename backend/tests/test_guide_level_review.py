@@ -85,9 +85,7 @@ def test_guide_review_is_tied_to_the_completed_booking(client, db_session):
 
     listed = client.get(f"/api/v1/reviews/?guide_id={guide.id}")
     assert listed.status_code == 200
-    assert [(r["rating"], r["comment"]) for r in listed.json()] == [
-        (4, "Test Review")
-    ]
+    assert [(r["rating"], r["comment"]) for r in listed.json()] == [(4, "Test Review")]
 
 
 def test_guide_review_needs_a_completed_booking(client, db_session):
@@ -116,7 +114,9 @@ def test_guide_eligibility_matches_what_the_post_accepts(client, db_session):
     traveler = _user(db_session, "traveler5@example.com", TRAVELER)
     eligibility = f"/api/v1/reviews/can-review?guide_id={guide.id}"
 
-    assert client.get(eligibility, headers=_auth(traveler)).json()["can_review"] is False
+    assert (
+        client.get(eligibility, headers=_auth(traveler)).json()["can_review"] is False
+    )
 
     _booking(db_session, traveler, guide)
     allowed = client.get(eligibility, headers=_auth(traveler))
@@ -130,7 +130,9 @@ def test_guide_eligibility_matches_what_the_post_accepts(client, db_session):
     )
     assert posted.status_code == 201, posted.text
 
-    assert client.get(eligibility, headers=_auth(traveler)).json()["can_review"] is False
+    assert (
+        client.get(eligibility, headers=_auth(traveler)).json()["can_review"] is False
+    )
 
 
 def test_guide_review_rejects_another_travellers_booking(client, db_session):

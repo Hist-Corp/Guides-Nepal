@@ -55,7 +55,9 @@ def upgrade() -> None:
         batch.add_column(sa.Column("before_snapshot", sa.JSON(), nullable=True))
         batch.add_column(sa.Column("after_snapshot", sa.JSON(), nullable=True))
         batch.add_column(sa.Column("request_note", sa.Text(), nullable=True))
-        batch.add_column(sa.Column("applied_at", sa.DateTime(timezone=True), nullable=True))
+        batch.add_column(
+            sa.Column("applied_at", sa.DateTime(timezone=True), nullable=True)
+        )
         batch.add_column(sa.Column("applied_version", sa.Integer(), nullable=True))
         batch.add_column(
             sa.Column("withdrawn_at", sa.DateTime(timezone=True), nullable=True)

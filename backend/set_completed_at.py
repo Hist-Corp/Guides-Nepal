@@ -1,6 +1,7 @@
 from app.core.database import SessionLocal
 from app.models.booking import Booking, BookingStatus
 from datetime import datetime, timezone
+
 db = SessionLocal()
 rows = db.query(Booking).filter(Booking.status == BookingStatus.completed).all()
 for b in rows:

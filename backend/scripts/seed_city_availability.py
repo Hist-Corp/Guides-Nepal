@@ -93,6 +93,7 @@ CITY_TOURS = {
 DAYS = 30
 SLOTS = 4
 
+
 def _account_id(db, catalog_guide_id: int) -> int | None:
     """The login account a catalog guide's dates are stored on."""
     link = (
@@ -139,7 +140,11 @@ def _opens_experience(experience_ids: str | None, experience_id: int) -> bool:
 
 
 def close_stale_opens(
-    db, service: GuideAvailabilityService, days: list[str], experience_id: int, keep: set[int]
+    db,
+    service: GuideAvailabilityService,
+    days: list[str],
+    experience_id: int,
+    keep: set[int],
 ) -> int:
     """Close this experience for guides who no longer staff it.
 
@@ -172,7 +177,9 @@ def close_stale_opens(
             )
             closed += len(dates)
         except HTTPException as exc:
-            print(f"keep guide account {account_id} open for {experience_id}: {exc.detail}")
+            print(
+                f"keep guide account {account_id} open for {experience_id}: {exc.detail}"
+            )
     return closed
 
 
@@ -214,7 +221,9 @@ def seed_city_availability() -> None:
                         f"(account {account_id}) open {dates[0]}..{dates[-1]} ${price:.0f}"
                     )
 
-        print(f"{opened} guide calendars opened for {len(dates)} days, {closed} stale opens closed")
+        print(
+            f"{opened} guide calendars opened for {len(dates)} days, {closed} stale opens closed"
+        )
     except Exception as exc:
         db.rollback()
         print(f"Error seeding city availability: {exc}")

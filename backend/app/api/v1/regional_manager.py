@@ -24,12 +24,15 @@ router = APIRouter(prefix="/regional-manager", tags=["regional-manager"])
 REVIEWER = require_role(REGIONAL_HEAD)
 
 
-def _decision_from_payload(payload: GuideAssignmentReviewRequest) -> tuple[str, Optional[str]]:
+def _decision_from_payload(
+    payload: GuideAssignmentReviewRequest,
+) -> tuple[str, Optional[str]]:
     decision = payload.decision or payload.status
     note = payload.note or payload.decision_notes
     if not decision:
         raise HTTPException(
-            status_code=422, detail="decision is required (approve, reject, request_changes)"
+            status_code=422,
+            detail="decision is required (approve, reject, request_changes)",
         )
     # Accept the dashboard's verb wording as well as the stored status.
     if decision == "approve":
@@ -72,9 +75,7 @@ def list_change_requests(
         page_size=page_size,
     )
     if sort == "age":
-        result["items"].sort(
-            key=lambda item: item.get("age_hours") or 0, reverse=True
-        )
+        result["items"].sort(key=lambda item: item.get("age_hours") or 0, reverse=True)
     return result
 
 

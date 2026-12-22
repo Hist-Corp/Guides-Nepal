@@ -1,5 +1,6 @@
 from app.core.database import engine
 from sqlalchemy import text
+
 with engine.connect() as conn:
     for stmt in [
         "ALTER TABLE reviews ADD COLUMN title VARCHAR(200)",
@@ -7,7 +8,9 @@ with engine.connect() as conn:
         "ALTER TABLE bookings ADD COLUMN completed_at DATETIME",
     ]:
         try:
-            conn.execute(text(stmt)); conn.commit(); print("OK:", stmt)
+            conn.execute(text(stmt))
+            conn.commit()
+            print("OK:", stmt)
         except Exception as e:
             print("SKIP:", stmt, "->", e)
     # create review_audit table

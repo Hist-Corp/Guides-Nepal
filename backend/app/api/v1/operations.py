@@ -103,8 +103,12 @@ def _same_region(left: Optional[str], right: Optional[str]) -> bool:
     if not left or not right:
         return False
     return _normalize_region(left) == _normalize_region(right)
+
+
 TICKET_STAFF = [ADMIN, CUSTOMER_SUPPORT]
-GUIDE_APPLICATION_UPLOAD_ROOT = Path(__file__).resolve().parents[2] / "private_guide_applications"
+GUIDE_APPLICATION_UPLOAD_ROOT = (
+    Path(__file__).resolve().parents[2] / "private_guide_applications"
+)
 
 
 class HostApplicationCreate(BaseModel):
@@ -149,7 +153,9 @@ def _ensure_host_application_columns(db: Session) -> None:
             "reviewed_at": "DATETIME",
         }.items():
             if name not in existing:
-                db.execute(text(f"ALTER TABLE host_applications ADD COLUMN {name} {ddl}"))
+                db.execute(
+                    text(f"ALTER TABLE host_applications ADD COLUMN {name} {ddl}")
+                )
         db.commit()
     except Exception:
         db.rollback()
@@ -206,7 +212,6 @@ def _provision_host_user(db: Session, app: HostApplication) -> User:
     db.refresh(user)
     return user
 
-
     db.commit()
     db.refresh(user)
     return user
@@ -229,7 +234,9 @@ def _ensure_guide_application_columns(db: Session) -> None:
             "reviewed_at": "DATETIME",
         }.items():
             if name not in existing:
-                db.execute(text(f"ALTER TABLE guide_applications ADD COLUMN {name} {ddl}"))
+                db.execute(
+                    text(f"ALTER TABLE guide_applications ADD COLUMN {name} {ddl}")
+                )
         db.commit()
     except Exception:
         db.rollback()
@@ -312,7 +319,10 @@ def _profile_for_approved_guide(
         catalog_id = None
 
     catalog_name = str(
-        details.get("catalog_guide_name") or app.full_name or guide_user.email or "Guide"
+        details.get("catalog_guide_name")
+        or app.full_name
+        or guide_user.email
+        or "Guide"
     ).strip()
     name_is_unique = bool(details.get("catalog_name_is_unique", True))
 
@@ -342,7 +352,10 @@ def _profile_for_approved_guide(
             languages=list(details.get("languages") or ["English", "Nepali"]),
             verified=True,
             lives_in=details.get("city") or guide_user.region,
-            cities=list(details.get("cities") or ([guide_user.region] if guide_user.region else [])),
+            cities=list(
+                details.get("cities")
+                or ([guide_user.region] if guide_user.region else [])
+            ),
             gallery=[image],
             is_active=True,
             created_at=now,
@@ -436,9 +449,11 @@ def _activate_guide_account(
     onboarding.expertise_areas = onboarding.expertise_areas or list(
         details.get("expertise_areas") or ["tour"]
     )
-    onboarding.years_experience = onboarding.years_experience or details.get("years_experience")
-    onboarding.default_max_guests = (
-        onboarding.default_max_guests or int(details.get("default_max_guests") or 10)
+    onboarding.years_experience = onboarding.years_experience or details.get(
+        "years_experience"
+    )
+    onboarding.default_max_guests = onboarding.default_max_guests or int(
+        details.get("default_max_guests") or 10
     )
     if details.get("onboarding_completed") is True:
         onboarding.onboarding_completed = True
@@ -518,7 +533,9 @@ def list_host_applications(
 
 
 @router.post("/host-applications", status_code=status.HTTP_201_CREATED)
-def create_host_application(payload: HostApplicationCreate, db: Session = Depends(get_db)):
+def create_host_application(
+    payload: HostApplicationCreate, db: Session = Depends(get_db)
+):
     _ensure_host_application_columns(db)
     data = payload.model_dump()
     plaintext_password = data.pop("password", None)
@@ -548,7 +565,11 @@ def review_host_application(
     if app is None:
         raise HTTPException(status_code=404, detail="Host application not found")
     # Regional heads may only act within their own region.
-    if current_user.role == REGIONAL_HEAD and current_user.region and app.region != current_user.region:
+    if (
+        current_user.role == REGIONAL_HEAD
+        and current_user.region
+        and app.region != current_user.region
+    ):
         raise HTTPException(status_code=403, detail="Application outside your region")
 
     # Record the reviewer's decision on the application row itself.
@@ -614,7 +635,9 @@ def list_guide_applications(
     # Regional heads only see applications for their assigned region.
     if current_user.role == REGIONAL_HEAD:
         if not current_user.region:
-            raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+            raise HTTPException(
+                status_code=403, detail="Regional head has no assigned region"
+            )
         query = query.filter(GuideApplication.region == current_user.region)
     elif region:
         query = query.filter(GuideApplication.region == region)
@@ -626,29 +649,41 @@ def list_guide_applications(
         details = _application_details(application)
         files = details.get("files", {}) if isinstance(details, dict) else {}
         account = db.get(User, application.user_id) if application.user_id else None
-        results.append({
-            "id": application.id,
-            "full_name": application.full_name,
-            "email": application.email,
-            "city": application.city,
-            "region": application.region,
-            "phone": application.phone,
-            "nin_number": application.nin_number,
-            "documents": application.documents,
-            "uploaded_files": [
-                {"key": key, "filename": item.get("filename"), "content_type": item.get("content_type")}
-                for key, item in files.items()
-                if isinstance(item, dict)
-            ],
-            "status": application.status,
-            "user_id": application.user_id,
-            "account_status": (
-                "active" if account and account.is_active else "inactive" if account else "not provisioned"
-            ),
-            "catalog_guide_id": details.get("catalog_guide_id"),
-            "reviewed_by": application.reviewed_by,
-            "created_at": application.created_at.isoformat() if application.created_at else None,
-        })
+        results.append(
+            {
+                "id": application.id,
+                "full_name": application.full_name,
+                "email": application.email,
+                "city": application.city,
+                "region": application.region,
+                "phone": application.phone,
+                "nin_number": application.nin_number,
+                "documents": application.documents,
+                "uploaded_files": [
+                    {
+                        "key": key,
+                        "filename": item.get("filename"),
+                        "content_type": item.get("content_type"),
+                    }
+                    for key, item in files.items()
+                    if isinstance(item, dict)
+                ],
+                "status": application.status,
+                "user_id": application.user_id,
+                "account_status": (
+                    "active"
+                    if account and account.is_active
+                    else "inactive" if account else "not provisioned"
+                ),
+                "catalog_guide_id": details.get("catalog_guide_id"),
+                "reviewed_by": application.reviewed_by,
+                "created_at": (
+                    application.created_at.isoformat()
+                    if application.created_at
+                    else None
+                ),
+            }
+        )
     return results
 
 
@@ -664,9 +699,13 @@ def get_guide_application_document(
         raise HTTPException(status_code=404, detail="Guide application not found")
     if current_user.role == REGIONAL_HEAD:
         if not current_user.region:
-            raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+            raise HTTPException(
+                status_code=403, detail="Regional head has no assigned region"
+            )
         if application.region != current_user.region:
-            raise HTTPException(status_code=403, detail="Application outside your region")
+            raise HTTPException(
+                status_code=403, detail="Application outside your region"
+            )
 
     try:
         details = json.loads(application.details_json or "{}")
@@ -689,7 +728,9 @@ def get_guide_application_document(
     )
 
 
-@router.delete("/guide-applications/{application_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/guide-applications/{application_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 def delete_guide_application(
     application_id: int,
     db: Session = Depends(get_db),
@@ -700,21 +741,29 @@ def delete_guide_application(
         raise HTTPException(status_code=404, detail="Guide application not found")
     if current_user.role == REGIONAL_HEAD:
         if not current_user.region:
-            raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+            raise HTTPException(
+                status_code=403, detail="Regional head has no assigned region"
+            )
         if application.region != current_user.region:
-            raise HTTPException(status_code=403, detail="Application outside your region")
+            raise HTTPException(
+                status_code=403, detail="Application outside your region"
+            )
     try:
         details = json.loads(application.details_json or "{}")
         files = details.get("files", {})
     except (TypeError, json.JSONDecodeError, AttributeError):
         files = {}
-    stored_paths = [
-        GUIDE_APPLICATION_UPLOAD_ROOT / item["stored_name"]
-        for item in files.values()
-        if isinstance(item, dict)
-        and isinstance(item.get("stored_name"), str)
-        and Path(item["stored_name"]).name == item["stored_name"]
-    ] if isinstance(files, dict) else []
+    stored_paths = (
+        [
+            GUIDE_APPLICATION_UPLOAD_ROOT / item["stored_name"]
+            for item in files.values()
+            if isinstance(item, dict)
+            and isinstance(item.get("stored_name"), str)
+            and Path(item["stored_name"]).name == item["stored_name"]
+        ]
+        if isinstance(files, dict)
+        else []
+    )
     db.delete(application)
     if application.user_id is not None:
         guide_user = db.get(User, application.user_id)
@@ -727,7 +776,9 @@ def delete_guide_application(
 
 
 @router.post("/guide-applications", status_code=status.HTTP_201_CREATED)
-def create_guide_application(payload: GuideApplicationCreate, db: Session = Depends(get_db)):
+def create_guide_application(
+    payload: GuideApplicationCreate, db: Session = Depends(get_db)
+):
     _ensure_guide_application_columns(db)
     data = payload.model_dump()
     plaintext_password = data.pop("password", None)
@@ -759,9 +810,13 @@ def review_guide_application(
     # Regional heads may only act within their own region.
     if current_user.role == REGIONAL_HEAD:
         if not current_user.region:
-            raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+            raise HTTPException(
+                status_code=403, detail="Regional head has no assigned region"
+            )
         if app.region != current_user.region:
-            raise HTTPException(status_code=403, detail="Application outside your region")
+            raise HTTPException(
+                status_code=403, detail="Application outside your region"
+            )
 
     # Record the reviewer's decision on the application row itself.
     app.status = payload.status
@@ -810,7 +865,9 @@ def list_guide_experience_requests(
     """
     query = db.query(GuideExperienceRequest)
     if current_user.role == REGIONAL_HEAD and not current_user.region:
-        raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+        raise HTTPException(
+            status_code=403, detail="Regional head has no assigned region"
+        )
     if status_filter:
         query = query.filter(GuideExperienceRequest.status == status_filter)
     rows = query.order_by(GuideExperienceRequest.created_at.desc()).all()
@@ -833,31 +890,40 @@ def list_guide_experience_requests(
             experience = resolve_experience_reference(db, row.experience_id)
         if row.booking_id:
             booking = db.get(Booking, row.booking_id)
-        results.append({
-            "id": row.id,
-            "guide_user_id": row.guide_user_id,
-            "guide_name": f"{(guide.firstName or '')} {(guide.lastName or '')}".strip() or guide.email if guide else None,
-            "guide_email": guide.email if guide else None,
-            "guide_region": guide.region if guide else None,
-            "experience_id": row.experience_id,
-            "experience_title": (
-                experience.get("title")
-                if isinstance(experience, dict)
-                else experience.title if experience else None
-            ),
-            "booking_id": row.booking_id,
-            "booking_title": booking.experience_title if booking else None,
-            "booking_date": booking.date.isoformat() if booking and booking.date else None,
-            "request_type": row.request_type,
-            "price_per_person": row.price_per_person,
-            "slots": row.slots,
-            "meeting_point": row.meeting_point,
-            "status": row.status,
-            "reviewed_by": row.reviewed_by,
-            "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
-            "review_notes": row.review_notes,
-            "created_at": row.created_at.isoformat() if row.created_at else None,
-        })
+        results.append(
+            {
+                "id": row.id,
+                "guide_user_id": row.guide_user_id,
+                "guide_name": (
+                    f"{(guide.firstName or '')} {(guide.lastName or '')}".strip()
+                    or guide.email
+                    if guide
+                    else None
+                ),
+                "guide_email": guide.email if guide else None,
+                "guide_region": guide.region if guide else None,
+                "experience_id": row.experience_id,
+                "experience_title": (
+                    experience.get("title")
+                    if isinstance(experience, dict)
+                    else experience.title if experience else None
+                ),
+                "booking_id": row.booking_id,
+                "booking_title": booking.experience_title if booking else None,
+                "booking_date": (
+                    booking.date.isoformat() if booking and booking.date else None
+                ),
+                "request_type": row.request_type,
+                "price_per_person": row.price_per_person,
+                "slots": row.slots,
+                "meeting_point": row.meeting_point,
+                "status": row.status,
+                "reviewed_by": row.reviewed_by,
+                "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
+                "review_notes": row.review_notes,
+                "created_at": row.created_at.isoformat() if row.created_at else None,
+            }
+        )
     return results
 
 
@@ -877,17 +943,24 @@ def _catalog_guide_for_user(
 
     links = (
         db.query(HostGuide)
-        .filter(HostGuide.guide_user_id == guide_user.id, HostGuide.guide_id.isnot(None))
+        .filter(
+            HostGuide.guide_user_id == guide_user.id, HostGuide.guide_id.isnot(None)
+        )
         .order_by(HostGuide.id.asc())
         .all()
     )
-    link = next((item for item in links if (item.status or "") == "active"), links[0] if links else None)
+    link = next(
+        (item for item in links if (item.status or "") == "active"),
+        links[0] if links else None,
+    )
     if link is not None:
         profile = db.get(Guide, link.guide_id)
         if profile is not None:
             return profile
 
-    name = f"{guide_user.firstName or ''} {guide_user.lastName or ''}".strip() or (guide_user.email or "Guide")
+    name = f"{guide_user.firstName or ''} {guide_user.lastName or ''}".strip() or (
+        guide_user.email or "Guide"
+    )
     # ``guides.created_at`` carries a Postgres-only server default (``now()``)
     # in databases created from the migrations, so the value is supplied here
     # rather than left to the column default.
@@ -969,12 +1042,16 @@ def review_guide_experience_request(
 
     row = db.get(GuideExperienceRequest, request_id)
     if row is None:
-        raise HTTPException(status_code=404, detail="Guide experience request not found")
+        raise HTTPException(
+            status_code=404, detail="Guide experience request not found"
+        )
 
     # Regional heads may only act on guides in their region.
     if current_user.role == REGIONAL_HEAD:
         if not current_user.region:
-            raise HTTPException(status_code=403, detail="Regional head has no assigned region")
+            raise HTTPException(
+                status_code=403, detail="Regional head has no assigned region"
+            )
         guide = db.get(User, row.guide_user_id)
         if not guide or not _same_region(guide.region, current_user.region):
             raise HTTPException(status_code=403, detail="Request outside your region")
@@ -990,7 +1067,9 @@ def review_guide_experience_request(
     # login account without a ``host_guides`` row, and approval must still be
     # able to put that guide on the experience.
     if payload.status == "approved":
-        profile = _catalog_guide_for_user(db, db.get(User, row.guide_user_id), current_user)
+        profile = _catalog_guide_for_user(
+            db, db.get(User, row.guide_user_id), current_user
+        )
         experience_id = row.experience_id
         if row.request_type == "booking" and row.booking_id:
             booking = db.get(Booking, row.booking_id)
@@ -1188,7 +1267,9 @@ def create_experience_guide_assignment(
             "guide_name": guide.name,
             "is_primary": existing.is_primary,
             "host_id": existing.host_id,
-            "created_at": existing.created_at.isoformat() if existing.created_at else None,
+            "created_at": (
+                existing.created_at.isoformat() if existing.created_at else None
+            ),
         }
 
     row = HostExperienceGuide(

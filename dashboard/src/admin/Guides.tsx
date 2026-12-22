@@ -11,10 +11,6 @@ export default function AdminGuides() {
   const [openAdd, setOpenAdd] = useState(false)
   const [actionLoading, setActionLoading] = useState<number | null>(null)
 
-  useEffect(() => {
-    fetchGuides()
-  }, [])
-
   const fetchGuides = async () => {
     setLoading(true)
     try {
@@ -28,6 +24,10 @@ export default function AdminGuides() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    fetchGuides()
+  }, [])
 
   const handleVerify = async (guideId: number, idx: number) => {
     setActionLoading(guideId)

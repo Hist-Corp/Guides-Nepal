@@ -1,4 +1,12 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    DateTime,
+    ForeignKey,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -17,14 +25,18 @@ class Review(Base):
     __tablename__ = "reviews"
 
     id = Column(Integer, primary_key=True, index=True)
-    booking_id = Column(Integer, ForeignKey("bookings.id"), nullable=True, unique=True, index=True)
+    booking_id = Column(
+        Integer, ForeignKey("bookings.id"), nullable=True, unique=True, index=True
+    )
     experience_id = Column(Integer, nullable=False, index=True)
     guide_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     rating = Column(Integer, nullable=False)  # 1..5
     title = Column(String(200), nullable=True)
     comment = Column(Text, nullable=True)
-    status = Column(String(32), nullable=False, default="published", server_default="published")
+    status = Column(
+        String(32), nullable=False, default="published", server_default="published"
+    )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     deleted_at = Column(DateTime(timezone=True), nullable=True)

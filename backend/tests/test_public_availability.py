@@ -149,8 +149,7 @@ def test_public_month_maps_safe_statuses_and_hides_private_fields(client, db_ses
     profile, _, _ = _seed(db_session)
 
     response = client.get(
-        f"/api/v1/guides/{profile.id}/availability"
-        f"?year={YEAR}&month={MONTH}"
+        f"/api/v1/guides/{profile.id}/availability" f"?year={YEAR}&month={MONTH}"
     )
 
     assert response.status_code == 200, response.text
@@ -222,8 +221,7 @@ def test_public_day_returns_no_offers_for_closed_or_booked_dates(client, db_sess
 
     for day in (CLOSED_DAY, BOOKED_DAY):
         response = client.get(
-            f"/api/v1/guides/{profile.id}/availability/day"
-            f"?date={day.isoformat()}"
+            f"/api/v1/guides/{profile.id}/availability/day" f"?date={day.isoformat()}"
         )
         assert response.status_code == 200, response.text
         assert response.json() == {"date": day.isoformat(), "offers": []}
@@ -260,8 +258,7 @@ def test_open_date_without_public_offers_is_not_available(client, db_session):
     invalidate_availability_cache()
 
     month_response = client.get(
-        f"/api/v1/guides/{profile.id}/availability"
-        f"?year={YEAR}&month={MONTH}"
+        f"/api/v1/guides/{profile.id}/availability" f"?year={YEAR}&month={MONTH}"
     )
     assert month_response.status_code == 200, month_response.text
     by_date = {entry["date"]: entry for entry in month_response.json()["days"]}
@@ -319,8 +316,7 @@ def test_catalogue_assignment_drives_public_calendar_offers(client, db_session):
     invalidate_availability_cache()
 
     month_response = client.get(
-        f"/api/v1/guides/{profile.id}/availability"
-        f"?year={YEAR}&month={MONTH}"
+        f"/api/v1/guides/{profile.id}/availability" f"?year={YEAR}&month={MONTH}"
     )
     assert month_response.status_code == 200, month_response.text
     by_date = {entry["date"]: entry for entry in month_response.json()["days"]}
@@ -419,8 +415,7 @@ def test_public_availability_rejects_unrelated_experience_id(client, db_session)
     assert mixed_response.status_code == 403, mixed_response.text
 
     day_response = client.get(
-        f"{base}/day?date={unrelated_day.isoformat()}"
-        f"&experience_ids={unrelated_id}"
+        f"{base}/day?date={unrelated_day.isoformat()}" f"&experience_ids={unrelated_id}"
     )
     assert day_response.status_code == 403, day_response.text
 

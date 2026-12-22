@@ -89,7 +89,9 @@ _STATUS_ALIASES = {
 
 def normalize_payment_method(value: str) -> str:
     cleaned = (value or "").strip().lower().replace(" ", "_")
-    method = _METHOD_ALIASES.get(cleaned) or _METHOD_ALIASES.get(cleaned.replace("_", ""))
+    method = _METHOD_ALIASES.get(cleaned) or _METHOD_ALIASES.get(
+        cleaned.replace("_", "")
+    )
     if method not in PAYMENT_METHODS:
         raise HTTPException(
             status_code=422,
@@ -237,7 +239,11 @@ class OperationManagerService:
             2,
         )
         paid_revenue = round(
-            sum(float(b.paid_amount or 0.0) for b in bookings if b.payment_status == "paid"),
+            sum(
+                float(b.paid_amount or 0.0)
+                for b in bookings
+                if b.payment_status == "paid"
+            ),
             2,
         )
         cities = Counter(
@@ -253,7 +259,9 @@ class OperationManagerService:
             "paid_revenue": paid_revenue,
             "paid_bookings": sum(1 for b in bookings if b.payment_status == "paid"),
             "pending_payments": sum(
-                1 for b in bookings if (b.payment_status or "unpaid") in {"unpaid", "pending"}
+                1
+                for b in bookings
+                if (b.payment_status or "unpaid") in {"unpaid", "pending"}
             ),
             "special_requests_total": self.db.query(SpecialBookingRequest).count(),
             "special_requests_pending": self.db.query(SpecialBookingRequest)
@@ -264,25 +272,17 @@ class OperationManagerService:
             .filter(PaymentEvent.status == "success")
             .count(),
             "top_areas": [
-                {"area": area, "count": count}
-                for area, count in cities.most_common(5)
+                {"area": area, "count": count} for area, count in cities.most_common(5)
             ],
         }
 
     def agency_performance(self) -> list[dict]:
         hosts = (
-            self.db.query(User)
-            .filter(User.role == HOST)
-            .order_by(User.id.asc())
-            .all()
+            self.db.query(User).filter(User.role == HOST).order_by(User.id.asc()).all()
         )
         results: list[dict] = []
         for host in hosts:
-            links = (
-                self.db.query(HostGuide)
-                .filter(HostGuide.host_id == host.id)
-                .all()
-            )
+            links = self.db.query(HostGuide).filter(HostGuide.host_id == host.id).all()
             guide_accounts = sorted(
                 {int(link.guide_user_id) for link in links if link.guide_user_id}
             )
@@ -298,9 +298,7 @@ class OperationManagerService:
             booking_filters = [Booking.agency_id == host.id]
             if public_ids:
                 booking_filters.append(Booking.experience_id.in_(public_ids))
-            bookings = (
-                self.db.query(Booking).filter(or_(*booking_filters)).all()
-            )
+            bookings = self.db.query(Booking).filter(or_(*booking_filters)).all()
             active_bookings = [
                 b for b in bookings if _is_revenue_status(_status_value(b))
             ]
@@ -330,7 +328,9 @@ class OperationManagerService:
                     "completed_bookings": sum(
                         1 for b in bookings if _status_value(b) == "completed"
                     ),
-                    "revenue": round(sum(_booking_amount(b) for b in active_bookings), 2),
+                    "revenue": round(
+                        sum(_booking_amount(b) for b in active_bookings), 2
+                    ),
                     "paid_revenue": round(
                         sum(
                             float(b.paid_amount or 0.0)
@@ -343,15 +343,14 @@ class OperationManagerService:
                     "reviews_count": len(reviews),
                 }
             )
-        results.sort(key=lambda row: (-row["revenue"], -row["bookings_count"], row["name"]))
+        results.sort(
+            key=lambda row: (-row["revenue"], -row["bookings_count"], row["name"])
+        )
         return results
 
     def guide_performance(self) -> list[dict]:
         guides = (
-            self.db.query(User)
-            .filter(User.role == GUIDE)
-            .order_by(User.id.asc())
-            .all()
+            self.db.query(User).filter(User.role == GUIDE).order_by(User.id.asc()).all()
         )
         results: list[dict] = []
         for guide_user in guides:
@@ -443,10 +442,15 @@ class OperationManagerService:
             area_region = (info["region"] or "").strip()
             if city and city.strip().lower() not in area_city.lower():
                 continue
-            if region and region.strip().lower() not in {
-                area_region.lower(),
-                area_city.lower(),
-            } and region.strip().lower() not in area_city.lower():
+            if (
+                region
+                and region.strip().lower()
+                not in {
+                    area_region.lower(),
+                    area_city.lower(),
+                }
+                and region.strip().lower() not in area_city.lower()
+            ):
                 continue
             mappings.append(
                 {
@@ -455,8 +459,7 @@ class OperationManagerService:
                         "id": traveler_user.id,
                         "name": _display_name(traveler_user),
                         "email": traveler_user.email,
-                        "phone": traveler_user.phone
-                        or booking.contact_phone,
+                        "phone": traveler_user.phone or booking.contact_phone,
                     },
                     "guide": (
                         {
@@ -477,7 +480,9 @@ class OperationManagerService:
                     },
                     "experience_title": booking.experience_title,
                     "date": booking.date.isoformat() if booking.date else None,
-                    "checkout": booking.checkout.isoformat() if booking.checkout else None,
+                    "checkout": (
+                        booking.checkout.isoformat() if booking.checkout else None
+                    ),
                     "guests": int(booking.guests or 0),
                     "status": _status_value(booking),
                     "total_price": round(_booking_amount(booking), 2),
@@ -485,14 +490,16 @@ class OperationManagerService:
                     "payment_status": booking.payment_status or "unpaid",
                     "payment_method": booking.payment_method,
                     "agency_id": booking.agency_id,
-                    "created_at": booking.created_at.isoformat()
-                    if booking.created_at
-                    else None,
+                    "created_at": (
+                        booking.created_at.isoformat() if booking.created_at else None
+                    ),
                 }
             )
 
         area_counts = Counter(item["area"]["city"] or "Unassigned" for item in mappings)
-        region_counts = Counter(item["area"]["region"] or "Unassigned" for item in mappings)
+        region_counts = Counter(
+            item["area"]["region"] or "Unassigned" for item in mappings
+        )
         return {
             "total": len(mappings),
             "mappings": mappings,
@@ -585,11 +592,16 @@ class OperationManagerService:
             cities = info["cities"]
             if city and not any(city.strip().lower() in c.lower() for c in cities):
                 continue
-            if region and (info["region"] or "").strip().lower() != region.strip().lower():
+            if (
+                region
+                and (info["region"] or "").strip().lower() != region.strip().lower()
+            ):
                 continue
             try:
                 days = availability.calendar(guide_user.id, start_date, end_date)
-            except Exception as exc:  # noqa: BLE001 - one bad calendar must not break the view
+            except (
+                Exception
+            ) as exc:  # noqa: BLE001 - one bad calendar must not break the view
                 logger.warning(
                     "Availability monitor failed for guide %s: %s", guide_user.id, exc
                 )
@@ -608,7 +620,9 @@ class OperationManagerService:
                 if day["status"] in {"available", "booked"}
                 and (day["status"] == "available" or day["capacity"] is not None)
             ]
-            available_days = [slot for slot in open_slots if slot["status"] == "available"]
+            available_days = [
+                slot for slot in open_slots if slot["status"] == "available"
+            ]
             cards.append(
                 {
                     "guide_user_id": guide_user.id,
@@ -659,9 +673,9 @@ class OperationManagerService:
             "experience_title": row.experience_title,
             "city": row.city,
             "region": row.region,
-            "preferred_date": row.preferred_date.isoformat()
-            if row.preferred_date
-            else None,
+            "preferred_date": (
+                row.preferred_date.isoformat() if row.preferred_date else None
+            ),
             "guests": row.guests,
             "budget": row.budget,
             "currency": row.currency,
@@ -740,7 +754,9 @@ class OperationManagerService:
             if user is not None:
                 accounts = [int(user.id)]
         if not accounts:
-            raise HTTPException(status_code=422, detail="Guide not found or not active.")
+            raise HTTPException(
+                status_code=422, detail="Guide not found or not active."
+            )
         return accounts
 
     def _available_account_on(
@@ -800,7 +816,9 @@ class OperationManagerService:
                 .all()
             ]
             if not candidates:
-                raise HTTPException(status_code=409, detail="No active guides available.")
+                raise HTTPException(
+                    status_code=409, detail="No active guides available."
+                )
 
         requested_city = (row.city or "").strip().lower()
         requested_region = (row.region or "").strip().lower()
@@ -828,7 +846,9 @@ class OperationManagerService:
     ) -> dict:
         row = self.db.get(SpecialBookingRequest, request_id)
         if row is None:
-            raise HTTPException(status_code=404, detail="Special booking request not found")
+            raise HTTPException(
+                status_code=404, detail="Special booking request not found"
+            )
         if row.status in {"cancelled", "rejected", "completed"}:
             raise HTTPException(
                 status_code=409,
@@ -864,7 +884,9 @@ class OperationManagerService:
         if payload.note:
             row.assignment_note = payload.note.strip()
 
-        when = row.preferred_date.isoformat() if row.preferred_date else "flexible dates"
+        when = (
+            row.preferred_date.isoformat() if row.preferred_date else "flexible dates"
+        )
         place = row.city or row.region or "Nepal"
         body = (
             f"Special booking request #{row.id} from {row.traveler_name}: "
@@ -880,9 +902,9 @@ class OperationManagerService:
             body,
             {
                 "special_request_id": row.id,
-                "preferred_date": row.preferred_date.isoformat()
-                if row.preferred_date
-                else None,
+                "preferred_date": (
+                    row.preferred_date.isoformat() if row.preferred_date else None
+                ),
                 "guests": row.guests,
                 "city": row.city,
             },
@@ -922,7 +944,9 @@ class OperationManagerService:
             )
         row = self.db.get(SpecialBookingRequest, request_id)
         if row is None:
-            raise HTTPException(status_code=404, detail="Special booking request not found")
+            raise HTTPException(
+                status_code=404, detail="Special booking request not found"
+            )
         if cleaned == "assigned" and not row.assigned_guide_user_id:
             raise HTTPException(
                 status_code=409,
@@ -960,25 +984,29 @@ class OperationManagerService:
             "guide_user_id": event.guide_user_id,
             "guide_name": (info["name"] or _display_name(guide)) if guide else None,
             "guide_email": guide.email if guide else None,
-            "redirected_at": event.redirected_at.isoformat()
-            if event.redirected_at
-            else None,
+            "redirected_at": (
+                event.redirected_at.isoformat() if event.redirected_at else None
+            ),
             "redirect_message": event.redirect_message,
             "processed_by": event.processed_by,
             "created_at": event.created_at.isoformat() if event.created_at else None,
-            "booking": {
-                "experience_title": booking.experience_title if booking else None,
-                "city": booking.city if booking else None,
-                "date": booking.date.isoformat()
-                if booking and booking.date
-                else None,
-                "status": _status_value(booking) if booking else None,
-                "payment_status": booking.payment_status if booking else None,
-                "total_price": round(_booking_amount(booking), 2) if booking else None,
-                "currency": booking.currency if booking else None,
-            }
-            if booking
-            else None,
+            "booking": (
+                {
+                    "experience_title": booking.experience_title if booking else None,
+                    "city": booking.city if booking else None,
+                    "date": (
+                        booking.date.isoformat() if booking and booking.date else None
+                    ),
+                    "status": _status_value(booking) if booking else None,
+                    "payment_status": booking.payment_status if booking else None,
+                    "total_price": (
+                        round(_booking_amount(booking), 2) if booking else None
+                    ),
+                    "currency": booking.currency if booking else None,
+                }
+                if booking
+                else None
+            ),
         }
 
     def _resolve_guide_for_booking(self, booking: Booking) -> Optional[User]:
@@ -1086,9 +1114,7 @@ class OperationManagerService:
             .first()
         )
 
-    def _apply_payment_success(
-        self, event: PaymentEvent, booking: Booking
-    ) -> None:
+    def _apply_payment_success(self, event: PaymentEvent, booking: Booking) -> None:
         now = datetime.now(UTC)
         guide = self._resolve_guide_for_booking(booking)
         if guide is not None:
@@ -1181,7 +1207,9 @@ class OperationManagerService:
                 status_code=422, detail="Payment amount must be greater than zero."
             )
         if amount < 0:
-            raise HTTPException(status_code=422, detail="Payment amount cannot be negative.")
+            raise HTTPException(
+                status_code=422, detail="Payment amount cannot be negative."
+            )
         currency = (payload.currency or booking.currency or "EUR").upper()[:3]
 
         event = PaymentEvent(
@@ -1222,9 +1250,13 @@ class OperationManagerService:
     ) -> list[dict]:
         query = self.db.query(PaymentEvent)
         if status:
-            query = query.filter(PaymentEvent.status == normalize_payment_status(status))
+            query = query.filter(
+                PaymentEvent.status == normalize_payment_status(status)
+            )
         if method:
-            query = query.filter(PaymentEvent.method == normalize_payment_method(method))
+            query = query.filter(
+                PaymentEvent.method == normalize_payment_method(method)
+            )
         rows = query.order_by(PaymentEvent.id.desc()).all()
         return [self._serialize_payment_event(row) for row in rows]
 

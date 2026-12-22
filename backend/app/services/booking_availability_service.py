@@ -15,5 +15,8 @@ class BookingAvailabilityService(_Base):
     class so routes and tests that instantiate ``BookingService(db)`` keep
     working unchanged. Future work can move the bodies here.
     """
+
     pass
+
+
 PY

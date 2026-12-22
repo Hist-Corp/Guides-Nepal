@@ -48,13 +48,19 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_conversations_id"), "conversations", ["id"], unique=False)
     op.create_index(
-        op.f("ix_conversations_traveler_id"), "conversations", ["traveler_id"], unique=False
+        op.f("ix_conversations_traveler_id"),
+        "conversations",
+        ["traveler_id"],
+        unique=False,
     )
     op.create_index(
         op.f("ix_conversations_guide_id"), "conversations", ["guide_id"], unique=False
     )
     op.create_index(
-        op.f("ix_conversations_booking_id"), "conversations", ["booking_id"], unique=False
+        op.f("ix_conversations_booking_id"),
+        "conversations",
+        ["booking_id"],
+        unique=False,
     )
     op.create_index(
         op.f("ix_conversations_is_active"), "conversations", ["is_active"], unique=False
@@ -85,7 +91,12 @@ def upgrade() -> None:
             nullable=False,
             server_default="sent",
         ),
-        sa.Column("sent_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=True),
+        sa.Column(
+            "sent_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=True,
+        ),
         sa.Column("delivered_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("read_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column(
@@ -100,7 +111,9 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=True,
         ),
-        sa.ForeignKeyConstraint(["conversation_id"], ["conversations.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["conversation_id"], ["conversations.id"], ondelete="CASCADE"
+        ),
         sa.ForeignKeyConstraint(["sender_id"], ["users.id"]),
         sa.ForeignKeyConstraint(["recipient_id"], ["users.id"]),
         sa.PrimaryKeyConstraint("id"),
@@ -154,9 +167,13 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["message_id"], ["messages.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"]),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("message_id", "user_id", name="uq_message_status_message_user"),
+        sa.UniqueConstraint(
+            "message_id", "user_id", name="uq_message_status_message_user"
+        ),
     )
-    op.create_index(op.f("ix_message_statuses_id"), "message_statuses", ["id"], unique=False)
+    op.create_index(
+        op.f("ix_message_statuses_id"), "message_statuses", ["id"], unique=False
+    )
     op.create_index(
         op.f("ix_message_statuses_message_id"),
         "message_statuses",
@@ -218,7 +235,12 @@ def upgrade() -> None:
         "notifications",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("user_id", sa.Integer(), nullable=False),
-        sa.Column("type", sa.String(length=50), nullable=False, server_default="message_received"),
+        sa.Column(
+            "type",
+            sa.String(length=50),
+            nullable=False,
+            server_default="message_received",
+        ),
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("body", sa.Text(), nullable=False),
         sa.Column("data", sa.String(), nullable=True),

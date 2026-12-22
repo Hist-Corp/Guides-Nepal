@@ -18,13 +18,18 @@ codebase canonical role is ``traveler`` (American English, see
 ``app/core/roles.py`` -> ``TRAVELER = "traveler"``). This script seeds the
 canonical ``traveler`` role, which is what the API / frontend expect.
 """
+
 import os
 import json
 from pathlib import Path
 
 from app.core.database import Base, engine, SessionLocal
 from app.core.roles import GUIDE, TRAVELER
-from app.core.security import get_password_hash, validate_password_strength, verify_password
+from app.core.security import (
+    get_password_hash,
+    validate_password_strength,
+    verify_password,
+)
 from app import models  # noqa: F401  (register all models so create_all sees them)
 from app.models.guide_application import GuideApplication
 from app.models.user import User

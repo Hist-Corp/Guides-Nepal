@@ -6,6 +6,7 @@ These cover the two halves of RBAC that matter most:
 - *Authorization* — the ``guide`` console is reachable by ``guide`` and by
   ``admin`` only, and rejects every other role.
 """
+
 import pytest
 from pydantic import ValidationError
 
@@ -21,7 +22,9 @@ ADMIN_PATCH_USER = "/api/v1/admin/users/{user_id}"
 import os
 import secrets
 
-STRONG_PASSWORD = os.environ.get("TEST_STRONG_PASSWORD") or secrets.token_urlsafe(16) + "Aa1@"
+STRONG_PASSWORD = (
+    os.environ.get("TEST_STRONG_PASSWORD") or secrets.token_urlsafe(16) + "Aa1@"
+)
 
 
 def _make_user(db_session, email: str, role: str, is_active: bool = True) -> User:
@@ -46,19 +49,34 @@ def _bearer(user: User) -> dict:
 class TestRegistrationRoleAllowList:
     """``UserCreate`` is the only schema bound to the public signup route."""
 
-    @pytest.mark.parametrize("role", [ADMIN, "content-manager", "regional-head", "customer-support", OPERATION_MANAGER, GUIDE])
+    @pytest.mark.parametrize(
+        "role",
+        [
+            ADMIN,
+            "content-manager",
+            "regional-head",
+            "customer-support",
+            OPERATION_MANAGER,
+            GUIDE,
+        ],
+    )
     def test_elevated_roles_are_rejected_by_the_schema(self, role: str):
         with pytest.raises(ValidationError):
             UserCreate(email=f"{role}@example.com", password=STRONG_PASSWORD, role=role)
 
     @pytest.mark.parametrize("role", [TRAVELER, HOST])
     def test_public_roles_are_accepted_by_the_schema(self, role: str):
-        assert UserCreate(
-            email=f"{role}@example.com", password=STRONG_PASSWORD, role=role
-        ).role == role
+        assert (
+            UserCreate(
+                email=f"{role}@example.com", password=STRONG_PASSWORD, role=role
+            ).role
+            == role
+        )
 
     def test_role_defaults_to_traveler(self):
-        assert UserCreate(email="a@example.com", password=STRONG_PASSWORD).role == TRAVELER
+        assert (
+            UserCreate(email="a@example.com", password=STRONG_PASSWORD).role == TRAVELER
+        )
 
     @pytest.mark.parametrize("role", ["super-admin", "wizard", "Admin"])
     def test_unknown_roles_are_rejected_by_the_schema(self, role: str):
@@ -84,7 +102,10 @@ class TestRegistrationRoleAllowList:
             },
         )
         assert response.status_code == 422
-        assert db_session.query(User).filter_by(email="escalate@example.com").first() is None
+        assert (
+            db_session.query(User).filter_by(email="escalate@example.com").first()
+            is None
+        )
 
     def test_signup_cannot_create_a_guide(self, client, db_session):
         """Guides are granted by an admin or a seed script, never by self-signup."""
@@ -137,7 +158,18 @@ class TestGuideConsoleGuard:
         response = client.get(GUIDE_ME, headers=_bearer(admin))
         assert response.status_code == 200
 
-    @pytest.mark.parametrize("role", [TRAVELER, HOST, "customer-support", "regional-head", "content-manager", OPERATION_MANAGER, "super-admin"])
+    @pytest.mark.parametrize(
+        "role",
+        [
+            TRAVELER,
+            HOST,
+            "customer-support",
+            "regional-head",
+            "content-manager",
+            OPERATION_MANAGER,
+            "super-admin",
+        ],
+    )
     def test_every_other_role_is_forbidden(self, client, db_session, role: str):
         user = _make_user(db_session, f"{role}@example.com", role)
         response = client.get(GUIDE_ME, headers=_bearer(user))

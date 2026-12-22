@@ -21,7 +21,6 @@ from sqlalchemy.sql import func
 
 from app.core.database import Base
 
-
 SPECIAL_REQUEST_STATUSES = frozenset(
     {"pending", "assigned", "completed", "cancelled", "rejected"}
 )
@@ -76,7 +75,9 @@ class PaymentEvent(Base):
     amount = Column(Float, nullable=False, default=0.0)
     currency = Column(String(3), nullable=False, default="EUR")
 
-    traveler_user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    traveler_user_id = Column(
+        Integer, ForeignKey("users.id"), nullable=True, index=True
+    )
     guide_user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     redirected_at = Column(DateTime(timezone=True), nullable=True)
     redirect_message = Column(Text, nullable=True)

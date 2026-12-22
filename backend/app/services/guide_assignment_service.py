@@ -463,7 +463,9 @@ class GuideAssignmentService:
             )
         )
 
-    def _notify(self, user_id: int | None, kind: str, title: str, body: str, data: dict):
+    def _notify(
+        self, user_id: int | None, kind: str, title: str, body: str, data: dict
+    ):
         if not user_id:
             return
         self.db.add(
@@ -476,7 +478,9 @@ class GuideAssignmentService:
             )
         )
 
-    def _notify_region_managers(self, province: str | None, title: str, body: str, data: dict):
+    def _notify_region_managers(
+        self, province: str | None, title: str, body: str, data: dict
+    ):
         if not province:
             return
         managers = (
@@ -496,7 +500,9 @@ class GuideAssignmentService:
     # ------------------------------------------------------------------ #
     # guide-facing reads                                                 #
     # ------------------------------------------------------------------ #
-    def _assignment_row(self, guide_id: int, assignment: HostExperienceGuide) -> dict | None:
+    def _assignment_row(
+        self, guide_id: int, assignment: HostExperienceGuide
+    ) -> dict | None:
         experience = self._assignment_experience(assignment)
         if experience is None:
             return None
@@ -549,12 +555,13 @@ class GuideAssignmentService:
             "pending_change": _request_to_dict(pending) if pending else None,
             "last_decision": _request_to_dict(latest) if latest else None,
             "allowed_actions": allowed_actions,
-            "can_edit": pending is None
-            or pending.status == STATUS_CHANGES_REQUESTED,
+            "can_edit": pending is None or pending.status == STATUS_CHANGES_REQUESTED,
             "last_updated_at": last_updated.isoformat() if last_updated else None,
         }
 
-    def _all_assignment_rows(self, guide_id: int, assignment_id: int | None = None) -> list[dict]:
+    def _all_assignment_rows(
+        self, guide_id: int, assignment_id: int | None = None
+    ) -> list[dict]:
         profile_ids = self._guide_profiles(guide_id)
         if not profile_ids:
             return []
@@ -608,7 +615,9 @@ class GuideAssignmentService:
                 or (r["category"] or "").lower() in wanted
             ]
         if city:
-            rows = [r for r in rows if (r["city"] or "").lower() == city.strip().lower()]
+            rows = [
+                r for r in rows if (r["city"] or "").lower() == city.strip().lower()
+            ]
         if province:
             rows = [r for r in rows if same_province(r["province"], province)]
         if q:
@@ -706,7 +715,9 @@ class GuideAssignmentService:
                 {
                     **_request_to_dict(row),
                     "experience_name": experience["name"] if experience else None,
-                    "experience_id": experience["experience_id"] if experience else None,
+                    "experience_id": (
+                        experience["experience_id"] if experience else None
+                    ),
                 }
             )
         return out
@@ -830,7 +841,10 @@ class GuideAssignmentService:
             row.id,
             action,
             guide,
-            {"assignment_id": assignment.id, "fields": sorted(row.proposed_values or {})},
+            {
+                "assignment_id": assignment.id,
+                "fields": sorted(row.proposed_values or {}),
+            },
             from_status=from_status,
             to_status=STATUS_PENDING,
             request_id=row.reference,
@@ -855,7 +869,9 @@ class GuideAssignmentService:
             raise HTTPException(status_code=404, detail="Change request not found")
         return row
 
-    def update_change_request(self, guide: User, request_id: int, payload: dict) -> dict:
+    def update_change_request(
+        self, guide: User, request_id: int, payload: dict
+    ) -> dict:
         row = self._load_owned_request(int(guide.id), request_id)
         if row.status not in GUIDE_EDITABLE_STATUSES:
             raise HTTPException(
@@ -1012,7 +1028,10 @@ class GuideAssignmentService:
         if not (reviewer.region or "").strip():
             raise HTTPException(
                 status_code=403,
-                detail={"code": "NO_REGION", "message": "Regional head has no assigned region"},
+                detail={
+                    "code": "NO_REGION",
+                    "message": "Regional head has no assigned region",
+                },
             )
         return reviewer.region
 
@@ -1087,7 +1106,9 @@ class GuideAssignmentService:
                 "id": experience["experience_id"] if experience else None,
                 "title": experience["name"] if experience else None,
                 "type": experience["category"] if experience else None,
-                "experience_type": experience["experience_type"] if experience else None,
+                "experience_type": (
+                    experience["experience_type"] if experience else None
+                ),
                 "city": experience.get("city") if experience else None,
                 "province": experience.get("province") if experience else None,
                 "lifecycle_status": (
@@ -1098,9 +1119,7 @@ class GuideAssignmentService:
                 "live_status": self._status_label(experience) if experience else None,
             },
             "experience_name": experience["name"] if experience else None,
-            "experience_type": (
-                experience["experience_type"] if experience else None
-            ),
+            "experience_type": (experience["experience_type"] if experience else None),
             "experience_id": experience["experience_id"] if experience else None,
             "location": experience["location"] if experience else None,
             "experience_status": (
@@ -1123,9 +1142,7 @@ class GuideAssignmentService:
         status_filter: str | None = None,
     ) -> list[dict]:
         """Legacy queue endpoint: a plain list of comparison rows."""
-        return self.list_requests_page(
-            reviewer, status_filter, page_size=100
-        )["items"]
+        return self.list_requests_page(reviewer, status_filter, page_size=100)["items"]
 
     def list_requests_page(
         self,
@@ -1143,9 +1160,7 @@ class GuideAssignmentService:
     ) -> dict:
         query = self.db.query(GuideAssignmentChangeRequest)
         if status_filter:
-            query = query.filter(
-                GuideAssignmentChangeRequest.status == status_filter
-            )
+            query = query.filter(GuideAssignmentChangeRequest.status == status_filter)
         if guide_id is not None:
             query = query.filter(GuideAssignmentChangeRequest.guide_user_id == guide_id)
         rows = query.order_by(
@@ -1153,7 +1168,9 @@ class GuideAssignmentService:
             GuideAssignmentChangeRequest.created_at.desc(),
         ).all()
 
-        region = self._reviewer_region(reviewer) if reviewer.role == REGIONAL_HEAD else None
+        region = (
+            self._reviewer_region(reviewer) if reviewer.role == REGIONAL_HEAD else None
+        )
         if reviewer.role not in (REGIONAL_HEAD, ADMIN):
             raise HTTPException(status_code=403, detail="Not permitted")
 
@@ -1186,7 +1203,10 @@ class GuideAssignmentService:
                 ).lower()
                 if needle not in haystack:
                     continue
-            if submitted_from and (comparison.get("submitted_at") or "") < submitted_from:
+            if (
+                submitted_from
+                and (comparison.get("submitted_at") or "") < submitted_from
+            ):
                 continue
             if submitted_to and (comparison.get("submitted_at") or "") > submitted_to:
                 continue
@@ -1211,7 +1231,9 @@ class GuideAssignmentService:
         return self._comparison(row)
 
     def queue_counts(self, reviewer: User) -> dict:
-        region = self._reviewer_region(reviewer) if reviewer.role == REGIONAL_HEAD else None
+        region = (
+            self._reviewer_region(reviewer) if reviewer.role == REGIONAL_HEAD else None
+        )
         rows = self.db.query(GuideAssignmentChangeRequest).all()
         counts = {"pending": 0, "changes_requested": 0, "decided_today": 0}
         today = datetime.now(timezone.utc).date()
@@ -1281,9 +1303,7 @@ class GuideAssignmentService:
         if idempotency_key:
             applied = (
                 self.db.query(GuideAssignmentChangeRequest)
-                .filter(
-                    GuideAssignmentChangeRequest.idempotency_key == idempotency_key
-                )
+                .filter(GuideAssignmentChangeRequest.idempotency_key == idempotency_key)
                 .first()
             )
             if applied is not None:
@@ -1301,7 +1321,10 @@ class GuideAssignmentService:
         if assignment is None:
             raise HTTPException(
                 status_code=410,
-                detail={"code": "ASSIGNMENT_GONE", "message": "The assigned experience no longer exists"},
+                detail={
+                    "code": "ASSIGNMENT_GONE",
+                    "message": "The assigned experience no longer exists",
+                },
             )
         self._assert_review_scope(reviewer, row, assignment)
 
@@ -1335,7 +1358,10 @@ class GuideAssignmentService:
         current_version = int(details.row_version or 0) if details else 0
 
         if decision == STATUS_APPROVED:
-            if expected_version is not None and int(expected_version) != current_version:
+            if (
+                expected_version is not None
+                and int(expected_version) != current_version
+            ):
                 raise HTTPException(
                     status_code=409,
                     detail={

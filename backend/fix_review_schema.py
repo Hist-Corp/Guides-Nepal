@@ -1,5 +1,6 @@
 from app.core.database import engine
 from sqlalchemy import text
+
 with engine.connect() as conn:
     try:
         conn.execute(text("ALTER TABLE reviews ADD COLUMN booking_id INTEGER"))

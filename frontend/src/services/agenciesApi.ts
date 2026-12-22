@@ -14,6 +14,7 @@ export interface ExperienceAgency {
   name: string;
   image: string;
   bio?: string | null;
+  phone?: string | null;
   city?: string | null;
   region?: string | null;
   verified: boolean;
@@ -41,5 +42,33 @@ export async function fetchExperienceAgencies(
     return Array.isArray(data) ? (data as ExperienceAgency[]) : [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * Fresh public profile of one agency, read when the traveler opens it from an
+ * experience page. "no-store" makes a saved agency profile change show at once.
+ */
+export async function fetchAgencyProfile(
+  agencyId: number | string,
+  experienceId?: number | string | null
+): Promise<ExperienceAgency | null> {
+  const params = new URLSearchParams();
+  if (experienceId !== null && experienceId !== undefined && experienceId !== '') {
+    params.set('experience_id', String(experienceId));
+  }
+  const query = params.toString();
+  try {
+    const response = await fetch(
+      getApiUrl(`/agencies/${encodeURIComponent(String(agencyId))}${query ? `?${query}` : ''}`),
+      {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      }
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as ExperienceAgency;
+  } catch {
+    return null;
   }
 }
