@@ -14,6 +14,8 @@ interface SpecialBookingInquiryProps {
   region?: string;
   /** Experience slug; used to match the backend catalog when ids differ. */
   experienceSlug?: string;
+  /** Guides explicitly assigned to this experience page (authoritative source). */
+  guides?: DropdownGuide[];
 }
 
 interface ProviderOption {
@@ -24,6 +26,19 @@ interface ProviderOption {
   image: string;
 }
 
+/** Shape of a guide offered in the "Select guide or agency" dropdown.
+ * `is_active` is optional so page catalogues (data/types.Guide) and the API
+ * catalogue (services/guidesApi.Guide) are both assignable. */
+interface DropdownGuide {
+  id: number;
+  name: string;
+  image: string;
+  role: string;
+  rating: number;
+  livesIn?: string;
+  is_active?: boolean;
+}
+
 const normalize = (value?: string | null) => (value ?? '').trim().toLowerCase();
 
 const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
@@ -32,6 +47,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   city,
   region,
   experienceSlug,
+  guides: pageGuidesProp,
 }) => {
   const [travelerName, setTravelerName] = useState('');
   const [travelerEmail, setTravelerEmail] = useState('');
@@ -45,11 +61,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
   const [providerDropdownOpen, setProviderDropdownOpen] = useState(false);
   const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
   const providerTriggerRef = useRef<HTMLButtonElement>(null);
-  const [providerDropdownPosition, setProviderDropdownPosition] = useState({
-    top: 0,
-    left: 0,
-    width: 360,
-  });
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,23 +73,31 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
     (async () => {
       setProvidersLoading(true);
       try {
-        const [experiences, agencyRows] = await Promise.all([
-          guidesApi.getExperiences(),
-          fetchExperienceAgencies(experienceId),
-        ]);
+        // Authoritative source: the guides explicitly listed on this experience page,
+        // passed by the parent page from its page-specific guide registry ("MyList").
+        // Only fall back to fetching the global catalog when no page guides are provided.
+        let pageGuides: DropdownGuide[] = pageGuidesProp ?? [];
+        const experienceGuideIds = new Set(pageGuides.map((g) => g.id));
+
+        if (pageGuides.length === 0) {
+          const experiences = await guidesApi.getExperiences();
+          if (!cancelled) {
+            const wantedSlug = normalize(experienceSlug);
+            const wantedTitle = normalize(experienceTitle);
+            const match = experiences.find((exp) => {
+              const byId = Number(exp.id) === Number(experienceId);
+              const bySlug = wantedSlug && normalize(exp.slug) === wantedSlug;
+              const byTitle = wantedTitle && normalize(exp.title) === wantedTitle;
+              return byId || bySlug || byTitle;
+            });
+            pageGuides = match?.guides ?? [];
+          }
+        }
+
         if (cancelled) return;
 
-        const wantedSlug = normalize(experienceSlug);
-        const wantedTitle = normalize(experienceTitle);
-        const match = experiences.find((exp) => {
-          const byId = Number(exp.id) === Number(experienceId);
-          const bySlug = wantedSlug && normalize(exp.slug) === wantedSlug;
-          const byTitle = wantedTitle && normalize(exp.title) === wantedTitle;
-          return byId || bySlug || byTitle;
-        });
-
-        // Only guides explicitly associated with this experience (catalog/assignment list).
-        const guides = (match?.guides ?? [])
+        // Only guides explicitly associated with this experience (page registry / catalog).
+        const guides = pageGuides
           .filter((g) => g.is_active !== false)
           .map((g) => ({
             id: g.id,
@@ -88,10 +107,23 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
             image: g.image || '/images/placeholder.svg',
           }));
 
-        const dedupedGuides = guides.filter((g, i, arr) => arr.findIndex((x) => x.id === g.id) === i);
-        // Agencies are already scoped by experience_id from the backend.
+        const dedupedGuides = guides.filter(
+          (g, i, arr) => arr.findIndex((x) => x.id === g.id) === i
+        );
+
+        // Agencies are scoped by experience_id from the backend. Cross-reference every
+        // agency against this experience's guide registry so only agencies that actually
+        // staff this experience are offered (data validation).
+        const agencyRows = await fetchExperienceAgencies(experienceId);
         const agencies = agencyRows
-          .filter((a) => Array.isArray(a.guides) && a.guides.length > 0)
+          .filter(
+            (a) =>
+              Array.isArray(a.guides) &&
+              a.guides.length > 0 &&
+              // Data validation: at least one of the agency's guides must be assigned to
+              // this experience page, otherwise the agency is irrelevant here.
+              a.guides.some((ag) => experienceGuideIds.has(ag.id))
+          )
           .map((a) => ({
             id: a.id,
             name: a.name,
@@ -114,7 +146,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [experienceId, experienceSlug, experienceTitle, city]);
+  }, [pageGuidesProp, experienceId, experienceSlug, experienceTitle, city]);
 
   useEffect(() => {
     if (preferredProviderId == null || providerType == null) return;
@@ -124,18 +156,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       setProviderType(null);
     }
   }, [guideOptions, agencyOptions, preferredProviderId, providerType]);
-
-  const toggleProviderDropdown = () => {
-    if (!providerDropdownOpen) {
-      const rect = providerTriggerRef.current?.getBoundingClientRect();
-      setProviderDropdownPosition({
-        top: (rect?.bottom ?? 0) + window.scrollY + 8,
-        left: (rect?.left ?? 0) + window.scrollX,
-        width: rect?.width ?? 360,
-      });
-    }
-    setProviderDropdownOpen((open) => !open);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,10 +201,6 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
         (payload.message ? '\n' : '') + message.trim();
 
       const result = await submitSpecialBookingRequest(payload);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
       setSent(true);
       setTravelerName('');
       setTravelerEmail('');
@@ -208,16 +224,16 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
       <div className="container mx-auto px-4 max-w-6xl relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div className="relative">
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-blue-100 mb-6">
-              <CalendarDays className="w-5 h-5 text-blue-600" />
-              <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-[#213448]/20 mb-6">
+              <CalendarDays className="w-5 h-5 text-[#213448]" />
+              <span className="text-xs font-bold text-[#213448] uppercase tracking-wider">
                 Custom Inquiry
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Plan Your Custom Trip
             </h2>
-            <p className="text-left text-blue-600 mb-8 max-w-md leading-relaxed">
+            <p className="text-left text-[#213448] mb-8 max-w-md leading-relaxed">
               Tell us your preferred date and describe your custom trip. Our
               operations team will match you with the right guide or agency and
               get back to you with a personalized quote.
@@ -230,8 +246,8 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   <button
                     ref={providerTriggerRef}
                     type="button"
-                    onClick={toggleProviderDropdown}
-                    className="w-full flex items-center justify-between p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                    onClick={() => setProviderDropdownOpen((o) => !o)}
+                    className="w-full flex items-center justify-between p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all text-left"
                   >
                     <div className="flex-1 min-w-0 text-left">
                       {preferredProviderId && providerType ? (
@@ -278,7 +294,15 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       {createPortal(
                         <div
                           className="absolute top-full left-0 mt-2 rounded-2xl border border-gray-200 bg-white shadow-2xl p-4 z-50"
-                          style={providerDropdownPosition}
+                          style={{
+                            top: providerTriggerRef.current
+                              ? providerTriggerRef.current.getBoundingClientRect().bottom + window.scrollY + 8
+                              : 0,
+                            left: providerTriggerRef.current
+                              ? providerTriggerRef.current.getBoundingClientRect().left + window.scrollX
+                              : 0,
+                            width: providerTriggerRef.current?.getBoundingClientRect().width ?? 360,
+                          }}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="space-y-4">
@@ -290,14 +314,14 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setProviderTab('guide')}
-                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'guide' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
+                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'guide' ? 'bg-[#213448] text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
                                 >
                                   Guides
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setProviderTab('agency')}
-                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'agency' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
+                                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${providerTab === 'agency' ? 'bg-[#213448] text-white shadow-sm' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'}`}
                                 >
                                   Agencies
                                 </button>
@@ -329,7 +353,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                         setProviderType(providerTab);
                                         setProviderDropdownOpen(false);
                                       }}
-                                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ${active ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50'}`}
+                                      className={`flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ${active ? 'border-[#213448] bg-[#213448]/10 ring-1 ring-[#213448]' : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50'}`}
                                     >
                                       <img
                                         src={item.image}
@@ -357,14 +381,14 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                                         onKeyDown={(e) => {
                                           if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
                                         }}
-                                        className="shrink-0 text-[11px] font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700"
+                                        className="shrink-0 text-[11px] font-medium text-[#213448] underline underline-offset-2 hover:text-[#213448]"
                                       >
                                         View profile
                                       </span>
 
                                       <span className="flex w-5 shrink-0 justify-end">
                                         {active ? (
-                                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#213448] text-white">
                                             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                             </svg>
@@ -409,14 +433,14 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     </div>
                   )}
                 </div>
-                <p className="text-[10px] text-blue-500 mt-1">
+                <p className="text-[10px] text-[#213448] mt-1">
                   Optional — we will assign the best match if you leave this blank.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-name">
+                  <label className="text-[10px] font-bold text-[#213448] uppercase tracking-wider" htmlFor="sbi-name">
                     Full name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -425,12 +449,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     required
                     value={travelerName}
                     onChange={(e) => setTravelerName(e.target.value)}
-                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all"
                     placeholder="Your name"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-email">
+                  <label className="text-[10px] font-bold text-[#213448] uppercase tracking-wider" htmlFor="sbi-email">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -439,7 +463,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     required
                     value={travelerEmail}
                     onChange={(e) => setTravelerEmail(e.target.value)}
-                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -447,7 +471,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-phone">
+                  <label className="text-[10px] font-bold text-[#213448] uppercase tracking-wider" htmlFor="sbi-phone">
                     Phone (optional)
                   </label>
                   <input
@@ -455,12 +479,12 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                     type="tel"
                     value={travelerPhone}
                     onChange={(e) => setTravelerPhone(e.target.value)}
-                    className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all"
                     placeholder="+977…"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" id="sbi-date-label">
+                  <label className="text-[10px] font-bold text-[#213448] uppercase tracking-wider" id="sbi-date-label">
                     Preferred Date
                   </label>
                   <div className="relative">
@@ -472,14 +496,14 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                       aria-expanded={calendarOpen}
                       aria-haspopup="dialog"
                       onClick={() => setCalendarOpen((open) => !open)}
-                      className="w-full flex items-center justify-start gap-3 p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-left"
+                      className="w-full flex items-center justify-start gap-3 p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all text-left"
                     >
                       <span className={`text-left text-base ${inquiryDate ? 'text-gray-900' : 'text-gray-500'}`}>
                         {inquiryDate
                           ? formatDate(inquiryDate, 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
                           : 'Select date'}
                       </span>
-                      <CalendarDays className="w-4 h-4 text-blue-600 shrink-0 ml-auto" aria-hidden="true" />
+                      <CalendarDays className="w-4 h-4 text-[#213448] shrink-0 ml-auto" aria-hidden="true" />
                     </button>
                     {calendarOpen && (
                       <div>
@@ -504,7 +528,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider" htmlFor="sbi-message">
+                <label className="text-[10px] font-bold text-[#213448] uppercase tracking-wider" htmlFor="sbi-message">
                   Tell us more (optional)
                 </label>
                 <textarea
@@ -513,10 +537,10 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={2000}
                   rows={5}
-                  className="w-full p-3.5 bg-white border border-blue-100 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
+                  className="w-full p-3.5 bg-white border border-[#213448]/20 rounded-xl focus:ring-2 focus:ring-[#213448] focus:border-transparent outline-none transition-all resize-none"
                   placeholder="Group size, budget per person, preferred guide or agency, duration, dietary needs, accessibility requirements, mobility concerns, or any other details…"
                 />
-                <p className="text-[10px] text-blue-500 mt-1">
+                <p className="text-[10px] text-[#213448] mt-1">
                   {message.length}/2000 characters
                 </p>
               </div>
@@ -530,7 +554,7 @@ const SpecialBookingInquiry: React.FC<SpecialBookingInquiryProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20"
+                className="w-full bg-[#213448] text-white py-4 rounded-xl font-bold hover:bg-[#1a2a3a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-[#213448]/20"
               >
                 {submitting ? (
                   <>

@@ -19,7 +19,6 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { lalitpurRichData } from '../../data/lalitpurRichData';
-import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Guide } from '../../data/types';
 
 import { Price } from '../../components/common/Price';
@@ -1173,12 +1172,6 @@ const LalitpurExperiencePage: React.FC = () => {
             </div>
           </div>
         </div>
-        <SpecialBookingInquiry
-          experienceId={data.id}
-          experienceTitle={data.title}
-          city={data.city ?? ''}
-          experienceSlug={data.slug}
-        />
       </main>
 
       {/* Mobile Configure-booking sheet (dates/guests/time/guide) */}
@@ -1212,18 +1205,17 @@ const LalitpurExperiencePage: React.FC = () => {
               document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
-          guides={whoGuides}
+          guides={availableGuides}
+          agencies={agencies}
+          availableGuideIds={availableGuideIds}
+          selectedAgency={selectedAgency}
           selectedGuide={selectedGuide}
-          onSelectGuide={(g) => {
-            setSelectedGuide(g as Guide);
-            setCheckIn('');
-            void pickNearestDate(g.id, setCheckIn);
-          }}
+          onSelectGuide={(g) => setSelectedGuide(g as Guide)}
+          handleSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}
           availability={availability}
-          onMonthChange={handleMonthChange}
         />
       )}
       {/* Guide Details Modal */}

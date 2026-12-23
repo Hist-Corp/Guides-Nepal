@@ -19,7 +19,6 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { kathmanduRichData, Guide } from '../../data/kathmanduRichData';
-import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Price } from '../../components/common/Price';
 import { BookingCalendar } from '../../components/common/BookingCalendar';
 import { formatDate, toIsoDate } from '../../utils/date';
@@ -1189,12 +1188,6 @@ const KathmanduExperiencePage: React.FC = () => {
             </div>
           </div>
         </div>
-        <SpecialBookingInquiry
-          experienceId={data.id}
-          experienceTitle={data.title}
-          city={data.city ?? ''}
-          experienceSlug={data.slug}
-        />
       </main>
 
       {/* Mobile Configure-booking sheet (dates/guests/time/guide) */}
@@ -1228,18 +1221,17 @@ const KathmanduExperiencePage: React.FC = () => {
               document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
-          guides={whoGuides}
+          guides={availableGuides}
+          agencies={agencies}
+          availableGuideIds={availableGuideIds}
+          selectedAgency={selectedAgency}
           selectedGuide={selectedGuide}
-          onSelectGuide={(g) => {
-            setSelectedGuide(g as Guide);
-            setCheckIn('');
-            void pickNearestDate(g.id, setCheckIn);
-          }}
+          onSelectGuide={(g) => setSelectedGuide(g as Guide)}
+          handleSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}
           availability={availability}
-          onMonthChange={handleMonthChange}
         />
       )}
       {/* Guide Profile Modal */}

@@ -19,48 +19,12 @@ def main() -> None:
 
         # Guide listing data matching the guide users
         guide_listings_data = [
-            {
-                "guide_user_id": guide_users[0].id if len(guide_users) > 0 else None,
-                "title": "Pokhara Lakeside Sunrise Walk",
-                "category": "tour",
-                "city": "Pokhara",
-                "area": "Lakeside",
-                "description": "A gentle sunrise walk around Phewa Lake with local stories, tea, and mountain views.",
-                "itinerary": "5:30 AM: Meet at Lakeside\n6:00 AM: Sunrise walk\n7:30 AM: Tea and local snacks",
-                "meeting_point": "Lakeside, Pokhara",
-                "duration": "3 hours",
-                "difficulty": "Easy",
-                "price": 42.0,
-                "max_guests": 10,
-            },
-            {
-                "guide_user_id": guide_users[1].id if len(guide_users) > 1 else None,
-                "title": "Traditional Nepali Cooking Session",
-                "category": "tour",
-                "city": "Lalitpur",
-                "area": "Patan",
-                "description": "Cook dal bhat, momos, and sel roti with a local family in a welcoming home kitchen.",
-                "itinerary": "10:00 AM: Meet at Patan Durbar Square\n10:30 AM: Market tour for ingredients\n12:00 PM: Cooking session\n2:00 PM: Enjoy your meal",
-                "meeting_point": "Patan Durbar Square",
-                "duration": "4 hours",
-                "difficulty": "Easy",
-                "price": 58.0,
-                "max_guests": 8,
-            },
-            {
-                "guide_user_id": guide_users[2].id if len(guide_users) > 2 else None,
-                "title": "Kathmandu Heritage Temple Tour",
-                "category": "trekking",
-                "city": "Kathmandu",
-                "area": "Thamel",
-                "description": "Explore ancient temples and UNESCO heritage sites with a knowledgeable local guide.",
-                "itinerary": "9:00 AM: Meet at Thamel\n9:30 AM: Swayambhunath (Monkey Temple)\n11:30 AM: Pashupatinath\n1:00 PM: Boudhanath Stupa",
-                "meeting_point": "Thamel, Kathmandu",
-                "duration": "5 hours",
-                "difficulty": "Easy",
-                "price": 65.0,
-                "max_guests": 12,
-            },
+            # NOTE: The following entries were removed because they have no
+            # corresponding live frontend page:
+            #   - Pokhara Lakeside Sunrise Walk
+            #   - Traditional Nepali Cooking Session
+            #   - Kathmandu Heritage Temple Tour
+            #   - Everest View Trek
             {
                 "guide_user_id": guide_users[3].id if len(guide_users) > 3 else None,
                 "title": "Chitwan Jungle Safari Experience",
@@ -102,20 +66,6 @@ def main() -> None:
                 "difficulty": "Moderate",
                 "price": 450.0,
                 "max_guests": 8,
-            },
-            {
-                "guide_user_id": guide_users[6].id if len(guide_users) > 6 else None,
-                "title": "Everest View Trek",
-                "category": "trekking",
-                "city": "Lukla",
-                "area": "Khumbu",
-                "description": "Short trek to Everest View Hotel with panoramic Himalayan vistas.",
-                "itinerary": "Day 1: Fly to Lukla, trek to Phakding\nDay 2: Phakding to Namche Bazaar\nDay 3: Acclimatization day\nDay 4: Namche to Everest View Hotel\nDay 5: Return to Lukla",
-                "meeting_point": "Kathmandu Domestic Airport",
-                "duration": "5 days",
-                "difficulty": "Moderate",
-                "price": 680.0,
-                "max_guests": 6,
             },
             {
                 "guide_user_id": guide_users[7].id if len(guide_users) > 7 else None,

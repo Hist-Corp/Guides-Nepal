@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
+import { Navigate } from "react-router-dom"
 import PageShell from "../components/PageShell"
 import Button from "../components/Button"
 import Badge from "../components/Badge"
 import Modal from "../components/Modal"
 import { getHostBookings, decideHostBooking, getHostBookingDetail, messageGuest } from "../services/api"
+import { useAuthStore } from "../state/authStore"
 
 type Booking = {
   id: number
@@ -48,6 +50,13 @@ const getStatusLabel = (status: string) => {
 }
 
 export default function HostBookings() {
+  const { role } = useAuthStore()
+  // Defensive guard: the route is already protected by RequireRole("host"),
+  // but a stale token or manual navigation could land a non-host here.
+  if (role !== "host") {
+    return <Navigate to="/dashboard/login" replace />
+  }
+
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -55,11 +64,26 @@ export default function HostBookings() {
   const [viewingBooking, setViewingBooking] = useState<Booking | null>(null)
   const [bookingDetailLoading, setBookingDetailLoading] = useState(false)
 
-  const load = () => {
+  const load = async () => {
     setLoading(true)
-    getHostBookings().then(setBookings).catch(() => setError("Unable to load bookings.")).finally(() => setLoading(false))
+    setError("")
+    try {
+      const data = await getHostBookings()
+      setBookings(data)
+    } catch (e: any) {
+      const detail = e?.response?.data?.detail
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : e?.message || "Unable to load bookings."
+      setError(msg)
+    } finally {
+      setLoading(false)
+    }
   }
-  useEffect(load, [])
+  useEffect(() => {
+    void load()
+  }, [])
 
   const decide = async (id: number, status: "accepted" | "rejected") => {
     if (!window.confirm(status === "accepted" ? "Accept this booking request?" : "Reject this booking request?")) return

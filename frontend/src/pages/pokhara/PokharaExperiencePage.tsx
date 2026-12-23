@@ -265,6 +265,8 @@ const PokharaExperiencePage: React.FC = () => {
   const [isChangingGuide, setIsChangingGuide] = useState(false);
   // Desktop booking-card picker (floating overlay, not nested in card DOM flow).
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Guide/agency tab selection inside the dropdown menu.
+  const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
   useEffect(() => {
     if (!pickerOpen) return;
     const onDown = (e: MouseEvent) => {
@@ -1113,11 +1115,33 @@ const PokharaExperiencePage: React.FC = () => {
                                   className="overflow-y-auto p-3 space-y-3"
                                   style={{ maxHeight: 'inherit' }}
                                 >
-                                  <div>
-                                    <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                  <div className="flex gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('guide')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'guide'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
                                       Guides
-                                    </p>
-                                    {availableGuides.length > 0 ? (
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('agency')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'agency'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Agencies
+                                    </button>
+                                  </div>
+                                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-1.5">
+                                    {providerTab === 'guide' ? (
+                                      availableGuides.length > 0 ? (
                                       <div className="space-y-1.5">
                                         {availableGuides.map((guide) => {
                                           const active =
@@ -1163,68 +1187,68 @@ const PokharaExperiencePage: React.FC = () => {
                                       <p className="px-1 py-2 text-xs text-gray-500">
                                         No guides available for this date.
                                       </p>
+                                    )) : (
+                                      agencies.length > 0 ? (
+                                        <>
+                                          {agencies.map((agency) => {
+                                            const active = selectedAgency?.id === agency.id;
+                                            const available =
+                                              !availableGuideIds ||
+                                              agency.guide_ids.some((id) =>
+                                                availableGuideIds.has(String(id))
+                                              );
+                                            return (
+                                              <button
+                                                key={agency.id}
+                                                type="button"
+                                                disabled={!available}
+                                                aria-pressed={active}
+                                                onClick={() => {
+                                                  if (!available) return;
+                                                  handleSelectAgency(active ? null : agency);
+                                                  setPickerOpen(false);
+                                                }}
+                                                className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
+                                                  active
+                                                    ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                    : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                }`}
+                                              >
+                                                <img
+                                                  src={agency.image || '/images/placeholder.svg'}
+                                                  alt={agency.name}
+                                                  className="w-8 h-8 rounded-xl object-cover shrink-0"
+                                                  onError={(e) =>
+                                                    (e.currentTarget.src = '/images/placeholder.svg')
+                                                  }
+                                                />
+                                                <div className="min-w-0 flex-1">
+                                                  <div className="text-xs font-bold text-gray-900 truncate">
+                                                    {agency.name}
+                                                  </div>
+                                                  <div className="text-[10px] text-gray-500">
+                                                    {agency.guide_count} guide
+                                                    {agency.guide_count === 1 ? '' : 's'}
+                                                    {!available
+                                                      ? ' · No guide open on this date'
+                                                      : ''}
+                                                  </div>
+                                                </div>
+                                                {active && (
+                                                  <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                                )}
+                                              </button>
+                                            );
+                                          })}
+                                        </>
+                                      ) : (
+                                        <p className="px-1 py-2 text-xs text-gray-500">
+                                          No agencies available for this experience.
+                                        </p>
+                                      )
                                     )}
                                   </div>
-                                  {agencies.length > 0 && (
-                                    <div>
-                                      <p className="px-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                                        Agencies
-                                      </p>
-                                      <div className="space-y-1.5">
-                                        {agencies.map((agency) => {
-                                          const active = selectedAgency?.id === agency.id;
-                                          const available =
-                                            !availableGuideIds ||
-                                            agency.guide_ids.some((id) =>
-                                              availableGuideIds.has(String(id))
-                                            );
-                                          return (
-                                            <button
-                                              key={agency.id}
-                                              type="button"
-                                              disabled={!available}
-                                              aria-pressed={active}
-                                              onClick={() => {
-                                                if (!available) return;
-                                                handleSelectAgency(active ? null : agency);
-                                                setPickerOpen(false);
-                                              }}
-                                              className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
-                                                active
-                                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
-                                                  : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
-                                              }`}
-                                            >
-                                              <img
-                                                src={agency.image || '/images/placeholder.svg'}
-                                                alt={agency.name}
-                                                className="w-8 h-8 rounded-xl object-cover shrink-0"
-                                                onError={(e) =>
-                                                  (e.currentTarget.src = '/images/placeholder.svg')
-                                                }
-                                              />
-                                              <div className="min-w-0 flex-1">
-                                                <div className="text-xs font-bold text-gray-900 truncate">
-                                                  {agency.name}
-                                                </div>
-                                                <div className="text-[10px] text-gray-500">
-                                                  {agency.guide_count} guide
-                                                  {agency.guide_count === 1 ? '' : 's'}
-                                                  {!available
-                                                    ? ' · No guide open on this date'
-                                                    : ''}
-                                                </div>
-                                              </div>
-                                              {active && (
-                                                <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
-                                              )}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
+                                  </div>
                               </div>
                             </>
                           )}
@@ -1233,7 +1257,10 @@ const PokharaExperiencePage: React.FC = () => {
 
                       <div className={isTrekPort ? 'space-y-2 mb-3' : 'space-y-2 mb-4'}>
                         <button
-                          onClick={handleBookNow}
+                          onClick={() => {
+                            setSheetError(null);
+                            setIsSheetOpen(true);
+                          }}
                           className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
                         >
                           Book Now
@@ -1397,6 +1424,7 @@ const PokharaExperiencePage: React.FC = () => {
           experienceTitle={data.title}
           city={data.city ?? ''}
           region={undefined}
+          guides={pageGuides}
         />
         {/* Reviews Section */}
         <section id="reviews" className="py-16 bg-white">
@@ -1648,18 +1676,17 @@ const PokharaExperiencePage: React.FC = () => {
               document.getElementById('sheet-panel-checkin');
             input?.focus();
           }}
-          guides={whoGuides}
+          guides={availableGuides}
+          agencies={agencies}
+          availableGuideIds={availableGuideIds}
+          selectedAgency={selectedAgency}
           selectedGuide={selectedGuide}
-          onSelectGuide={(g) => {
-            setSelectedGuide(g as Guide);
-            setCheckIn('');
-            void pickNearestDate(g.id, setCheckIn);
-          }}
+          onSelectGuide={(g) => setSelectedGuide(g as Guide)}
+          handleSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}
           availability={availability}
-          onMonthChange={handleMonthChange}
         />
       )}
       {/* Guide Details Modal */}

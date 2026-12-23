@@ -10,7 +10,7 @@ from app.core.config import Settings, settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.roles import ADMIN, normalize_role
-from app.core.security import get_user_id_from_token
+from app.core.security import get_user_id_from_token, verify_password
 from app.models.user import User
 from app.schemas.auth import (
     ChangePasswordRequest,
@@ -154,29 +154,33 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)) -> dict:
     auth_service = AuthService(db)
     user = auth_service.authenticate_user(login_data.email, login_data.password)
     if not user:
-        # Provider accounts are gated on an approved registration. If the
-        # password is correct but the application is still pending or was
-        # rejected, say so explicitly instead of a generic credential error
-        # — the applicant needs to know they're waiting on approval.
-        role = normalize_role(user_role_for(db, login_data.email))
-        if role == "host":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=(
-                    "Your host account is not active yet. It is activated once "
-                    "a regional manager approves your registration."
-                ),
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        if role == "guide":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=(
-                    "Your guide account is not active yet. It is activated once "
-                    "a regional head approves your application."
-                ),
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+        # authenticate_user returns None for several reasons: user doesn't
+        # exist, wrong password, inactive account, or pending approval.
+        # Distinguish "password correct but not yet approved" (403) from
+        # "wrong password or unknown email" (401, generic to prevent
+        # account enumeration).
+        db_user = auth_service.get_user_by_email(login_data.email)
+        if db_user and verify_password(login_data.password, str(db_user.hashed_password)):
+            # Password is correct but the account is not yet approved.
+            role = normalize_role(db_user.role)
+            if role == "host":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=(
+                        "Your host account is not active yet. It is activated once "
+                        "a regional manager approves your registration."
+                    ),
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            if role == "guide":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=(
+                        "Your guide account is not active yet. It is activated once "
+                        "a regional head approves your application."
+                    ),
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
