@@ -29,6 +29,7 @@ from app.schemas.guide_profile import (
     GuideProfileDocDeleteResponse,
     GuideProfileDocsResponse,
     GuideProfileSettingsUpdate,
+    GuideSpecialties,
     GuideTripSupportResponse,
     GuideTripSupportUpdate,
 )
@@ -81,6 +82,28 @@ def _profile_slug(name: Optional[str]) -> str:
     return re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-") or "guide"
 
 
+MAX_SPECIALTIES = 20
+MAX_SPECIALTY_LENGTH = 60
+
+
+def _clean_specialties(values) -> list[str]:
+    """Trim, drop blanks and remove duplicates (case-insensitive)."""
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for value in values or []:
+        text = str(value).strip()[:MAX_SPECIALTY_LENGTH].strip()
+        if not text:
+            continue
+        key = text.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(text)
+        if len(cleaned) >= MAX_SPECIALTIES:
+            break
+    return cleaned
+
+
 def _documents(db: Session, guide_id: int) -> list[dict]:
     rows = (
         db.query(GuideProfileDocument)
@@ -118,6 +141,7 @@ def get_my_profile(
     return {
         "profile_documents": _documents(db, guide.id),
         "trip_support": guide.trip_support or "",
+        "specialties": list(guide.specialties or []),
         "public_slug": _profile_slug(guide.name),
     }
 
@@ -140,6 +164,20 @@ def update_trip_support(
         "trip_support": guide.trip_support or "",
         "public_slug": _profile_slug(guide.name),
     }
+
+
+@router.put("/specialties", response_model=GuideSpecialties)
+def update_specialties(
+    payload: GuideSpecialties,
+    user: User = Depends(GUIDE_ONLY),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Save the specialties the guide lists on their public profile."""
+    guide = _linked_guide(db, user)
+
+    guide.specialties = _clean_specialties(payload.specialties)
+    db.commit()
+    return {"specialties": list(guide.specialties or [])}
 
 
 @router.patch("/settings")
@@ -179,6 +217,8 @@ def update_profile_settings(
         guide.bio = data["bio"] or ""
     if "trip_support" in data:
         guide.trip_support = (data["trip_support"] or "").strip() or None
+    if "specialties" in data:
+        guide.specialties = _clean_specialties(data["specialties"])
     if "lives_in" in data:
         guide.lives_in = (data["lives_in"] or "").strip() or None
     if "cities" in data:

@@ -40,6 +40,8 @@ import { experienceDetailPath, experienceSlugPath } from '../utils/canonicalExpe
 import { ImageLightbox } from '../components/common/ImageLightbox';
 import guidesApi, { type GuideProfile, type GuideProfileDocument } from '../services/guidesApi';
 import GuideAvailabilityCalendar from '../components/guide/GuideAvailabilityCalendar';
+import ProfileCapsules from '../components/guide/ProfileCapsules';
+import { joinCapsules, splitCapsules } from '../utils/capsules';
 import type { Guide } from '../data/types';
 import { useAuthStore } from '../store/authStore';
 import {
@@ -88,13 +90,6 @@ const splitCsv = (value: string): string[] =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-/** One trip-support bullet per non-empty line, with any leading bullet removed. */
-const bulletLines = (text: string): string[] =>
-  text
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^\s*[-*•]\s*/, '').trim())
-    .filter(Boolean);
-
 const errorText = (e: unknown, fallback: string): string => {
   if (axios.isAxiosError(e) && typeof e.response?.data?.detail === 'string') {
     return e.response.data.detail;
@@ -133,6 +128,7 @@ interface ProfileView {
   reviews: number;
   bio: string;
   languages: string[];
+  specialties: string[];
   cities: string[];
   gallery: string[];
   verified: boolean;
@@ -149,6 +145,7 @@ interface ProfileEditor {
   role: string;
   bio: string;
   tripSupport: string;
+  specialties: string;
   livesIn: string;
   cities: string;
   languages: string;
@@ -246,6 +243,7 @@ const buildView = (profile: GuideProfile | null, staticGuide: Guide | undefined)
     reviews: Number(profile?.reviews ?? local?.reviews ?? 0),
     bio: (profile?.bio || '').trim() || (local?.bio || '').trim(),
     languages,
+    specialties: profile?.specialties ?? [],
     cities,
     // A guide whose only photo is their avatar gains nothing from a one-image
     // grid, so the catalog gallery is preferred until the API has a real set.
@@ -380,7 +378,8 @@ const GuideProfilePage: React.FC = () => {
       name: base.name,
       role: base.role,
       bio: stored.bio ?? base.bio,
-      tripSupport: stored.tripSupport ?? profile?.trip_support ?? '',
+      tripSupport: joinCapsules(splitCapsules(stored.tripSupport ?? profile?.trip_support ?? '')),
+      specialties: stored.specialties ?? base.specialties.join(', '),
       livesIn: base.livesIn ?? '',
       cities: base.cities.join(', '),
       languages: base.languages.join(', '),
@@ -402,6 +401,7 @@ const GuideProfilePage: React.FC = () => {
               ...current,
               bio: draft.bio ?? current.bio,
               tripSupport: draft.tripSupport ?? current.tripSupport,
+              specialties: draft.specialties ?? current.specialties,
               avatarUrl: draft.avatarUrl || current.avatarUrl,
             }
           : current,
@@ -422,6 +422,7 @@ const GuideProfilePage: React.FC = () => {
       livesIn: editor.livesIn.trim() || null,
       cities: splitCsv(editor.cities),
       languages: splitCsv(editor.languages),
+      specialties: splitCapsules(editor.specialties),
       region: editor.region.trim() || null,
       responseTime: editor.responseTime.trim() || undefined,
       gallery: editor.gallery,
@@ -602,7 +603,7 @@ const GuideProfilePage: React.FC = () => {
   const ratingStars = Math.round(reviewAvg);
   const hasLongBio = view.bio.length > 360;
   const tripSupport = isPreview ? editor?.tripSupport ?? '' : profile?.trip_support || '';
-  const tripSupportPoints = bulletLines(tripSupport);
+  const tripSupportItems = splitCapsules(tripSupport);
 
   const editInputClass =
     'mt-0.5 w-full rounded-md border border-amber-300 bg-white px-2 py-1 text-xs font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-amber-500';
@@ -619,6 +620,11 @@ const GuideProfilePage: React.FC = () => {
   const setTripSupport = (value: string) => {
     updateEditor({ tripSupport: value });
     writeGuideDraft(email, { tripSupport: value }, 'preview');
+  };
+
+  const setSpecialties = (value: string) => {
+    updateEditor({ specialties: value });
+    writeGuideDraft(email, { specialties: value }, 'preview');
   };
 
   const uploadProfileImage = async (file: File): Promise<string | null> => {
@@ -713,7 +719,8 @@ const GuideProfilePage: React.FC = () => {
         name: editor.name.trim(),
         role: editor.role.trim(),
         bio: editor.bio,
-        trip_support: editor.tripSupport,
+        trip_support: joinCapsules(splitCapsules(editor.tripSupport)),
+        specialties: splitCapsules(editor.specialties),
         lives_in: editor.livesIn.trim(),
         cities: splitCsv(editor.cities),
         languages: splitCsv(editor.languages),
@@ -723,12 +730,15 @@ const GuideProfilePage: React.FC = () => {
         image: editor.avatarUrl,
       });
       const saved = res.profile;
+      const savedSupport = joinCapsules(splitCapsules(saved.trip_support ?? ''));
+      const savedSpecialties = joinCapsules(saved.specialties ?? []);
       setProfile(saved);
       setEditor({
         name: saved.name,
         role: saved.role,
         bio: saved.bio ?? '',
-        tripSupport: saved.trip_support ?? '',
+        tripSupport: savedSupport,
+        specialties: savedSpecialties,
         livesIn: saved.livesIn ?? '',
         cities: (saved.cities ?? []).join(', '),
         languages: (saved.languages ?? []).join(', '),
@@ -742,7 +752,8 @@ const GuideProfilePage: React.FC = () => {
         email,
         {
           bio: saved.bio ?? '',
-          tripSupport: saved.trip_support ?? '',
+          tripSupport: savedSupport,
+          specialties: savedSpecialties,
           avatarUrl: saved.image ?? '',
         },
         'account',
@@ -766,11 +777,13 @@ const GuideProfilePage: React.FC = () => {
 
   const discardEdits = () => {
     const base = buildView(profile, staticGuide);
+    const savedSupport = joinCapsules(splitCapsules(profile?.trip_support ?? ''));
     setEditor({
       name: base.name,
       role: base.role,
       bio: base.bio,
-      tripSupport: profile?.trip_support ?? '',
+      tripSupport: savedSupport,
+      specialties: joinCapsules(base.specialties),
       livesIn: base.livesIn ?? '',
       cities: base.cities.join(', '),
       languages: base.languages.join(', '),
@@ -783,7 +796,8 @@ const GuideProfilePage: React.FC = () => {
       email,
       {
         bio: base.bio,
-        tripSupport: profile?.trip_support ?? '',
+        tripSupport: savedSupport,
+        specialties: joinCapsules(base.specialties),
         avatarUrl: profile?.image ?? '',
       },
       'account',
@@ -1395,6 +1409,29 @@ const GuideProfilePage: React.FC = () => {
                 </div>
               </section>
 
+              {/* Specialties Section */}
+              {(isPreview || view.specialties.length > 0) && (
+                <section className="space-y-4">
+                  <h2 className="text-[28px] sm:text-3xl font-bold text-[#213448]">Specialties</h2>
+                  {isPreview && (
+                    <>
+                      <input
+                        type="text"
+                        value={editor?.specialties ?? ''}
+                        onChange={(e) => setSpecialties(e.target.value)}
+                        placeholder="e.g. High-Altitude Trekking, Village-to-Village Trekking, Day Hiking"
+                        aria-label="Specialties"
+                        className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      />
+                      <p className="text-xs text-amber-800">
+                        Separate each specialty with a comma. Each one shows as a capsule.
+                      </p>
+                    </>
+                  )}
+                  <ProfileCapsules items={view.specialties} />
+                </section>
+              )}
+
               {/* Gallery Section */}
               <section>
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">My thoughts in pictures</h2>
@@ -1485,31 +1522,25 @@ const GuideProfilePage: React.FC = () => {
               </section>
 
               {/* Trip Support Section */}
-              {(isPreview || tripSupportPoints.length > 0) && (
+              {(isPreview || tripSupportItems.length > 0) && (
                 <section className="space-y-3 pt-8 border-t border-gray-200">
                   <h2 className="text-2xl font-bold text-gray-900">Trip Support</h2>
                   {isPreview && (
                     <>
-                      <textarea
+                      <input
+                        type="text"
                         value={editor?.tripSupport ?? ''}
                         onChange={(e) => setTripSupport(e.target.value)}
-                        rows={4}
-                        placeholder={'Write one point per line, e.g.\nAirport pickup coordination\nTIMS / permit coordination'}
+                        placeholder="e.g. Airport pickup coordination, On-trip WhatsApp support, TIMS / permit coordination"
                         aria-label="Trip support"
-                        className="w-full resize-y rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                        className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
                       />
                       <p className="text-xs text-amber-800">
-                        Put one point on each line. Each line becomes a bullet point.
+                        Separate each item with a comma. Each one shows as a capsule.
                       </p>
                     </>
                   )}
-                  {tripSupportPoints.length > 0 && (
-                    <ul className="list-disc space-y-1.5 pl-5 text-gray-600">
-                      {tripSupportPoints.map((point, index) => (
-                        <li key={index}>{point}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <ProfileCapsules items={tripSupportItems} />
                 </section>
               )}
 

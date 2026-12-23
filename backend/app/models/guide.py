@@ -15,6 +15,8 @@ class Guide(Base):
     bio = Column(Text, nullable=False)
     # Free text the guide writes about the support they give during a trip.
     trip_support = Column(Text, nullable=True)
+    # Specialties the guide lists for their public profile, shown as capsules.
+    specialties = Column(JSON, nullable=True, default=list)
     # Typical reply time shown on the public profile (e.g. "within a few hours").
     response_time = Column(String, nullable=True)
     languages = Column(JSON, nullable=False, default=list)

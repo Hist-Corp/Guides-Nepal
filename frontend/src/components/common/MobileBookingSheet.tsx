@@ -4,6 +4,7 @@ import { CalendarDays, Check, Star, Users, X } from 'lucide-react';
 import { BookingCalendar } from './BookingCalendar';
 import { GuestPicker } from './GuestPicker';
 import { Price } from './Price';
+import type { ExperienceAgency } from '../../services/agenciesApi';
 import { useUIStore } from '../../store/uiStore';
 
 export interface SheetGuide {
@@ -51,6 +52,10 @@ export interface MobileBookingSheetProps<TGuide extends SheetGuide = SheetGuide>
   guides: TGuide[];
   selectedGuide: TGuide | null;
   onSelectGuide: (guide: TGuide) => void;
+  /** Agencies that offer this experience (same as the desktop Agencies tab). */
+  agencies?: ExperienceAgency[];
+  selectedAgency?: ExperienceAgency | null;
+  onSelectAgency?: (agency: ExperienceAgency | null) => void;
   onConfirm: () => void;
   confirmLabel?: string;
   /** Inline validation message shown above the confirm CTA (sheet-scoped). */
@@ -83,6 +88,9 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
   guides,
   selectedGuide,
   onSelectGuide,
+  agencies = [],
+  selectedAgency = null,
+  onSelectAgency,
   onOpenDatePicker,
   onConfirm,
   confirmLabel = 'Book Now',
@@ -198,10 +206,42 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
               <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
                 Select guide
               </p>
-              {guides.length === 0 ? (
+              {guides.length === 0 && agencies.length === 0 ? (
                 <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500 text-center">
                   No guides or agencies available for this experience.
                 </p>
+              ) : selectedAgency && !changingGuide ? (
+                <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
+                  <div className="p-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={selectedAgency.image || '/images/placeholder.svg'}
+                        alt={selectedAgency.name}
+                        className="h-11 w-11 rounded-full object-cover"
+                      />
+                      <div className="min-w-0">
+                        <span className="block truncate text-sm font-bold text-gray-900">
+                          {selectedAgency.name}
+                        </span>
+                        <span className="block truncate text-xs text-gray-500">
+                          {selectedAgency.guide_count
+                            ? `${selectedAgency.guide_count} guide${selectedAgency.guide_count === 1 ? '' : 's'}`
+                            : 'Agency'}
+                          {selectedAgency.guides?.length
+                            ? ` · ${selectedAgency.guides.map((g) => g.name).join(', ')}`
+                            : ''}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setChangingGuide(true)}
+                      className="text-xs font-semibold text-primary"
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
               ) : selectedGuide && !changingGuide ? (
                 <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
                   <div className="p-3 flex items-center justify-between">
@@ -310,6 +350,52 @@ export function MobileBookingSheet<TGuide extends SheetGuide = SheetGuide>({
                       </button>
                     );
                   })}
+                  {agencies.length > 0 &&
+                    agencies.map((agency) => {
+                      const active = selectedAgency?.id === agency.id;
+                      return (
+                        <button
+                          key={`agency-${agency.id}`}
+                          type="button"
+                          onClick={() => {
+                            setChangingGuide(false);
+                            onSelectAgency?.(active ? null : agency);
+                          }}
+                          aria-pressed={active}
+                          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${active ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900' : 'border-gray-200 bg-white hover:border-gray-400'}`}
+                        >
+                          <img
+                            src={agency.image || '/images/placeholder.svg'}
+                            alt={agency.name}
+                            className="h-11 w-11 rounded-full object-cover"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-bold text-gray-900">
+                              {agency.name}
+                            </span>
+                            <span className="block truncate text-xs text-gray-500">
+                              {agency.guide_count
+                                ? `${agency.guide_count} guide${agency.guide_count === 1 ? '' : 's'}`
+                                : 'Agency'}
+                            </span>
+                            {agency.rating !== undefined && (
+                              <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gray-900">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                {agency.rating}
+                                {agency.reviews !== undefined && (
+                                  <span className="text-gray-400">({agency.reviews})</span>
+                                )}
+                              </span>
+                            )}
+                          </span>
+                          {active && (
+                            <span className="rounded-full bg-gray-900 p-1 text-white">
+                              <Check className="h-3 w-3" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                 </div>
               )}
             </section>

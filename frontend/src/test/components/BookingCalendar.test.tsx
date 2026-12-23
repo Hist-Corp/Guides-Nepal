@@ -5,16 +5,42 @@ import { describe, expect, it } from 'vitest';
 import { BookingCalendar } from '../../components/common/BookingCalendar';
 
 /** Renders the calendar and tracks the dates it commits. */
-function Harness({ initialIn = '', initialOut = '' }) {
+function Harness({
+  initialIn = '',
+  initialOut = '',
+  disabledDates,
+  single = false,
+}: {
+  initialIn?: string;
+  initialOut?: string;
+  disabledDates?: string[];
+  single?: boolean;
+}) {
   const [range, setRange] = useState({ checkIn: initialIn, checkOut: initialOut });
   return (
     <BookingCalendar
       checkIn={range.checkIn}
       checkOut={range.checkOut}
       onChange={(checkIn, checkOut) => setRange({ checkIn, checkOut })}
+      disabledDates={disabledDates}
+      single={single}
     />
   );
 }
+
+/** A local date key (YYYY-MM-DD) `days` from today. */
+const futureKey = (days: number): string => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
+/** DD/MM/YYYY text for a YYYY-MM-DD key. */
+const typedDate = (key: string): string =>
+  `${key.slice(8, 10)}${key.slice(5, 7)}${key.slice(0, 4)}`;
 
 const dialog = () => screen.getByRole('dialog');
 
@@ -130,6 +156,54 @@ describe('BookingCalendar', () => {
     const wrapper = document.querySelector('#booking-desktop-checkin')?.parentElement?.parentElement?.parentElement;
     expect(wrapper).not.toBeNull();
     expect(wrapper?.contains(cardField('checkin'))).toBe(true);
+  });
+
+  it('disables dates passed in disabledDates and does not select them', async () => {
+    const user = userEvent.setup();
+    const blocked = new Date();
+    blocked.setHours(0, 0, 0, 0);
+    blocked.setDate(blocked.getDate() + 3);
+    render(<Harness single disabledDates={[futureKey(3)]} />);
+
+    await user.click(cardField('checkin'));
+    const today = new Date();
+    if (
+      blocked.getFullYear() !== today.getFullYear() ||
+      blocked.getMonth() !== today.getMonth()
+    ) {
+      await user.click(within(dialog()).getByRole('button', { name: 'Next month' }));
+    }
+    const dayButton = within(dialog()).getByRole('button', {
+      name: String(blocked.getDate()),
+    });
+    expect(dayButton).toBeDisabled();
+
+    await user.click(dayButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(cardField('checkin')).toHaveValue('');
+  });
+
+  it('rejects a typed date that is unavailable', async () => {
+    const user = userEvent.setup();
+    const blockedKey = futureKey(3);
+    render(<Harness disabledDates={[blockedKey]} />);
+
+    await user.click(cardField('checkin'));
+    await user.type(panelField('checkin'), typedDate(blockedKey));
+
+    expect(await screen.findByText('This date is not available.')).toBeInTheDocument();
+    expect(panelField('checkin')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('clears a committed date when availability later disables it', async () => {
+    const blockedKey = futureKey(3);
+    const shown = `${blockedKey.slice(8, 10)}/${blockedKey.slice(5, 7)}/${blockedKey.slice(0, 4)}`;
+    const { rerender } = render(<Harness initialIn={blockedKey} disabledDates={[]} />);
+    expect(cardField('checkin')).toHaveValue(shown);
+
+    rerender(<Harness initialIn={blockedKey} disabledDates={[blockedKey]} />);
+
+    await waitFor(() => expect(cardField('checkin')).toHaveValue(''));
   });
 
   it('keeps Clear dates and Close pinned visible while the months scroll', async () => {

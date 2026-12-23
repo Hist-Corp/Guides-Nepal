@@ -211,8 +211,10 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       )
     );
   const outOfWindow = (key: string): boolean => key < minKey || key > maxKey;
-  // Selection is limited to the next month; guide availability is checked server-side.
-  const isDisabled = outOfWindow;
+  // Dates the calendar's guide or agency has not opened (or has filled) cannot
+  // be picked, so the picker never offers a date the booking path refuses.
+  const disabledSet = useMemo(() => new Set(disabledDates ?? []), [disabledDates]);
+  const isDisabled = (key: string): boolean => outOfWindow(key) || disabledSet.has(key);
 
   const pickDate = (key: string) => {
     if (isDisabled(key)) return;
@@ -281,7 +283,12 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       const year = Number(digits.slice(4, 8));
       const key = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const err =
-        validateTypedDate(day, month, year) ?? (outOfWindow(key) ? OUT_OF_WINDOW_MSG : null);
+        validateTypedDate(day, month, year) ??
+        (outOfWindow(key)
+          ? OUT_OF_WINDOW_MSG
+          : disabledSet.has(key)
+            ? 'This date is not available.'
+            : null);
       if (err) {
         // Block the date — do not update text state, show the error instead.
         setTypeErr({ field, msg: err });
@@ -435,17 +442,18 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     setCoText(formatFromKey(checkOut));
     setTypeErr((prev) => (prev?.field === 'checkout' ? null : prev));
   }, [checkOut]);
-  // Clear a committed date that is now in the past. Dates beyond the one-month
-  // window stay when a guide picks them, because only manual selection and
-  // typing use the window.
+  // Clear a committed date that is now in the past or unavailable for the
+  // selected guide/agency. Dates beyond the one-month window stay when a guide
+  // picks them, because only manual selection and typing use the window.
   useEffect(() => {
-    if (checkIn && checkIn < minKey) {
+    if (checkIn && (checkIn < minKey || disabledSet.has(checkIn))) {
       onChange('', '');
+      return;
     }
-    if (!single && checkOut && checkOut < minKey) {
+    if (!single && checkOut && (checkOut < minKey || disabledSet.has(checkOut))) {
       onChange(checkIn, '');
     }
-  }, [checkIn, checkOut, minKey, single, onChange]);
+  }, [checkIn, checkOut, minKey, single, onChange, disabledSet]);
   useEffect(() => {
     if (!isOpen) {
       // Never leave a rejected or half-typed date sitting in the card fields.
@@ -491,6 +499,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
     const triggerRect = anchor.getBoundingClientRect();
     const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
 
     const panelW = panel.offsetWidth || 280;
     const cardEl = cardRef?.current;
@@ -504,7 +513,21 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     if (x + panelW > viewportW - 16) x = viewportW - panelW - 16;
     if (x < 16) x = 16;
 
-    const y = Math.max(8, triggerRect.bottom + 8);
+    // Fit the panel inside the screen. On phones the sheet input can sit near
+    // the bottom edge, so pick the roomier side and scroll inside if needed.
+    const margin = 8;
+    const gap = 8;
+    const naturalH = panel.offsetHeight;
+    const roomBelow = viewportH - triggerRect.bottom - gap - margin;
+    const roomAbove = triggerRect.top - gap - margin;
+    const placeAbove = naturalH > roomBelow && roomAbove > roomBelow;
+    const availableH = Math.max(200, placeAbove ? roomAbove : roomBelow);
+    panel.style.maxHeight = `${Math.min(viewportH - margin * 2, availableH)}px`;
+    const panelH = panel.offsetHeight;
+    let y = placeAbove
+      ? triggerRect.top - gap - panelH
+      : triggerRect.bottom + gap;
+    y = Math.max(margin, Math.min(y, viewportH - margin - panelH));
 
     panel.style.left = `${x}px`;
     panel.style.top = `${y}px`;
@@ -579,12 +602,12 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     return (
       <div className="min-w-0 flex-1">
         {/* Month caption — prev/next chevrons sit at the panel edges */}
-        <div className="mb-1 flex h-6 items-center justify-center px-6 text-center text-sm font-bold text-gray-900">
+        <div className="mb-0.5 flex h-5 items-center justify-center px-8 text-center text-xs font-bold text-gray-900 sm:mb-1 sm:h-6 sm:px-6 sm:text-sm">
           {label}
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center">
+        <div className="grid grid-cols-7 gap-0.5 text-center sm:gap-1">
           {WEEKDAYS.map((w) => (
-            <span key={w} className="text-[10px] font-semibold text-gray-400 py-0.5">
+            <span key={w} className="text-[10px] font-semibold text-gray-400 py-0 sm:py-0.5">
               {w}
             </span>
           ))}
@@ -606,7 +629,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   onClick={() => pickDate(key)}
                   onMouseEnter={() => setHoverKey(key)}
                   className={`
-                    ${single ? 'h-8 w-8 md:h-10 md:w-10' : 'h-8 w-8'} mx-auto rounded-full text-sm flex items-center justify-center
+                    ${single ? 'h-8 w-8 md:h-10 md:w-10' : 'h-8 w-8'} min-h-0! min-w-0! mx-auto rounded-full text-sm flex items-center justify-center
                     transition-colors duration-100
                     ${disabled ? 'text-gray-300 cursor-not-allowed line-through' : ''}
                     ${
@@ -627,7 +650,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 {spotsLeft != null && !disabled && (
                   <span
                     key={`spots-${key}`}
-                    className={`mt-0.5 text-[9px] ${
+                    className={`mt-0.5 text-[9px] leading-none ${
                       spotsLeft === 0
                         ? 'text-red-500 font-bold'
                         : spotsLeft <= 2
@@ -699,12 +722,12 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
     const boxCls =
       variant === 'panel'
-        ? `block min-w-[124px] flex-1 cursor-text rounded-lg border px-3 py-1.5 text-left transition-colors ${stateCls}`
+        ? `block min-w-0 flex-1 basis-0 cursor-text rounded-lg border px-2 py-0.5 text-left transition-colors sm:min-w-[124px] sm:flex-none sm:px-3 sm:py-1.5 ${stateCls}`
         : variant === 'desktop'
           ? `block min-w-0 flex-1 cursor-text rounded-xl border ${compact ? 'px-2.5 py-1.5' : 'px-4 py-1'} text-left transition-colors ${stateCls}`
           : `block min-w-0 cursor-text rounded-xl border px-3 py-2 text-left transition-colors ${stateCls}`;
 
-    const labelCls = `block text-[11px] font-bold uppercase tracking-wider ${
+    const labelCls = `block text-[10px] leading-tight font-bold uppercase tracking-wider sm:text-[11px] sm:leading-normal ${
       hasErr
         ? 'text-red-500'
         : active
@@ -753,7 +776,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 : 'Check-out date, format DD/MM/YYYY'
             }
             {...inputHandlers}
-            className={`mt-0 w-full min-w-0 flex-1 border-0 bg-white/20 border-transparent rounded-xl p-0 leading-5 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
+            className={`mt-0 min-h-0! w-full min-w-0 flex-1 border-0 bg-white/20 border-transparent rounded-xl p-0 leading-5 text-base text-gray-900 outline-none placeholder:text-gray-400 ${
               hasErr ? 'text-red-600' : ''
             } ${variant === 'panel' ? (active ? 'cursor-blink' : '') : 'caret-transparent'}`}
           />
@@ -763,7 +786,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
               e.stopPropagation();
               openCalendar(field);
             }}
-            className="shrink-0 p-1 text-gray-400 hover:text-[#213448] transition-colors"
+            className="flex h-6 w-6 min-h-0! min-w-0! shrink-0 items-center justify-center p-0 text-gray-400 transition-colors hover:text-[#213448]"
             aria-label="Open calendar picker"
           >
             <CalendarDays className="w-4 h-4" />
@@ -807,20 +830,20 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 visibility: 'hidden',
                 zIndex: 9999,
               }}
-              className={`min-w-[280px] max-w-[calc(100vw-32px)] max-h-[92vh] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col ${
+              className={`w-[calc(100vw-32px)] min-w-0 max-w-[calc(100vw-32px)] max-h-[calc(100dvh-16px)] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-y-auto flex flex-col sm:w-auto sm:min-w-[280px] ${
                 single ? 'md:w-[560px] xl:w-[680px]' : 'md:w-[680px] xl:w-[800px]'
               }`}
             >
               {/* Popup header — Airbnb-style "Select dates" with typed
                 check-in / check-out boxes the user can write into */}
-              <div className="px-4 pt-4 pb-3 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
-                <div className="flex items-start justify-between gap-4">
+              <div className="px-2.5 pt-2 pb-1.5 sm:px-4 sm:pt-4 sm:pb-3 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
+                <div className={`flex items-start justify-between gap-1.5 sm:flex-nowrap sm:gap-4 ${single ? '' : 'flex-wrap'}`}>
                   <div>
-                    <p className="text-lg font-bold text-gray-900">Select dates</p>
-                    <p className="text-sm text-gray-500 mt-0.5">{panelSubtitle}</p>
+                    <p className="text-base font-bold text-gray-900 sm:text-lg">Select dates</p>
+                    <p className="text-xs text-gray-500 mt-0.5 sm:text-sm">{panelSubtitle}</p>
                   </div>
                   {showPanelInputs && (
-                    <div className="flex gap-2">
+                    <div className={single ? 'flex min-w-0 flex-1 justify-end gap-2 sm:flex-none' : 'flex w-full gap-2 sm:w-auto'}>
                       {renderInputBox('checkin', 'panel')}
                       {!single && renderInputBox('checkout', 'panel')}
                     </div>
@@ -830,7 +853,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   <p className="mt-1.5 text-xs font-medium text-red-600">{typeErr.msg}</p>
                 )}
               </div>
-              <div className="p-3">
+              <div className="p-2 sm:p-3">
                 {/* Month navigation: chevrons are pinned to the panel edges and
                   each month caption is centred over its own grid, so the
                   calendar never needs scrolling. Previous stays disabled at
@@ -841,7 +864,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                     onClick={() => shiftMonth(-1)}
                     disabled={atMinMonth}
                     aria-label="Previous month"
-                    className="absolute left-0 top-0 z-10 rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
+                    className="absolute left-0 top-0 z-10 h-8 w-8 min-h-0! min-w-0! rounded-full p-0 text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -850,7 +873,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                     onClick={() => shiftMonth(1)}
                     disabled={atMaxMonth}
                     aria-label="Next month"
-                    className="absolute right-0 top-0 z-10 rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
+                    className="absolute right-0 top-0 z-10 h-8 w-8 min-h-0! min-w-0! rounded-full p-0 text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -868,7 +891,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
               </div>
 
               {/* Footer: clear + close — pinned visible while months scroll */}
-              <div className="flex items-center justify-between gap-3 px-4 py-2 border-t border-gray-100 sticky bottom-0 z-20 bg-white rounded-b-2xl shrink-0">
+              <div className="flex items-center justify-between gap-3 px-2.5 py-1.5 sm:px-4 sm:py-2 border-t border-gray-100 sticky bottom-0 z-20 bg-white rounded-b-2xl shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -879,7 +902,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                     setHoverKey(null);
                     setFocusOverride(null);
                   }}
-                  className="text-sm font-bold underline underline-offset-2 text-gray-700 hover:text-gray-900"
+                  className="min-h-9! text-sm font-bold underline underline-offset-2 text-gray-700 hover:text-gray-900"
                 >
                   Clear dates
                 </button>
@@ -887,7 +910,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   <button
                     type="button"
                     onClick={closeCalendar}
-                    className="px-5 py-2 text-sm font-bold bg-gray-900 text-white rounded-lg hover:bg-gray-700"
+                    className="min-h-9! px-4 py-1.5 text-sm font-bold bg-gray-900 text-white rounded-lg hover:bg-gray-700 sm:px-5 sm:py-2"
                   >
                     Close
                   </button>

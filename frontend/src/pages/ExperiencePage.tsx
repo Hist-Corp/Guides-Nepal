@@ -42,6 +42,7 @@ import { GuestPicker } from '../components/common/GuestPicker';
 import { MobileBookingSheet, SheetGuide } from '../components/common/MobileBookingSheet';
 import { NEPAL_IMAGES } from '../data/images';
 import { trekRouteContent, type TrekRouteContent } from '../data/trekRoutesData';
+import { allGuides } from '../data/guidesData';
 import { culturalTours } from './CulturalToursPage';
 import { outdoorActivities } from './OutdoorActivitiesPage';
 import { trekRoutes } from './TrekHikingPage';
@@ -579,11 +580,32 @@ const trekHostPortraits = [
   'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&h=200&q=80',
 ];
 
+// Only experiences whose backend availability and staff assignments are wired
+// to the local guide catalog belong here. Other treks must not borrow a guide
+// from the catalog just because a local name matches.
+const TREK_GUIDE_NAMES: Record<string, string[]> = {
+  'everest-base-camp-trek': ['Lhakpa', 'Tenzin', 'Nima'],
+  'annapurna-base-camp-trek': ['Pema', 'Tenzin'],
+  'annapurna-circuit-trek': ['Pema', 'Mingma'],
+  'ghorepani-poon-hill-trek': ['Pasang', 'Nima'],
+  'langtang-valley-trek': ['Dorje', 'Tenzin'],
+  'mardi-himal-trek': ['Pema', 'Pasang'],
+  'sarangkot-sunrise-hike': ['Nima', 'Pema'],
+  'changu-narayan-hike': ['Dorje', 'Pasang'],
+  'khopra-ridge-trek': ['Pasang', 'Dorje', 'Pema'],
+  'helambu-gosainkunda-trek': ['Tashi', 'Tenzin'],
+  'shivapuri-day-hike': ['Dorje', 'Tashi'],
+  'nagarkot-dhulikhel-hike': ['Nima', 'Mingma'],
+};
+
 trekRoutes.forEach((trek, index) => {
   if (!trek?.slug || experiencesData[trek.slug]) return;
   const content = trekRouteContent[trek.slug];
   if (!content) return;
   const hostName = trek.locals?.[0] ?? 'Local guide';
+  const guides = (TREK_GUIDE_NAMES[trek.slug] ?? [])
+    .map((name) => allGuides.find((guide) => guide.name === name))
+    .filter((guide): guide is (typeof allGuides)[number] => Boolean(guide));
   experiencesData[trek.slug] = {
     id: trek.id,
     title: trek.title,
@@ -610,6 +632,7 @@ trekRoutes.forEach((trek, index) => {
     grade: trek.grade,
     maxAltitude: trek.maxAltitude,
     region: trek.region,
+    ...(guides.length > 0 ? { guides } : {}),
   };
 });
 

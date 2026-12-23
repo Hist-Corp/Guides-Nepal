@@ -11,6 +11,8 @@ export interface GuideProfileDraft {
   bio?: string;
   avatarUrl?: string;
   tripSupport?: string;
+  /** Comma-separated specialties as typed by the guide. */
+  specialties?: string;
 }
 
 /** Which page wrote the draft — used to ignore a page's own echo. */

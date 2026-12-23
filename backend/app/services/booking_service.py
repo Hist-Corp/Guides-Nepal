@@ -14,7 +14,7 @@ from app.models.booking_event import BookingEvent
 from app.models.guide import Guide
 from app.models.guide_daily_capacity import GuideDailyCapacity
 from app.models.guide_listing import GuideListing, GuideProfile
-from app.models.host_guide import HostGuide
+from app.models.host_guide import HostExperienceGuide, HostGuide
 from app.models.user import User
 from app.schemas.booking import BookingCreate
 from app.services.agency_availability_service import AgencyAvailabilityService
@@ -712,6 +712,23 @@ class BookingService:
             owner = self._guide_listing_for(experience_id)
             if owner is not None and owner.guide_user_id:
                 return [int(owner.guide_user_id)]
+            # Catalogue experiences have no single owner: read every guide
+            # staffed on the experience, so the traveller calendar shows the
+            # dates one of them can take it before a guide is picked.
+            rows = (
+                self.db.query(HostExperienceGuide.guide_id)
+                .filter(HostExperienceGuide.experience_id == int(experience_id))
+                .all()
+            )
+            accounts: list[int] = []
+            for (catalog_guide_id,) in rows:
+                if catalog_guide_id is None:
+                    continue
+                for account_id in self._guide_user_ids(int(catalog_guide_id)):
+                    if account_id not in accounts:
+                        accounts.append(account_id)
+            if accounts:
+                return accounts
         return []
 
     def _month_entries(

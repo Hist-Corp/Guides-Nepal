@@ -42,6 +42,7 @@ import {
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
 import { WhoYoullMeet } from '../../components/common/WhoYoullMeet';
 import { useAgencySelection } from '../../hooks/useAgencySelection';
+import { fetchExperienceAgencies, type ExperienceAgency } from '../../services/agenciesApi';
 
 interface Guide {
   id: number;
@@ -235,6 +236,7 @@ const CookingExperiencePage: React.FC = () => {
   const [bookedGuideId, setBookedGuideId] = useState<number | string | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
+  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
 
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -285,7 +287,23 @@ const CookingExperiencePage: React.FC = () => {
       const match = pageGuides.find((guide) => String(guide.id) === String(id));
       if (match) setSelectedGuide(match);
     },
+    resetKey: data?.slug,
   });
+
+  // The mobile sheet offers the same agencies as the desktop "Who you'll meet".
+  useEffect(() => {
+    let cancelled = false;
+    if (!data?.id) {
+      setAgencies([]);
+      return;
+    }
+    fetchExperienceAgencies(data.id).then((rows) => {
+      if (!cancelled) setAgencies(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.id]);
 
   const {
     disabledDates,
@@ -367,6 +385,15 @@ const CookingExperiencePage: React.FC = () => {
     }
 
     if (!data) return false;
+    if (!selectedGuide && !selectedAgency) {
+      const infoElement = document.getElementById('booking-info-message');
+      if (infoElement) {
+        infoElement.textContent = 'Please select a chef or an agency before booking.';
+        infoElement.classList.remove('hidden');
+        infoElement.classList.add('text-red-500');
+      }
+      return false;
+    }
     // Show the confirmation popup — the actual booking is persisted in
     // confirmBooking so the chef isn't reserved until the traveler confirms.
     setConfirmPopup(true);
@@ -468,6 +495,10 @@ const CookingExperiencePage: React.FC = () => {
     }
     if (!checkOut) {
       setSheetError('Please select a check-out date');
+      return;
+    }
+    if (!selectedGuide && !selectedAgency) {
+      setSheetError('Please select a chef or an agency');
       return;
     }
     setSheetError(null);
@@ -1383,6 +1414,9 @@ const CookingExperiencePage: React.FC = () => {
             setCheckIn('');
             void pickNearestDate(g.id, setCheckIn);
           }}
+          agencies={agencies}
+          selectedAgency={selectedAgency}
+          onSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}

@@ -18,6 +18,8 @@ class GuideProfileDocsResponse(BaseModel):
     profile_documents: List[GuideProfileDoc] = []
     # Free text the guide wrote about the support they offer during a trip.
     trip_support: str = ""
+    # Specialties the guide lists, shown as capsules on the public profile.
+    specialties: List[str] = []
     # Public profile URL slug, used to open the live preview.
     public_slug: str = ""
 
@@ -35,6 +37,9 @@ class GuideTripSupportResponse(BaseModel):
     public_slug: str = ""
 
 
+class GuideSpecialties(BaseModel):
+    specialties: List[str] = []
+
 class GuideProfileSettingsUpdate(BaseModel):
     """Every guide-owned field the live preview can edit."""
 
@@ -42,6 +47,7 @@ class GuideProfileSettingsUpdate(BaseModel):
     role: Optional[str] = Field(default=None, max_length=120)
     bio: Optional[str] = Field(default=None, max_length=5000)
     trip_support: Optional[str] = Field(default=None, max_length=1000)
+    specialties: Optional[List[str]] = None
     lives_in: Optional[str] = Field(default=None, max_length=120)
     cities: Optional[List[str]] = None
     languages: Optional[List[str]] = None

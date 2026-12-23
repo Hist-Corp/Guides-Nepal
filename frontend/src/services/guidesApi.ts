@@ -14,6 +14,8 @@ export interface Guide {
   reviews: number;
   bio: string;
   languages: string[];
+  /** Specialties shown as capsules on the public profile. */
+  specialties?: string[];
   verified: boolean;
   livesIn?: string;
   cities: string[];
@@ -69,6 +71,7 @@ export interface GuideProfile extends Guide {
 export interface GuideProfileDocsResponse {
   profile_documents: GuideProfileDocument[];
   trip_support?: string;
+  specialties?: string[];
   /** Public `/guidesprofile/:slug` address, used by the live preview. */
   public_slug?: string;
 }
@@ -244,6 +247,19 @@ export const guidesApi = {
     const { data } = await axios.put(
       `${API_BASE_URL}/guide/profile/support`,
       { trip_support: tripSupport },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data;
+  },
+
+  // Save the "Specialties" list shown as capsules on the public profile.
+  updateSpecialties: async (
+    token: string,
+    specialties: string[],
+  ): Promise<{ specialties: string[] }> => {
+    const { data } = await axios.put(
+      `${API_BASE_URL}/guide/profile/specialties`,
+      { specialties },
       { headers: { Authorization: `Bearer ${token}` } },
     );
     return data;

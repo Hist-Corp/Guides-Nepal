@@ -63,7 +63,7 @@ const trekLocals = [
 // valley hikes, each led by a licensed local guide.
 export const trekRoutes: TrekRoute[] = [
   {
-    id: 1,
+    id: 311,
     title: 'Everest Base Camp Trek',
     rating: 5,
     reviews: 1273,
@@ -81,7 +81,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'everest-base-camp-trek',
   },
   {
-    id: 2,
+    id: 312,
     title: 'Annapurna Base Camp Trek',
     rating: 4.9,
     reviews: 892,
@@ -99,7 +99,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'annapurna-base-camp-trek',
   },
   {
-    id: 3,
+    id: 313,
     title: 'Annapurna Circuit Trek',
     rating: 4.9,
     reviews: 864,
@@ -117,7 +117,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'annapurna-circuit-trek',
   },
   {
-    id: 4,
+    id: 314,
     title: 'Ghorepani Poon Hill Trek',
     rating: 4.8,
     reviews: 521,
@@ -135,7 +135,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'ghorepani-poon-hill-trek',
   },
   {
-    id: 5,
+    id: 315,
     title: 'Langtang Valley Trek',
     rating: 4.8,
     reviews: 412,
@@ -153,7 +153,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'langtang-valley-trek',
   },
   {
-    id: 6,
+    id: 316,
     title: 'Mardi Himal Trek',
     rating: 4.9,
     reviews: 236,
@@ -171,7 +171,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'mardi-himal-trek',
   },
   {
-    id: 7,
+    id: 317,
     title: 'Sarangkot Sunrise Hike',
     rating: 4.9,
     reviews: 378,
@@ -189,7 +189,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'sarangkot-sunrise-hike',
   },
   {
-    id: 8,
+    id: 318,
     title: 'Changu Narayan Hike',
     rating: 4.8,
     reviews: 194,
@@ -207,7 +207,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'changu-narayan-hike',
   },
   {
-    id: 9,
+    id: 319,
     title: 'Khopra Ridge Trek',
     rating: 4.9,
     reviews: 268,
@@ -225,7 +225,7 @@ export const trekRoutes: TrekRoute[] = [
     slug: 'khopra-ridge-trek',
   },
   {
-    id: 10,
+    id: 320,
     title: 'Helambu & Gosainkunda Trek',
     rating: 4.8,
     reviews: 341,

@@ -81,6 +81,144 @@ LOCAL_CATALOGUE_OFFERS: dict[int, tuple[int, ...]] = {
     9017: (10,),
 }
 
+# Local trek/hike catalogue entries that share a numeric id with an unrelated
+# backend mock experience. Profiles show this real card and link instead of
+# borrowing the mock experience's title.
+LOCAL_CATALOGUE_EXPERIENCES: dict[int, dict] = {
+    11: {
+        "slug": "shivapuri-day-hike",
+        "title": "Shivapuri National Park Hike",
+        "city": "Kathmandu Valley",
+        "category": "Hiking",
+        "heroImage": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80",
+        "price": 29.0,
+        "duration": "1 day",
+        "rating": 4.7,
+        "reviews": 176,
+    },
+    12: {
+        "slug": "nagarkot-dhulikhel-hike",
+        "title": "Nagarkot to Dhulikhel Ridge Hike",
+        "city": "Kathmandu Valley",
+        "category": "Hiking",
+        "heroImage": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=80",
+        "price": 99.0,
+        "duration": "2 days",
+        "rating": 4.8,
+        "reviews": 214,
+    },
+    311: {
+        "slug": "everest-base-camp-trek",
+        "title": "Everest Base Camp Trek",
+        "city": "Everest (Khumbu)",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80",
+        "price": 899.0,
+        "duration": "12 days",
+        "rating": 5.0,
+        "reviews": 1273,
+    },
+    312: {
+        "slug": "annapurna-base-camp-trek",
+        "title": "Annapurna Base Camp Trek",
+        "city": "Annapurna",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80",
+        "price": 549.0,
+        "duration": "8 days",
+        "rating": 4.9,
+        "reviews": 892,
+    },
+    313: {
+        "slug": "annapurna-circuit-trek",
+        "title": "Annapurna Circuit Trek",
+        "city": "Annapurna & Mustang",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80",
+        "price": 749.0,
+        "duration": "14 days",
+        "rating": 4.9,
+        "reviews": 864,
+    },
+    314: {
+        "slug": "ghorepani-poon-hill-trek",
+        "title": "Ghorepani Poon Hill Trek",
+        "city": "Annapurna",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=80",
+        "price": 349.0,
+        "duration": "5 days",
+        "rating": 4.8,
+        "reviews": 521,
+    },
+    315: {
+        "slug": "langtang-valley-trek",
+        "title": "Langtang Valley Trek",
+        "city": "Langtang",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80",
+        "price": 649.0,
+        "duration": "9 days",
+        "rating": 4.8,
+        "reviews": 412,
+    },
+    316: {
+        "slug": "mardi-himal-trek",
+        "title": "Mardi Himal Trek",
+        "city": "Annapurna",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80",
+        "price": 499.0,
+        "duration": "7 days",
+        "rating": 4.9,
+        "reviews": 236,
+    },
+    317: {
+        "slug": "sarangkot-sunrise-hike",
+        "title": "Sarangkot Sunrise Hike",
+        "city": "Pokhara",
+        "category": "Hiking",
+        "heroImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=800&q=80",
+        "price": 45.0,
+        "duration": "1 day",
+        "rating": 4.9,
+        "reviews": 378,
+    },
+    318: {
+        "slug": "changu-narayan-hike",
+        "title": "Changu Narayan Hike",
+        "city": "Bhaktapur",
+        "category": "Hiking",
+        "heroImage": "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=80",
+        "price": 39.0,
+        "duration": "1 day",
+        "rating": 4.8,
+        "reviews": 194,
+    },
+    319: {
+        "slug": "khopra-ridge-trek",
+        "title": "Khopra Ridge Trek",
+        "city": "Annapurna",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80",
+        "price": 629.0,
+        "duration": "10 days",
+        "rating": 4.9,
+        "reviews": 268,
+    },
+    320: {
+        "slug": "helambu-gosainkunda-trek",
+        "title": "Helambu & Gosainkunda Trek",
+        "city": "Helambu & Langtang",
+        "category": "Trekking",
+        "heroImage": "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=800&q=80",
+        "price": 529.0,
+        "duration": "8 days",
+        "rating": 4.8,
+        "reviews": 341,
+    },
+}
+
 GUIDE_UPLOAD_FIELDS = (
     "citizenshipFront",
     "citizenshipBack",
@@ -761,6 +899,7 @@ def _guide_to_host_payload(guide: Guide, user_id: Optional[int] = None) -> dict:
         "reviews": int(guide.reviews or 0),
         "bio": guide.bio,
         "languages": list(guide.languages or []),
+        "specialties": list(guide.specialties or []),
         "verified": bool(guide.verified),
         "livesIn": guide.lives_in,
         "cities": list(guide.cities or []),
@@ -1221,13 +1360,16 @@ def _guide_profile_experiences(
     }
 
     # Catalogue experiences the guide is assigned to (ids below the host offset).
-    for experience in MOCK_EXPERIENCES:
-        experience_id = int(experience.get("id") or 0)
-        if (
-            experience_id in assignment_ids
-            and experience_id < HOST_EXPERIENCE_ID_OFFSET
-        ):
-            add({**experience, "experienceId": experience_id})
+    mock_by_id = {int(experience.get("id") or 0): experience for experience in MOCK_EXPERIENCES}
+    for experience_id in sorted(assignment_ids):
+        if experience_id >= HOST_EXPERIENCE_ID_OFFSET:
+            continue
+        local = LOCAL_CATALOGUE_EXPERIENCES.get(experience_id)
+        mock = mock_by_id.get(experience_id)
+        if local is not None:
+            add({**local, "experienceId": experience_id})
+        elif mock is not None:
+            add({**mock, "experienceId": experience_id})
 
     # Host-created experiences, addressed publicly as 100000 + row id.
     host_ids = [

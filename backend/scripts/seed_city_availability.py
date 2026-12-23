@@ -36,7 +36,7 @@ from app.core.database import SessionLocal
 from app.core.time import today_local
 from app.models.guide import Guide
 from app.models.guide_availability import GuideAvailabilityDate
-from app.models.host_guide import HostGuide
+from app.models.host_guide import HostExperienceGuide, HostGuide
 from app.services.guide_availability_service import GuideAvailabilityService
 from scripts.catalog_guides import CATALOG_GUIDES
 
@@ -90,6 +90,31 @@ CITY_TOURS = {
     },
 }
 
+# Trek/Hike tours from the frontend trek catalog that need their own rows.
+# Shivapuri (11) is led by Dorje and Tashi, the locals its page names.
+TREK_TOURS = {
+    "Shivapuri": {
+        11: (29.0, [198, 267]),
+    },
+    "Nagarkot": {
+        12: (99.0, [321, 156]),
+    },
+    # Routes 1-10 use their own ids (311-320) so they never share the
+    # Kathmandu city tours' ids 1-10 or those tours' guides.
+    "TrekRoutes": {
+        311: (899.0, [445, 342, 321]),
+        312: (549.0, [287, 342]),
+        313: (749.0, [287, 156]),
+        314: (349.0, [203, 321]),
+        315: (649.0, [198, 342]),
+        316: (499.0, [287, 203]),
+        317: (45.0, [321, 287]),
+        318: (39.0, [198, 203]),
+        319: (629.0, [203, 198, 287]),
+        320: (529.0, [267, 342]),
+    },
+}
+
 DAYS = 30
 SLOTS = 4
 
@@ -106,6 +131,44 @@ def _account_id(db, catalog_guide_id: int) -> int | None:
         .first()
     )
     return int(link.guide_user_id) if link else None
+
+
+def ensure_experience_guides(db, experience_id: int, guide_ids: list[int]) -> int:
+    """Staff a frontend-only experience so its no-guide calendar can resolve."""
+    added = 0
+    for index, catalog_guide_id in enumerate(guide_ids):
+        link = (
+            db.query(HostGuide)
+            .filter(
+                HostGuide.guide_id == catalog_guide_id,
+                HostGuide.status == "active",
+            )
+            .order_by(HostGuide.id)
+            .first()
+        )
+        if link is None:
+            continue
+        exists = (
+            db.query(HostExperienceGuide.id)
+            .filter(
+                HostExperienceGuide.experience_id == int(experience_id),
+                HostExperienceGuide.guide_id == catalog_guide_id,
+            )
+            .first()
+        )
+        if exists:
+            continue
+        db.add(
+            HostExperienceGuide(
+                host_id=int(link.host_id),
+                experience_id=int(experience_id),
+                guide_id=catalog_guide_id,
+                is_primary=index == 0,
+            )
+        )
+        added += 1
+    db.commit()
+    return added
 
 
 def ensure_catalog_guides(db) -> int:
@@ -194,8 +257,10 @@ def seed_city_availability() -> None:
         opened = 0
 
         closed = 0
-        for city, tours in CITY_TOURS.items():
+        for city, tours in {**CITY_TOURS, **TREK_TOURS}.items():
             for experience_id, (price, guide_ids) in tours.items():
+                if city in TREK_TOURS:
+                    ensure_experience_guides(db, experience_id, guide_ids)
                 allowed = {
                     account
                     for account in (_account_id(db, guide_id) for guide_id in guide_ids)

@@ -4,6 +4,8 @@ import { Upload, Trash2, FileText } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { guidesApi, type GuideProfileDocument } from '../../services/guidesApi';
 import InlineMessage, { type InlineMessageType } from '../common/InlineMessage';
+import ProfileCapsules from './ProfileCapsules';
+import { joinCapsules, splitCapsules } from '../../utils/capsules';
 import { subscribeGuideDraft, writeGuideDraft } from '../../utils/guideProfileDraft';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
@@ -50,17 +52,24 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
   const [savingSupport, setSavingSupport] = useState(false);
   const [supportMsg, setSupportMsg] = useState<Status | null>(null);
 
+  const [specialtiesText, setSpecialtiesText] = useState('');
+  const [savingSpecialties, setSavingSpecialties] = useState(false);
+  const [specialtiesMsg, setSpecialtiesMsg] = useState<Status | null>(null);
+
   const loadDocs = async () => {
     if (!accessToken) return;
     setLoadingDocs(true);
     setDocsMsg(null);
     try {
-      const { profile_documents, trip_support, public_slug } =
+      const { profile_documents, trip_support, specialties, public_slug } =
         await guidesApi.getMyProfileDocs(accessToken);
+      const supportValue = joinCapsules(splitCapsules(trip_support ?? ''));
+      const specialtiesValue = joinCapsules(specialties ?? []);
       setDocs(profile_documents ?? []);
-      setSupportText(trip_support ?? '');
+      setSupportText(supportValue);
+      setSpecialtiesText(specialtiesValue);
       if (public_slug) onPublicSlugChange?.(public_slug);
-      writeGuideDraft(email, { tripSupport: trip_support ?? '' }, 'account');
+      writeGuideDraft(email, { tripSupport: supportValue, specialties: specialtiesValue }, 'account');
     } catch (e) {
       setDocsMsg({ type: 'error', text: errorText(e, 'Unable to load your profile documents.') });
     } finally {
@@ -73,15 +82,36 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken]);
 
-  // Keep the textarea in step when the trip support is edited in the preview.
+  // Keep the fields in step when they are edited in the preview.
   useEffect(() => {
     if (!email) return;
     return subscribeGuideDraft(email, (draft, source) => {
-      if (source === 'preview' && draft.tripSupport !== undefined) {
-        setSupportText(draft.tripSupport);
-      }
+      if (source !== 'preview') return;
+      if (draft.tripSupport !== undefined) setSupportText(draft.tripSupport);
+      if (draft.specialties !== undefined) setSpecialtiesText(draft.specialties);
     });
   }, [email]);
+
+  const specialtyItems = splitCapsules(specialtiesText);
+  const supportItems = splitCapsules(supportText);
+
+  const saveSpecialties = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accessToken) return;
+    setSavingSpecialties(true);
+    setSpecialtiesMsg(null);
+    try {
+      const { specialties } = await guidesApi.updateSpecialties(accessToken, specialtyItems);
+      const joined = joinCapsules(specialties ?? []);
+      setSpecialtiesText(joined);
+      writeGuideDraft(email, { specialties: joined }, 'account');
+      setSpecialtiesMsg({ type: 'ok', text: 'Saved. These now show on your public profile.' });
+    } catch (e) {
+      setSpecialtiesMsg({ type: 'error', text: errorText(e, 'Unable to save specialties.') });
+    } finally {
+      setSavingSpecialties(false);
+    }
+  };
 
   const onCertChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -132,9 +162,13 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
     setSavingSupport(true);
     setSupportMsg(null);
     try {
-      const { trip_support } = await guidesApi.updateTripSupport(accessToken, supportText);
-      setSupportText(trip_support ?? '');
-      writeGuideDraft(email, { tripSupport: trip_support ?? '' }, 'account');
+      const { trip_support } = await guidesApi.updateTripSupport(
+        accessToken,
+        joinCapsules(supportItems),
+      );
+      const saved = joinCapsules(splitCapsules(trip_support ?? ''));
+      setSupportText(saved);
+      writeGuideDraft(email, { tripSupport: saved }, 'account');
       setSupportMsg({ type: 'ok', text: 'Saved. This now shows on your public profile.' });
     } catch (e) {
       setSupportMsg({ type: 'error', text: errorText(e, 'Unable to save trip support.') });
@@ -145,29 +179,72 @@ const GuideProfileSection: React.FC<GuideProfileSectionProps> = ({ onPublicSlugC
 
   return (
     <div className="space-y-6">
+      {/* Specialties */}
+      <section className={cardClass}>
+        <h2 className="text-lg font-bold text-gray-900 mb-1">Specialties</h2>
+        <p className="text-sm text-gray-500 mb-4">
+          Write your specialties and separate each one with a comma. Each specialty shows as a
+          capsule under <span className="font-medium">Specialties</span> on your public guide
+          profile.
+        </p>
+
+        {specialtiesMsg && <InlineMessage type={specialtiesMsg.type} text={specialtiesMsg.text} />}
+
+        <form onSubmit={saveSpecialties}>
+          <input
+            type="text"
+            maxLength={400}
+            value={specialtiesText}
+            onChange={(e) => {
+              setSpecialtiesText(e.target.value);
+              writeGuideDraft(email, { specialties: e.target.value }, 'account');
+            }}
+            placeholder="e.g. High-Altitude Trekking, Village-to-Village Trekking, Day Hiking"
+            aria-label="Specialties"
+            className={inputClass}
+          />
+          {specialtyItems.length > 0 && (
+            <div className="mt-3">
+              <ProfileCapsules items={specialtyItems} size="sm" />
+            </div>
+          )}
+          <div className="mt-3 flex justify-end">
+            <button type="submit" disabled={savingSpecialties} className={primaryButtonClass}>
+              {savingSpecialties ? 'Saving...' : 'Save specialties'}
+            </button>
+          </div>
+        </form>
+      </section>
+
       {/* Trip Support */}
       <section className={cardClass}>
         <h2 className="text-lg font-bold text-gray-900 mb-1">Trip Support</h2>
         <p className="text-sm text-gray-500 mb-4">
           Write how you support travellers during a trip — help with plans, on-trip questions,
-          arrival pickup. Write one point per line and each line appears as a bullet point under{' '}
+          arrival pickup. Separate each item with a comma. Each item shows as a capsule under{' '}
           <span className="font-medium">Trip Support</span> on your public guide profile.
         </p>
 
         {supportMsg && <InlineMessage type={supportMsg.type} text={supportMsg.text} />}
 
         <form onSubmit={saveSupport}>
-          <textarea
-            rows={5}
+          <input
+            type="text"
             maxLength={1000}
             value={supportText}
             onChange={(e) => {
               setSupportText(e.target.value);
               writeGuideDraft(email, { tripSupport: e.target.value }, 'account');
             }}
-            placeholder="e.g.\nAirport pickup coordination\nOn-trip WhatsApp support\nTIMS / permit coordination"
-            className={inputClass + ' resize-y'}
+            placeholder="e.g. Airport pickup coordination, On-trip WhatsApp support, TIMS / permit coordination"
+            aria-label="Trip Support"
+            className={inputClass}
           />
+          {supportItems.length > 0 && (
+            <div className="mt-3">
+              <ProfileCapsules items={supportItems} size="sm" />
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-gray-500">{supportText.length}/1000</span>
             <button type="submit" disabled={savingSupport} className={primaryButtonClass}>
