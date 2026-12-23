@@ -30,15 +30,6 @@
   }
 }
 
-@media (max-width: 768px) {
-  .maildai-widget {
-    display: none !important;
-  }
-  .maildai-widget .maildai-fab {
-    display: none !important;
-  }
-}
-
 .maildai-fab {
   width: 56px;
   height: 56px;
@@ -63,6 +54,7 @@
   border-radius: 14px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
   overflow: hidden;
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   animation: maildai-slide-up 0.18s ease;
