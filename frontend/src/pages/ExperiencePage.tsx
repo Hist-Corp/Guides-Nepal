@@ -1341,7 +1341,7 @@ const ExperiencePage: React.FC = () => {
                   </div>
                   <div>
                     <p className="font-bold text-sm">Private Tour</p>
-                    <p className="text-xs text-slate-500">Only you and your host</p>
+                    <p className="text-xs text-slate-500">Just you and your guide</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1441,33 +1441,6 @@ const ExperiencePage: React.FC = () => {
                 </div>
               )}
 
-              {/* Host Section */}
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                <h2 className="text-2xl font-bold mb-6">Your Host</h2>
-                <div className="flex flex-col md:flex-row gap-6 items-start">
-                  <div className="flex-shrink-0 text-center">
-                    <img
-                      src={experience.host.image}
-                      alt={experience.host.name}
-                      className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md mb-2 cursor-pointer hover:opacity-90 transition-opacity"
-                      onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                      onClick={() => {
-                        setLightboxImages([experience.host.image]);
-                        setLightboxIndex(0);
-                        setLightboxOpen(true);
-                      }}
-                    />
-                    <div className="font-bold text-lg">{experience.host.name}</div>
-                    <div className="text-secondary font-bold text-sm flex items-center justify-center gap-1">
-                      <Star className="w-3 h-3 fill-current" />
-                      {experience.host.rating}
-                    </div>
-                  </div>
-                  <div>
-                    <p className="italic text-slate-600 mb-4">"{experience.host.about}"</p>
-                  </div>
-                </div>
-              </div>
               {/* Who you'll meet — guides and agencies assigned to this experience */}
               <WhoYoullMeet
                 experienceId={experience?.id}
