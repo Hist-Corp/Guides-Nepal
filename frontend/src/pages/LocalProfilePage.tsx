@@ -7,11 +7,9 @@ import { Header } from '../components/common/Header';
 import { Footer } from '../components/common/Footer';
 import {
   Star,
-  ShieldCheck,
   MapPin,
   MessageCircle,
   Clock,
-  Check,
   Share,
   Play,
   Package,
@@ -51,6 +49,18 @@ import {
 } from '../utils/guideProfileDraft';
 
 const PLACEHOLDER_IMAGE = '/images/placeholder.svg';
+
+/** Verified guide icon (seal with check mark). */
+const VerifiedGuideIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    viewBox="0 -960 960 960"
+    fill="currentColor"
+    aria-hidden="true"
+    className={className}
+  >
+    <path d="m344-60-76-128-144-32 14-148-98-112 98-112-14-148 144-32 76-128 136 58 136-58 76 128 144 32-14 148 98 112-98 112 14 148-144 32-76 128-136-58-136 58Zm94-278 226-226-56-58-170 170-86-84-56 56 142 142Z" />
+  </svg>
+);
 
 // City catalogs reuse numeric guide ids, so every tour is collected once and
 // de-duplicated by slug when a guide's portfolio is assembled.
@@ -606,7 +616,7 @@ const GuideProfilePage: React.FC = () => {
   const tripSupportItems = splitCapsules(tripSupport);
 
   const editInputClass =
-    'mt-0.5 w-full rounded-md border border-amber-300 bg-white px-2 py-1 text-xs font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-amber-500';
+    'w-full min-w-0 rounded-md border border-amber-300 bg-white px-2 py-1 text-xs font-normal normal-case text-gray-900 focus:outline-none focus:ring-1 focus:ring-amber-500';
 
   const updateEditor = (patch: Partial<ProfileEditor>) => {
     setEditor((current) => (current ? { ...current, ...patch } : current));
@@ -1028,14 +1038,14 @@ const GuideProfilePage: React.FC = () => {
             Back
           </button>
 
-          <div className="flex flex-col lg:flex-row gap-12">
+          <div className="flex flex-col xl:flex-row gap-8 xl:gap-12">
             {/* Left Sidebar - Sticky Profile Card */}
-            <div className="lg:w-1/3">
-              <div className="sticky top-24 space-y-6">
-                <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+            <div className="mx-auto w-full max-w-xl xl:mx-0 xl:w-1/3 xl:max-w-none">
+              <div className="sticky top-24 space-y-6 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+                <div className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100">
                   <div className="flex flex-col items-center text-center">
-                    <div className="relative mb-3">
-                      <div className="w-28 h-28 rounded-full p-1 border-2 border-[#213448]">
+                    <div className="relative mb-2">
+                      <div className="w-20 h-20 rounded-full p-1 border-2 border-[#213448]">
                         <img
                           src={safeGuideImage}
                           alt={view.name}
@@ -1074,7 +1084,7 @@ const GuideProfilePage: React.FC = () => {
                           className="absolute bottom-1 right-1 bg-white rounded-full p-1 shadow-md"
                           title="Verified Host"
                         >
-                          <ShieldCheck className="w-4 h-4 text-[#213448] fill-white" />
+                          <VerifiedGuideIcon className="w-4 h-4 text-blue-600" />
                         </div>
                       )}
                     </div>
@@ -1087,7 +1097,7 @@ const GuideProfilePage: React.FC = () => {
                         className="mb-0.5 w-full border-b border-dashed border-amber-400 bg-transparent text-center text-xl font-bold text-gray-900 focus:border-amber-600 focus:outline-none"
                       />
                     ) : (
-                      <h1 className="text-xl font-bold text-gray-900 mb-0.5">{view.name}</h1>
+                      <h1 className="text-lg font-bold text-gray-900 mb-0.5">{view.name}</h1>
                     )}
                     {isPreview ? (
                       <input
@@ -1095,15 +1105,15 @@ const GuideProfilePage: React.FC = () => {
                         onChange={(e) => updateEditor({ role: e.target.value })}
                         aria-label="Role"
                         placeholder="Role"
-                        className="mb-3 w-full border-b border-dashed border-amber-400 bg-transparent text-center text-xs font-bold uppercase tracking-wide text-[#213448] focus:border-amber-600 focus:outline-none"
+                        className="mb-1 w-full border-b border-dashed border-amber-400 bg-transparent text-center text-xs font-bold uppercase tracking-wide text-[#213448] focus:border-amber-600 focus:outline-none"
                       />
                     ) : (
-                      <p className="text-[#213448] font-bold text-xs uppercase tracking-wide mb-3">
+                      <p className="text-[#213448] font-bold text-xs uppercase tracking-wide mb-1">
                         {view.role}
                       </p>
                     )}
 
-                    <div className="flex items-center gap-1 mb-4">
+                    <div className="flex items-center gap-1 mb-3">
                       {hasReviews ? (
                         <>
                           <div className="flex text-[#ffba0a]">
@@ -1130,12 +1140,13 @@ const GuideProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                                        <div className="w-full space-y-3 text-left border-t border-gray-100 pt-4">
+                                        <div className="w-full text-left border-t border-gray-100 pt-4">
+                      <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-gray-50/60">
                       {(isPreview || livesIn) && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <span className="font-bold text-gray-900 block">Lives in</span>
+                        <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><MapPin className="h-3.5 w-3.5" /></span>
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <span className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-gray-400">Lives in</span>
                             {isPreview ? (
                               <input
                                 value={editor?.livesIn ?? ''}
@@ -1145,17 +1156,19 @@ const GuideProfilePage: React.FC = () => {
                                 className={editInputClass}
                               />
                             ) : (
-                              livesIn
+                              <span className="text-right text-[13px] font-semibold text-[#213448]">
+                                {livesIn}
+                              </span>
                             )}
                           </div>
                         </div>
                       )}
 
                       {(isPreview || view.cities.length > 0) && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <MapPin className="w-4 h-4 text-[#213448] shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <span className="font-bold text-gray-900 block">Guides in</span>
+                        <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><MapPin className="h-3.5 w-3.5" /></span>
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <span className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-gray-400">Guides in</span>
                             {isPreview ? (
                               <input
                                 value={editor?.cities ?? ''}
@@ -1165,11 +1178,11 @@ const GuideProfilePage: React.FC = () => {
                                 className={editInputClass}
                               />
                             ) : (
-                              <div className="flex flex-wrap gap-1 mt-0.5">
+                              <div className="flex flex-wrap justify-end gap-1.5">
                                 {view.cities.map((city) => (
                                   <span
                                     key={city}
-                                    className="bg-[#213448]/10 text-[#213448] text-[10px] px-1.5 py-0.5 rounded font-bold"
+                                    className="rounded-full bg-[#213448]/10 px-2 py-0.5 text-[11px] font-semibold text-[#213448]"
                                   >
                                     {city}
                                   </span>
@@ -1181,10 +1194,10 @@ const GuideProfilePage: React.FC = () => {
                       )}
 
                       {(isPreview || view.languages.length > 0) && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <MessageCircle className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <span className="font-bold text-gray-900 block">Speaks</span>
+                        <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><MessageCircle className="h-3.5 w-3.5" /></span>
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <span className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-gray-400">Speaks</span>
                             {isPreview ? (
                               <input
                                 value={editor?.languages ?? ''}
@@ -1194,16 +1207,18 @@ const GuideProfilePage: React.FC = () => {
                                 className={editInputClass}
                               />
                             ) : (
-                              view.languages.join(', ')
+                              <span className="text-right text-[13px] font-semibold text-[#213448]">
+                                {view.languages.join(', ')}
+                              </span>
                             )}
                           </div>
                         </div>
                       )}
 
-                      <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                        <Clock className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                        <div className="min-w-0 flex-1">
-                          <span className="font-bold text-gray-900 block">Response time</span>
+                      <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><Clock className="h-3.5 w-3.5" /></span>
+                        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                          <span className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-gray-400">Response time</span>
                           {isPreview ? (
                             <input
                               value={editor?.responseTime ?? ''}
@@ -1213,38 +1228,44 @@ const GuideProfilePage: React.FC = () => {
                               className={editInputClass}
                             />
                           ) : (
-                            responseTime
+                            <span className="text-right text-[13px] font-semibold text-[#213448]">
+                              {responseTime}
+                            </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                        <Package className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="font-bold text-gray-900 block">Experience</span>
-                          {view.experiences.length > 0
-                            ? `${view.experiences.length} ${
-                                view.experiences.length === 1 ? 'offer' : 'offers'
-                              }`
-                            : 'Custom tours'}
+                      <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><Package className="h-3.5 w-3.5" /></span>
+                        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Experience</span>
+                          <span className="text-right text-[13px] font-semibold text-[#213448]">
+                            {view.experiences.length > 0
+                              ? `${view.experiences.length} ${
+                                  view.experiences.length === 1 ? 'offer' : 'offers'
+                                }`
+                              : 'Custom tours'}
+                          </span>
                         </div>
                       </div>
 
                       {joined && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <CalendarDays className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-gray-900 block">Guiding since</span>
-                            {joined}
+                        <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><CalendarDays className="h-3.5 w-3.5" /></span>
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Guiding since</span>
+                            <span className="text-right text-[13px] font-semibold text-[#213448]">
+                              {joined}
+                            </span>
                           </div>
                         </div>
                       )}
 
                       {(isPreview || view.region) && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <span className="font-bold text-gray-900 block">Region</span>
+                        <div className="flex items-center gap-2.5 px-2.5 py-2 text-xs text-gray-600">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#213448] ring-1 ring-gray-100"><MapPin className="h-3.5 w-3.5" /></span>
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                            <span className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-gray-400">Region</span>
                             {isPreview ? (
                               <input
                                 value={editor?.region ?? ''}
@@ -1254,18 +1275,26 @@ const GuideProfilePage: React.FC = () => {
                                 className={editInputClass}
                               />
                             ) : (
-                              view.region
+                              <span className="text-right text-[13px] font-semibold text-[#213448]">
+                                {view.region}
+                              </span>
                             )}
                           </div>
                         </div>
                       )}
 
+                      </div>
+
                       {view.verified && (
-                        <div className="flex items-start gap-2.5 text-xs text-gray-600">
-                          <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div className="mt-2 flex items-center gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/70 px-2.5 py-2">
+                          <VerifiedGuideIcon className="h-4 w-4 shrink-0 text-blue-600" />
                           <div>
-                            <span className="font-bold text-blue-700 block">Verified Host</span>
-                            <span className="text-[10px]">Identity & contact info verified</span>
+                            <span className="block text-[11px] font-bold text-blue-700">
+                              Verified Host
+                            </span>
+                            <span className="text-[10px] text-blue-600/80">
+                              Identity & contact info verified
+                            </span>
                           </div>
                         </div>
                       )}
@@ -1274,7 +1303,7 @@ const GuideProfilePage: React.FC = () => {
                     <div className="mt-3 flex gap-2 w-full">
                       <button
                         onClick={handleShare}
-                        className="flex-1 text-gray-500 text-xs font-medium hover:text-gray-900 flex items-center justify-center gap-1.5 py-1.5 rounded-full hover:bg-gray-50 transition-colors"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-gray-100 bg-gray-50/60 py-1.5 text-xs font-bold text-[#213448] transition-colors hover:bg-gray-100"
                       >
                         <Share className="w-3.5 h-3.5" /> {shareLabel}
                       </button>
@@ -1285,11 +1314,11 @@ const GuideProfilePage: React.FC = () => {
             </div>
 
             {/* Right Content - Main Info */}
-            <div className="lg:w-2/3 space-y-12">
+            <div className="xl:w-2/3 space-y-8">
               {/* Hero and bio */}
-              <section>
+              <section className="space-y-6">
                 <div
-                  className={`relative rounded-2xl overflow-hidden mb-8 h-[400px] group shadow-sm bg-gray-100 ${
+                  className={`relative rounded-3xl overflow-hidden h-[300px] sm:h-[400px] group shadow-sm bg-gray-100 ${
                     isPreview ? '' : 'cursor-zoom-in'
                   }`}
                   onClick={
@@ -1337,11 +1366,12 @@ const GuideProfilePage: React.FC = () => {
                   )}
                 </div>
 
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  Hi there! Nice to meet you
-                </h2>
+                <div className="rounded-3xl border border-gray-100 bg-white p-6 sm:p-8 shadow-sm">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#213448] mb-4">
+                    Hi there! Nice to meet you
+                  </h2>
 
-                <div className="prose prose-lg text-gray-600 max-w-none">
+                  <div className="prose prose-lg text-gray-600 max-w-none">
                   {isPreview ? (
                     <textarea
                       value={editor?.bio ?? ''}
@@ -1361,10 +1391,10 @@ const GuideProfilePage: React.FC = () => {
                     </p>
                   )}
 
-                  <div className="flex flex-wrap gap-3 my-6 not-prose">
+                  <div className="flex flex-wrap gap-2.5 mt-6 not-prose">
                     {view.verified && (
                       <div className="flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
-                        <Check className="w-3.5 h-3.5 text-blue-600" /> Verified guide
+                        <VerifiedGuideIcon className="w-3.5 h-3.5 text-blue-600" /> Verified guide
                       </div>
                     )}
                     {view.languages.length > 0 && (
@@ -1406,35 +1436,67 @@ const GuideProfilePage: React.FC = () => {
                       {isBioExpanded ? 'Read less' : 'Read more'}
                     </button>
                   )}
+                  </div>
                 </div>
               </section>
 
-              {/* Specialties Section */}
-              {(isPreview || view.specialties.length > 0) && (
-                <section className="space-y-4">
-                  <h2 className="text-[28px] sm:text-3xl font-bold text-[#213448]">Specialties</h2>
-                  {isPreview && (
-                    <>
-                      <input
-                        type="text"
-                        value={editor?.specialties ?? ''}
-                        onChange={(e) => setSpecialties(e.target.value)}
-                        placeholder="e.g. High-Altitude Trekking, Village-to-Village Trekking, Day Hiking"
-                        aria-label="Specialties"
-                        className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                      />
-                      <p className="text-xs text-amber-800">
-                        Separate each specialty with a comma. Each one shows as a capsule.
-                      </p>
-                    </>
+              {/* Specialties and Trip Support */}
+              {(isPreview || view.specialties.length > 0 || tripSupportItems.length > 0) && (
+                <section className="rounded-3xl border border-gray-100 bg-white p-6 sm:p-8 shadow-sm space-y-8">
+                  {(isPreview || view.specialties.length > 0) && (
+                    <div className="space-y-3">
+                      <h2 className="text-xl sm:text-2xl font-bold text-[#213448]">Specialties</h2>
+                      {isPreview && (
+                        <>
+                          <input
+                            type="text"
+                            value={editor?.specialties ?? ''}
+                            onChange={(e) => setSpecialties(e.target.value)}
+                            placeholder="e.g. High-Altitude Trekking, Village-to-Village Trekking, Day Hiking"
+                            aria-label="Specialties"
+                            className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          />
+                          <p className="text-xs text-amber-800">
+                            Separate each specialty with a comma. Each one shows as a capsule.
+                          </p>
+                        </>
+                      )}
+                      <ProfileCapsules items={view.specialties} />
+                    </div>
                   )}
-                  <ProfileCapsules items={view.specialties} />
+                  {(isPreview || tripSupportItems.length > 0) && (
+                    <div
+                      className={`space-y-3 ${
+                        isPreview || view.specialties.length > 0
+                          ? 'pt-8 border-t border-gray-100'
+                          : ''
+                      }`}
+                    >
+                      <h2 className="text-xl sm:text-2xl font-bold text-[#213448]">Trip Support</h2>
+                      {isPreview && (
+                        <>
+                          <input
+                            type="text"
+                            value={editor?.tripSupport ?? ''}
+                            onChange={(e) => setTripSupport(e.target.value)}
+                            placeholder="e.g. Airport pickup coordination, On-trip WhatsApp support, TIMS / permit coordination"
+                            aria-label="Trip support"
+                            className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                          />
+                          <p className="text-xs text-amber-800">
+                            Separate each item with a comma. Each one shows as a capsule.
+                          </p>
+                        </>
+                      )}
+                      <ProfileCapsules items={tripSupportItems} />
+                    </div>
+                  )}
                 </section>
               )}
 
               {/* Gallery Section */}
-              <section>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">My thoughts in pictures</h2>
+              <section className="space-y-5">
+                <h2 className="text-2xl font-bold text-[#213448]">My thoughts in pictures</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {galleryPhotos.slice(0, 6).map((img, i) => (
                     <div
@@ -1514,40 +1576,17 @@ const GuideProfilePage: React.FC = () => {
                       navigate(galleryPath);
                       window.scrollTo({ top: 0, behavior: 'instant' });
                     }}
-                    className="text-[#213448] font-bold text-sm uppercase tracking-wide mt-4 hover:underline"
+                    className="text-[#213448] font-bold text-sm uppercase tracking-wide hover:underline"
                   >
                     View all photos
                   </button>
                 )}
               </section>
 
-              {/* Trip Support Section */}
-              {(isPreview || tripSupportItems.length > 0) && (
-                <section className="space-y-3 pt-8 border-t border-gray-200">
-                  <h2 className="text-2xl font-bold text-gray-900">Trip Support</h2>
-                  {isPreview && (
-                    <>
-                      <input
-                        type="text"
-                        value={editor?.tripSupport ?? ''}
-                        onChange={(e) => setTripSupport(e.target.value)}
-                        placeholder="e.g. Airport pickup coordination, On-trip WhatsApp support, TIMS / permit coordination"
-                        aria-label="Trip support"
-                        className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-base text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                      />
-                      <p className="text-xs text-amber-800">
-                        Separate each item with a comma. Each one shows as a capsule.
-                      </p>
-                    </>
-                  )}
-                  <ProfileCapsules items={tripSupportItems} />
-                </section>
-              )}
-
               {/* Certificates Section */}
               {(isPreview || (profile?.profile_documents && profile.profile_documents.length > 0)) && (
-                <section className="space-y-6 pt-8 border-t border-gray-200">
-                  <h2 className="text-2xl font-bold text-gray-900">Certificates & documents</h2>
+                <section className="space-y-5">
+                  <h2 className="text-2xl font-bold text-[#213448]">Certificates & documents</h2>
                   {isPreview && (
                     <form
                       onSubmit={addCertificate}
@@ -1644,8 +1683,8 @@ const GuideProfilePage: React.FC = () => {
 
               {/* Offers Section */}
               <section ref={offersSectionRef} id="guide-offers" className="scroll-mt-24">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Book one of my offers</h2>
-                <p className="text-gray-500 mb-8">
+                <h2 className="text-2xl font-bold text-[#213448] mb-2">Book one of my offers</h2>
+                <p className="text-gray-600 mb-6">
                   Check out the personalized tours I can offer you across Nepal. Each experience can
                   be 100% tailored to your wishes!
                 </p>
@@ -1828,7 +1867,7 @@ const GuideProfilePage: React.FC = () => {
               </section>
 
               {/* Review CTA */}
-              <section className="bg-secondary/10 rounded-2xl p-8 text-center relative overflow-hidden">
+              <section className="bg-secondary/10 rounded-3xl p-8 text-center relative overflow-hidden">
                 <div className="relative z-10">
                   <div className="w-16 h-16 rounded-full bg-white mx-auto mb-4 p-1 shadow-sm">
                     <img
@@ -1864,8 +1903,8 @@ const GuideProfilePage: React.FC = () => {
               </section>
 
               {/* Rating summary */}
-              <section>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Reviews</h2>
+              <section className="space-y-5">
+                <h2 className="text-2xl font-bold text-[#213448]">Reviews</h2>
                 <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                     <div className="text-center sm:text-left">
@@ -1922,8 +1961,8 @@ const GuideProfilePage: React.FC = () => {
               </section>
 
               {/* This is Guides Nepal Section */}
-              <section className="space-y-6 pt-8 border-t border-gray-200">
-                <h2 className="text-2xl font-bold text-gray-900">This is Guides Nepal</h2>
+              <section className="space-y-5">
+                <h2 className="text-2xl font-bold text-[#213448]">This is Guides Nepal</h2>
                 <div className="rounded-2xl overflow-hidden relative aspect-video group cursor-pointer">
                   <img
                     src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=1740&q=80"

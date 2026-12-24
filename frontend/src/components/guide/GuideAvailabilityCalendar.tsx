@@ -158,7 +158,7 @@ const GuideAvailabilityCalendar: React.FC<GuideAvailabilityCalendarProps> = ({
   return (
     <section aria-labelledby="guide-calendar-heading">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="guide-calendar-heading" className="text-2xl font-bold text-gray-900">
+        <h2 id="guide-calendar-heading" className="text-2xl font-bold text-[#213448]">
           Availability Calendar
         </h2>
         <span className="text-xs font-medium text-gray-500">
