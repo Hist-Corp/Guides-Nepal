@@ -1207,12 +1207,10 @@ const BharatpurExperiencePage: React.FC = () => {
             input?.focus();
           }}
           guides={availableGuides}
-          agencies={agencies}
-          availableGuideIds={availableGuideIds}
           selectedAgency={selectedAgency}
           selectedGuide={selectedGuide}
           onSelectGuide={(g) => setSelectedGuide(g as Guide)}
-          handleSelectAgency={handleSelectAgency}
+          onSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}

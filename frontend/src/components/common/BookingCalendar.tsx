@@ -508,7 +508,10 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
       const cardRight = cardEl.getBoundingClientRect().right;
       x = cardRight - panelW;
     } else {
-      x = triggerRect.left;
+      // No cardRef: align the panel's right edge with the trigger's right edge
+      // so the calendar stays within the card's horizontal bounds instead of
+      // extending past it to the right.
+      x = triggerRect.right - panelW;
     }
     if (x + panelW > viewportW - 16) x = viewportW - panelW - 16;
     if (x < 16) x = 16;
@@ -524,9 +527,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
     const availableH = Math.max(200, placeAbove ? roomAbove : roomBelow);
     panel.style.maxHeight = `${Math.min(viewportH - margin * 2, availableH)}px`;
     const panelH = panel.offsetHeight;
-    let y = placeAbove
-      ? triggerRect.top - gap - panelH
-      : triggerRect.bottom + gap;
+    let y = placeAbove ? triggerRect.top - gap - panelH : triggerRect.bottom + gap;
     y = Math.max(margin, Math.min(y, viewportH - margin - panelH));
 
     panel.style.left = `${x}px`;
@@ -837,13 +838,21 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
               {/* Popup header — Airbnb-style "Select dates" with typed
                 check-in / check-out boxes the user can write into */}
               <div className="px-2.5 pt-2 pb-1.5 sm:px-4 sm:pt-4 sm:pb-3 sticky top-0 z-20 bg-white rounded-t-2xl shrink-0">
-                <div className={`flex items-start justify-between gap-1.5 sm:flex-nowrap sm:gap-4 ${single ? '' : 'flex-wrap'}`}>
+                <div
+                  className={`flex items-start justify-between gap-1.5 sm:flex-nowrap sm:gap-4 ${single ? '' : 'flex-wrap'}`}
+                >
                   <div>
                     <p className="text-base font-bold text-gray-900 sm:text-lg">Select dates</p>
                     <p className="text-xs text-gray-500 mt-0.5 sm:text-sm">{panelSubtitle}</p>
                   </div>
                   {showPanelInputs && (
-                    <div className={single ? 'flex min-w-0 flex-1 justify-end gap-2 sm:flex-none' : 'flex w-full gap-2 sm:w-auto'}>
+                    <div
+                      className={
+                        single
+                          ? 'flex min-w-0 flex-1 justify-end gap-2 sm:flex-none'
+                          : 'flex w-full gap-2 sm:w-auto'
+                      }
+                    >
                       {renderInputBox('checkin', 'panel')}
                       {!single && renderInputBox('checkout', 'panel')}
                     </div>
