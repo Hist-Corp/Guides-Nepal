@@ -1535,7 +1535,7 @@ const PokharaExperiencePage: React.FC = () => {
           </div>
         </section>
 
-        {/* You might also like / Ready to book? Section */}
+        {/* You might also like / Related experiences */}
         <section className="py-16 bg-[#E0F2FE]">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center mb-12">

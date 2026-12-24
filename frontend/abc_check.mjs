@@ -89,8 +89,8 @@ try {
     (await page.locator('h3', { hasText: 'Similar experiences' }).count()) >= 1
   );
   check(
-    'ready to book kept',
-    (await page.locator('h2', { hasText: 'Ready to book?' }).count()) >= 1
+    'custom inquiry section present',
+    (await page.locator('h2', { hasText: 'Plan Your Custom Trip' }).count()) >= 1
   );
 
   // sticky nav behaviour
