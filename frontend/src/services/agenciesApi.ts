@@ -27,6 +27,17 @@ export interface ExperienceAgency {
   available?: boolean;
 }
 
+/** Fetch with an abort timeout so a slow backend cannot leave loading states stuck. */
+const fetchWithTimeout = async (url: string, ms: number, init?: RequestInit): Promise<Response> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 export async function fetchExperienceAgencies(
   experienceId?: number | string | null,
   options?: { date?: string | null; checkout?: string | null }
@@ -36,7 +47,7 @@ export async function fetchExperienceAgencies(
   if (options?.date) params.set('date', options.date);
   if (options?.checkout) params.set('checkout', options.checkout);
   try {
-    const response = await fetch(getApiUrl(`/agencies?${params.toString()}`));
+    const response = await fetchWithTimeout(getApiUrl(`/agencies?${params.toString()}`), 8000);
     if (!response.ok) return [];
     const data = await response.json();
     return Array.isArray(data) ? (data as ExperienceAgency[]) : [];
@@ -59,8 +70,9 @@ export async function fetchAgencyProfile(
   }
   const query = params.toString();
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       getApiUrl(`/agencies/${encodeURIComponent(String(agencyId))}${query ? `?${query}` : ''}`),
+      8000,
       {
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },

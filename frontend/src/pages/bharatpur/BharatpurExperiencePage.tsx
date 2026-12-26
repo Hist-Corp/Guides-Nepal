@@ -531,11 +531,18 @@ const BharatpurExperiencePage: React.FC = () => {
                 >
                   {data.guides && data.guides.length > 0 ? (
                     whoGuides.length > 0 ? (
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {whoGuides.map((guide) => (
                           <div
                             key={guide.id}
-                            className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
+                            className={`
+                            relative flex flex-col items-center p-4 rounded-xl border transition-all cursor-pointer group
+                            ${
+                              selectedGuide?.id === guide.id
+                                ? 'border-black ring-1 ring-black bg-gray-50'
+                                : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
+                            }
+                          `}
                             onClick={() => {
                               setSelectedGuide(guide);
                               setCheckIn('');
@@ -543,42 +550,36 @@ const BharatpurExperiencePage: React.FC = () => {
                             }}
                           >
                             {selectedGuide?.id === guide.id && (
-                              <div className="absolute top-3 right-3 bg-brand-yellow text-white text-xs font-bold px-2 py-1 rounded">
-                                Selected
+                              <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
+                                <Check className="w-3 h-3" />
                               </div>
                             )}
-                            <div className="relative h-48 aspect-[4/3] overflow-hidden">
-                              <img
-                                src={guide.image}
-                                alt={guide.name}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                              />
-                              <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide text-gray-800">
-                                {guide.role}
-                              </div>
-                              <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
-                                <Star className="w-3 h-3 fill-brand-yellow text-brand-yellow" />
-                                {guide.rating}
-                              </div>
+                            <img
+                              src={guide.image}
+                              alt={guide.name}
+                              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
+                            />
+                            <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
+                            <span className="text-xs text-gray-500 text-center mb-2">
+                              {guide.role}
+                            </span>
+
+                            <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
+                              <Star className="w-3 h-3 fill-accent text-accent" />
+                              {guide.rating}{' '}
+                              <span className="text-gray-400">({guide.reviews})</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900 mb-2 leading-snug line-clamp-2 group-hover:text-[#213448] transition-colors">
-                              {guide.name}
-                            </h3>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 mb-2">
-                              <span>{guide.reviews} reviews</span>
-                            </div>
-                            <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-                              <div className="flex -space-x-2">
-                                <img
-                                  src={guide.image}
-                                  alt={guide.name}
-                                  className="w-8 h-8 rounded-full border-2 border-white object-cover"
-                                />
-                              </div>
-                              <div className="text-right">
-                                <div className="text-[10px] text-gray-400 uppercase">Guide</div>
-                              </div>
-                            </div>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(guideProfilePath(guide));
+                                window.scrollTo({ top: 0, behavior: 'instant' });
+                              }}
+                              className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            >
+                              View Profile
+                            </button>
                           </div>
                         ))}
                       </div>

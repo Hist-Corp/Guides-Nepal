@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="abcViewSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="50%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="abcViewPeak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#abcViewSky)" />
+  <path d="M 0 320 L 80 200 L 160 300 L 240 170 L 320 290 L 400 140 L 480 270 L 560 180 L 640 260 L 720 160 L 800 300 Z" fill="url(#abcViewPeak)" />
+  <path d="M 100 280 Q 300 100 500 280 T 700 100 T 900 280" fill="none" stroke="#94A3B8" stroke-width="2" />
+  <circle cx="200" cy="60" r="20" fill="#FDE047" opacity="0.9" />
+  <circle cx="200" cy="60" r="8" fill="#FFFFFF" />
+  <path d="M 400 140 L 405 155 L 410 140 Z" fill="#FDE047" />
+  <path d="M 410 145 L 415 160 L 420 145 Z" fill="#FDE047" />
+  <text x="400" y="520" font-family="Arial, sans-serif" font-size="22" fill="#F1F5F9" text-anchor="middle" font-weight="bold">Mountain Views</text>
+  <text x="400" y="550" font-family="Arial, sans-serif" font-size="16" fill="#94A3B8" text-anchor="middle">Annapurna I · Machhapuchhre · Hiunchuli</text>
+</svg>

@@ -431,4 +431,42 @@ export const kathmanduRichData: RichExperienceData[] = [
     duration: '5 hours',
     type: 'Day Trip',
   },
+  {
+    id: 11,
+    slug: 'nagarkot-dhulikhel-hike',
+    title: 'Nagarkot to Dhulikhel Ridge Hike',
+    heroImage:
+      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Nima',
+      image:
+        'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=128&q=80',
+      type: 'Trekking Guide',
+    },
+    guides: [commonGuides[0], commonGuides[1]],
+    description:
+      'Nagarkot and Dhulikhel are the Kathmandu Valley\u2019s two celebrated sunrise viewpoints, and the ridge that joins them is a gentle two-day walk through farming villages, pine groves and quiet forest.',
+    tourStructure: {
+      steps: [
+        { name: 'Day 1', label: 'Nagarkot Sunrise' },
+        { name: 'Day 2', label: 'Dhulikhel Finale' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the ridge',
+      description: 'A gentle two-day walk along the Kathmandu Valley ridge with Himalayan views.',
+      points: [
+        'Sunrise over Everest, Ganesh Himal and Langtang from Nagarkot',
+        'Ridge trail with the Mahabharat range to the south',
+        'Village life in Chaukot, Tathali and Dhulikhel',
+        'Optional visit to Namobuddha monastery',
+      ],
+    },
+    atmosphere: 'Peaceful and scenic. Ideal as a first multi-day hike.',
+    hiddenGems: 'The hilltop monastery of Namobuddha and its hilltop stupa.',
+    city: 'Kathmandu',
+    price: 99,
+    duration: '2 days',
+    type: 'Hiking',
+  },
 ];

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGuideAvailability } from '../../hooks/useGuideAvailability';
 import { StickyBarPortal } from '../../components/common/StickyBarPortal';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -17,10 +17,21 @@ import {
   User,
   Users,
   MessageCircle,
+  CheckCircle,
+  Bookmark,
 } from 'lucide-react';
 import { bhaktapurRichData } from '../../data/bhaktapurRichData';
+import {
+  ChanguNarayanSprite,
+  ChanguNarayanHeading,
+  ChanguNarayanStickyNav,
+  ChanguNarayanGallery,
+  ChanguNarayanTrustStrip,
+  ChanguNarayanMain,
+} from './ChanguNarayanReference';
+import './annapurnaTrek.css';
 import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
-import { Guide } from '../../data/kathmanduRichData'; // Reuse Guide type or import from shared types if available
+import { Guide } from '../../data/kathmanduRichData'; // Reuse Guide type
 
 import { Price } from '../../components/common/Price';
 import { BookingCalendar } from '../../components/common/BookingCalendar';
@@ -32,6 +43,7 @@ import { useBookingStore } from '../../store/bookingStore';
 import { BookingLoginPrompt } from '../../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../../store/authStore';
 import { useMessageStore } from '../../store/messageStore';
+import { useProfileStore } from '../../store/profileStore';
 import { MobileBookingSheet } from '../../components/common/MobileBookingSheet';
 import {
   getAvailableGuides,
@@ -47,6 +59,7 @@ import { mergeGuides, useAssignedGuides } from '../../utils/approvedGuides';
 import { isPredefinedTrip } from '../../utils/experienceBooking';
 import { BookmarkButton } from '../../components/common/BookmarkButton';
 import { experienceDetailPath } from '../../utils/canonicalExperience';
+import { fetchExperienceAgencies, type ExperienceAgency } from '../../services/agenciesApi';
 
 const ReadMoreText = ({
   text,
@@ -81,11 +94,42 @@ const ReadMoreText = ({
   );
 };
 
+const sanitizeImageUrl = (url: string | undefined | null): string => {
+  if (!url || typeof url !== 'string') return '';
+  if (!/^https?:\/\/[^\s"'<>`]+$/i.test(url) && !/^\/[^\s"'<>`]*$/.test(url)) {
+    return '';
+  }
+  return encodeURI(decodeURI(url));
+};
+
 const BhaktapurExperiencePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const goBack = useGoBack();
   const [data, setData] = useState(bhaktapurRichData.find((d) => d.slug === slug));
+  // Ported hike pages use the Sarangkot reference design (see ChanguNarayanReference.tsx).
+  const trekPorts: Record<
+    string,
+    {
+      Sprite: React.FC;
+      Heading: React.FC;
+      StickyNav: React.FC;
+      Gallery: React.FC;
+      TrustStrip: React.FC;
+      Main: React.FC;
+    }
+  > = {
+    'changu-narayan-hike': {
+      Sprite: ChanguNarayanSprite,
+      Heading: ChanguNarayanHeading,
+      StickyNav: ChanguNarayanStickyNav,
+      Gallery: ChanguNarayanGallery,
+      TrustStrip: ChanguNarayanTrustStrip,
+      Main: ChanguNarayanMain,
+    },
+  };
+  const port = slug ? trekPorts[slug] : undefined;
+  const isTrekPort = !!port;
   // Pre-defined tours/trips (fixed multi-day itineraries) depart on a single
   // chosen date, so they book one date instead of a check-in/check-out range.
   const singleDateTrip = true;
@@ -112,6 +156,17 @@ const BhaktapurExperiencePage: React.FC = () => {
   const [bookedGuideId, setBookedGuideId] = useState<number | string | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
+  // Desktop booking-card picker (floating overlay, not nested in card DOM flow).
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // Guide/agency tab selection inside the dropdown menu.
+  const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
+  const { profile, addBookmark, removeBookmark } = useProfileStore();
+  const bookmarkId = data ? `exp-${data.slug}` : '';
+  const isSaved = bookmarkId ? profile.bookmarks.some((b) => b.id === bookmarkId) : false;
+  const [saveFlash, setSaveFlash] = useState(false);
 
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -201,6 +256,54 @@ const BhaktapurExperiencePage: React.FC = () => {
     const [year, month] = isoDate.split('-').map(Number);
     if (year && month) void handleMonthChange(year, month);
   }, [checkIn, handleMonthChange]);
+
+  // Click outside the floating picker closes it.
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (popupRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setPickerOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPickerOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [pickerOpen]);
+
+  // Fetch agencies for this experience on date change.
+  useEffect(() => {
+    let cancelled = false;
+    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => {
+      if (!cancelled) setAgencies(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.id, checkIn]);
+
+  const handleSaveForLater = () => {
+    if (!data) return;
+    if (isSaved) {
+      removeBookmark(bookmarkId);
+    } else {
+      addBookmark({
+        id: bookmarkId,
+        title: data.title,
+        city: data.city ?? 'Bhaktapur',
+        image: data.heroImage,
+        createdAt: new Date().toISOString(),
+        link: experienceDetailPath('bhaktapur', data.slug),
+      });
+      setSaveFlash(true);
+      setTimeout(() => setSaveFlash(false), 2500);
+    }
+  };
 
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
@@ -438,76 +541,99 @@ const BhaktapurExperiencePage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-white">
       <Header />
+      {port && <port.Sprite />}
 
-      <main id="main-content" className="flex-grow">
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-          {/* Trek-style Hero Section */}
-          <div className="relative pt-4 pb-16 overflow-hidden bg-[#E0F2FE]">
-            <div className="container mx-auto px-4 relative z-10">
-              <button
-                onClick={goBack}
-                className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full"
-              >
-                <ArrowLeft className="w-5 h-5" />
-                Back
-              </button>
-              <div className="flex flex-col md:flex-row items-center gap-12">
-                {/* Left Content */}
-                <div className="w-full md:w-1/2 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-600 shadow-sm">
-                    <span className="w-2 h-2 rounded-full bg-brand-yellow animate-pulse"></span>
-                    Private & flexible
-                  </div>
-                  <h1 className="text-2xl md:text-4xl font-bold text-gray-900 leading-tight">
-                    {data.title}
-                    <br className="hidden md:block" />
-                    <span className="text-[#213448]">in Bhaktapur</span>
-                  </h1>
-                  <p className="text-xl text-gray-600 max-w-lg leading-relaxed">
-                    {data.description}
-                  </p>
-                  <div className="flex flex-wrap gap-4 pt-2">
-                    <button
-                      onClick={() => {
-                        document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-                    >
-                      Book Now
-                    </button>
-                    <button
-                      onClick={() => navigate('/search?q=bhaktapur')}
-                      className="px-8 py-3.5 bg-white border border-[#213448] text-[#213448] font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-                    >
-                      Browse all experiences
-                    </button>
-                  </div>
-                </div>
-                {/* Right Content - Image */}
-                <div className="w-full md:w-1/2 relative">
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-lg group">
-                    <img
-                      src={data.heroImage}
-                      alt={data.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute top-4 right-4 z-10">
-                      <BookmarkButton
-                        variant="badge"
-                        id={`exp-${data.slug}`}
-                        title={data.title}
-                        city={data.city}
-                        image={data.heroImage}
-                        link={experienceDetailPath('bhaktapur', data.slug)}
-                        iconClassName="w-5 h-5"
-                      />
+      <main id="main-content" className={isTrekPort ? 'flex-grow mn-tt' : 'flex-grow'}>
+        {port && <port.StickyNav />}
+        <div
+          className={
+            isTrekPort
+              ? 'container mx-auto px-4 py-12 max-w-[1320px]'
+              : 'container mx-auto px-4 py-12 max-w-6xl'
+          }
+        >
+          <button
+            onClick={goBack}
+            className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back
+          </button>
+
+          {isTrekPort ? (
+            <div className="mb-4">
+              {port && (
+                <>
+                  <port.Heading />
+                  <port.Gallery />
+                  <port.TrustStrip />
+                </>
+              )}
+            </div>
+          ) : null}
+          {!isTrekPort && (
+            <>
+              {/* Trek-style Hero Section */}
+              <div className="relative pt-4 pb-16 overflow-hidden bg-[#E0F2FE]">
+                <div className="container mx-auto px-4 relative z-10">
+                  <div className="flex flex-col md:flex-row items-center gap-12">
+                    <div className="w-full md:w-1/2 space-y-6">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-600 shadow-sm">
+                        <span className="w-2 h-2 rounded-full bg-brand-yellow animate-pulse"></span>
+                        Private & flexible
+                      </div>
+                      <h1 className="text-2xl md:text-4xl font-bold text-gray-900 leading-tight">
+                        {data.title}
+                        <br className="hidden md:block" />
+                        <span className="text-[#213448]">in Bhaktapur</span>
+                      </h1>
+                      <p className="text-xl text-gray-600 max-w-lg leading-relaxed">
+                        {data.description}
+                      </p>
+                      <div className="flex flex-wrap gap-4 pt-2">
+                        <button
+                          onClick={() => {
+                            document
+                              .getElementById('booking')
+                              ?.scrollIntoView({ behavior: 'smooth' });
+                          }}
+                          className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                        >
+                          Book Now
+                        </button>
+                        <button
+                          onClick={() => navigate('/search?q=bhaktapur')}
+                          className="px-8 py-3.5 bg-white border border-[#213448] text-[#213448] font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                        >
+                          Browse all experiences
+                        </button>
+                      </div>
+                    </div>
+                    <div className="w-full md:w-1/2 relative">
+                      <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-lg group">
+                        <img
+                          src={data.heroImage}
+                          alt={data.title}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute top-4 right-4 z-10">
+                          <BookmarkButton
+                            variant="badge"
+                            id={`exp-${data.slug}`}
+                            title={data.title}
+                            city={data.city}
+                            image={data.heroImage}
+                            link={experienceDetailPath('bhaktapur', data.slug)}
+                            iconClassName="w-5 h-5"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-
+            </>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2">
@@ -523,11 +649,18 @@ const BhaktapurExperiencePage: React.FC = () => {
                 >
                   {data.guides && data.guides.length > 0 ? (
                     whoGuides.length > 0 ? (
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {whoGuides.map((guide) => (
                           <div
                             key={guide.id}
-                            className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
+                            className={`
+                            relative flex flex-col items-center p-4 rounded-xl border transition-all cursor-pointer group
+                            ${
+                              selectedGuide?.id === guide.id
+                                ? 'border-black ring-1 ring-black bg-gray-50'
+                                : 'border-gray-200 hover:border-gray-400 hover:shadow-md'
+                            }
+                          `}
                             onClick={() => {
                               setSelectedGuide(guide);
                               setCheckIn('');
@@ -535,42 +668,36 @@ const BhaktapurExperiencePage: React.FC = () => {
                             }}
                           >
                             {selectedGuide?.id === guide.id && (
-                              <div className="absolute top-3 right-3 bg-brand-yellow text-white text-xs font-bold px-2 py-1 rounded">
-                                Selected
+                              <div className="absolute top-2 right-2 bg-black text-white rounded-full p-0.5">
+                                <Check className="w-3 h-3" />
                               </div>
                             )}
-                            <div className="relative h-48 aspect-[4/3] overflow-hidden">
-                              <img
-                                src={guide.image}
-                                alt={guide.name}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                              />
-                              <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide text-gray-800">
-                                {guide.role}
-                              </div>
-                              <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
-                                <Star className="w-3 h-3 fill-brand-yellow text-brand-yellow" />
-                                {guide.rating}
-                              </div>
+                            <img
+                              src={guide.image}
+                              alt={guide.name}
+                              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-white shadow-sm"
+                            />
+                            <span className="font-bold text-gray-900 text-sm">{guide.name}</span>
+                            <span className="text-xs text-gray-500 text-center mb-2">
+                              {guide.role}
+                            </span>
+
+                            <div className="flex items-center gap-1 text-xs font-medium text-gray-900 mb-3">
+                              <Star className="w-3 h-3 fill-accent text-accent" />
+                              {guide.rating}{' '}
+                              <span className="text-gray-400">({guide.reviews})</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900 mb-2 leading-snug line-clamp-2 group-hover:text-[#213448] transition-colors">
-                              {guide.name}
-                            </h3>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 mb-2">
-                              <span>{guide.reviews} reviews</span>
-                            </div>
-                            <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-                              <div className="flex -space-x-2">
-                                <img
-                                  src={guide.image}
-                                  alt={guide.name}
-                                  className="w-8 h-8 rounded-full border-2 border-white object-cover"
-                                />
-                              </div>
-                              <div className="text-right">
-                                <div className="text-[10px] text-gray-400 uppercase">Guide</div>
-                              </div>
-                            </div>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(guideProfilePath(guide));
+                                window.scrollTo({ top: 0, behavior: 'instant' });
+                              }}
+                              className="text-xs font-bold underline decoration-gray-400 decoration-1 underline-offset-2 hover:text-primary mt-auto"
+                            >
+                              View Profile
+                            </button>
                           </div>
                         ))}
                       </div>
@@ -604,120 +731,124 @@ const BhaktapurExperiencePage: React.FC = () => {
               </div>
 
               {/* Article Content */}
-              <div className="prose prose-lg max-w-none text-gray-600">
-                <div className="text-center mb-12">
-                  <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
-                    About this experience
-                  </span>
-                  <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                    What is this experience?
-                  </h2>
-                </div>
-                <p className="mb-6 leading-relaxed">{data.description}</p>
-
-                <div className="my-8 p-6 bg-secondary-light rounded-xl border border-secondary/20">
-                  <div className="text-center mb-6">
+              {isTrekPort ? (
+                port && <port.Main />
+              ) : (
+                <div className="prose prose-lg max-w-none text-gray-600">
+                  <div className="text-center mb-12">
                     <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
-                      Tour Structure
-                    </span>
-                  </div>
-                  <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
-                    {data.tourStructure.steps.map((step, index) => (
-                      <React.Fragment key={index}>
-                        <div className="bg-white p-4 rounded-lg shadow-sm w-full">
-                          <span className="block font-bold text-gray-900">{step.name}</span>
-                          <span className="text-xs text-gray-500">{step.label}</span>
-                        </div>
-                        {index < data.tourStructure.steps.length - 1 && (
-                          <ArrowRight className="text-secondary hidden md:block" />
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                    {data.exploration.title}
-                  </h2>
-                </div>
-                <p className="mb-4">{data.exploration.description}</p>
-                <ul className="space-y-3 mb-8">
-                  {data.exploration.points.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-secondary mt-2.5 flex-shrink-0"></div>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <h3 className="text-[#213448] font-bold uppercase tracking-wider text-sm mb-3">
-                  Friendly Atmosphere
-                </h3>
-                <p className="mb-6">{data.atmosphere}</p>
-
-                <h3 className="text-[#213448] font-bold uppercase tracking-wider text-sm mb-3">
-                  Hidden Gems
-                </h3>
-                <p className="mb-6">{data.hiddenGems}</p>
-
-                {/* Practical Info */}
-                <div className="my-12 border-t border-gray-200 pt-8">
-                  <div className="text-center mb-8">
-                    <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
-                      Practical Info
+                      About this experience
                     </span>
                     <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                      Practical Info
+                      What is this experience?
                     </h2>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                      <h3 className="text-base font-bold text-gray-900 mb-2">What to bring</h3>
-                      <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
-                        <li>Comfortable walking shoes</li>
-                        <li>Water bottle</li>
-                        <li>Cash in NPR for Juju Dhau &amp; pottery</li>
-                        <li>Camera — photogenic brick squares</li>
-                        <li>Light jacket for early mornings</li>
-                      </ul>
+                  <p className="mb-6 leading-relaxed">{data.description}</p>
+
+                  <div className="my-8 p-6 bg-secondary-light rounded-xl border border-secondary/20">
+                    <div className="text-center mb-6">
+                      <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
+                        Tour Structure
+                      </span>
                     </div>
-                    <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-                      <h3 className="text-base font-bold text-gray-900 mb-2">Best time to go</h3>
-                      <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
-                        <li>
-                          <strong>October–November:</strong> crisp air, golden light
-                        </li>
-                        <li>
-                          <strong>March–April:</strong> Bisket Jatra festival (mid-April)
-                        </li>
-                        <li>
-                          <strong>December–February:</strong> cool, fewer crowds
-                        </li>
-                        <li>
-                          <strong>June–September:</strong> monsoon — wet brick lanes
-                        </li>
-                      </ul>
+                    <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
+                      {data.tourStructure.steps.map((step, index) => (
+                        <React.Fragment key={index}>
+                          <div className="bg-white p-4 rounded-lg shadow-sm w-full">
+                            <span className="block font-bold text-gray-900">{step.name}</span>
+                            <span className="text-xs text-gray-500">{step.label}</span>
+                          </div>
+                          {index < data.tourStructure.steps.length - 1 && (
+                            <ArrowRight className="text-secondary hidden md:block" />
+                          )}
+                        </React.Fragment>
+                      ))}
                     </div>
                   </div>
-                  <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mt-6">
-                    <h3 className="text-base font-bold text-gray-900 mb-3">
-                      Getting there &amp; meeting point
-                    </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed mb-3">
-                      Bhaktapur lies 12 km east of Kathmandu on the Arniko Highway — about 45–60
-                      minutes by taxi from Thamel. Motorized vehicles stay outside the heritage
-                      perimeter, so the squares are pedestrian-only.
-                    </p>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      Consider staying overnight to see the squares at dawn and dusk when
-                      day-trippers have left. Try Juju Dhau (&apos;King Curd&apos;) and Newari
-                      dishes like bara, chatamari, and yomari. Dress modestly at temples and ask
-                      before photographing potters at work.
-                    </p>
+
+                  <div className="text-center mb-12">
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                      {data.exploration.title}
+                    </h2>
+                  </div>
+                  <p className="mb-4">{data.exploration.description}</p>
+                  <ul className="space-y-3 mb-8">
+                    {data.exploration.points.map((item, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <div className="w-2 h-2 rounded-full bg-secondary mt-2.5 flex-shrink-0"></div>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <h3 className="text-[#213448] font-bold uppercase tracking-wider text-sm mb-3">
+                    Friendly Atmosphere
+                  </h3>
+                  <p className="mb-6">{data.atmosphere}</p>
+
+                  <h3 className="text-[#213448] font-bold uppercase tracking-wider text-sm mb-3">
+                    Hidden Gems
+                  </h3>
+                  <p className="mb-6">{data.hiddenGems}</p>
+
+                  {/* Practical Info */}
+                  <div className="my-12 border-t border-gray-200 pt-8">
+                    <div className="text-center mb-8">
+                      <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
+                        Practical Info
+                      </span>
+                      <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                        Practical Info
+                      </h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <h3 className="text-base font-bold text-gray-900 mb-2">What to bring</h3>
+                        <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
+                          <li>Comfortable walking shoes</li>
+                          <li>Water bottle</li>
+                          <li>Cash in NPR for Juju Dhau &amp; pottery</li>
+                          <li>Camera — photogenic brick squares</li>
+                          <li>Light jacket for early mornings</li>
+                        </ul>
+                      </div>
+                      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <h3 className="text-base font-bold text-gray-900 mb-2">Best time to go</h3>
+                        <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
+                          <li>
+                            <strong>October–November:</strong> crisp air, golden light
+                          </li>
+                          <li>
+                            <strong>March–April:</strong> Bisket Jatra festival (mid-April)
+                          </li>
+                          <li>
+                            <strong>December–February:</strong> cool, fewer crowds
+                          </li>
+                          <li>
+                            <strong>June–September:</strong> monsoon — wet brick lanes
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mt-6">
+                      <h3 className="text-base font-bold text-gray-900 mb-3">
+                        Getting there &amp; meeting point
+                      </h3>
+                      <p className="text-sm text-gray-600 leading-relaxed mb-3">
+                        Bhaktapur lies 12 km east of Kathmandu on the Arniko Highway — about 45–60
+                        minutes by taxi from Thamel. Motorized vehicles stay outside the heritage
+                        perimeter, so the squares are pedestrian-only.
+                      </p>
+                      <p className="text-sm text-gray-600 leading-relaxed">
+                        Consider staying overnight to see the squares at dawn and dusk when
+                        day-trippers have left. Try Juju Dhau (&apos;King Curd&apos;) and Newari
+                        dishes like bara, chatamari, and yomari. Dress modestly at temples and ask
+                        before photographing potters at work.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Right Column - Sidebar */}
@@ -760,13 +891,15 @@ const BhaktapurExperiencePage: React.FC = () => {
                 {/* Desktop Booking Card (hidden on mobile) */}
                 <div
                   id="booking-card-desktop"
-                  className="hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-6 overflow-visible relative"
+                  className={`hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-4 overflow-visible relative ${isTrekPort ? 'p-4' : 'p-4'}`}
                 >
                   <div className="absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl"></div>
 
                   {!confirmPopup ? (
                     <>
-                      <div className="flex items-center space-x-1 mb-2">
+                      <div
+                        className={`flex items-center space-x-1 ${isTrekPort ? 'mb-1' : 'mb-1'}`}
+                      >
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -777,14 +910,16 @@ const BhaktapurExperiencePage: React.FC = () => {
                           ({data.reviews || 124} reviews)
                         </span>
                       </div>
-                      <div className="flex items-baseline space-x-2 mb-6">
-                        <span className="text-3xl font-bold text-secondary">
+                      <div className="flex items-baseline space-x-2 mb-3">
+                        <span
+                          className={`font-bold text-secondary ${isTrekPort ? 'text-2xl' : 'text-3xl'}`}
+                        >
                           <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>
 
-                      <div className="space-y-4 mb-6">
+                      <div className={isTrekPort ? 'space-y-2 mb-3' : 'space-y-2 mb-4'}>
                         <BookingCalendar
                           checkIn={checkIn}
                           checkOut={checkOut}
@@ -794,6 +929,8 @@ const BhaktapurExperiencePage: React.FC = () => {
                           }}
                           idPrefix="card"
                           single={singleDateTrip}
+                          ariaLabel={singleDateTrip ? 'Select date, format DD/MM/YYYY' : undefined}
+                          compact={isTrekPort}
                           disabledDates={disabledDates}
                           availability={availability}
                           onMonthChange={handleMonthChange}
@@ -815,56 +952,226 @@ const BhaktapurExperiencePage: React.FC = () => {
                           />
                         )}
 
-                        {/* Selected Guide Preview */}
-                        <div className="space-y-2">
+                        <div ref={triggerRef} className="space-y-2 relative">
                           <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Select guide
+                            Select guide/agency
                           </p>
-                          {selectedGuide ? (
-                            <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <div
-                                  aria-label={selectedGuide.name}
-                                  className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-bold text-sm"
-                                >
-                                  {(selectedGuide.name || '?').charAt(0)}
-                                </div>
-                                <div>
+                          <div className="bg-white rounded-xl border border-gray-200">
+                            <div className="p-3 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-3 min-w-0">
+                                {selectedAgency ? (
+                                  <img
+                                    src={selectedAgency.image || '/images/placeholder.svg'}
+                                    alt={selectedAgency.name}
+                                    className="w-10 h-10 rounded-2xl object-cover shrink-0"
+                                    onError={(e) =>
+                                      (e.currentTarget.src = '/images/placeholder.svg')
+                                    }
+                                  />
+                                ) : selectedGuide ? (
+                                  <img
+                                    src={sanitizeImageUrl(selectedGuide.image)}
+                                    alt={selectedGuide.name}
+                                    className="w-10 h-10 rounded-full object-cover shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                                    <Users className="w-4 h-4 text-gray-400" />
+                                  </div>
+                                )}
+                                <div className="min-w-0">
                                   <p className="text-[10px] font-bold text-gray-500 uppercase">
-                                    Selected Guide
+                                    {selectedAgency
+                                      ? 'Selected Agency'
+                                      : selectedGuide
+                                        ? 'Selected Guide'
+                                        : "Who you'll meet"}
                                   </p>
-                                  <p className="text-sm font-bold text-gray-900">
-                                    {selectedGuide.name}
+                                  <p className="text-sm font-bold text-gray-900 truncate">
+                                    {selectedAgency?.name ??
+                                      selectedGuide?.name ??
+                                      'Choose a guide or agency'}
                                   </p>
                                 </div>
                               </div>
                               <button
-                                onClick={() => {
-                                  const guideSection = document.querySelector(
-                                    'h2:contains("Who you\'ll meet")'
-                                  )?.parentElement;
-                                  if (guideSection)
-                                    guideSection.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="text-xs font-bold underline text-gray-900"
+                                type="button"
+                                aria-expanded={pickerOpen}
+                                onClick={() => setPickerOpen((v) => !v)}
+                                className="text-xs font-bold underline text-gray-900 shrink-0"
                               >
-                                Change
+                                {pickerOpen ? 'Close' : 'Change'}
                               </button>
                             </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setShowGuideModal(true)}
-                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
-                            >
-                              <Users className="w-4 h-4 text-gray-400 shrink-0" />
-                              <span className="text-sm font-semibold text-gray-900">
-                                Choose a guide
-                              </span>
-                              <span className="ml-auto text-[10px] text-gray-400">
-                                Tap to select
-                              </span>
-                            </button>
+                          </div>
+                          {pickerOpen && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-[60]"
+                                onClick={() => setPickerOpen(false)}
+                              />
+                              <div
+                                ref={popupRef}
+                                className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col"
+                              >
+                                <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between gap-3">
+                                  <div>
+                                    <p className="text-sm font-bold text-gray-900">
+                                      Select guide/agency
+                                    </p>
+                                    <p className="text-[11px] text-gray-500 mt-0.5">
+                                      From “Who you'll meet” for this date
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPickerOpen(false)}
+                                    className="text-xs font-semibold text-gray-500 hover:text-gray-900 px-2 py-1 rounded-md hover:bg-gray-100"
+                                  >
+                                    Close
+                                  </button>
+                                </div>
+                                <div
+                                  className="overflow-y-auto p-3 space-y-3"
+                                  style={{ maxHeight: 'inherit' }}
+                                >
+                                  <div className="flex gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('guide')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'guide'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Guides
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('agency')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'agency'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Agencies
+                                    </button>
+                                  </div>
+                                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-1.5">
+                                    {providerTab === 'guide' ? (
+                                      (whoGuides.length > 0 ? whoGuides : pageGuides).length > 0 ? (
+                                        <div className="space-y-1.5">
+                                          {(whoGuides.length > 0 ? whoGuides : pageGuides).map(
+                                            (guide) => {
+                                              const active =
+                                                !selectedAgency && selectedGuide?.id === guide.id;
+                                              return (
+                                                <button
+                                                  key={guide.id}
+                                                  type="button"
+                                                  aria-pressed={active}
+                                                  onClick={() => {
+                                                    handleSelectAgency(null);
+                                                    setSelectedGuide(guide);
+                                                    setPickerOpen(false);
+                                                  }}
+                                                  className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
+                                                    active
+                                                      ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                      : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                  }`}
+                                                >
+                                                  <img
+                                                    src={sanitizeImageUrl(guide.image)}
+                                                    alt={guide.name}
+                                                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                                                  />
+                                                  <div className="min-w-0 flex-1">
+                                                    <div className="text-xs font-bold text-gray-900 truncate">
+                                                      {guide.name}
+                                                    </div>
+                                                    <div className="text-[10px] text-gray-500 flex items-center gap-1">
+                                                      <Star className="w-2.5 h-2.5 fill-accent text-accent" />
+                                                      {guide.rating} ({guide.reviews})
+                                                    </div>
+                                                  </div>
+                                                  {active && (
+                                                    <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                                  )}
+                                                </button>
+                                              );
+                                            }
+                                          )}
+                                        </div>
+                                      ) : (
+                                        <p className="px-1 py-2 text-xs text-gray-500">
+                                          No guides available for this date.
+                                        </p>
+                                      )
+                                    ) : agencies.length > 0 ? (
+                                      <>
+                                        {agencies.map((agency) => {
+                                          const active = selectedAgency?.id === agency.id;
+                                          const available =
+                                            !availableGuideIds ||
+                                            agency.guide_ids.some((id) =>
+                                              availableGuideIds.has(String(id))
+                                            );
+                                          return (
+                                            <button
+                                              key={agency.id}
+                                              type="button"
+                                              disabled={!available}
+                                              aria-pressed={active}
+                                              onClick={() => {
+                                                if (!available) return;
+                                                handleSelectAgency(active ? null : agency);
+                                                setPickerOpen(false);
+                                              }}
+                                              className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
+                                                active
+                                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                  : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                              }`}
+                                            >
+                                              <img
+                                                src={agency.image || '/images/placeholder.svg'}
+                                                alt={agency.name}
+                                                className="w-8 h-8 rounded-xl object-cover shrink-0"
+                                                onError={(e) =>
+                                                  (e.currentTarget.src = '/images/placeholder.svg')
+                                                }
+                                              />
+                                              <div className="min-w-0 flex-1">
+                                                <div className="text-xs font-bold text-gray-900 truncate">
+                                                  {agency.name}
+                                                </div>
+                                                <div className="text-[10px] text-gray-500">
+                                                  {agency.guide_count} guide
+                                                  {agency.guide_count === 1 ? '' : 's'}
+                                                  {!available
+                                                    ? ' · No guide open on this date'
+                                                    : ''}
+                                                </div>
+                                              </div>
+                                              {active && (
+                                                <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                              )}
+                                            </button>
+                                          );
+                                        })}
+                                      </>
+                                    ) : (
+                                      <p className="px-1 py-2 text-xs text-gray-500">
+                                        No agencies available for this experience.
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </>
                           )}
                         </div>
                       </div>
@@ -872,7 +1179,7 @@ const BhaktapurExperiencePage: React.FC = () => {
                       <div className="space-y-3 mb-6">
                         <button
                           onClick={handleBookNow}
-                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
+                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
                         >
                           Book Now
                         </button>
@@ -880,19 +1187,34 @@ const BhaktapurExperiencePage: React.FC = () => {
                           id="booking-info-message"
                           className="text-center text-xs font-medium hidden transition-all duration-300"
                         ></p>
-                        <p className="text-center text-xs text-gray-500 font-medium">
-                          You won't be charged yet
+                        <p className="text-center text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5">
+                          <CheckCircle className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                          Free cancellation up to 24h before
                         </p>
+                        {isTrekPort && (
+                          <button
+                            type="button"
+                            onClick={handleSaveForLater}
+                            aria-pressed={isSaved}
+                            className="w-full border border-gray-200 hover:border-primary text-primary font-bold py-3 rounded-xl mt-1 flex items-center justify-center gap-2 transition-colors"
+                          >
+                            <Bookmark
+                              className={`w-4 h-4 ${isSaved ? 'fill-primary text-primary' : ''}`}
+                            />
+                            {isSaved ? 'Saved' : 'Save for later'}
+                          </button>
+                        )}
+                        {isTrekPort && saveFlash && (
+                          <p className="text-center text-xs font-medium text-green-600">
+                            Saved to your favorites
+                          </p>
+                        )}
                       </div>
 
                       {/* Price Breakdown */}
-                      <div className="space-y-3 pt-6">
-                        <div className="flex justify-between text-base font-bold text-gray-900 pb-4 border-b border-gray-100">
-                          <span>Total</span>
-                          <span>
-                            <Price amount={total} />
-                          </span>
-                        </div>
+                      <div
+                        className={isTrekPort ? 'space-y-2 pt-3 text-sm' : 'space-y-2 pt-4 text-sm'}
+                      >
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -913,6 +1235,12 @@ const BhaktapurExperiencePage: React.FC = () => {
                             Service fee
                           </span>
                           <span></span>
+                        </div>
+                        <div className="flex justify-between text-base font-bold text-gray-900 pt-3 border-t border-gray-100">
+                          <span>Total</span>
+                          <span>
+                            <Price amount={total} />
+                          </span>
                         </div>
                       </div>
                     </>
@@ -1059,11 +1387,11 @@ const BhaktapurExperiencePage: React.FC = () => {
             setCheckIn('');
             void pickNearestDate(g.id, setCheckIn);
           }}
+          onSelectAgency={handleSelectAgency}
           onConfirm={handleSheetConfirm}
           error={sheetError}
           disabledDates={disabledDates}
           availability={availability}
-          onMonthChange={handleMonthChange}
         />
       )}
       {/* Guide Profile Modal */}
@@ -1183,7 +1511,6 @@ const BhaktapurExperiencePage: React.FC = () => {
           </div>
         </div>
       )}
-
       {/* Booking confirmation popup */}
       {confirmPopup && data && (
         <div
@@ -1196,106 +1523,55 @@ const BhaktapurExperiencePage: React.FC = () => {
             className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-gray-900">Confirm booking</h2>
-              <button
-                type="button"
-                onClick={() => setConfirmPopup(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
-              >
-                ×
-              </button>
-            </div>
-            <div className="flex items-center gap-3 mb-4">
-              <img
-                src={data.heroImage}
-                alt={data.title}
-                className="w-16 h-16 rounded-xl object-cover"
-                onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-              />
-              <div>
-                <h3 className="font-bold text-gray-900">{data.title}</h3>
-                <p className="text-sm text-gray-500">{data.city ?? 'Bhaktapur'}</p>
+            <div className="flex flex-col items-center justify-center text-center py-4">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <Check className="w-8 h-8 text-green-600" />
               </div>
-            </div>
-            <div className="space-y-3 text-sm text-gray-700 mb-6">
-              <div className="flex justify-between border-b pb-2">
-                <span>Date</span>
-                <span className="font-medium">{checkIn}</span>
-              </div>
-              <div className="flex justify-between border-b pb-2">
-                <span>Guests</span>
-                <span className="font-medium">{guestCount}</span>
-              </div>
-              {selectedGuide && (
-                <div className="flex justify-between border-b pb-2">
-                  <span>Guide</span>
-                  <span className="font-medium">{selectedGuide.name}</span>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Booking Confirmed!</h3>
+              <p className="text-gray-500 text-sm mb-6">Your spot has been reserved.</p>
+
+              <div className="w-full bg-gray-50 rounded-xl p-4 mb-6 text-left space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Date</span>
+                  <span className="font-bold text-gray-900">
+                    {formatDate(checkIn)}
+                    {!singleDateTrip && days > 1 && checkOut && ` - ${formatDate(checkOut)}`}
+                  </span>
                 </div>
-              )}
-              <div className="flex justify-between border-b pb-2">
-                <span>Price per person</span>
-                <span className="font-medium">
-                  <Price amount={pricePerPerson} />
-                </span>
+                {!singleDateTrip && days > 1 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Duration</span>
+                    <span className="font-bold text-gray-900">{days} days</span>
+                  </div>
+                )}
+                {!singleDateTrip && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Time</span>
+                    <span className="font-bold text-gray-900">{bookingTime}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Guests</span>
+                  <span className="font-bold text-gray-900">{guestCount}</span>
+                </div>
+                <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
+                  <span className="text-gray-500">Total</span>
+                  <span className="font-bold text-gray-900">
+                    <Price amount={total} />
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between border-b pb-2 font-bold text-primary">
-                <span>Total</span>
-                <span className="font-bold">
-                  <Price amount={total} />
-                </span>
-              </div>
-            </div>
-            <div className="flex gap-3">
+
               <button
-                type="button"
                 onClick={() => setConfirmPopup(false)}
-                className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors"
+                className="text-primary hover:underline text-sm font-bold"
               >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmBooking}
-                className="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-colors"
-              >
-                Confirm Booking
+                Make another booking
               </button>
             </div>
           </div>
         </div>
       )}
-
-      <BookingLoginPrompt isOpen={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} />
-
-      {bookingConfirmed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-              <svg
-                className="h-8 w-8 text-green-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold text-gray-900">Booking Confirmed!</h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Your booking has been confirmed. You can view it in your bookings.
-            </p>
-            <button
-              onClick={() => setBookingConfirmed(false)}
-              className="mt-6 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-primary/90 active:scale-[0.98]"
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
-
       <Footer />
     </div>
   );

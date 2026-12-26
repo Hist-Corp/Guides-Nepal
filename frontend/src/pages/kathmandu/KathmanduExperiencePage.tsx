@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGuideAvailability } from '../../hooks/useGuideAvailability';
 import { StickyBarPortal } from '../../components/common/StickyBarPortal';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -17,8 +17,35 @@ import {
   User,
   Users,
   MessageCircle,
+  CheckCircle,
+  Bookmark,
 } from 'lucide-react';
 import { kathmanduRichData, Guide } from '../../data/kathmanduRichData';
+import {
+  NagarkotDhulikhelSprite,
+  NagarkotDhulikhelHeading,
+  NagarkotDhulikhelStickyNav,
+  NagarkotDhulikhelGallery,
+  NagarkotDhulikhelTrustStrip,
+  NagarkotDhulikhelMain,
+} from './NagarkotDhulikhelReference';
+import {
+  TastingsKathmanduSprite,
+  TastingsKathmanduHeading,
+  TastingsKathmanduStickyNav,
+  TastingsKathmanduGallery,
+  TastingsKathmanduTrustStrip,
+  TastingsKathmanduMain,
+} from './TastingsKathmanduReference';
+import {
+  TasteOfKathmanduSprite,
+  TasteOfKathmanduHeading,
+  TasteOfKathmanduStickyNav,
+  TasteOfKathmanduGallery,
+  TasteOfKathmanduTrustStrip,
+  TasteOfKathmanduMain,
+} from './TasteOfKathmanduReference';
+import './annapurnaTrek.css';
 import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Price } from '../../components/common/Price';
 import { BookingCalendar } from '../../components/common/BookingCalendar';
@@ -31,6 +58,7 @@ import { BookingLoginPrompt } from '../../components/common/BookingLoginPrompt';
 import { useAuthStore } from '../../store/authStore';
 import { useMessageStore } from '../../store/messageStore';
 import { MobileBookingSheet } from '../../components/common/MobileBookingSheet';
+import { useProfileStore } from '../../store/profileStore';
 import {
   getAvailableGuides,
   keepSelectedGuide,
@@ -45,6 +73,7 @@ import { mergeGuides, useAssignedGuides } from '../../utils/approvedGuides';
 import { isPredefinedTrip } from '../../utils/experienceBooking';
 import { BookmarkButton } from '../../components/common/BookmarkButton';
 import { experienceDetailPath } from '../../utils/canonicalExperience';
+import { fetchExperienceAgencies, type ExperienceAgency } from '../../services/agenciesApi';
 
 const sanitizeImageUrl = (url: string): string => {
   try {
@@ -96,6 +125,45 @@ const KathmanduExperiencePage: React.FC = () => {
   const navigate = useNavigate();
   const goBack = useGoBack();
   const [data, setData] = useState(kathmanduRichData.find((d) => d.slug === slug));
+  // Ported hike pages use the Sarangkot reference design (see NagarkotDhulikhelReference.tsx).
+  const trekPorts: Record<
+    string,
+    {
+      Sprite: React.FC;
+      Heading: React.FC;
+      StickyNav: React.FC;
+      Gallery: React.FC;
+      TrustStrip: React.FC;
+      Main: React.FC;
+    }
+  > = {
+    'nagarkot-dhulikhel-hike': {
+      Sprite: NagarkotDhulikhelSprite,
+      Heading: NagarkotDhulikhelHeading,
+      StickyNav: NagarkotDhulikhelStickyNav,
+      Gallery: NagarkotDhulikhelGallery,
+      TrustStrip: NagarkotDhulikhelTrustStrip,
+      Main: NagarkotDhulikhelMain,
+    },
+    '10-tastings-kathmandu-street-food': {
+      Sprite: TastingsKathmanduSprite,
+      Heading: TastingsKathmanduHeading,
+      StickyNav: TastingsKathmanduStickyNav,
+      Gallery: TastingsKathmanduGallery,
+      TrustStrip: TastingsKathmanduTrustStrip,
+      Main: TastingsKathmanduMain,
+    },
+    'taste-of-kathmandu-street-food': {
+      Sprite: TasteOfKathmanduSprite,
+      Heading: TasteOfKathmanduHeading,
+      StickyNav: TasteOfKathmanduStickyNav,
+      Gallery: TasteOfKathmanduGallery,
+      TrustStrip: TasteOfKathmanduTrustStrip,
+      Main: TasteOfKathmanduMain,
+    },
+  };
+  const port = slug ? trekPorts[slug] : undefined;
+  const isTrekPort = !!port;
   // Pre-defined tours/trips (fixed multi-day itineraries) depart on a single
   // chosen date, so they book one date instead of a check-in/check-out range.
   const singleDateTrip = true;
@@ -122,6 +190,17 @@ const KathmanduExperiencePage: React.FC = () => {
   const [bookedGuideId, setBookedGuideId] = useState<number | string | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
+  // Desktop booking-card picker (floating overlay, not nested in card DOM flow).
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // Guide/agency tab selection inside the dropdown menu.
+  const [providerTab, setProviderTab] = useState<'guide' | 'agency'>('guide');
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [agencies, setAgencies] = useState<ExperienceAgency[]>([]);
+  const { profile, addBookmark, removeBookmark } = useProfileStore();
+  const bookmarkId = data ? `exp-${data.slug}` : '';
+  const isSaved = bookmarkId ? profile.bookmarks.some((b) => b.id === bookmarkId) : false;
+  const [saveFlash, setSaveFlash] = useState(false);
 
   const addBooking = useBookingStore((s) => s.addBooking);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -211,6 +290,54 @@ const KathmanduExperiencePage: React.FC = () => {
     const [year, month] = isoDate.split('-').map(Number);
     if (year && month) void handleMonthChange(year, month);
   }, [checkIn, handleMonthChange]);
+
+  // Click outside the floating picker closes it.
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (popupRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setPickerOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPickerOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [pickerOpen]);
+
+  // Fetch agencies for this experience on date change.
+  useEffect(() => {
+    let cancelled = false;
+    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => {
+      if (!cancelled) setAgencies(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.id, checkIn]);
+
+  const handleSaveForLater = () => {
+    if (!data) return;
+    if (isSaved) {
+      removeBookmark(bookmarkId);
+    } else {
+      addBookmark({
+        id: bookmarkId,
+        title: data.title,
+        city: data.city ?? 'Kathmandu',
+        image: data.heroImage,
+        createdAt: new Date().toISOString(),
+        link: experienceDetailPath('kathmandu', data.slug),
+      });
+      setSaveFlash(true);
+      setTimeout(() => setSaveFlash(false), 2500);
+    }
+  };
 
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
@@ -448,52 +575,80 @@ const KathmanduExperiencePage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-white">
       <Header />
+      {port && <port.Sprite />}
 
-      <main id="main-content" className="flex-grow">
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
-          {/* Header Row with Back Button and Title */}
-          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
-            <div className="flex-1">
-              <div className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
-                <span>Kathmandu</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-yellow"></span>
-                <span>{data.host.type}</span>
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight tracking-tight">
-                {data.title}
-              </h1>
-            </div>
+      <main id="main-content" className={isTrekPort ? 'flex-grow mn-tt' : 'flex-grow'}>
+        {port && <port.StickyNav />}
+        <div
+          className={
+            isTrekPort
+              ? 'container mx-auto px-4 py-12 max-w-[1320px]'
+              : 'container mx-auto px-4 py-12 max-w-6xl'
+          }
+        >
+          <div className="mb-8">
             <button
               onClick={goBack}
-              className="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full text-gray-600 hover:text-white hover:bg-[#213448] transition-all duration-200 border border-gray-200 bg-white shadow-sm hover:shadow-md"
+              className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline font-medium">Back</span>
+              <ArrowLeft className="w-5 h-5" />
+              Back
             </button>
           </div>
-
+          {isTrekPort ? (
+            <div className="mb-4">
+              {port && (
+                <>
+                  <port.Heading />
+                  <port.Gallery />
+                  <port.TrustStrip />
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
+              <div className="flex-1">
+                <div className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+                  <span>Kathmandu</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-yellow"></span>
+                  <span>{data.host.type}</span>
+                </div>
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight tracking-tight">
+                  {data.title}
+                </h1>
+              </div>
+              <button
+                onClick={goBack}
+                className="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full text-gray-600 hover:text-white hover:bg-[#213448] transition-all duration-200 border border-gray-200 bg-white shadow-sm hover:shadow-md"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline font-medium">Back</span>
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2">
-              {/* Hero Image */}
-              <div className="relative rounded-2xl overflow-hidden mb-8 h-[400px] group">
-                <img
-                  src={data.heroImage}
-                  alt={data.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute top-4 right-4 z-10">
-                  <BookmarkButton
-                    variant="badge"
-                    id={`exp-${data.slug}`}
-                    title={data.title}
-                    city={data.city}
-                    image={data.heroImage}
-                    link={experienceDetailPath('kathmandu', data.slug)}
-                    iconClassName="w-5 h-5"
+              {!isTrekPort && (
+                <div className="relative rounded-2xl overflow-hidden mb-8 h-[400px] group">
+                  <img
+                    src={data.heroImage}
+                    alt={data.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
+                  <div className="absolute top-4 right-4 z-10">
+                    <BookmarkButton
+                      variant="badge"
+                      id={`exp-${data.slug}`}
+                      title={data.title}
+                      city={data.city}
+                      image={data.heroImage}
+                      link={experienceDetailPath('kathmandu', data.slug)}
+                      iconClassName="w-5 h-5"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Guides Selection Section (Replaces single Author Block) */}
               <div className="mb-12 pb-8 border-b border-gray-100">
@@ -590,98 +745,106 @@ const KathmanduExperiencePage: React.FC = () => {
               </div>
 
               {/* Article Content */}
-              <div className="prose prose-lg max-w-none text-gray-600">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">What is this experience?</h2>
-                <p className="mb-6 leading-relaxed">{data.description}</p>
+              {isTrekPort ? (
+                port && <port.Main />
+              ) : (
+                <div className="prose prose-lg max-w-none text-gray-600">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                    What is this experience?
+                  </h2>
+                  <p className="mb-6 leading-relaxed">{data.description}</p>
 
-                <div className="my-8 p-6 bg-secondary-light rounded-xl border border-secondary/20">
-                  <h3 className="text-secondary font-bold mb-2 uppercase text-sm tracking-wide">
-                    Tour Structure
-                  </h3>
-                  <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
-                    {data.tourStructure.steps.map((step, index) => (
-                      <React.Fragment key={index}>
-                        <div className="bg-white p-4 rounded-lg shadow-sm w-full">
-                          <span className="block font-bold text-gray-900">{step.name}</span>
-                          <span className="text-xs text-gray-500">{step.label}</span>
-                        </div>
-                        {index < data.tourStructure.steps.length - 1 && (
-                          <ArrowRight className="text-secondary hidden md:block" />
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{data.exploration.title}</h2>
-                <p className="mb-4">{data.exploration.description}</p>
-                <ul className="space-y-3 mb-8">
-                  {data.exploration.points.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-secondary mt-2.5 flex-shrink-0"></div>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Friendly Atmosphere</h3>
-                <p className="mb-6">{data.atmosphere}</p>
-
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Hidden Gems</h3>
-                <p className="mb-6">{data.hiddenGems}</p>
-
-                {/* Practical Info */}
-                <div className="my-12 border-t border-gray-200 pt-8">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-6">Practical Info</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-gray-50 p-5 rounded-xl border border-gray-100">
-                      <h3 className="text-base font-bold text-gray-900 mb-2">What to bring</h3>
-                      <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
-                        <li>Comfortable walking shoes</li>
-                        <li>Water bottle</li>
-                        <li>Sun hat or light scarf</li>
-                        <li>Small backpack</li>
-                        <li>Cash in NPR for snacks &amp; entry fees</li>
-                      </ul>
-                    </div>
-                    <div className="bg-gray-50 p-5 rounded-xl border border-gray-100">
-                      <h3 className="text-base font-bold text-gray-900 mb-2">Best time to go</h3>
-                      <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
-                        <li>
-                          <strong>October–November:</strong> clearest skies, festival season
-                        </li>
-                        <li>
-                          <strong>March–April:</strong> spring blooms, pleasant weather
-                        </li>
-                        <li>
-                          <strong>December–February:</strong> cool, dry, fewer crowds
-                        </li>
-                        <li>
-                          <strong>June–September:</strong> monsoon — bring rain gear
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mt-6">
-                    <h3 className="text-base font-bold text-gray-900 mb-3">
-                      Getting there &amp; meeting point
+                  <div className="my-8 p-6 bg-secondary-light rounded-xl border border-secondary/20">
+                    <h3 className="text-secondary font-bold mb-2 uppercase text-sm tracking-wide">
+                      Tour Structure
                     </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed mb-3">
-                      Kathmandu&apos;s main sights are clustered in the old city, all within 30
-                      minutes of Thamel by taxi. Use Pathao or inDriver for transparent fares. Your
-                      guide will confirm the exact meeting point after booking — most tours start
-                      near Durbar Square, Swayambhunath, or Boudhanath depending on the route.
-                    </p>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      Please arrive 10–15 minutes before the start time. Wear modest clothing that
-                      covers shoulders and knees when visiting temples and stupas, and remove your
-                      shoes where required.
-                    </p>
+                    <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
+                      {data.tourStructure.steps.map((step, index) => (
+                        <React.Fragment key={index}>
+                          <div className="bg-white p-4 rounded-lg shadow-sm w-full">
+                            <span className="block font-bold text-gray-900">{step.name}</span>
+                            <span className="text-xs text-gray-500">{step.label}</span>
+                          </div>
+                          {index < data.tourStructure.steps.length - 1 && (
+                            <ArrowRight className="text-secondary hidden md:block" />
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                    {data.exploration.title}
+                  </h2>
+                  <p className="mb-4">{data.exploration.description}</p>
+                  <ul className="space-y-3 mb-8">
+                    {data.exploration.points.map((item, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <div className="w-2 h-2 rounded-full bg-secondary mt-2.5 flex-shrink-0"></div>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">Friendly Atmosphere</h3>
+                  <p className="mb-6">{data.atmosphere}</p>
+
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">Hidden Gems</h3>
+                  <p className="mb-6">{data.hiddenGems}</p>
+
+                  {/* Practical Info */}
+                  <div className="my-12 border-t border-gray-200 pt-8">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-6">Practical Info</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-gray-50 p-5 rounded-xl border border-gray-100">
+                        <h3 className="text-base font-bold text-gray-900 mb-2">What to bring</h3>
+                        <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
+                          <li>Comfortable walking shoes</li>
+                          <li>Water bottle</li>
+                          <li>Sun hat or light scarf</li>
+                          <li>Small backpack</li>
+                          <li>Cash in NPR for snacks &amp; entry fees</li>
+                        </ul>
+                      </div>
+                      <div className="bg-gray-50 p-5 rounded-xl border border-gray-100">
+                        <h3 className="text-base font-bold text-gray-900 mb-2">Best time to go</h3>
+                        <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5 leading-relaxed">
+                          <li>
+                            <strong>October–November:</strong> clearest skies, festival season
+                          </li>
+                          <li>
+                            <strong>March–April:</strong> spring blooms, pleasant weather
+                          </li>
+                          <li>
+                            <strong>December–February:</strong> cool, dry, fewer crowds
+                          </li>
+                          <li>
+                            <strong>June–September:</strong> monsoon — bring rain gear
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mt-6">
+                      <h3 className="text-base font-bold text-gray-900 mb-3">
+                        Getting there &amp; meeting point
+                      </h3>
+                      <p className="text-sm text-gray-600 leading-relaxed mb-3">
+                        Kathmandu&apos;s main sights are clustered in the old city, all within 30
+                        minutes of Thamel by taxi. Use Pathao or inDriver for transparent fares.
+                        Your guide will confirm the exact meeting point after booking — most tours
+                        start near Durbar Square, Swayambhunath, or Boudhanath depending on the
+                        route.
+                      </p>
+                      <p className="text-sm text-gray-600 leading-relaxed">
+                        Please arrive 10–15 minutes before the start time. Wear modest clothing that
+                        covers shoulders and knees when visiting temples and stupas, and remove your
+                        shoes where required.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
-
             {/* Right Column - Sidebar */}
             <div className="lg:col-span-1">
               <div className="sticky top-24 space-y-8">
@@ -722,13 +885,15 @@ const KathmanduExperiencePage: React.FC = () => {
                 {/* Desktop Booking Card (hidden on mobile) */}
                 <div
                   id="booking-card-desktop"
-                  className="hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-6 overflow-visible relative"
+                  className={`hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-4 overflow-visible relative ${isTrekPort ? 'p-4' : 'p-4'}`}
                 >
                   <div className="absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl"></div>
 
                   {!confirmPopup ? (
                     <>
-                      <div className="flex items-center space-x-1 mb-2">
+                      <div
+                        className={`flex items-center space-x-1 ${isTrekPort ? 'mb-1' : 'mb-1'}`}
+                      >
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -739,15 +904,16 @@ const KathmanduExperiencePage: React.FC = () => {
                           ({data.reviews || 124} reviews)
                         </span>
                       </div>
-
-                      <div className="flex items-baseline space-x-2 mb-6">
-                        <span className="text-3xl font-bold text-secondary">
+                      <div className="flex items-baseline space-x-2 mb-3">
+                        <span
+                          className={`font-bold text-secondary ${isTrekPort ? 'text-2xl' : 'text-3xl'}`}
+                        >
                           <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>
 
-                      <div className="space-y-4 mb-6">
+                      <div className={isTrekPort ? 'space-y-2 mb-3' : 'space-y-2 mb-4'}>
                         <BookingCalendar
                           checkIn={checkIn}
                           checkOut={checkOut}
@@ -757,6 +923,8 @@ const KathmanduExperiencePage: React.FC = () => {
                           }}
                           idPrefix="card"
                           single={singleDateTrip}
+                          ariaLabel={singleDateTrip ? 'Select date, format DD/MM/YYYY' : undefined}
+                          compact={isTrekPort}
                           disabledDates={disabledDates}
                           availability={availability}
                           onMonthChange={handleMonthChange}
@@ -778,54 +946,226 @@ const KathmanduExperiencePage: React.FC = () => {
                           />
                         )}
 
-                        <div className="space-y-2">
+                        <div ref={triggerRef} className="space-y-2 relative">
                           <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Select guide
+                            Select guide/agency
                           </p>
-                          {selectedGuide ? (
-                            <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <img
-                                  src={sanitizeImageUrl(selectedGuide.image)}
-                                  alt={selectedGuide.name}
-                                  className="w-10 h-10 rounded-full object-cover"
-                                />
-                                <div>
+                          <div className="bg-white rounded-xl border border-gray-200">
+                            <div className="p-3 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-3 min-w-0">
+                                {selectedAgency ? (
+                                  <img
+                                    src={selectedAgency.image || '/images/placeholder.svg'}
+                                    alt={selectedAgency.name}
+                                    className="w-10 h-10 rounded-2xl object-cover shrink-0"
+                                    onError={(e) =>
+                                      (e.currentTarget.src = '/images/placeholder.svg')
+                                    }
+                                  />
+                                ) : selectedGuide ? (
+                                  <img
+                                    src={sanitizeImageUrl(selectedGuide.image)}
+                                    alt={selectedGuide.name}
+                                    className="w-10 h-10 rounded-full object-cover shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                                    <Users className="w-4 h-4 text-gray-400" />
+                                  </div>
+                                )}
+                                <div className="min-w-0">
                                   <p className="text-[10px] font-bold text-gray-500 uppercase">
-                                    Selected Guide
+                                    {selectedAgency
+                                      ? 'Selected Agency'
+                                      : selectedGuide
+                                        ? 'Selected Guide'
+                                        : "Who you'll meet"}
                                   </p>
-                                  <p className="text-sm font-bold text-gray-900">
-                                    {selectedGuide.name}
+                                  <p className="text-sm font-bold text-gray-900 truncate">
+                                    {selectedAgency?.name ??
+                                      selectedGuide?.name ??
+                                      'Choose a guide or agency'}
                                   </p>
                                 </div>
                               </div>
                               <button
-                                onClick={() => {
-                                  const guideSection = document.querySelector(
-                                    'h2:contains("Who you\'ll meet")'
-                                  )?.parentElement;
-                                  if (guideSection)
-                                    guideSection.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="text-xs font-bold underline text-gray-900"
+                                type="button"
+                                aria-expanded={pickerOpen}
+                                onClick={() => setPickerOpen((v) => !v)}
+                                className="text-xs font-bold underline text-gray-900 shrink-0"
                               >
-                                Change
+                                {pickerOpen ? 'Close' : 'Change'}
                               </button>
                             </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setShowGuideModal(true)}
-                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:bg-gray-50 hover:border-gray-300"
-                            >
-                              <Users className="w-4 h-4 text-gray-400 shrink-0" />
-                              <span className="text-sm font-semibold text-gray-900">
-                                Choose a guide
-                              </span>
-                              <span className="ml-auto text-[10px] text-gray-400">
-                                Tap to select
-                              </span>
-                            </button>
+                          </div>
+                          {pickerOpen && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-[60]"
+                                onClick={() => setPickerOpen(false)}
+                              />
+                              <div
+                                ref={popupRef}
+                                className="absolute left-0 right-0 top-full mt-2 z-[70] rounded-2xl border border-gray-200 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col"
+                              >
+                                <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between gap-3">
+                                  <div>
+                                    <p className="text-sm font-bold text-gray-900">
+                                      Select guide/agency
+                                    </p>
+                                    <p className="text-[11px] text-gray-500 mt-0.5">
+                                      From “Who you'll meet” for this date
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPickerOpen(false)}
+                                    className="text-xs font-semibold text-gray-500 hover:text-gray-900 px-2 py-1 rounded-md hover:bg-gray-100"
+                                  >
+                                    Close
+                                  </button>
+                                </div>
+                                <div
+                                  className="overflow-y-auto p-3 space-y-3"
+                                  style={{ maxHeight: 'inherit' }}
+                                >
+                                  <div className="flex gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('guide')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'guide'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Guides
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setProviderTab('agency')}
+                                      className={`flex-1 px-1.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+                                        providerTab === 'agency'
+                                          ? 'bg-[#213448] text-white shadow-xs'
+                                          : 'bg-transparent text-gray-600 hover:bg-gray-50'
+                                      }`}
+                                    >
+                                      Agencies
+                                    </button>
+                                  </div>
+                                  <div className="max-h-[320px] overflow-y-auto pr-1 space-y-1.5">
+                                    {providerTab === 'guide' ? (
+                                      (whoGuides.length > 0 ? whoGuides : pageGuides).length > 0 ? (
+                                        <div className="space-y-1.5">
+                                          {(whoGuides.length > 0 ? whoGuides : pageGuides).map(
+                                            (guide) => {
+                                              const active =
+                                                !selectedAgency && selectedGuide?.id === guide.id;
+                                              return (
+                                                <button
+                                                  key={guide.id}
+                                                  type="button"
+                                                  aria-pressed={active}
+                                                  onClick={() => {
+                                                    handleSelectAgency(null);
+                                                    setSelectedGuide(guide);
+                                                    setPickerOpen(false);
+                                                  }}
+                                                  className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
+                                                    active
+                                                      ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                      : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                  }`}
+                                                >
+                                                  <img
+                                                    src={sanitizeImageUrl(guide.image)}
+                                                    alt={guide.name}
+                                                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                                                  />
+                                                  <div className="min-w-0 flex-1">
+                                                    <div className="text-xs font-bold text-gray-900 truncate">
+                                                      {guide.name}
+                                                    </div>
+                                                    <div className="text-[10px] text-gray-500 flex items-center gap-1">
+                                                      <Star className="w-2.5 h-2.5 fill-accent text-accent" />
+                                                      {guide.rating} ({guide.reviews})
+                                                    </div>
+                                                  </div>
+                                                  {active && (
+                                                    <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                                  )}
+                                                </button>
+                                              );
+                                            }
+                                          )}
+                                        </div>
+                                      ) : (
+                                        <p className="px-1 py-2 text-xs text-gray-500">
+                                          No guides available for this date.
+                                        </p>
+                                      )
+                                    ) : agencies.length > 0 ? (
+                                      <>
+                                        {agencies.map((agency) => {
+                                          const active = selectedAgency?.id === agency.id;
+                                          const available =
+                                            !availableGuideIds ||
+                                            agency.guide_ids.some((id) =>
+                                              availableGuideIds.has(String(id))
+                                            );
+                                          return (
+                                            <button
+                                              key={agency.id}
+                                              type="button"
+                                              disabled={!available}
+                                              aria-pressed={active}
+                                              onClick={() => {
+                                                if (!available) return;
+                                                handleSelectAgency(active ? null : agency);
+                                                setPickerOpen(false);
+                                              }}
+                                              className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
+                                                active
+                                                  ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                  : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                              }`}
+                                            >
+                                              <img
+                                                src={agency.image || '/images/placeholder.svg'}
+                                                alt={agency.name}
+                                                className="w-8 h-8 rounded-xl object-cover shrink-0"
+                                                onError={(e) =>
+                                                  (e.currentTarget.src = '/images/placeholder.svg')
+                                                }
+                                              />
+                                              <div className="min-w-0 flex-1">
+                                                <div className="text-xs font-bold text-gray-900 truncate">
+                                                  {agency.name}
+                                                </div>
+                                                <div className="text-[10px] text-gray-500">
+                                                  {agency.guide_count} guide
+                                                  {agency.guide_count === 1 ? '' : 's'}
+                                                  {!available
+                                                    ? ' · No guide open on this date'
+                                                    : ''}
+                                                </div>
+                                              </div>
+                                              {active && (
+                                                <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                              )}
+                                            </button>
+                                          );
+                                        })}
+                                      </>
+                                    ) : (
+                                      <p className="px-1 py-2 text-xs text-gray-500">
+                                        No agencies available for this experience.
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </>
                           )}
                         </div>
                       </div>
@@ -833,7 +1173,7 @@ const KathmanduExperiencePage: React.FC = () => {
                       <div className="space-y-3 mb-6">
                         <button
                           onClick={handleBookNow}
-                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
+                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
                         >
                           Book Now
                         </button>
@@ -841,19 +1181,34 @@ const KathmanduExperiencePage: React.FC = () => {
                           id="booking-info-message"
                           className="text-center text-xs font-medium hidden transition-all duration-300"
                         ></p>
-                        <p className="text-center text-xs text-gray-500 font-medium">
-                          You won't be charged yet
+                        <p className="text-center text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5">
+                          <CheckCircle className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                          Free cancellation up to 24h before
                         </p>
+                        {isTrekPort && (
+                          <button
+                            type="button"
+                            onClick={handleSaveForLater}
+                            aria-pressed={isSaved}
+                            className="w-full border border-gray-200 hover:border-primary text-primary font-bold py-3 rounded-xl mt-1 flex items-center justify-center gap-2 transition-colors"
+                          >
+                            <Bookmark
+                              className={`w-4 h-4 ${isSaved ? 'fill-primary text-primary' : ''}`}
+                            />
+                            {isSaved ? 'Saved' : 'Save for later'}
+                          </button>
+                        )}
+                        {isTrekPort && saveFlash && (
+                          <p className="text-center text-xs font-medium text-green-600">
+                            Saved to your favorites
+                          </p>
+                        )}
                       </div>
 
                       {/* Price Breakdown */}
-                      <div className="space-y-3 pt-6">
-                        <div className="flex justify-between text-base font-bold text-gray-900 pb-4 border-b border-gray-100">
-                          <span>Total</span>
-                          <span>
-                            <Price amount={total} />
-                          </span>
-                        </div>
+                      <div
+                        className={isTrekPort ? 'space-y-2 pt-3 text-sm' : 'space-y-2 pt-4 text-sm'}
+                      >
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -874,6 +1229,12 @@ const KathmanduExperiencePage: React.FC = () => {
                             Service fee
                           </span>
                           <span></span>
+                        </div>
+                        <div className="flex justify-between text-base font-bold text-gray-900 pt-3 border-t border-gray-100">
+                          <span>Total</span>
+                          <span>
+                            <Price amount={total} />
+                          </span>
                         </div>
                       </div>
                     </>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#87CEEB" />
+      <stop offset="100%" stop-color="#E0F7FA" />
+    </linearGradient>
+    <linearGradient id="snow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#CFD8DC" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)" />
+  <path d="M 0 420 Q 120 260 240 420 T 400 420 T 560 420 T 720 420 T 800 420 V 600 H 0 Z" fill="#E8F5E9" />
+  <path d="M 60 420 Q 160 180 260 420" fill="none" stroke="#B0BEC5" stroke-width="14" stroke-linecap="round" />
+  <path d="M 60 420 Q 160 220 260 420" fill="none" stroke="#CFD8DC" stroke-width="8" stroke-linecap="round" />
+  <path d="M 220 420 Q 340 140 460 420" fill="none" stroke="#B0BEC5" stroke-width="16" stroke-linecap="round" />
+  <path d="M 220 420 Q 340 180 460 420" fill="none" stroke="#CFD8DC" stroke-width="10" stroke-linecap="round" />
+  <path d="M 420 420 Q 560 200 700 420" fill="none" stroke="#B0BEC5" stroke-width="14" stroke-linecap="round" />
+  <path d="M 420 420 Q 560 240 700 420" fill="none" stroke="#CFD8DC" stroke-width="8" stroke-linecap="round" />
+  <path d="M 300 340 Q 340 100 380 340" fill="none" stroke="#FFEBEE" stroke-width="6" stroke-linecap="round" />
+  <path d="M 330 300 Q 360 120 390 300" fill="none" stroke="#FFEBEE" stroke-width="4" stroke-linecap="round" />
+  <path d="M 340 340 L 340 400 L 380 380 Z" fill="url(#snow)" />
+  <path d="M 480 360 L 480 410 L 510 400 Z" fill="url(#snow)" />
+</svg>

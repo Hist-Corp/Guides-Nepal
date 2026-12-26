@@ -107,32 +107,36 @@ export interface Experience {
   availableSlots?: number | null;
 }
 
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 8000,
+  headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+});
+
 export const guidesApi = {
   // Get all guides
   getGuides: async (city?: string): Promise<Guide[]> => {
     const params = city ? { city } : {};
-    const response = await axios.get(`${API_BASE_URL}/guides`, { params });
+    const response = await api.get(`/guides`, { params });
     return response.data;
   },
 
   // Get single guide by ID
   getGuide: async (id: number): Promise<Guide> => {
-    const response = await axios.get(`${API_BASE_URL}/guides/${id}`);
+    const response = await api.get(`/guides/${id}`);
     return response.data;
   },
 
   // Full public guide profile: bio, languages, cities, gallery and the
   // experiences the guide leads.
   getGuideProfile: async (id: number): Promise<GuideProfile> => {
-    const response = await axios.get(`${API_BASE_URL}/guides/${id}/profile`);
+    const response = await api.get(`/guides/${id}/profile`);
     return response.data;
   },
 
   // Same payload, addressed by the public profile slug.
   getGuideProfileBySlug: async (slug: string): Promise<GuideProfile> => {
-    const response = await axios.get(
-      `${API_BASE_URL}/guides/by-slug/${encodeURIComponent(slug)}`
-    );
+    const response = await api.get(`/guides/by-slug/${encodeURIComponent(slug)}`);
     return response.data;
   },
 
@@ -141,16 +145,14 @@ export const guidesApi = {
     id: number,
     year: number,
     month: number,
-    experienceIds?: number[],
+    experienceIds?: number[]
   ): Promise<{ days: GuideAvailabilityDay[] }> => {
-    const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability`, {
+    const response = await api.get(`/guides/${id}/availability`, {
       // Unique query value and no-cache headers make every profile visit fetch fresh data.
       params: {
         year,
         month,
-        ...(experienceIds?.length
-          ? { experience_ids: experienceIds.join(',') }
-          : {}),
+        ...(experienceIds?.length ? { experience_ids: experienceIds.join(',') } : {}),
         _t: Date.now(),
       },
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
@@ -162,14 +164,12 @@ export const guidesApi = {
   getGuideDayAvailability: async (
     id: number,
     date: string,
-    experienceIds?: number[],
+    experienceIds?: number[]
   ): Promise<{ date: string; offers: GuideDayOffer[] }> => {
-    const response = await axios.get(`${API_BASE_URL}/guides/${id}/availability/day`, {
+    const response = await api.get(`/guides/${id}/availability/day`, {
       params: {
         date,
-        ...(experienceIds?.length
-          ? { experience_ids: experienceIds.join(',') }
-          : {}),
+        ...(experienceIds?.length ? { experience_ids: experienceIds.join(',') } : {}),
         _t: Date.now(),
       },
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
@@ -183,30 +183,27 @@ export const guidesApi = {
     if (city) params.city = city;
     if (type) params.type = type;
     if (search) params.search = search;
-    
-    const response = await axios.get(`${API_BASE_URL}/experiences`, { params });
+
+    const response = await api.get(`/experiences`, { params });
     return response.data;
   },
 
   // Get single experience by slug
   getExperience: async (slug: string): Promise<Experience> => {
-    const response = await axios.get(`${API_BASE_URL}/experiences/${slug}`);
+    const response = await api.get(`/experiences/${slug}`);
     return response.data;
   },
 
   // Signed-in guide uploaded profile documents (certificates/images).
   getMyProfileDocs: async (token: string): Promise<GuideProfileDocsResponse> => {
-    const { data } = await axios.get(`${API_BASE_URL}/guide/profile/`, {
+    const { data } = await api.get(`/guide/profile/`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data;
   },
 
-  uploadCertificate: async (
-    token: string,
-    form: FormData,
-  ): Promise<GuideProfileDocsResponse> => {
-    const { data } = await axios.put(`${API_BASE_URL}/guide/profile/`, form, {
+  uploadCertificate: async (token: string, form: FormData): Promise<GuideProfileDocsResponse> => {
+    const { data } = await api.put(`/guide/profile/`, form, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data;
@@ -216,7 +213,7 @@ export const guidesApi = {
   uploadProfileImage: async (token: string, file: File): Promise<string> => {
     const form = new FormData();
     form.append('file', file);
-    const { data } = await axios.post(`${API_BASE_URL}/guide/profile/image`, form, {
+    const { data } = await api.post(`/guide/profile/image`, form, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data.url as string;
@@ -225,7 +222,7 @@ export const guidesApi = {
   // Save every guide-owned profile field edited in the live preview.
   updateProfileSettings: async (
     token: string,
-    payload: Record<string, unknown>,
+    payload: Record<string, unknown>
   ): Promise<{
     status: string;
     public_slug: string;
@@ -233,7 +230,7 @@ export const guidesApi = {
     lastName?: string | null;
     profile: GuideProfile;
   }> => {
-    const { data } = await axios.patch(`${API_BASE_URL}/guide/profile/settings`, payload, {
+    const { data } = await api.patch(`/guide/profile/settings`, payload, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data;
@@ -242,12 +239,12 @@ export const guidesApi = {
   // Save the "Trip Support" text shown on the public profile.
   updateTripSupport: async (
     token: string,
-    tripSupport: string,
+    tripSupport: string
   ): Promise<{ trip_support: string; public_slug?: string }> => {
-    const { data } = await axios.put(
-      `${API_BASE_URL}/guide/profile/support`,
+    const { data } = await api.put(
+      `/guide/profile/support`,
       { trip_support: tripSupport },
-      { headers: { Authorization: `Bearer ${token}` } },
+      { headers: { Authorization: `Bearer ${token}` } }
     );
     return data;
   },
@@ -255,21 +252,18 @@ export const guidesApi = {
   // Save the "Specialties" list shown as capsules on the public profile.
   updateSpecialties: async (
     token: string,
-    specialties: string[],
+    specialties: string[]
   ): Promise<{ specialties: string[] }> => {
-    const { data } = await axios.put(
-      `${API_BASE_URL}/guide/profile/specialties`,
+    const { data } = await api.put(
+      `/guide/profile/specialties`,
       { specialties },
-      { headers: { Authorization: `Bearer ${token}` } },
+      { headers: { Authorization: `Bearer ${token}` } }
     );
     return data;
   },
 
-  deleteProfileDocument: async (
-    token: string,
-    documentId: number,
-  ): Promise<{ status: string }> => {
-    const { data } = await axios.delete(`${API_BASE_URL}/guide/profile/documents/${documentId}`, {
+  deleteProfileDocument: async (token: string, documentId: number): Promise<{ status: string }> => {
+    const { data } = await api.delete(`/guide/profile/documents/${documentId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return data;

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="abcSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a2e" />
+      <stop offset="50%" stop-color="#16213e" />
+      <stop offset="100%" stop-color="#0f3460" />
+    </linearGradient>
+    <linearGradient id="abcMountainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2c3e50" />
+      <stop offset="100%" stop-color="#34495e" />
+    </linearGradient>
+    <linearGradient id="abcSunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B35" />
+      <stop offset="100%" stop-color="#F7931E" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#1a1a2e" />
+  <rect width="800" height="300" fill="url(#abcSkyGrad)" />
+  <circle cx="220" cy="100" r="45" fill="url(#abcSunGrad)" />
+  <circle cx="220" cy="100" r="18" fill="#FFF7E0" />
+  <path d="M 0 300 L 120 180 L 220 280 L 320 150 L 420 260 L 520 140 L 620 220 L 720 130 L 800 280 L 800 300 Z" fill="url(#abcMountainGrad)" />
+  <path d="M 100 260 Q 200 140 300 260 T 500 260 T 700 260" fill="none" stroke="#4a5568" stroke-width="3" stroke-linecap="round" />
+  <path d="M 0 300 Q 400 500 800 300" fill="none" stroke="#2d3748" stroke-width="8" stroke-linecap="round" />
+  <text x="400" y="520" font-family="Arial, sans-serif" font-size="24" fill="#e2e8f0" text-anchor="middle" font-weight="bold">Annapurna Base Camp</text>
+  <text x="400" y="550" font-family="Arial, sans-serif" font-size="16" fill="#a0aec0" text-anchor="middle">Trek Gallery · 5 Photos</text>
+</svg>

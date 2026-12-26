@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sunriseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B35" />
+      <stop offset="60%" stop-color="#F7931E" />
+      <stop offset="100%" stop-color="#FFD23F" />
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D3436" />
+      <stop offset="40%" stop-color="#6D5C4A" />
+      <stop offset="100%" stop-color="#A8B5C1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#2D3436" />
+  <rect width="800" height="340" fill="url(#skyGrad)" />
+  <circle cx="200" cy="120" r="52" fill="url(#sunriseGrad)" />
+  <circle cx="200" cy="120" r="20" fill="#FFF7E0" />
+  <path d="M 60 420 Q 250 240 440 420 T 740 420" fill="none" stroke="#B9770E" stroke-width="6" stroke-linecap="round" />
+  <path d="M 100 400 Q 200 280 300 400 T 500 400 T 700 400" fill="none" stroke="#8A6D3B" stroke-width="4" />
+  <path d="M 60 420 L 140 500 L 220 440 L 300 520 L 380 460 L 460 540 L 540 480 L 620 560 L 700 500 L 740 520" fill="none" stroke="#5D4037" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 300 480 L 300 560 L 340 520 Z" fill="#FFF7E0" />
+  <path d="M 300 540 L 310 550 L 320 540 Z" fill="#E74C3C" />
+</svg>

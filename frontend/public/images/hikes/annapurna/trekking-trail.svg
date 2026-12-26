@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="abcTrailSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#87CEEB" />
+      <stop offset="100%" stop-color="#E0F7FA" />
+    </linearGradient>
+    <linearGradient id="abcTrailForest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2E7D32" />
+      <stop offset="100%" stop-color="#4CAF50" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#abcTrailSky)" />
+  <rect width="800" height="250" y="350" fill="url(#abcTrailForest)" />
+  <path d="M 0 350 L 150 420 L 250 380 L 350 450 L 450 400 L 550 480 L 650 430 L 750 470 L 800 350 Z" fill="#1B5E20" />
+  <path d="M 0 350 Q 400 600 800 350" fill="none" stroke="#8D6E63" stroke-width="5" stroke-linecap="round" />
+  <circle cx="200" cy="400" r="10" fill="#795548" />
+  <circle cx="215" cy="410" r="8" fill="#795548" />
+  <circle cx="500" cy="430" r="11" fill="#795548" />
+  <circle cx="515" cy="440" r="9" fill="#795548" />
+  <circle cx="700" cy="450" r="10" fill="#795548" />
+  <path d="M 100 280 Q 250 150 400 280 T 550 150 T 700 280" fill="none" stroke="#BDBDBD" stroke-width="2" />
+  <text x="400" y="530" font-family="Arial, sans-serif" font-size="22" fill="#1B5E20" text-anchor="middle" font-weight="bold">Trekking Trail</text>
+  <text x="400" y="560" font-family="Arial, sans-serif" font-size="16" fill="#4E342E" text-anchor="middle">Ghorepani to Tadapani</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="water" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4FC3F7" />
+      <stop offset="60%" stop-color="#0288D1" />
+      <stop offset="100%" stop-color="#01579B" />
+    </linearGradient>
+    <linearGradient id="shore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A5D6A7" />
+      <stop offset="100%" stop-color="#66BB6A" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#water)" />
+  <path d="M 0 520 Q 200 560 400 520 T 800 560 V 600 H 0 Z" fill="url(#shore)" />
+  <path d="M 0 540 Q 150 580 300 540 T 600 580 T 800 560" fill="none" stroke="#4CAF50" stroke-width="6" stroke-linecap="round" opacity="0.6" />
+  <circle cx="220" cy="300" r="26" fill="#FFEBEE" />
+  <circle cx="216" cy="296" r="10" fill="#FFF" />
+  <circle cx="580" cy="250" r="20" fill="#FFEBEE" />
+  <circle cx="576" cy="246" r="8" fill="#FFF" />
+  <path d="M 100 400 Q 250 320 400 400 T 700 400" fill="none" stroke="#E0E0E0" stroke-width="5" stroke-linecap="round" opacity="0.5" />
+  <path d="M 260 460 Q 300 440 340 460 T 420 460 T 500 460" fill="none" stroke="#BDBDBD" stroke-width="4" opacity="0.5" />
+</svg>

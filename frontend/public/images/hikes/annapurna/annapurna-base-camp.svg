@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="abcBaseCampSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e3f2fd" />
+      <stop offset="100%" stop-color="#bbdefb" />
+    </linearGradient>
+    <linearGradient id="abcBaseCampMountain" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#eceff1" />
+      <stop offset="100%" stop-color="#cfd8dc" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#abcBaseCampSky)" />
+  <path d="M 0 350 L 100 220 L 180 320 L 250 180 L 350 300 L 450 160 L 550 280 L 650 140 L 750 310 L 800 350 Z" fill="url(#abcBaseCampMountain)" />
+  <path d="M 0 350 Q 400 520 800 350" fill="none" stroke="#90a4ae" stroke-width="6" stroke-linecap="round" />
+  <circle cx="200" cy="320" r="12" fill="#78909c" />
+  <circle cx="230" cy="310" r="10" fill="#78909c" />
+  <circle cx="260" cy="330" r="11" fill="#78909c" />
+  <circle cx="580" cy="290" r="13" fill="#78909c" />
+  <circle cx="610" cy="305" r="9" fill="#78909c" />
+  <circle cx="640" cy="285" r="11" fill="#78909c" />
+  <path d="M 450 160 L 455 170 L 460 160 Z" fill="#ffeb3b" />
+  <path d="M 460 165 L 465 175 L 470 165 Z" fill="#ffeb3b" />
+  <text x="400" y="530" font-family="Arial, sans-serif" font-size="24" fill="#1a237e" text-anchor="middle" font-weight="bold">Annapurna Base Camp</text>
+  <text x="400" y="560" font-family="Arial, sans-serif" font-size="16" fill="#546e7a" text-anchor="middle">4,130 m · 13,549 ft</text>
+</svg>

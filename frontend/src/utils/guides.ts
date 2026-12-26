@@ -28,6 +28,17 @@ const userIdFromToken = (token?: string | null): number | null => {
   }
 };
 
+/** Fetch with an abort timeout so a slow backend cannot leave loading states stuck. */
+const fetchWithTimeout = async (url: string, ms: number, init?: RequestInit): Promise<Response> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 /**
  * Id of the signed-in user's account (null when signed out).
  *
@@ -43,10 +54,7 @@ export function useViewerGuideId(): number | null {
 }
 
 /** True when this guide card belongs to the signed-in account. */
-export function isOwnGuide(
-  guide: GuideLike,
-  viewerGuideId: number | null | undefined
-): boolean {
+export function isOwnGuide(guide: GuideLike, viewerGuideId: number | null | undefined): boolean {
   return (
     viewerGuideId !== null &&
     viewerGuideId !== undefined &&
@@ -98,7 +106,7 @@ export async function fetchAvailableGuideIds({
   if (last) params.set('checkout', last);
 
   const request = (token: string) =>
-    fetch(getApiUrl(`/bookings/availability/guides?${params.toString()}`), {
+    fetchWithTimeout(getApiUrl(`/bookings/availability/guides?${params.toString()}`), 8000, {
       headers: { Authorization: `Bearer ${token}` },
     });
   try {
@@ -172,12 +180,7 @@ export function useNearestGuideDate(
   );
 }
 
-export type GuideAvailabilityStatus =
-  | 'no-date'
-  | 'unfiltered'
-  | 'checking'
-  | 'verified'
-  | 'failed';
+export type GuideAvailabilityStatus = 'no-date' | 'unfiltered' | 'checking' | 'verified' | 'failed';
 
 /** What the "Who you'll meet" list knows about the selected dates. */
 export interface GuideAvailabilityState {
@@ -202,9 +205,7 @@ export interface GuideAvailabilityState {
  * guide is offered until the traveller chooses one. Availability is never
  * assumed.
  */
-export function useGuidesAvailableOnDate(
-  query: GuideAvailabilityQuery
-): GuideAvailabilityState {
+export function useGuidesAvailableOnDate(query: GuideAvailabilityQuery): GuideAvailabilityState {
   const { accessToken, experienceId, date, checkout } = query;
   const idsKey = query.guideIds.map(String).join(',');
   const [state, setState] = useState<{
@@ -236,11 +237,7 @@ export function useGuidesAvailableOnDate(
       guideIds: idsKey.split(','),
     }).then((ids) => {
       if (cancelled) return;
-      setState(
-        ids === null
-          ? { status: 'failed', ids: new Set() }
-          : { status: 'verified', ids }
-      );
+      setState(ids === null ? { status: 'failed', ids: new Set() } : { status: 'verified', ids });
     });
     return () => {
       cancelled = true;

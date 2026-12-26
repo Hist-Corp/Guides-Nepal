@@ -88,6 +88,22 @@ import {
   HelambuGosainkundaTrustStrip,
   HelambuGosainkundaMain,
 } from './HelambuGosainkundaReference';
+import {
+  SarangkotSprite,
+  SarangkotHeading,
+  SarangkotStickyNav,
+  SarangkotGallery,
+  SarangkotTrustStrip,
+  SarangkotMain,
+} from './SarangkotReference';
+import {
+  PokharaLakesideSprite,
+  PokharaLakesideHeading,
+  PokharaLakesideStickyNav,
+  PokharaLakesideGallery,
+  PokharaLakesideTrustStrip,
+  PokharaLakesideMain,
+} from './PokharaLakesideReference';
 
 import { Price } from '../../components/common/Price';
 import { BookingCalendar } from '../../components/common/BookingCalendar';
@@ -250,6 +266,22 @@ const PokharaExperiencePage: React.FC = () => {
       Gallery: HelambuGosainkundaGallery,
       TrustStrip: HelambuGosainkundaTrustStrip,
       Main: HelambuGosainkundaMain,
+    },
+    'sarangkot-sunrise-hike': {
+      Sprite: SarangkotSprite,
+      Heading: SarangkotHeading,
+      StickyNav: SarangkotStickyNav,
+      Gallery: SarangkotGallery,
+      TrustStrip: SarangkotTrustStrip,
+      Main: SarangkotMain,
+    },
+    'pokhara-lakeside-food-tour': {
+      Sprite: PokharaLakesideSprite,
+      Heading: PokharaLakesideHeading,
+      StickyNav: PokharaLakesideStickyNav,
+      Gallery: PokharaLakesideGallery,
+      TrustStrip: PokharaLakesideTrustStrip,
+      Main: PokharaLakesideMain,
     },
   };
   const port = slug ? trekPorts[slug] : undefined;
@@ -1141,47 +1173,49 @@ const PokharaExperiencePage: React.FC = () => {
                                   </div>
                                   <div className="max-h-[320px] overflow-y-auto pr-1 space-y-1.5">
                                     {providerTab === 'guide' ? (
-                                      availableGuides.length > 0 ? (
+                                      (whoGuides.length > 0 ? whoGuides : pageGuides).length > 0 ? (
                                         <div className="space-y-1.5">
-                                          {availableGuides.map((guide) => {
-                                            const active =
-                                              !selectedAgency && selectedGuide?.id === guide.id;
-                                            return (
-                                              <button
-                                                key={guide.id}
-                                                type="button"
-                                                aria-pressed={active}
-                                                onClick={() => {
-                                                  handleSelectAgency(null);
-                                                  setSelectedGuide(guide);
-                                                  setPickerOpen(false);
-                                                }}
-                                                className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
-                                                  active
-                                                    ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
-                                                    : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
-                                                }`}
-                                              >
-                                                <img
-                                                  src={sanitizeImageUrl(guide.image)}
-                                                  alt={guide.name}
-                                                  className="w-8 h-8 rounded-full object-cover shrink-0"
-                                                />
-                                                <div className="min-w-0 flex-1">
-                                                  <div className="text-xs font-bold text-gray-900 truncate">
-                                                    {guide.name}
+                                          {(whoGuides.length > 0 ? whoGuides : pageGuides).map(
+                                            (guide) => {
+                                              const active =
+                                                !selectedAgency && selectedGuide?.id === guide.id;
+                                              return (
+                                                <button
+                                                  key={guide.id}
+                                                  type="button"
+                                                  aria-pressed={active}
+                                                  onClick={() => {
+                                                    handleSelectAgency(null);
+                                                    setSelectedGuide(guide);
+                                                    setPickerOpen(false);
+                                                  }}
+                                                  className={`w-full flex items-center gap-2.5 p-2 rounded-lg border text-left transition-all ${
+                                                    active
+                                                      ? 'border-gray-900 bg-gray-50 ring-1 ring-gray-900'
+                                                      : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                                  }`}
+                                                >
+                                                  <img
+                                                    src={sanitizeImageUrl(guide.image)}
+                                                    alt={guide.name}
+                                                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                                                  />
+                                                  <div className="min-w-0 flex-1">
+                                                    <div className="text-xs font-bold text-gray-900 truncate">
+                                                      {guide.name}
+                                                    </div>
+                                                    <div className="text-[10px] text-gray-500 flex items-center gap-1">
+                                                      <Star className="w-2.5 h-2.5 fill-accent text-accent" />
+                                                      {guide.rating} ({guide.reviews})
+                                                    </div>
                                                   </div>
-                                                  <div className="text-[10px] text-gray-500 flex items-center gap-1">
-                                                    <Star className="w-2.5 h-2.5 fill-accent text-accent" />
-                                                    {guide.rating} ({guide.reviews})
-                                                  </div>
-                                                </div>
-                                                {active && (
-                                                  <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
-                                                )}
-                                              </button>
-                                            );
-                                          })}
+                                                  {active && (
+                                                    <Check className="w-3.5 h-3.5 text-gray-900 shrink-0" />
+                                                  )}
+                                                </button>
+                                              );
+                                            }
+                                          )}
                                         </div>
                                       ) : (
                                         <p className="px-1 py-2 text-xs text-gray-500">
@@ -1430,8 +1464,9 @@ const PokharaExperiencePage: React.FC = () => {
           <div className="container mx-auto max-w-6xl">
             <h2 className="text-3xl font-bold text-gray-900 mb-3">Reviews</h2>
             <p className="text-gray-500 max-w-2xl mb-10">
-              What fellow travelers say about this experience — from our local guides to the
-              travelers who've been there.
+              {data.slug === 'sarangkot-sunrise-hike'
+                ? 'What fellow travelers say about the Sarangkot sunrise hike — from our local guides to the travelers who have been there.'
+                : `What fellow travelers say about this experience — from our local guides to the travelers who&apos;ve been there.`}
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-12">

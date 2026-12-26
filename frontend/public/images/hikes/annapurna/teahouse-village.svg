@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="abcVillageSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE0B2" />
+      <stop offset="100%" stop-color="#FFCCBC" />
+    </linearGradient>
+    <linearGradient id="abcVillageWall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D7CCC8" />
+      <stop offset="100%" stop-color="#BCAAA4" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#abcVillageSky)" />
+  <rect width="800" height="100" y="500" fill="#8D6E63" />
+  <rect x="100" y="350" width="200" height="150" fill="url(#abcVillageWall)" />
+  <rect x="100" y="350" width="200" height="40" fill="#5D4037" />
+  <rect x="160" y="390" width="40" height="60" fill="#795548" />
+  <rect x="350" y="330" width="180" height="170" fill="url(#abcVillageWall)" />
+  <rect x="350" y="330" width="180" height="40" fill="#5D4037" />
+  <rect x="410" y="370" width="40" height="80" fill="#795548" />
+  <rect x="580" y="380" width="160" height="120" fill="url(#abcVillageWall)" />
+  <rect x="580" y="380" width="160" height="35" fill="#5D4037" />
+  <rect x="640" y="415" width="40" height="65" fill="#795548" />
+  <circle cx="200" cy="340" r="20" fill="#CDDC39" />
+  <circle cx="440" cy="320" r="18" fill="#CDDC39" />
+  <circle cx="660" cy="370" r="16" fill="#CDDC39" />
+  <text x="400" y="530" font-family="Arial, sans-serif" font-size="22" fill="#3E2723" text-anchor="middle" font-weight="bold">Teahouse Village</text>
+  <text x="400" y="560" font-family="Arial, sans-serif" font-size="16" fill="#5D4037" text-anchor="middle">Ghandruk · Chhomrong · Bamboo</text>
+</svg>

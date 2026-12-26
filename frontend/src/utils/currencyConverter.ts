@@ -97,41 +97,55 @@ let lastUpdateTime: Date | null = null;
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 /**
+ * Fetch with an abort timeout so a slow or dead external API cannot leave
+ * the app stuck in a loading state forever.
+ */
+const fetchWithTimeout = async (url: string, ms: number): Promise<Response> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+/**
  * Fetch live exchange rates from a free API
  * Falls back to default rates if API fails
  */
 export async function fetchLiveExchangeRates(): Promise<ExchangeRates> {
   try {
     // Using a free exchange rate API
-    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
-    
+    const response = await fetchWithTimeout('https://api.exchangerate-api.com/v4/latest/USD', 8000);
+
     if (!response.ok) {
       throw new Error('Failed to fetch exchange rates');
     }
-    
+
     const data = await response.json();
-    
+
     if (data && data.rates) {
       exchangeRates = data.rates;
       lastUpdateTime = new Date();
-      
+
       // Store in localStorage for offline use
       localStorage.setItem('exchangeRates', JSON.stringify(exchangeRates));
       localStorage.setItem('lastUpdateTime', lastUpdateTime.toISOString());
-      
+
       console.log('Exchange rates updated successfully');
     }
   } catch (error) {
     console.warn('Failed to fetch live exchange rates:', error);
-    
+
     // Try to load from localStorage
     const storedRates = localStorage.getItem('exchangeRates');
     const storedTime = localStorage.getItem('lastUpdateTime');
-    
+
     if (storedRates && storedTime) {
       const storedDate = new Date(storedTime);
       const now = new Date();
-      
+
       // Use stored data if it's less than 24 hours old
       if (now.getTime() - storedDate.getTime() < CACHE_DURATION) {
         exchangeRates = JSON.parse(storedRates);
@@ -140,18 +154,14 @@ export async function fetchLiveExchangeRates(): Promise<ExchangeRates> {
       }
     }
   }
-  
+
   return exchangeRates;
 }
 
 /**
  * Convert amount from one currency to another
  */
-export function convertCurrency(
-  amount: number,
-  fromCurrency: string,
-  toCurrency: string
-): number {
+export function convertCurrency(amount: number, fromCurrency: string, toCurrency: string): number {
   // If same currency, return original amount
   if (fromCurrency === toCurrency) {
     return amount;
@@ -180,11 +190,7 @@ export function convertCurrency(
 /**
  * Format currency with proper symbol and formatting
  */
-export function formatCurrency(
-  amount: number,
-  currency: string,
-  locale: string = 'en-US'
-): string {
+export function formatCurrency(amount: number, currency: string, locale: string = 'en-US'): string {
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -206,7 +212,7 @@ export function formatCurrency(
       INR: '₹',
       NPR: '₨',
     };
-    
+
     const symbol = symbols[currency] || currency;
     return `${symbol}${amount.toFixed(2)}`;
   }
@@ -293,10 +299,10 @@ export function getCurrencySymbol(currency: string): string {
  */
 export function shouldUpdateRates(): boolean {
   if (!lastUpdateTime) return true;
-  
+
   const now = new Date();
   const timeDiff = now.getTime() - lastUpdateTime.getTime();
-  
+
   return timeDiff > CACHE_DURATION;
 }
 
@@ -326,7 +332,10 @@ export function getLastUpdateTime(): Date | null {
 
 // Auto-update rates every 24 hours
 if (typeof window !== 'undefined') {
-  setInterval(() => {
-    fetchLiveExchangeRates();
-  }, 24 * 60 * 60 * 1000); // 24 hours
+  setInterval(
+    () => {
+      fetchLiveExchangeRates();
+    },
+    24 * 60 * 60 * 1000
+  ); // 24 hours
 }

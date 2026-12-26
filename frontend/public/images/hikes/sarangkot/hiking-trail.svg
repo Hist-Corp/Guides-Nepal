@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="path" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color "#795548" />
+      <stop offset="100%" stop-color "#5D4037" />
+    </linearGradient>
+    <linearGradient id="grass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color "#8BC34A" />
+      <stop offset="100%" stop-color "#558B2F" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#grass)" />
+  <path d="M 60 560 Q 260 260 460 560" fill="none" stroke="url(#path)" stroke-width="52" stroke-linecap="round" />
+  <path d="M 60 560 Q 260 260 460 560" fill="none" stroke="#A1887F" stroke-width="20" stroke-linecap="round" opacity="0.5" />
+  <path d="M 200 480 Q 300 340 400 480" fill="none" stroke="url(#path)" stroke-width="30" stroke-linecap="round" />
+  <circle cx="240" cy="440" r="14" fill="#4CAF50" />
+  <circle cx="360" cy="450" r="12" fill="#8BC34A" />
+  <circle cx="420" cy="300" r="16" fill="#795548" opacity="0.6" />
+  <path d="M 100 200 Q 300 100 500 200" fill="none" stroke="#CFD8DC" stroke-width="6" stroke-linecap="round" opacity="0.4" />
+  <path d="M 100 210 Q 300 110 500 210" fill="none" stroke="#ECEFF1" stroke-width="3" stroke-linecap="round" opacity="0.3" />
+  <circle cx="140" cy="400" r="18" fill="#4CAF50" />
+  <circle cx="146" cy="394" r="6" fill="#FFF" />
+  <circle cx="620" cy="380" r="16" fill="#8BC34A" />
+  <circle cx="626" cy="374" r="5" fill="#FFF" />
+</svg>
