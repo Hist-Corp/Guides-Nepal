@@ -28,13 +28,15 @@ class TestAuthEndpoints:
         assert response.status_code in [200, 401, 422]
 
     def test_oauth_google_start(self, client: TestClient):
-        """Test Google OAuth start endpoint."""
+        """Test Google OAuth start endpoint.
+
+        A configured deployment redirects (307); an unconfigured one answers
+        503 "not configured".
+        """
         response = client.get("/api/v1/auth/oauth/google/start")
-        # Note: This test may need adjustment based on actual OAuth implementation
-        assert response.status_code in [200, 307, 404]
+        assert response.status_code in [200, 307, 503]
 
     def test_oauth_facebook_start(self, client: TestClient):
-        """Test Facebook OAuth start endpoint."""
+        """Test Facebook OAuth start endpoint (redirect, or 503 when unset)."""
         response = client.get("/api/v1/auth/oauth/facebook/start")
-        # Note: This test may need adjustment based on actual OAuth implementation
-        assert response.status_code in [200, 307, 404]
+        assert response.status_code in [200, 307, 503]

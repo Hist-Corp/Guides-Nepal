@@ -418,7 +418,7 @@ async def sync_password(
 @router.get("/oauth/google/start")
 def oauth_google_start() -> RedirectResponse:
     if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_REDIRECT_URI:
-        raise HTTPException(status_code=500, detail="Google OAuth not configured")
+        raise HTTPException(status_code=503, detail="Google OAuth not configured")
     params = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": settings.GOOGLE_REDIRECT_URI,
@@ -442,7 +442,7 @@ async def oauth_google_callback(
         or not settings.GOOGLE_CLIENT_SECRET
         or not settings.GOOGLE_REDIRECT_URI
     ):
-        raise HTTPException(status_code=500, detail="Google OAuth not configured")
+        raise HTTPException(status_code=503, detail="Google OAuth not configured")
     async with httpx.AsyncClient(timeout=10.0) as client:
         token_resp = await client.post(
             "https://oauth2.googleapis.com/token",
@@ -501,7 +501,7 @@ async def oauth_google_callback(
 @router.get("/oauth/facebook/start")
 def oauth_facebook_start() -> RedirectResponse:
     if not settings.FACEBOOK_CLIENT_ID or not settings.FACEBOOK_REDIRECT_URI:
-        raise HTTPException(status_code=500, detail="Facebook OAuth not configured")
+        raise HTTPException(status_code=503, detail="Facebook OAuth not configured")
     params = {
         "client_id": settings.FACEBOOK_CLIENT_ID,
         "redirect_uri": settings.FACEBOOK_REDIRECT_URI,
@@ -523,7 +523,7 @@ async def oauth_facebook_callback(
         or not settings.FACEBOOK_CLIENT_SECRET
         or not settings.FACEBOOK_REDIRECT_URI
     ):
-        raise HTTPException(status_code=500, detail="Facebook OAuth not configured")
+        raise HTTPException(status_code=503, detail="Facebook OAuth not configured")
     async with httpx.AsyncClient(timeout=10.0) as client:
         token_resp = await client.get(
             "https://graph.facebook.com/v17.0/oauth/access_token",

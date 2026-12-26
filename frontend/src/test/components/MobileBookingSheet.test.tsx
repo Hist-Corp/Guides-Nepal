@@ -38,31 +38,20 @@ const baseProps = {
 describe('MobileBookingSheet', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: false,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
-    });
+    useUIStore.setState({ isBookingSheetOpen: false });
   });
 
   it('renders nothing when closed', () => {
     render(<MobileBookingSheet {...baseProps} open={false} guides={[]} />);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(vi.mocked(useUIStore.getState).mock.results[0].value.isBookingSheetOpen).toBe(false);
+    expect(useUIStore.getState().isBookingSheetOpen).toBe(false);
   });
 
   it('flags the uiStore while open (so the support widget hides) and clears on unmount', () => {
     const { unmount } = render(<MobileBookingSheet {...baseProps} guides={[]} />);
-    expect(vi.mocked(useUIStore.getState).mock.results[0].value.isBookingSheetOpen).toBe(true);
+    expect(useUIStore.getState().isBookingSheetOpen).toBe(true);
     unmount();
-    expect(vi.mocked(useUIStore.getState).mock.results[0].value.isBookingSheetOpen).toBe(false);
+    expect(useUIStore.getState().isBookingSheetOpen).toBe(false);
   });
 
   it('shows every booking section: dates, guests, guide (no start time)', () => {

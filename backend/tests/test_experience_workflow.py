@@ -5,8 +5,8 @@ These cover the two approval gates end-to-end:
 - Proposals: Regional Manager **or** Content Writer may authorize.
 - Change requests: Regional Manager **only** — Content Writer is 403.
 
-Plus the SOP-aligned state machine (draft → submitted → approved →
-published/applied) and ownership scoping.
+Plus the SOP-aligned state machine (draft → submitted → published on approval;
+change requests applied after approval) and ownership scoping.
 """
 
 import pytest
@@ -121,16 +121,10 @@ class TestProposalLifecycle:
         )
         assert res.status_code == 200
         body = res.json()
-        assert body["status"] == "approved"
+        # Approval publishes the proposal straight to a live listing.
+        assert body["status"] == "published"
         assert body["decided_by_role"] == REGIONAL_HEAD
-
-        # Guide publishes within the SLA — listing goes live.
-        res = client.post(
-            f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide)
-        )
-        assert res.status_code == 200
-        assert res.json()["status"] == "published"
-        listing_id = res.json()["listing_id"]
+        listing_id = body["listing_id"]
         assert listing_id is not None
 
         listing = db_session.get(GuideListing, listing_id)
@@ -193,13 +187,6 @@ class TestProposalLifecycle:
             json={"price": 99.0},
             headers=_bearer(guide),
         )
-        assert res.status_code == 422
-
-    def test_unapproved_proposal_cannot_be_published(self, client, db_session):
-        guide = _make_user(db_session, "premature@example.com", GUIDE)
-        res = client.post(PROPOSALS, json=VALID_PROPOSAL, headers=_bearer(guide))
-        proposal_id = res.json()["id"]
-        res = client.post(f"{PROPOSALS}/{proposal_id}/publish", headers=_bearer(guide))
         assert res.status_code == 422
 
     def test_guide_only_sees_their_own_proposals(self, client, db_session):
@@ -273,11 +260,7 @@ class TestProposalLifecycle:
         body = res.json()
         assert body["status"] == "rejected"
         assert "Duplicates" in body["decision_notes"]
-        # A rejected proposal can never be published.
-        res = client.post(
-            f"{PROPOSALS}/{proposal['id']}/publish", headers=_bearer(guide)
-        )
-        assert res.status_code == 422
+        assert body["listing_id"] is None
 
 
 class TestChangeRequestLifecycle:

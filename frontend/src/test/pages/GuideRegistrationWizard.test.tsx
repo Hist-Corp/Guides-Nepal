@@ -134,7 +134,7 @@ describe('GuideRegistrationWizard', () => {
       target: { value: 'pasang@example.com' },
     });
     fireEvent.change(screen.getByLabelText(/Region/i), {
-      target: { value: 'Bagmati' },
+      target: { value: 'Bagmati Province' },
     });
     fireEvent.change(screen.getByLabelText(/Create a password/i), {
       target: { value: 'Strong!Pass1' },
@@ -148,65 +148,53 @@ describe('GuideRegistrationWizard', () => {
   });
 
   it('submits the application and shows the success screen', async () => {
-    renderWizard();
-    // Basics
-    fireEvent.change(screen.getByLabelText(/First name/i), { target: { value: 'Pasang' } });
-    fireEvent.change(screen.getByLabelText(/Last name/i), { target: { value: 'Sherpa' } });
-    fireEvent.change(screen.getByLabelText(/Email address/i), {
-      target: { value: 'pasang@example.com' },
-    });
-    fireEvent.change(screen.getByLabelText(/Region/i), { target: { value: 'Bagmati' } });
-    fireEvent.change(screen.getByLabelText(/Create a password/i), {
-      target: { value: 'Strong!Pass1' },
-    });
-    fireEvent.change(screen.getByLabelText(/Confirm password/i), {
-      target: { value: 'Strong!Pass1' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-
-    // Profile
-    fireEvent.change(screen.getByLabelText(/Display name/i), {
-      target: { value: 'Pasang Sherpa' },
-    });
-    fireEvent.change(screen.getByLabelText(/Languages/i), { target: { value: 'Nepali, English' } });
-    fireEvent.change(screen.getByLabelText(/Province/i), { target: { value: 'Bagmati' } });
-    fireEvent.change(screen.getByLabelText(/Bio/i), {
-      target: {
-        value: 'I am a certified trekking guide with deep knowledge of the Annapurna region.',
-      },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-
-    // Experience
-    fireEvent.change(screen.getByLabelText(/Years of guiding experience/i), {
-      target: { value: '8' },
-    });
-    fireEvent.change(screen.getByLabelText(/Areas of expertise/i), {
-      target: { value: 'Trekking, Cultural tours' },
-    });
-    fireEvent.change(screen.getByLabelText(/Cities \/ areas covered/i), {
-      target: { value: 'Kathmandu, Pokhara' },
-    });
-    fireEvent.change(screen.getByLabelText(/Guiding experience summary/i), {
-      target: {
-        value:
+    // The wizard restores saved progress on load. Seed a filled draft (the live
+    // selfie capture needs a camera, so it comes from the saved selfie images)
+    // and upload the required documents on the Documents step.
+    localStorage.setItem(
+      'gn-guide-registration-draft',
+      JSON.stringify({
+        firstName: 'Pasang',
+        lastName: 'Sherpa',
+        email: 'pasang@example.com',
+        password: 'Strong!Pass1',
+        confirmPassword: 'Strong!Pass1',
+        region: 'Bagmati Province',
+        displayName: 'Pasang Sherpa',
+        languages: 'Nepali, English',
+        province: 'Bagmati Province',
+        bio: 'I am a certified trekking guide with deep knowledge of the Annapurna region.',
+        yearsExperience: '8',
+        expertise: 'Trekking, Cultural tours',
+        citiesCovered: 'Kathmandu, Pokhara',
+        experienceSummary:
           'Eight years leading treks across the Himalayas, specializing in Annapurna and Everest regions.',
-      },
+        ninNumber: '1234567890',
+        liveSelfieImages: { left: '', front: 'data:image/jpeg;base64,AAAA', right: '' },
+        terms: true,
+        privacy: true,
+        accuracy: true,
+      })
+    );
+    const { container } = renderWizard();
+
+    // Basics -> Profile -> Experience -> Documents
+    for (let step = 0; step < 3; step += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    }
+    expect(screen.getByLabelText(/National ID number/i)).toBeInTheDocument();
+
+    // Documents: citizenship front/back, photo holding it, certificate and
+    // supplementary documents.
+    const docInputs = container.querySelectorAll('input[type="file"]');
+    expect(docInputs.length).toBe(5);
+    docInputs.forEach((input, index) => {
+      const file = new File(['doc'], `doc-${index}.pdf`, { type: 'application/pdf' });
+      fireEvent.change(input, { target: { files: [file] } });
     });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    // Documents - only NIN is frontend-required to advance
-    fireEvent.change(screen.getByLabelText(/National ID number/i), {
-      target: { value: '1234567890' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-
-    // Preview & Submit - accept declarations then submit
-    const checkboxes = screen.getAllByRole('checkbox');
-    fireEvent.click(checkboxes[0]); // terms
-    fireEvent.click(checkboxes[1]); // privacy
-    fireEvent.click(checkboxes[2]); // accuracy
-
+    // Preview & Submit — the declarations come from the saved draft.
     mockedAxios.post.mockResolvedValueOnce({ data: { id: 42 } });
     fireEvent.click(screen.getByRole('button', { name: /Submit application/i }));
 
@@ -215,6 +203,6 @@ describe('GuideRegistrationWizard', () => {
     expect(url).toContain('/guide-applications');
     expect(body.get('full_name')).toBe('Pasang Sherpa');
     expect(body.get('email')).toBe('pasang@example.com');
-    expect(screen.getByText(/Application submitted/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Application submitted/i)).toBeInTheDocument();
   });
 });

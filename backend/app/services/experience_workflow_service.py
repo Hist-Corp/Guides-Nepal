@@ -283,18 +283,6 @@ class ExperienceWorkflowService:
         self.db.refresh(row)
         return _proposal_to_dict(row)
 
-    def publish_proposal(self, guide_id: int, proposal_id: int) -> dict:
-        """SOP-GN-EXP-001 Step 7a: approved → live listing (within 2 business days)."""
-        row = self.get_proposal(guide_id, proposal_id)
-        if row.status != STATUS_APPROVED:
-            raise HTTPException(
-                status_code=422, detail="Only an approved proposal can be published"
-            )
-        self._publish_proposal(row)
-        self.db.commit()
-        self.db.refresh(row)
-        return _proposal_to_dict(row)
-
     def _publish_proposal(self, row: ExperienceProposal) -> None:
         """Create the live GuideListing from an approved proposal (idempotent).
 

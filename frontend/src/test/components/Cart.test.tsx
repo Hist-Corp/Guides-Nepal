@@ -5,26 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import Cart from '../../components/common/Cart';
 import { CartProvider, useCart, type CartItem } from '../../contexts/CartContext';
 import type { Booking } from '../../store/bookingStore';
-import * as bookingStore from '../../store/bookingStore';
-
-// Mock stores before importing components that use them
-vi.mock('../../store/bookingStore', () => ({
-  useBookingStore: {
-    getState: vi.fn(),
-    setState: vi.fn(),
-    subscribe: vi.fn(),
-    destroy: vi.fn(),
-  },
-}));
-
-vi.mock('../../store/authStore', () => ({
-  useAuthStore: {
-    getState: vi.fn(() => ({ user: { role: 'traveler' }, isAuthenticated: true })),
-    setState: vi.fn(),
-    subscribe: vi.fn(),
-    destroy: vi.fn(),
-  },
-}));
+import { useBookingStore } from '../../store/bookingStore';
+import { useAuthStore } from '../../store/authStore';
 
 // Currency is only used for price display, so the hook is mocked outright.
 vi.mock('../../contexts/CurrencyContext', () => ({
@@ -84,33 +66,19 @@ const renderCart = (cartApiRef: React.MutableRefObject<ReturnType<typeof useCart
 describe('Cart remove button', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Mock booking store state
-    const mockBookingStore = {
-      bookings: [],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useAuthStore.setState({
+      isAuthenticated: true,
+      user: { firstName: 'Test', lastName: 'User', email: 'traveller@example.com', role: 'traveler' },
+      accessToken: null,
+      refreshToken: null,
+    });
+    useBookingStore.setState({ bookings: [], loading: false, error: null });
   });
 
   it('cancels and deletes the booking when the remove button is clicked', () => {
     const cartApiRef = { current: null as ReturnType<typeof useCart> | null };
     const booking = makeBooking();
-
-    const mockBookingStore = {
-      bookings: [booking],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useBookingStore.setState({ bookings: [booking] });
 
     renderCart(cartApiRef);
     expect(screen.getByText('Everest Base Camp Trek')).toBeInTheDocument();
@@ -118,44 +86,23 @@ describe('Cart remove button', () => {
     fireEvent.click(screen.getByRole('button', { name: /cancel and delete this booking/i }));
 
     // The booking record is gone from the store — not just hidden from the cart.
-    expect(mockBookingStore.bookings).toHaveLength(0);
+    expect(useBookingStore.getState().bookings).toHaveLength(0);
     expect(screen.queryByText('Everest Base Camp Trek')).not.toBeInTheDocument();
   });
 
   it('frees the reserved guide so the experience can be booked again', () => {
     const cartApiRef = { current: null as ReturnType<typeof useCart> | null };
     const booking = makeBooking({ guideId: 7, guideName: 'Lhakpa' });
-
-    const mockBookingStore = {
-      bookings: [booking],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useBookingStore.setState({ bookings: [booking] });
 
     renderCart(cartApiRef);
     fireEvent.click(screen.getByRole('button', { name: /cancel and delete this booking/i }));
 
-    expect(mockBookingStore.bookings).toEqual([]);
+    expect(useBookingStore.getState().bookings).toEqual([]);
   });
 
   it('only removes the line for regular cart items', () => {
     const cartApiRef = { current: null as ReturnType<typeof useCart> | null };
-
-    const mockBookingStore = {
-      bookings: [],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
 
     renderCart(cartApiRef);
 
@@ -175,6 +122,6 @@ describe('Cart remove button', () => {
 
     expect(cartApiRef.current?.items).toHaveLength(0);
     // No booking was touched, so the store stays untouched.
-    expect(mockBookingStore.bookings).toHaveLength(0);
+    expect(useBookingStore.getState().bookings).toHaveLength(0);
   });
 });

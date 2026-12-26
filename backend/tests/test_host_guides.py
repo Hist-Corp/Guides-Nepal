@@ -6,7 +6,7 @@ from app.core.roles import HOST
 from app.core.security import create_access_token, get_password_hash
 from app.models.user import User
 
-GUIDE_TEST_PASSWORD = os.environ.get("GUIDE_TEST_PASSWORD", "")
+GUIDE_TEST_PASSWORD = os.environ.get("GUIDE_TEST_PASSWORD", "GuidePass123!")
 
 
 def _make_host(db_session) -> User:

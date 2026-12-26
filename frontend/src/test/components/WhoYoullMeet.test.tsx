@@ -101,7 +101,7 @@ describe('WhoYoullMeet', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Agencies (1)' }));
 
-    expect(await screen.findByText('Agency is not open on this date')).toBeInTheDocument();
+    expect(await screen.findByText('No guide open on this date')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /select agency himalayan/i })).toBeDisabled();
     expect(onSelectAgency).not.toHaveBeenCalled();
   });

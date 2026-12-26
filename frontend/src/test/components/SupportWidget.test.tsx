@@ -1,23 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, act } from '../../test/utils';
 import SupportWidget from '../../components/common/SupportWidget';
 import { useUIStore } from '../../store/uiStore';
 
 describe('SupportWidget', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: false,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
-    });
+    useUIStore.setState({ isBookingSheetOpen: false });
   });
 
   it('shows the floating support button when no booking sheet is open', () => {
@@ -26,20 +14,7 @@ describe('SupportWidget', () => {
   });
 
   it('renders nothing while the mobile booking sheet is open', () => {
-    act(() => {
-      vi.mocked(useUIStore.getState).mockReturnValue({
-        isBookingSheetOpen: true,
-        setBookingSheetOpen: vi.fn(),
-        isCartOpen: false,
-        openCart: vi.fn(),
-        closeCart: vi.fn(),
-        isSearchOpen: false,
-        closeSearch: vi.fn(),
-        searchQuery: '',
-        setSearchQuery: vi.fn(),
-        openSearch: vi.fn(),
-      });
-    });
+    useUIStore.setState({ isBookingSheetOpen: true });
     render(<SupportWidget />);
     expect(screen.queryByRole('button', { name: 'Open customer support' })).toBeNull();
   });
@@ -48,69 +23,28 @@ describe('SupportWidget', () => {
     const { rerender } = render(<SupportWidget />);
     expect(screen.getByRole('button', { name: 'Open customer support' })).toBeInTheDocument();
 
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: true,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
+    act(() => {
+      useUIStore.setState({ isBookingSheetOpen: true });
     });
     rerender(<SupportWidget />);
     expect(screen.queryByRole('button', { name: 'Open customer support' })).toBeNull();
 
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: false,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
+    act(() => {
+      useUIStore.setState({ isBookingSheetOpen: false });
     });
     rerender(<SupportWidget />);
     expect(screen.getByRole('button', { name: 'Open customer support' })).toBeInTheDocument();
   });
 
   it('collapses an open support panel when the booking sheet opens', () => {
-    // First render with support panel open
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: false,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
-    });
     render(<SupportWidget />);
     // Simulate opening the panel by clicking the button
     fireEvent.click(screen.getByRole('button', { name: 'Open customer support' }));
 
     // Now simulate booking sheet opening
-    vi.mocked(useUIStore.getState).mockReturnValue({
-      isBookingSheetOpen: true,
-      setBookingSheetOpen: vi.fn(),
-      isCartOpen: false,
-      openCart: vi.fn(),
-      closeCart: vi.fn(),
-      isSearchOpen: false,
-      closeSearch: vi.fn(),
-      searchQuery: '',
-      setSearchQuery: vi.fn(),
-      openSearch: vi.fn(),
+    act(() => {
+      useUIStore.setState({ isBookingSheetOpen: true });
     });
-    // Re-render would happen in real app, but here we just check the widget hides
     expect(screen.queryByRole('button', { name: 'Open customer support' })).toBeNull();
   });
 });

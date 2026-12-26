@@ -604,6 +604,16 @@ const GuideProfilePage: React.FC = () => {
   const galleryPhotos = view.gallery
     .map((photo) => sanitizeImageUrl(photo))
     .filter((photo) => photo !== PLACEHOLDER_IMAGE);
+  const shownGallery = galleryPhotos.slice(0, 6);
+  const galleryPlaceholder = !isPreview && galleryPhotos.length < 2;
+  // The add button and the placeholder never show together.
+  const galleryCells = shownGallery.length + (isPreview || galleryPlaceholder ? 1 : 0);
+  // 6-column grid: pick spans so every row is full for any tile count (1 to 7).
+  const gallerySpanClass = (index: number) => {
+    if (galleryCells === 3 || galleryCells === 6) return 'sm:col-span-2';
+    if ((galleryCells === 5 || galleryCells === 7) && index < 3) return 'sm:col-span-2';
+    return 'sm:col-span-3';
+  };
   const coverPhoto = heroSrc ?? galleryPhotos[0] ?? safeGuideImage;
   const joined = formatMonthYear(view.memberSince);
   const profileSlug = view.slug ?? slug ?? String(view.id);
@@ -1497,11 +1507,11 @@ const GuideProfilePage: React.FC = () => {
               {/* Gallery Section */}
               <section className="space-y-5">
                 <h2 className="text-2xl font-bold text-[#213448]">My thoughts in pictures</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {galleryPhotos.slice(0, 6).map((img, i) => (
+                <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
+                  {shownGallery.map((img, i) => (
                     <div
                       key={`${img}-${i}`}
-                      className="relative aspect-[4/3] rounded-xl overflow-hidden shadow-sm group"
+                      className={`${gallerySpanClass(i)} relative aspect-[4/3] rounded-xl overflow-hidden shadow-sm group`}
                     >
                       <img
                         src={img}
@@ -1548,7 +1558,7 @@ const GuideProfilePage: React.FC = () => {
                         type="button"
                         onClick={() => galleryInputRef.current?.click()}
                         disabled={galleryUploading}
-                        className="aspect-[4/3] rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 flex flex-col items-center justify-center gap-2 text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+                        className={`${gallerySpanClass(shownGallery.length)} aspect-[4/3] rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 flex flex-col items-center justify-center gap-2 text-amber-900 hover:bg-amber-50 disabled:opacity-50`}
                       >
                         <Plus className="w-6 h-6" />
                         <span className="text-xs font-bold">
@@ -1564,8 +1574,8 @@ const GuideProfilePage: React.FC = () => {
                       />
                     </>
                   )}
-                  {!isPreview && galleryPhotos.length < 2 && (
-                    <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                  {galleryPlaceholder && (
+                    <div className={`${gallerySpanClass(shownGallery.length)} aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center text-gray-400 text-sm`}>
                       More moments coming soon
                     </div>
                   )}

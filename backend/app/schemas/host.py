@@ -28,8 +28,8 @@ class HostExperienceResponse(HostExperienceCreate):
     bookings_count: int = 0
     rating: float = 0.0
     review_count: int = 0
-    created_at: str | None = None
-    updated_at: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class HostTourCreate(BaseModel):

@@ -4,7 +4,10 @@ from typing import AsyncIterator
 from app.schemas.ai import ChatRequest, ChatResponse
 from app.core.config import settings
 import httpx
+import logging
 from datetime import datetime, timedelta, timezone
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -40,15 +43,19 @@ async def chat(req: ChatRequest) -> ChatResponse:
             "stream": False,
             "options": {"temperature": req.temperature or 0.7},
         }
-        async with httpx.AsyncClient(timeout=60) as client:
-            resp = await client.post(f"{base}/api/chat", json=payload)
-            if resp.status_code != 200:
-                raise HTTPException(status_code=resp.status_code, detail=resp.text)
-            data = resp.json()
-            reply = (data.get("message") or {}).get("content") or ""
-            if not reply:
-                raise HTTPException(status_code=500, detail="Empty response from model")
-            return ChatResponse(reply=reply)
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                resp = await client.post(f"{base}/api/chat", json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                reply = (data.get("message") or {}).get("content") or ""
+                if reply:
+                    return ChatResponse(reply=reply)
+        except (httpx.HTTPError, ValueError):
+            pass
+        # Ollama is unreachable or the model is missing: fall through to the
+        # built-in replies below.
+        logger.warning("Ollama chat unavailable; using the built-in reply.")
 
     if api_key:
         model = req.model or settings.AI_MODEL

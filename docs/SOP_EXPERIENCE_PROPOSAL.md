@@ -32,7 +32,7 @@ gate.
 
 | Role (Business Title) | System Role | Console / Access | Responsibility in This SOP |
 |---|---|---|---|
-| **Guide** | `guide` | Public site guide console: `/guide/dashboard`, `/guide/listings`, `/guide/listings/new` (no dashboard access) | Prepares the proposal, completes documentation, submits, implements approval feedback, publishes after approval |
+| **Guide** | `guide` | Public site guide console: `/guide/dashboard`, `/guide/listings`, `/guide/listings/new` (no dashboard access) | Prepares the proposal, completes documentation, submits, implements approval feedback; approval publishes the listing |
 | **Regional Manager** ("Regional Head") | `regional-head` | `/dashboard/regional-head/*` | **Approver #1** — verifies regional fit, feasibility, safety, pricing, and capacity |
 | **Content Writer** ("Content Manager", legacy `content-writer`) | `content-manager` | `/dashboard/content-manager/*` | **Approver #2** — verifies content quality, SEO readiness, media, and brand voice |
 | **Admin** | `admin` | `/dashboard/admin/*` | Backup approver (implicitly authorized for every role guard via `has_access()`); handles escalations |
@@ -94,7 +94,7 @@ so **email is the audit trail until one is delivered**.
 | **4. Formal submission** ⭐ | Guide | Email the operations inbox with subject `NEW EXPERIENCE PROPOSAL — <listing title> — <guide name>`, body = EXP-F-001 (D1), attachments D2–D6, and the draft listing ID from Step 2. **CC the Regional Manager and the Content Writer.** | Email | Submission logged with **Day 0 timestamp** |
 | **5. Acknowledgment** | Ops Coordinator / Approver | Acknowledge receipt in writing within **1 business day**; log the submission in the Experience Register; flag any missing documents within the same window. | Email, Experience Register | Submission ID assigned |
 | **6. APPROVAL GATE** ⭐ | **Regional Manager OR Content Writer** | Review against the criteria below and reply-all with one of: `APPROVED`, `CHANGES REQUESTED (+ list)`, or `REJECTED (+ reasons)`. **No experience may proceed without this written decision.** | Email | Decision recorded (D8) |
-| **7a. Publish (approved)** | Guide | Within **2 business days** of approval, set `is_active = true` on the draft and verify the live page. | Guide console | Experience live |
+| **7a. Publish (approved)** | System / Guide | Approval publishes the live listing automatically. Within **2 business days**, the guide opens the live page from the guide console, verifies it and manages it. | Guide console | Experience live |
 | **7b. Revise (changes requested)** | Guide | Address every comment and **re-submit per Step 4 within 3 business days**; the approval clock restarts. | Email | Resubmission |
 | **7c. Close (rejected)** | Guide / Ops | Rejection is communicated with written reasons. A revised proposal may be refiled after **30 days**, or appealed to the Admin within **5 business days**. | Email | Closed record |
 | **8. Register & announce** | Ops Coordinator / Content Writer | Record the approval in the Experience Register (approver name, date, listing ID). Content Writer schedules any supporting CMS/city-page mention and SEO entry. | Experience Register, `/dashboard/content-manager/*` | Listing registered |
@@ -124,7 +124,7 @@ Guide submits (Step 4)
 APPROVED    CHANGES REQUESTED    REJECTED
    │              │                │
    ▼              ▼                ▼
-Publish      Resubmit ≤3 bd     Appeal ≤5 bd
+Auto-publish Resubmit ≤3 bd     Appeal ≤5 bd
 (Step 7a)    (clock resets)     or refile ≤30 d
 ```
 

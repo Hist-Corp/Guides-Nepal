@@ -8,15 +8,7 @@ import { useProfileStore } from '../../store/profileStore';
 describe('BookmarkButton', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useProfileStore.getState).mockReturnValue({
-      profile: { travelPhotos: [], bookmarks: [] },
-      updateProfile: vi.fn(),
-      addPhoto: vi.fn(),
-      removePhoto: vi.fn(),
-      addBookmark: vi.fn(),
-      removeBookmark: vi.fn(),
-      clearAll: vi.fn(),
-    });
+    useProfileStore.setState({ profile: { travelPhotos: [], bookmarks: [] } });
   });
 
   it('adds the experience to bookmarks on first click', () => {
@@ -35,7 +27,7 @@ describe('BookmarkButton', () => {
 
     fireEvent.click(button);
 
-    expect(vi.mocked(useProfileStore.getState).mock.results[0].value.profile.bookmarks).toEqual([
+    expect(useProfileStore.getState().profile.bookmarks).toEqual([
       expect.objectContaining({
         id: 'exp-nagarkot-day-trip',
         title: 'Nagarkot Day Trip',
@@ -47,7 +39,7 @@ describe('BookmarkButton', () => {
   });
 
   it('removes the bookmark on the next click and reflects the saved state', () => {
-    vi.mocked(useProfileStore.getState).mockReturnValue({
+    useProfileStore.setState({
       profile: {
         travelPhotos: [],
         bookmarks: [
@@ -58,12 +50,6 @@ describe('BookmarkButton', () => {
           },
         ],
       },
-      updateProfile: vi.fn(),
-      addPhoto: vi.fn(),
-      removePhoto: vi.fn(),
-      addBookmark: vi.fn(),
-      removeBookmark: vi.fn(),
-      clearAll: vi.fn(),
     });
 
     render(<BookmarkButton id="exp-nagarkot-day-trip" title="Nagarkot Day Trip" />);
@@ -72,9 +58,7 @@ describe('BookmarkButton', () => {
     expect(button).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(button);
-    expect(
-      vi.mocked(useProfileStore.getState).mock.results[0].value.profile.bookmarks
-    ).toHaveLength(0);
+    expect(useProfileStore.getState().profile.bookmarks).toHaveLength(0);
   });
 
   it('never navigates the card underneath', () => {

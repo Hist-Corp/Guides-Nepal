@@ -102,16 +102,6 @@ def withdraw_my_proposal(
     return ExperienceWorkflowService(db).withdraw_proposal(int(guide.id), proposal_id)
 
 
-@router.post("/proposals/{proposal_id}/publish")
-def publish_my_proposal(
-    proposal_id: int,
-    guide: User = Depends(GUIDE_ONLY),
-    db: Session = Depends(get_db),
-) -> dict:
-    """Only an approved proposal may become a live listing (SOP Step 7a)."""
-    return ExperienceWorkflowService(db).publish_proposal(int(guide.id), proposal_id)
-
-
 # --------------------------------------------------------------------------- #
 # Proposals — content-manager edit (management override)                      #
 # --------------------------------------------------------------------------- #

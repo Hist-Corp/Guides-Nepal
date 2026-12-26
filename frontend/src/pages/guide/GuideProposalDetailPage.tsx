@@ -185,15 +185,6 @@ const GuideProposalDetailPage: React.FC = () => {
                   Withdraw
                 </button>
               )}
-              {proposal.status === 'approved' && (
-                <button
-                  disabled={busy}
-                  onClick={() => act(experienceWorkflowApi.publishProposal, (p) => setProposal(p))}
-                  className="rounded-full bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-60"
-                >
-                  Publish experience
-                </button>
-              )}
               {proposal.status === 'published' && proposal.listing_id && (
                 <Link
                   to={`/guide/listings/${proposal.listing_id}/edit`}

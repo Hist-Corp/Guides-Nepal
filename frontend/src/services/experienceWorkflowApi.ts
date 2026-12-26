@@ -139,13 +139,6 @@ export const experienceWorkflowApi = {
     });
     return handle<ExperienceProposal>(res, 'Unable to withdraw proposal.');
   },
-  publishProposal: async (token: string, id: number): Promise<ExperienceProposal> => {
-    const res = await fetch(`${API_BASE_URL}/experience-workflow/proposals/${id}/publish`, {
-      method: 'POST',
-      headers: authHeaders(token),
-    });
-    return handle<ExperienceProposal>(res, 'Unable to publish proposal.');
-  },
 
   // ---- Change requests (SOP-GN-EXP-002) ----
   listChangeRequests: async (token: string): Promise<ExperienceChangeRequest[]> => {

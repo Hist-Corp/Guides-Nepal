@@ -32,21 +32,6 @@ vi.mock('../../contexts/CartContext', () => ({
   }),
 }));
 
-vi.mock('../../store/uiStore', () => ({
-  useUIStore: () => ({
-    isSearchOpen: false,
-    searchQuery: '',
-    isCartOpen: false,
-    isBookingSheetOpen: false,
-    openSearch: vi.fn(),
-    closeSearch: vi.fn(),
-    setSearchQuery: vi.fn(),
-    openCart: vi.fn(),
-    closeCart: vi.fn(),
-    setBookingSheetOpen: vi.fn(),
-  }),
-}));
-
 describe('HomePage', () => {
   it('renders without crashing', () => {
     render(

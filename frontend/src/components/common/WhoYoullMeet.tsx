@@ -81,8 +81,9 @@ export function WhoYoullMeet({
   );
 
   const isAgencyAvailable = (agency: ExperienceAgency) =>
-    !availableGuideIds ||
-    agency.guide_ids.some((id) => availableGuideIds.has(String(id)));
+    agency.available !== false &&
+    (!availableGuideIds ||
+      agency.guide_ids.some((id) => availableGuideIds.has(String(id))));
 
   const choose = (agency: ExperienceAgency) => {
     if (!isAgencyAvailable(agency)) return;
@@ -114,7 +115,7 @@ export function WhoYoullMeet({
           >
             Guides{guideCount ? ` (${guideCount})` : ''}
           </button>
-          {agencies.length > 0 ? (
+          {agencies.length > 0 && (
             <button
               type="button"
               onClick={() => setTab('agencies')}
@@ -124,14 +125,6 @@ export function WhoYoullMeet({
               }`}
             >
               Agencies ({agencies.length})
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled
-              className="rounded-lg px-5 py-1.5 text-sm font-semibold text-slate-400"
-            >
-              Agencies (0)
             </button>
           )}
         </div>

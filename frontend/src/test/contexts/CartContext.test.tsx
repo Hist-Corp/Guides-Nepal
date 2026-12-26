@@ -3,26 +3,8 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { CartProvider, useCart } from '../../contexts/CartContext';
 import type { Booking } from '../../store/bookingStore';
-import * as bookingStore from '../../store/bookingStore';
-
-// Mock stores before importing
-vi.mock('../../store/bookingStore', () => ({
-  useBookingStore: {
-    getState: vi.fn(),
-    setState: vi.fn(),
-    subscribe: vi.fn(),
-    destroy: vi.fn(),
-  },
-}));
-
-vi.mock('../../store/authStore', () => ({
-  useAuthStore: {
-    getState: vi.fn(() => ({ user: { role: 'traveler' }, isAuthenticated: true })),
-    setState: vi.fn(),
-    subscribe: vi.fn(),
-    destroy: vi.fn(),
-  },
-}));
+import { useBookingStore } from '../../store/bookingStore';
+import { useAuthStore } from '../../store/authStore';
 
 vi.mock('../../utils/bookingCart', () => ({
   buildBookingCartItem: vi.fn((booking: Booking) => ({
@@ -57,20 +39,17 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 describe('CartContext booking sync', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.setState({
+      isAuthenticated: true,
+      user: { firstName: 'Test', lastName: 'User', email: 'traveller@example.com', role: 'traveler' },
+      accessToken: null,
+      refreshToken: null,
+    });
+    useBookingStore.setState({ bookings: [], loading: false, error: null });
   });
 
   it('shows bookings already made in the cart', () => {
-    const booking = makeBooking();
-    const mockBookingStore = {
-      bookings: [booking],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useBookingStore.setState({ bookings: [makeBooking()] });
 
     const { result } = renderHook(() => useCart(), { wrapper });
 
@@ -87,24 +66,11 @@ describe('CartContext booking sync', () => {
   });
 
   it('adds a newly made booking to the cart', () => {
-    const mockBookingStore = {
-      bookings: [],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
-
     const { result } = renderHook(() => useCart(), { wrapper });
     expect(result.current.items).toHaveLength(0);
 
     act(() => {
-      mockBookingStore.bookings = [makeBooking({ id: 'b2' })];
-      // Trigger the effect by calling getState again
-      vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+      useBookingStore.setState({ bookings: [makeBooking({ id: 'b2' })] });
     });
 
     // The cart should now have the new booking
@@ -114,25 +80,17 @@ describe('CartContext booking sync', () => {
   });
 
   it('never lists the same booking twice', () => {
-    const mockBookingStore = {
-      bookings: [makeBooking()],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useBookingStore.setState({ bookings: [makeBooking()] });
 
     const { result } = renderHook(() => useCart(), { wrapper });
 
     act(() => {
-      mockBookingStore.bookings = [
-        makeBooking(),
-        makeBooking({ id: 'b2', experienceTitle: 'Everest Base Camp Trek' }),
-      ];
-      vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+      useBookingStore.setState({
+        bookings: [
+          makeBooking(),
+          makeBooking({ id: 'b2', experienceTitle: 'Everest Base Camp Trek' }),
+        ],
+      });
     });
 
     expect(result.current.items.map((item) => item.id)).toEqual(['booking-b1', 'booking-b2']);
@@ -140,43 +98,26 @@ describe('CartContext booking sync', () => {
 
   it('drops the cart line when the booking is cancelled', () => {
     const booking = makeBooking();
-    const mockBookingStore = {
-      bookings: [booking],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    useBookingStore.setState({ bookings: [booking] });
 
     const { result } = renderHook(() => useCart(), { wrapper });
     expect(result.current.items).toHaveLength(1);
 
     act(() => {
-      mockBookingStore.bookings = [{ ...booking, status: 'cancelled' }];
-      vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+      useBookingStore.setState({ bookings: [{ ...booking, status: 'cancelled' }] });
     });
 
     expect(result.current.items).toHaveLength(0);
   });
 
   it('ignores archived and cancelled bookings on first load', () => {
-    const mockBookingStore = {
+    useBookingStore.setState({
       bookings: [
         makeBooking({ id: 'b1' }),
         makeBooking({ id: 'b2', status: 'cancelled' }),
         makeBooking({ id: 'b3', status: 'archived' }),
       ],
-      loading: false,
-      error: null,
-      addBooking: vi.fn(),
-      cancelBooking: vi.fn(),
-      deleteBooking: vi.fn(),
-      archiveBooking: vi.fn(),
-    };
-    vi.mocked(bookingStore.useBookingStore.getState).mockReturnValue(mockBookingStore);
+    });
 
     const { result } = renderHook(() => useCart(), { wrapper });
 

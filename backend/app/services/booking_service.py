@@ -1218,9 +1218,15 @@ class BookingService:
         # the catalogue never had) could be attached to a real guide's calendar.
         resolved = _resolve_experience(self.db, booking_in.experience_id)
         if resolved is None:
+            from app.api.v1.public import HOST_EXPERIENCE_ID_OFFSET
+
+            if int(booking_in.experience_id) >= HOST_EXPERIENCE_ID_OFFSET:
+                raise HTTPException(
+                    status_code=422,
+                    detail="That experience does not exist.",
+                )
             # Fall back to a synthetic reference built from the client payload
-            # so experiences that only exist in the frontend catalogue (e.g.
-            # treks) can still be booked.
+            # so legacy catalogue-only experiences can still be booked.
             resolved = {
                 "id": int(booking_in.experience_id),
                 "title": booking_in.experience_title,

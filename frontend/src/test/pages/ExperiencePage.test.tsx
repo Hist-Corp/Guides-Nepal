@@ -93,7 +93,7 @@ describe('ExperiencePage', () => {
     expect(useUIStore.getState().isBookingSheetOpen).toBe(true);
   });
 
-  it('validates date and login in the sheet, then books and routes to bookings on Done', async () => {
+  it('validates date and login in the sheet, then books and routes to bookings', async () => {
     renderPage();
     openSheet();
 
@@ -111,19 +111,25 @@ describe('ExperiencePage', () => {
     act(() => {
       useAuthStore.setState({ isAuthenticated: true, accessToken: testAccessToken });
     });
-    // addBooking now persists the booking through POST /bookings/ with the
-    // bearer token, so stub the network call the sheet can confirm offline.
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+    // addBooking checks availability, quotes the price, then persists the
+    // booking through POST /bookings/ with the bearer token.
+    const jsonResponse = (body: unknown) =>
+      Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/bookings/availability')) return jsonResponse({ available: true });
+      if (url.includes('/bookings/quote')) return jsonResponse({ quote_id: 'quote-1' });
+      return jsonResponse({ id: 1 });
+    });
     vi.stubGlobal('fetch', fetchMock);
     fireEvent.click(confirmButton());
 
     await waitFor(() =>
-      expect(within(dialog()).getByText(/booking requested/i)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /booking confirmed/i })).toBeInTheDocument()
     );
-    expect(within(dialog()).getByText(/2026-06-01/)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText(/2026-06-01/).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/bookings/'),
+      expect.stringMatching(/\/bookings\/$/),
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: `Bearer ${testAccessToken}` }),
@@ -137,7 +143,7 @@ describe('ExperiencePage', () => {
       experienceTitle: 'Treasures of Kathmandu: Buddhism and Monks Tour',
     });
 
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: /view my bookings/i }));
     expect(screen.getByText('Bookings page')).toBeInTheDocument();
     expect(useUIStore.getState().isBookingSheetOpen).toBe(false);
   });
