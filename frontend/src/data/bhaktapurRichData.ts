@@ -259,4 +259,48 @@ export const bhaktapurRichData: RichExperienceData[] = [
     rating: 5.0,
     reviews: 70,
   },
+  {
+    id: 607,
+    slug: 'bhaktapur-heritage-bike-tour',
+    title: 'Bhaktapur Heritage Activity Tour',
+    heroImage:
+      'https://images.unsplash.com/photo-1533107812167-e1e2f52b9867?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Tashi',
+      image: requireGuideById(267).image,
+      type: 'Bhaktapur Activity Explorer',
+    },
+    guides: [
+      { ...krishnaGuide, role: 'Heritage Bike Guide' },
+      radhaGuide,
+      requireGuideById(267),
+    ],
+    description:
+      "Explore Bhaktapur's ancient squares, temples, and pottery lanes on two wheels. A relaxed heritage bike tour through lanes best seen by bike.",
+    tourStructure: {
+      steps: [
+        { name: 'Durbar Square', label: 'Start Ride' },
+        { name: 'Pottery Square', label: 'Heritage Stop' },
+        { name: 'Old Lanes', label: 'Village Ride' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore Bhaktapur by bike',
+      description: 'A gentle ride through the old town and the quiet lanes around it.',
+      points: [
+        'Ancient squares by bike',
+        'Pottery lanes and temples',
+        'Quiet heritage lanes away from crowds',
+        'Local heritage guide',
+      ],
+    },
+    atmosphere: 'Relaxed and historic. A fun way to cover more of the old city.',
+    hiddenGems: 'A quiet lane behind the pottery square where locals dry clay pots.',
+    city: 'Bhaktapur',
+    price: 35,
+    duration: '3 hours',
+    type: 'Bike Tour',
+    rating: 4.7,
+    reviews: 184,
+  },
 ];

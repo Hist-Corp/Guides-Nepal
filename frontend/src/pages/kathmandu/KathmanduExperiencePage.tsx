@@ -109,6 +109,30 @@ import {
   ChandragiriHillsTrustStrip,
   ChandragiriHillsMain,
 } from './ChandragiriHillsReference';
+import {
+  EverestSprite,
+  EverestHeading,
+  EverestStickyNav,
+  EverestGallery,
+  EverestTrustStrip,
+  EverestMain,
+} from '../pokhara/EverestReference';
+import {
+  LangtangValleySprite,
+  LangtangValleyHeading,
+  LangtangValleyStickyNav,
+  LangtangValleyGallery,
+  LangtangValleyTrustStrip,
+  LangtangValleyMain,
+} from '../pokhara/LangtangValleyReference';
+import {
+  HelambuGosainkundaSprite,
+  HelambuGosainkundaHeading,
+  HelambuGosainkundaStickyNav,
+  HelambuGosainkundaGallery,
+  HelambuGosainkundaTrustStrip,
+  HelambuGosainkundaMain,
+} from '../pokhara/HelambuGosainkundaReference';
 import './annapurnaTrek.css';
 import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Price } from '../../components/common/Price';
@@ -208,6 +232,30 @@ const KathmanduExperiencePage: React.FC = () => {
       Gallery: NagarkotDhulikhelGallery,
       TrustStrip: NagarkotDhulikhelTrustStrip,
       Main: NagarkotDhulikhelMain,
+    },
+    'everest-base-camp-trek': {
+      Sprite: EverestSprite,
+      Heading: EverestHeading,
+      StickyNav: EverestStickyNav,
+      Gallery: EverestGallery,
+      TrustStrip: EverestTrustStrip,
+      Main: EverestMain,
+    },
+    'langtang-valley-trek': {
+      Sprite: LangtangValleySprite,
+      Heading: LangtangValleyHeading,
+      StickyNav: LangtangValleyStickyNav,
+      Gallery: LangtangValleyGallery,
+      TrustStrip: LangtangValleyTrustStrip,
+      Main: LangtangValleyMain,
+    },
+    'helambu-gosainkunda-trek': {
+      Sprite: HelambuGosainkundaSprite,
+      Heading: HelambuGosainkundaHeading,
+      StickyNav: HelambuGosainkundaStickyNav,
+      Gallery: HelambuGosainkundaGallery,
+      TrustStrip: HelambuGosainkundaTrustStrip,
+      Main: HelambuGosainkundaMain,
     },
     '10-tastings-kathmandu-street-food': {
       Sprite: TastingsKathmanduSprite,

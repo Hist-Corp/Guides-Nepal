@@ -77,4 +77,44 @@ export const lalitpurRichData: RichExperienceData[] = [
     duration: '3.5 hours',
     type: 'Food Tour',
   },
+  {
+    id: 203,
+    slug: 'patan-durbar-square-by-night',
+    title: 'Patan Durbar Square by Night',
+    heroImage:
+      'https://images.unsplash.com/photo-1517335277475-ae7e773a7c8a?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Sita',
+      image: requireGuideById(1001).image,
+      type: 'Night Heritage Guide',
+    },
+    guides: [requireGuideById(1001), requireGuideById(420), requireGuideById(1002)],
+    description:
+      'See Patan Durbar Square and its quiet courtyards when the daytime crowds have gone. Lantern light, evening prayers and local stories bring the old city to life.',
+    tourStructure: {
+      steps: [
+        { name: 'Durbar Square', label: 'Meet Up' },
+        { name: 'Old Courtyards', label: 'Night Walk' },
+        { name: 'Golden Temple', label: 'Evening Visit' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore Patan at night',
+      description: 'A calm evening walk through the squares and side lanes of Patan.',
+      points: [
+        'Temples lit up after dark',
+        'Quiet courtyards away from the crowds',
+        'Stories of the Malla kings and local crafts',
+        'Evening tea in a local shop',
+      ],
+    },
+    atmosphere: 'Peaceful and atmospheric. The old city feels different after sunset.',
+    hiddenGems: 'A small courtyard where musicians practise in the evening.',
+    city: 'Lalitpur',
+    price: 30,
+    duration: '2 hours',
+    type: 'Night Tour',
+    rating: 4.7,
+    reviews: 184,
+  },
 ];

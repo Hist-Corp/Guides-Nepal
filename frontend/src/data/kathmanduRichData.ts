@@ -458,4 +458,446 @@ export const kathmanduRichData: RichExperienceData[] = [
     duration: '2 days',
     type: 'Hiking',
   },
+  {
+    id: 21,
+    slug: 'kathmandu-thamel-night-walk',
+    title: 'Kathmandu Thamel Night Walk',
+    heroImage:
+      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Lhakpa',
+      image: requireGuideById(445).image,
+      type: 'Night Culture Guide',
+    },
+    guides: [{ ...requireGuideById(445), role: 'Night Culture Guide' }, requireGuideById(1001)],
+    description:
+      "Experience Kathmandu after dark on a lantern-lit walk through Thamel's lively streets, hidden courtyards, and night food stalls. Your local guide shares stories you won't find in guidebooks and takes you to the best evening spots.",
+    tourStructure: {
+      steps: [
+        { name: 'Thamel Gate', label: 'Meet Up' },
+        { name: 'Hidden Courtyards', label: 'Night Walk' },
+        { name: 'Night Market', label: 'Snacks & Tea' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore Kathmandu at night',
+      description: 'A relaxed evening walk through the lanes and hidden corners of Thamel.',
+      points: [
+        'Lantern-lit Thamel street walk',
+        'Hidden courtyards and local shrines',
+        'Taste night market snacks and tea',
+        'Stories of Kathmandu nightlife and culture',
+      ],
+    },
+    atmosphere: 'Energetic and friendly. The city is calmer and full of stories after dark.',
+    hiddenGems: 'A quiet courtyard shrine that most visitors walk past without noticing.',
+    city: 'Kathmandu',
+    price: 28,
+    duration: '2 hours',
+    type: 'Night Tour',
+    rating: 4.9,
+    reviews: 342,
+  },
+  {
+    id: 22,
+    slug: 'kathmandu-night-food-tour',
+    title: 'Kathmandu Night Food Tour',
+    heroImage:
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Sita',
+      image: requireGuideById(1001).image,
+      type: 'Night Market Foodie',
+    },
+    guides: [requireGuideById(1001), requireGuideById(1004), requireGuideById(445)],
+    description:
+      'Taste your way through Kathmandu after dark. Visit busy night markets and family kitchens for momos, sel roti and sweet tea while your local host tells the stories behind each dish.',
+    tourStructure: {
+      steps: [
+        { name: 'Thamel', label: 'Meet Up' },
+        { name: 'Night Market', label: 'Street Food' },
+        { name: 'Sweet Shop', label: 'Dessert' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the night food scene',
+      description: 'A walking food tour through the busiest evening stalls in the city.',
+      points: [
+        'Tasting fresh momo and sel roti',
+        'Trying local sweet tea and lassi',
+        'Meeting the families who run the stalls',
+        'Learning about Nepali night market culture',
+      ],
+    },
+    atmosphere: 'Lively and tasty. Come hungry and ready to walk.',
+    hiddenGems: 'A family kitchen that only opens after sunset.',
+    city: 'Kathmandu',
+    price: 45,
+    duration: '3 hours',
+    type: 'Night Tour',
+    rating: 5.0,
+    reviews: 156,
+  },
+  {
+    id: 23,
+    slug: 'nagarkot-stargazing-tour',
+    title: 'Nagarkot Stargazing Tour',
+    heroImage:
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Hnoi',
+      image: requireGuideById(9013).image,
+      type: 'Night Nature Guide',
+    },
+    guides: [requireGuideById(9013), requireGuideById(267), requireGuideById(210)],
+    description:
+      'Leave the city lights behind and climb to Nagarkot for a night under the stars. Your guide points out the Himalayan skyline, tells local stories and sets up a warm tea stop on the ridge.',
+    tourStructure: {
+      steps: [
+        { name: 'Nagarkot', label: 'Arrival' },
+        { name: 'Viewpoint', label: 'Stargazing' },
+        { name: 'Tea Stop', label: 'Warm Up' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the night sky',
+      description: 'A quiet evening on the ridge above the Kathmandu Valley.',
+      points: [
+        'Clear views of the night sky above the valley',
+        'Stories about the stars and Himalayan legends',
+        'Warm tea at a village stop',
+        'Quiet roads away from the city lights',
+      ],
+    },
+    atmosphere: 'Peaceful and magical. Bring a warm jacket.',
+    hiddenGems: 'A quiet ridge viewpoint away from the main hotel strip.',
+    city: 'Kathmandu',
+    price: 40,
+    duration: '3 hours',
+    type: 'Night Tour',
+    rating: 4.8,
+    reviews: 93,
+  },
+  {
+    id: 24,
+    slug: 'kathmandu-valley-cycling-tour',
+    title: 'Kathmandu Valley Cycling Tour',
+    heroImage:
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Lhakpa',
+      image: requireGuideById(445).image,
+      type: 'Cycling Guide',
+    },
+    guides: [requireGuideById(445), requireGuideById(4), requireGuideById(267)],
+    description:
+      'Cycle through Kathmandu Valley villages, quiet backroads, and heritage lanes. A cultural bike tour led by a local who knows the safe routes and hidden village stops.',
+    tourStructure: {
+      steps: [
+        { name: 'Valley Trail', label: 'Start Ride' },
+        { name: 'Village', label: 'Tea Stop' },
+        { name: 'Heritage Lanes', label: 'Finish' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the valley by bike',
+      description: 'A relaxed ride on quiet roads between villages and heritage sites.',
+      points: [
+        'Village backroads cycling',
+        'Heritage lanes and temples',
+        'Local village tea stop',
+        'Safe, guided cycling route',
+      ],
+    },
+    atmosphere: 'Active and friendly. A great way to see the valley at a slower pace.',
+    hiddenGems: 'A village tea shop that most travellers drive straight past.',
+    city: 'Kathmandu',
+    price: 38,
+    duration: '4 hours',
+    type: 'Bike Tour',
+    rating: 4.8,
+    reviews: 219,
+  },
+  {
+    id: 25,
+    slug: 'nagarkot-hill-cycling-tour',
+    title: 'Nagarkot Hill Cycling Tour',
+    heroImage:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Mingma',
+      image: requireGuideById(156).image,
+      type: 'Cycling Guide',
+    },
+    guides: [requireGuideById(156), requireGuideById(342), requireGuideById(9013)],
+    description:
+      'Cycle up to Nagarkot hill for sunrise views of the Himalayas. A scenic hill cycling tour with a local guide who knows the best viewpoints and quiet roads.',
+    tourStructure: {
+      steps: [
+        { name: 'Valley Road', label: 'Start Ride' },
+        { name: 'Nagarkot Ridge', label: 'Climb' },
+        { name: 'Viewpoint', label: 'Sunrise' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the hills by bike',
+      description: 'A guided ride on quiet mountain roads to the Nagarkot ridge.',
+      points: [
+        'Hill cycling to Nagarkot',
+        'Himalaya sunrise views',
+        'Quiet mountain roads',
+        'Local cycling guide',
+      ],
+    },
+    atmosphere: 'Challenging but rewarding. The climb ends with a big view.',
+    hiddenGems: 'A quiet roadside viewpoint just below the main ridge.',
+    city: 'Kathmandu',
+    price: 45,
+    duration: '5 hours',
+    type: 'Bike Tour',
+    rating: 4.9,
+    reviews: 156,
+  },
+  {
+    id: 26,
+    slug: 'spiritual-morning-swayambhunath',
+    title: 'Spiritual Morning at Swayambhunath',
+    heroImage:
+      'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Agrindra',
+      image: requireGuideById(9016).image,
+      type: 'City Expert Guide',
+    },
+    guides: [requireGuideById(9016), requireGuideById(814), requireGuideById(267)],
+    description:
+      'Start your day with peace and spirituality at the Monkey Temple. Watch the sunrise over the valley and observe the morning rituals of the monks and locals.',
+    tourStructure: {
+      steps: [
+        { name: 'East Gate', label: 'Meet Up' },
+        { name: 'Stupa', label: 'Morning Rituals' },
+        { name: 'Viewpoint', label: 'Valley View' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore Swayambhunath',
+      description: 'A quiet morning walk around the stupa and the old shrines on the hill.',
+      points: [
+        'Sunrise view of Kathmandu Valley',
+        'Observe morning Buddhist rituals',
+        'Walk around the painted Buddha eyes',
+        'Meet the monkeys that live on the hill',
+      ],
+    },
+    atmosphere: 'Calm and spiritual. A peaceful start to the day.',
+    hiddenGems: 'A small shrine behind the main stupa where locals pray each morning.',
+    city: 'Kathmandu',
+    price: 20,
+    duration: '2.5 hours',
+    type: 'Cultural Tour',
+    rating: 4.8,
+    reviews: 210,
+  },
+  {
+    id: 104,
+    slug: 'everest-base-camp-trek',
+    title: 'Everest Base Camp Trek',
+    heroImage:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Magical Nepal',
+      image:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
+      type: 'Trekking Agency',
+    },
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
+    description:
+      'Most people who email us, or walk into the office in Jamal, start with the same question: \u201cCan I actually do this?\u201d After running 600 to 800 trekkers through the Khumbu every year, the honest answer is yes, provided you can walk 5 to 7 hours a day on uneven ground for two weeks, and you take altitude seriously. This is the 14-day version: 12 days on the trail from Lukla, two acclimatization stops, and Kala Patthar at 5,545 m / 18,192 ft for the Everest view that Base Camp itself does not give you.',
+    tourStructure: {
+      steps: [
+        { name: 'Kathmandu', label: 'Day 1 Arrive' },
+        { name: 'Lukla', label: 'Day 2 Fly' },
+        { name: 'Phakding', label: 'Day 2 Trek' },
+        { name: 'Namche', label: 'Day 3-4' },
+        { name: 'Tengboche', label: 'Day 5' },
+        { name: 'Dingboche', label: 'Day 6-7' },
+        { name: 'Lobuche', label: 'Day 8' },
+        { name: 'EBC + Kala Patthar', label: 'Day 9 Summit' },
+        { name: 'Pheriche', label: 'Day 10 Descent' },
+        { name: 'Namche', label: 'Day 11 Descent' },
+        { name: 'Lukla', label: 'Day 12 Descent' },
+        { name: 'Kathmandu', label: 'Day 13-14 Return' },
+      ],
+    },
+    exploration: {
+      title: 'Everest Base Camp Trek Highlights',
+      description:
+        'The route runs from Lukla up the Dudh Koshi valley through Phakding, Namche Bazaar, Tengboche and Dingboche, then into open rocky ground around Lobuche and Gorakshep. Roughly 115 km / 71 miles of scheduled walking with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
+      points: [
+        'Stand at Everest Base Camp (5,364 m) beneath the Khumbu icefall',
+        'Sunrise over Everest from Kala Patthar (5,545 m)',
+        'Namche Bazaar \u2014 the trading capital of the Khumbu',
+        'Tengboche monastery, the spiritual heart of the Khumbu',
+        'Cross the suspension bridges and mani walls of the Dudh Koshi valley',
+        'Sherpa teahouse hospitality, dal bhat and apple pie every evening',
+        'Sagarmatha National Park \u2014 yeti scalp legend and Himalayan wildlife',
+      ],
+    },
+    atmosphere:
+      'Demanding but achievable. A strenuous trek that rewards trekkers with the closest views of the highest mountains on earth. Trek with licensed, English-speaking guides who know the Khumbu region inside out, with trekking essentials such as sleeping bags and down jackets provided.',
+    hiddenGems:
+      'The Everest View Hotel breakfast above Namche, the Sherpa museum in Namche, and the quiet memorial chortens above Thukla pass.',
+    city: 'Kathmandu',
+    price: 1456,
+    duration: '14 days',
+    type: 'Trekking',
+    rating: 5.0,
+    reviews: 55,
+  },
+  {
+    id: 107,
+    slug: 'langtang-valley-trek',
+    title: 'Langtang Valley Trek',
+    heroImage:
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Magical Nepal',
+      image:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
+      type: 'Trekking Agency',
+    },
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
+    description:
+      'The Langtang Valley trek is the most accessible of Nepal’s great treks — a day’s drive from Kathmandu and you are walking through Tamang villages, yak pastures and hanging glaciers towards the Langtang Lirung (7,227 m). The valley was rebuilt stone by stone after the 2015 earthquake, and trekking here is among the most meaningful ways to support the communities that have welcomed travellers for generations.\n\nThe route climbs gently from Syabrubesi along the Langtang Khola through Lama Hotel and Langtang village to Kyanjin Gompa, the last settlement, ringed by ice walls. Optional walks climb Kyanjin Ri and Tsergo Ri for views across to the Tibetan frontier — the whole trek stays moderate in difficulty with a highest point under 4,000 m.',
+    tourStructure: {
+      steps: [
+        { name: 'Kathmandu', label: 'Day 1 Start' },
+        { name: 'Syabrubesi', label: 'Day 2' },
+        { name: 'Lama Hotel', label: 'Day 3' },
+        { name: 'Langtang village', label: 'Day 4' },
+        { name: 'Trail', label: 'Day 5' },
+        { name: 'Kyanjin Gompa', label: 'Day 6' },
+        { name: 'Lama Hotel', label: 'Day 7' },
+        { name: 'Syabrubesi', label: 'Day 8' },
+        { name: 'Buffer / weather d', label: 'Day 9 Finish' },
+      ],
+    },
+    exploration: {
+      title: 'Langtang Valley Trek Highlights',
+      description:
+        'Tamang villages and glaciers a day from Kathmandu. 9 days on the trail with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
+      points: [
+        'Langtang Lirung (7,227 m) filling the head of the valley',
+        'Tamang villages, monasteries and cheese factories',
+        'Sunrise from Kyanjin Ri or Tsergo Ri',
+        'Yak pastures, Himalayan tahr and red pandas in the national park',
+        'Views across to the Tibetan plateau from the ridgelines',
+        'Rebuilt with community homestays — trekking that gives back',
+        'Shortest access to true alpine trekking from Kathmandu',
+      ],
+    },
+    atmosphere:
+      'Authentic and immersive. A licensed, English-speaking local guide who knows the route inside out, with trekking essentials such as sleeping bags and down jackets provided.',
+    hiddenGems:
+      'The Kyanjin cheese factory, the rebuilt Tamang villages, and the quiet trail to Tsergo Ri.',
+    city: 'Kathmandu',
+    price: 690,
+    duration: '9 days',
+    type: 'Trekking',
+    rating: 4.9,
+    reviews: 27,
+  },
+  {
+    id: 110,
+    slug: 'helambu-gosainkunda-trek',
+    title: 'Helambu Gosainkunda Trek',
+    heroImage:
+      'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Magical Nepal',
+      image:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
+      type: 'Trekking Agency',
+    },
+    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
+    description:
+      'This quiet route follows the watershed north of the Kathmandu Valley through Helambu — the home of the Hyolmo (Helambu Sherpa) people — to Gosainkunda, a chain of glacial lakes sacred to Hindus and Buddhists alike, where Shiva is said to have struck the earth with his trident to release the water.\n\nThe trek climbs from Sundarijal through the Shivapuri ridge to the Tamang and Hyolmo villages of Tharepati and Timbu, then over high pastures to the lakes at 4,380 m, ringed by Langtang Lirung. Pilgrims bathe in the lake during the Janai Purnima festival each August; outside festival season the ridges are almost empty. The walk is moderate, staying under 4,400 m, and the whole route sits within earshot of Kathmandu yet feels a world away.',
+    tourStructure: {
+      steps: [
+        { name: 'Kathmandu', label: 'Day 1 Start' },
+        { name: 'Chisopati', label: 'Day 2' },
+        { name: 'Mulkharka', label: 'Day 3' },
+        { name: 'Tharepati', label: 'Day 4' },
+        { name: 'around the lakes', label: 'Day 5' },
+        { name: 'Gosainkunda', label: 'Day 6' },
+        { name: 'Laurebina', label: 'Day 7' },
+        { name: 'Dhunche', label: 'Day 8 Finish' },
+      ],
+    },
+    exploration: {
+      title: 'Helambu Gosainkunda Trek Highlights',
+      description:
+        'Sacred alpine lakes above the Helambu villages. 8 days on the trail with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
+      points: [
+        'Gosainkunda lake (4,380 m) and its ring of sacred ponds',
+        'Hyolmo (Helambu Sherpa) and Tamang villages and monasteries',
+        'Ridge walking along the Shivapuri watershed',
+        'Langtang Lirung and the Ganesh Himal from the pass',
+        'The Janai Purnima pilgrimage in August, if timed well',
+        'Cloud forest, waterfalls and the source of the Bagmati river',
+        'A short drive from Kathmandu — no domestic flights needed',
+      ],
+    },
+    atmosphere:
+      'Authentic and immersive. A licensed, English-speaking local guide who knows the route inside out, with trekking essentials such as sleeping bags and down jackets provided.',
+    hiddenGems:
+      'The ring of sacred ponds around Gosainkunda, the Hyolmo villages, and the source of the Bagmati.',
+    city: 'Kathmandu',
+    price: 610,
+    duration: '8 days',
+    type: 'Trekking',
+    rating: 4.8,
+    reviews: 17,
+  },
+  {
+    id: 27,
+    slug: 'nagarkot-sunrise-hiking',
+    title: 'Nagarkot Sunrise Hiking',
+    heroImage:
+      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Tashi',
+      image: requireGuideById(267).image,
+      type: 'Eco-Tourism Guide',
+    },
+    guides: [requireGuideById(267), requireGuideById(210), requireGuideById(156)],
+    description:
+      'Leave Kathmandu before dawn and hike to the Nagarkot viewpoint for sunrise over the Himalayas. A gentle trail through pine forest and farming villages, with a warm breakfast at the top.',
+    tourStructure: {
+      steps: [
+        { name: 'Nagarkot', label: 'Arrival' },
+        { name: 'Forest Trail', label: 'Morning Hike' },
+        { name: 'Viewpoint', label: 'Sunrise' },
+        { name: 'Village', label: 'Breakfast' },
+      ],
+    },
+    exploration: {
+      title: 'How we hike the Nagarkot ridge',
+      description: 'An easy morning walk with wide views of the Himalaya and the Kathmandu Valley.',
+      points: [
+        'Sunrise over Everest, Ganesh Himal and Langtang',
+        'Pine forest and farming village trails',
+        'Warm breakfast at a local tea house',
+        'Private transport from Kathmandu',
+      ],
+    },
+    atmosphere: 'Peaceful and scenic. An easy hike for most fitness levels.',
+    hiddenGems: 'A quiet forest viewpoint away from the main hotel strip.',
+    city: 'Kathmandu',
+    price: 59,
+    duration: '1 day',
+    type: 'Hiking',
+    rating: 4.6,
+    reviews: 289,
+  },
 ];

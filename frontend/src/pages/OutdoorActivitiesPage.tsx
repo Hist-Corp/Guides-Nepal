@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { getCanonicalExperienceBySlug } from '../utils/canonicalExperience';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 import { useGoBack } from '../utils/backNavigation';
 import { guideProfilePath } from '../utils/guideUrl';
 import { allGuides } from '../data/guidesData';
@@ -303,10 +303,7 @@ export const OutdoorActivitiesPage: React.FC = () => {
                 key={activity.id}
                 className="group relative rounded-3xl overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300"
                 onClick={() => {
-                  navigate(
-                    getCanonicalExperienceBySlug(activity.slug)?.path ??
-                      `/experience/${activity.slug}`
-                  );
+                  navigate(experienceSlugPath(activity.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
@@ -483,10 +480,7 @@ export const OutdoorActivitiesPage: React.FC = () => {
                 key={activity.id}
                 className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
                 onClick={() => {
-                  navigate(
-                    getCanonicalExperienceBySlug(activity.slug)?.path ??
-                      `/experience/${activity.slug}`
-                  );
+                  navigate(experienceSlugPath(activity.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >

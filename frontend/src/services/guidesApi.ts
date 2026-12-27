@@ -91,7 +91,11 @@ export interface Experience {
   slug: string;
   title: string;
   city: string;
-  category?: string;
+  category?: string | null;
+  area?: string | null;
+  difficulty?: string | null;
+  meetingPoint?: string | null;
+  itinerary?: string | null;
   heroImage: string;
   description: string;
   price?: number;

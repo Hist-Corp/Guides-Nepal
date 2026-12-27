@@ -283,7 +283,7 @@ const HostExperiencesPage: React.FC = () => {
                   <p className="text-sm text-gray-600 line-clamp-2 mb-4">{exp.description}</p>
                   <div className="flex flex-wrap gap-2">
                     <Link
-                      to={`/experience/${exp.id}`}
+                      to={`/experience/host-${exp.slug}`}
                       className="flex-1 text-center rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-50"
                     >
                       View

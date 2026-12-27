@@ -285,3 +285,54 @@ def test_guide_listings_include_regional_manager_assignments(client, db_session)
     assert stats["listings"] == 3
     assert stats["owned_listings"] == 1
     assert stats["assigned_listings"] == 2
+
+
+def test_public_guide_listings_lists_only_active_listings_without_login(
+    client, db_session
+):
+    owner = User(
+        email="public-listings@example.com",
+        hashed_password=get_password_hash(PASSWORD),
+        firstName="Public",
+        lastName="Guide",
+        role=GUIDE,
+        is_active=True,
+    )
+    db_session.add(owner)
+    db_session.flush()
+    active = GuideListing(
+        guide_user_id=owner.id,
+        title="Public Active Walk",
+        category="tour",
+        city="Kathmandu",
+        description="Visible to travellers.",
+        duration="3 hours",
+        difficulty="Easy",
+        price=40,
+        max_guests=6,
+        is_active=True,
+    )
+    draft = GuideListing(
+        guide_user_id=owner.id,
+        title="Public Draft Walk",
+        category="tour",
+        city="Kathmandu",
+        description="Hidden from travellers.",
+        duration="2 hours",
+        difficulty="Easy",
+        price=30,
+        max_guests=4,
+        is_active=False,
+    )
+    db_session.add_all([active, draft])
+    db_session.commit()
+    db_session.refresh(active)
+
+    response = client.get("/api/v1/guide/listings/public")
+
+    assert response.status_code == 200, response.text
+    rows = response.json()
+    assert [row["title"] for row in rows] == ["Public Active Walk"]
+    assert rows[0]["public_slug"] == f"guide-{active.id}"
+    assert rows[0]["is_active"] is True
+    assert rows[0]["available_spots"] == 6

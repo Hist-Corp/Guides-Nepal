@@ -5,6 +5,7 @@ import { Button } from '../components/common/Button';
 import { Link } from 'react-router-dom';
 import { Star, MapPin } from 'lucide-react';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 
 // Mock data - in a real app, this would be fetched from an API
 const experiencesData = {
@@ -19,6 +20,7 @@ const experiencesData = {
       'https://images.unsplash.com/photo-1548013146-72479768bada?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
     ],
     description: 'Start your day with peace and spirituality at the Monkey Temple.',
+    slug: 'spiritual-morning-swayambhunath',
   },
   '401': {
     id: 401,
@@ -31,6 +33,7 @@ const experiencesData = {
       'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
     ],
     description: 'Walk through the living museum of Bhaktapur.',
+    slug: 'bhaktapur-heritage-walk',
   },
   '201': {
     id: 201,
@@ -43,6 +46,7 @@ const experiencesData = {
       'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
     ],
     description: 'Experience the thrill of flying over the beautiful Phewa Lake.',
+    slug: 'pokhara-paragliding',
   },
 };
 
@@ -64,7 +68,7 @@ const MostPopularPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {popularExperiences.map((exp) => (
             <Link
-              to={`/experience/${exp.id}`}
+              to={experienceSlugPath(exp.slug)}
               key={exp.id}
               className="bg-white rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300 group"
             >

@@ -8,6 +8,7 @@ import { Button } from '../components/common/Button';
 import { Card } from '../components/common/Card';
 import { Star, Users, Heart, ShieldCheck, Clock, ArrowLeft } from 'lucide-react';
 import { useCurrency } from '../contexts/CurrencyContext';
+import { experienceDetailPath } from '../utils/canonicalExperience';
 
 interface Tour {
   id: number;
@@ -329,13 +330,38 @@ const cityData: Record<string, CityData> = {
   },
 };
 
+// Legacy mock tour ids mapped to their published city-catalogue slugs.
+const legacyTourSlugs: Record<number, string> = {
+  101: 'highlights-hidden-gems-kathmandu',
+  102: 'taste-of-kathmandu-street-food',
+  103: 'spiritual-morning-swayambhunath',
+  201: 'sarangkot-sunrise-hike',
+  202: 'phewa-lake-sunset-night-boating',
+  301: 'patans-hidden-courtyards',
+  303: 'patans-hidden-courtyards',
+  401: 'bhaktapur-heritage-walk',
+  402: 'pottery-making-class',
+  403: 'taste-juju-dhau',
+};
+
+// Old demo cities have no Nepal catalogue or detail pages.
+const retiredMockCities = new Set(['bangkok', 'corfu', 'barcelona']);
+
 const CityPage: React.FC = () => {
   const { cityId } = useParams<{ cityId: string }>();
   const goBack = useGoBack();
   const { formatPrice } = useCurrency();
-  const city = cityData[cityId?.toLowerCase() || ''];
+  const cityKey = cityId?.toLowerCase() || '';
+  const city = cityData[cityKey];
 
-  if (!city) {
+  const tourPath = (tour: Tour) => {
+    const slug = legacyTourSlugs[tour.id];
+    return slug
+      ? experienceDetailPath(cityKey, slug)
+      : `/search?q=${encodeURIComponent(`${city.name} ${tour.title}`)}`;
+  };
+
+  if (!city || retiredMockCities.has(cityKey)) {
     return (
       <div className="min-h-screen flex flex-col font-sans">
         <Header />
@@ -423,7 +449,7 @@ const CityPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {city.topThings.map((tour: Tour) => (
-              <Link key={tour.id} to={`/experience/${tour.id}`} className="block h-full">
+              <Link key={tour.id} to={tourPath(tour)} className="block h-full">
                 <Card className="border-none shadow-md hover:shadow-xl transition-shadow bg-white h-full">
                   <div className="relative h-56 overflow-hidden rounded-t-lg">
                     <img

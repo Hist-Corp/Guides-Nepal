@@ -143,4 +143,154 @@ export const kathmanduTours = [
       'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
     locals: ['Sammy', 'Sudarat'],
   },
+  {
+    id: 21,
+    slug: 'kathmandu-thamel-night-walk',
+    title: 'Kathmandu Thamel Night Walk',
+    rating: 4.9,
+    reviews: 342,
+    duration: '2 hours',
+    type: 'Night tours',
+    price: 28.0,
+    description:
+      'Experience Kathmandu after dark on a lantern-lit walk through Thamel, its hidden courtyards and its night food stalls.',
+    image:
+      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Lhakpa', 'Sita'],
+  },
+  {
+    id: 22,
+    slug: 'kathmandu-night-food-tour',
+    title: 'Kathmandu Night Food Tour',
+    rating: 5.0,
+    reviews: 156,
+    duration: '3 hours',
+    type: 'Night tours',
+    price: 45.0,
+    description:
+      'Taste your way through Kathmandu after dark at busy night markets and family kitchens.',
+    image:
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Sita', 'Lhakpa'],
+  },
+  {
+    id: 23,
+    slug: 'nagarkot-stargazing-tour',
+    title: 'Nagarkot Stargazing Tour',
+    rating: 4.8,
+    reviews: 93,
+    duration: '3 hours',
+    type: 'Night tours',
+    price: 40.0,
+    description:
+      'Leave the city lights behind and climb to Nagarkot for a night under the stars.',
+    image:
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Nima', 'Mingma'],
+  },
+  {
+    id: 24,
+    slug: 'kathmandu-valley-cycling-tour',
+    title: 'Kathmandu Valley Cycling Tour',
+    rating: 4.8,
+    reviews: 219,
+    duration: '4 hours',
+    type: 'Bike tours',
+    price: 38.0,
+    description:
+      'Cycle through Kathmandu Valley villages, quiet backroads, and heritage lanes with a local guide.',
+    image:
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Lhakpa', 'Nima'],
+  },
+  {
+    id: 25,
+    slug: 'nagarkot-hill-cycling-tour',
+    title: 'Nagarkot Hill Cycling Tour',
+    rating: 4.9,
+    reviews: 156,
+    duration: '5 hours',
+    type: 'Bike tours',
+    price: 45.0,
+    description:
+      'Cycle up to Nagarkot hill for sunrise views of the Himalayas on quiet mountain roads.',
+    image:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Mingma', 'Tenzin'],
+  },
+  {
+    id: 26,
+    slug: 'spiritual-morning-swayambhunath',
+    title: 'Spiritual Morning at Swayambhunath',
+    rating: 4.8,
+    reviews: 210,
+    duration: '2.5 hours',
+    type: 'Cultural tours',
+    price: 20.0,
+    description:
+      'Start your day with peace and spirituality at the Monkey Temple and watch the sunrise over the valley.',
+    image:
+      'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Agrindra', 'Artty'],
+  },
+  {
+    id: 104,
+    slug: 'everest-base-camp-trek',
+    title: 'Everest Base Camp Trek',
+    rating: 5.0,
+    reviews: 55,
+    duration: '14 days',
+    type: 'Trekking',
+    price: 1456.0,
+    description:
+      'The 14-day Khumbu trek from Lukla to Everest Base Camp and Kala Patthar, with acclimatisation days in Namche and Dingboche.',
+    image:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Pasang', 'Pema'],
+  },
+  {
+    id: 107,
+    slug: 'langtang-valley-trek',
+    title: 'Langtang Valley Trek',
+    rating: 4.9,
+    reviews: 27,
+    duration: '9 days',
+    type: 'Trekking',
+    price: 690.0,
+    description:
+      'A day from Kathmandu, the Langtang Valley trail climbs through Tamang villages and yak pastures to Kyanjin Gompa.',
+    image:
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Pasang', 'Pema'],
+  },
+  {
+    id: 110,
+    slug: 'helambu-gosainkunda-trek',
+    title: 'Helambu Gosainkunda Trek',
+    rating: 4.8,
+    reviews: 17,
+    duration: '8 days',
+    type: 'Trekking',
+    price: 610.0,
+    description:
+      'A quiet route north of Kathmandu through Helambu villages to the sacred alpine lakes of Gosainkunda.',
+    image:
+      'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Pasang', 'Pema'],
+  },
+  {
+    id: 27,
+    slug: 'nagarkot-sunrise-hiking',
+    title: 'Nagarkot Sunrise Hiking',
+    rating: 4.6,
+    reviews: 289,
+    duration: '1 day',
+    type: 'Hiking',
+    price: 59.0,
+    description:
+      'Leave Kathmandu before dawn and hike to the Nagarkot viewpoint for sunrise over the Himalayas.',
+    image:
+      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
+    locals: ['Tashi', 'Sammy'],
+  },
 ];

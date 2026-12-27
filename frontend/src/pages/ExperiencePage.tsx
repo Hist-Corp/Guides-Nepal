@@ -28,6 +28,7 @@ import {
   useGuidesAvailableOnDate,
   useNearestGuideDate,
 } from '../utils/guides';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 import { GuideAvailabilityNotice } from '../components/common/GuideAvailabilityNotice';
 import { WhoYoullMeet } from '../components/common/WhoYoullMeet';
 import { useAgencySelection } from '../hooks/useAgencySelection';
@@ -82,6 +83,9 @@ interface Experience {
   slug?: string;
   title: string;
   city: string;
+  category?: string;
+  area?: string;
+  difficulty?: string;
   rating: number;
   reviews: number;
   price: number;
@@ -97,7 +101,7 @@ interface Experience {
   availableSlots?: number;
   // Trek route extras — only set for the /trek-hiking catalog.
   tagline?: string;
-  itinerary?: TrekRouteContent['itinerary'];
+  itinerary?: string | TrekRouteContent['itinerary'];
   includes?: string[];
   meetingPoint?: string;
   bestSeason?: string;
@@ -685,6 +689,9 @@ const ExperiencePage: React.FC = () => {
   const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
   const [loading, setLoading] = useState(!staticExperience);
   const experience = staticExperience ?? apiExperience ?? listingExperience;
+  const itineraryDays = Array.isArray(experience?.itinerary) ? experience.itinerary : [];
+  const itineraryText =
+    typeof experience?.itinerary === 'string' ? experience.itinerary.trim() : '';
 
   // If the id is not in the static map (e.g. it comes from the backend
   // catalog surfaced via Search), resolve it from the API. Also try the
@@ -713,6 +720,11 @@ const ExperiencePage: React.FC = () => {
           setApiExperience({
             ...match,
             city: match.city ?? 'Kathmandu',
+            category: match.category ?? undefined,
+            area: match.area ?? undefined,
+            difficulty: match.difficulty ?? undefined,
+            meetingPoint: match.meetingPoint ?? undefined,
+            itinerary: match.itinerary ?? undefined,
             images: [match.heroImage],
             highlights: [],
             rating: match.rating ?? 4.5,
@@ -750,6 +762,9 @@ const ExperiencePage: React.FC = () => {
             id: listingMatch.id,
             title: listingMatch.title,
             city: listingMatch.city,
+            category: listingMatch.category ?? undefined,
+            area: listingMatch.area ?? undefined,
+            difficulty: listingMatch.difficulty ?? undefined,
             rating: 4.5,
             reviews: 0,
             price: listingMatch.price,
@@ -765,6 +780,7 @@ const ExperiencePage: React.FC = () => {
               about: 'A local guide offering this experience.',
             },
             meetingPoint: listingMatch.meeting_point ?? undefined,
+            itinerary: listingMatch.itinerary ?? undefined,
             maxGuests: listingMatch.max_guests,
             availableSlots: listingMatch.available_spots,
           });
@@ -1193,13 +1209,18 @@ const ExperiencePage: React.FC = () => {
       removeBookmark(bookmarkId);
       return;
     }
+    const bookmarkLink = experience.slug
+      ? experienceSlugPath(experience.slug)
+      : staticExperience && experienceId
+        ? experienceSlugPath(experienceId)
+        : `/experience/${experience.id}`;
     addBookmark({
       id: bookmarkId,
       title: experience.title,
       city: experience.city,
       image: experience.images[0],
       createdAt: new Date().toISOString(),
-      link: `/experience/${experience.id}`,
+      link: bookmarkLink,
     });
     setBookmarkSaved(true);
     setTimeout(() => setBookmarkSaved(false), 2500);
@@ -1374,11 +1395,18 @@ const ExperiencePage: React.FC = () => {
                 </ul>
               </div>
 
-              {/* Trek route facts: grade, altitude, season, meeting point */}
-              {(experience.grade || experience.maxAltitude || experience.region) && (
+              {/* Listing and route facts: category, area, difficulty, altitude, season */}
+              {(experience.category ||
+                experience.area ||
+                experience.grade ||
+                experience.difficulty ||
+                experience.maxAltitude ||
+                experience.region) && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'Difficulty', value: experience.grade },
+                    { label: 'Category', value: experience.category },
+                    { label: 'Area', value: experience.area },
+                    { label: 'Difficulty', value: experience.grade || experience.difficulty },
                     { label: 'Max altitude', value: experience.maxAltitude },
                     { label: 'Region', value: experience.region },
                     { label: 'Best season', value: experience.bestSeason },
@@ -1398,41 +1426,59 @@ const ExperiencePage: React.FC = () => {
                 </div>
               )}
 
-              {/* Day-by-day itinerary */}
-              {experience.itinerary && experience.itinerary.length > 0 && (
+              {/* Day-by-day route itinerary or plain listing itinerary */}
+              {(itineraryDays.length > 0 || itineraryText) && (
                 <div>
-                  <h2 className="text-2xl font-bold mb-6">Day by day itinerary</h2>
-                  <ol className="relative border-l-2 border-slate-200 ml-3 space-y-8">
-                    {experience.itinerary.map((day, index) => (
-                      <li key={index} className="ml-6">
-                        <span className="absolute -left-[11px] flex items-center justify-center w-5 h-5 rounded-full bg-secondary ring-4 ring-background-cream" />
-                        <p className="text-xs font-bold uppercase tracking-wider text-secondary mb-1">
-                          {day.day}
-                        </p>
-                        <h3 className="font-bold text-lg text-slate-900 mb-1">{day.title}</h3>
-                        <p className="text-slate-600 leading-relaxed">{day.detail}</p>
-                      </li>
-                    ))}
-                  </ol>
+                  <h2 className="text-2xl font-bold mb-6">
+                    {itineraryDays.length > 0 ? 'Day by day itinerary' : 'Itinerary'}
+                  </h2>
+                  {itineraryDays.length > 0 ? (
+                    <ol className="relative border-l-2 border-slate-200 ml-3 space-y-8">
+                      {itineraryDays.map((day, index) => (
+                        <li key={index} className="ml-6">
+                          <span className="absolute -left-[11px] flex items-center justify-center w-5 h-5 rounded-full bg-secondary ring-4 ring-background-cream" />
+                          <p className="text-xs font-bold uppercase tracking-wider text-secondary mb-1">
+                            {day.day}
+                          </p>
+                          <h3 className="font-bold text-lg text-slate-900 mb-1">{day.title}</h3>
+                          <p className="text-slate-600 leading-relaxed">{day.detail}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                      <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                        {itineraryText}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* What's included + meeting point */}
               {(experience.includes?.length || experience.meetingPoint) && (
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                  <h2 className="text-2xl font-bold mb-6">What&apos;s included</h2>
-                  {experience.includes && (
-                    <ul className="grid md:grid-cols-2 gap-3">
-                      {experience.includes.map((item: string, index: number) => (
-                        <li key={index} className="flex items-start gap-3 text-slate-700">
-                          <CheckCircle className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  {experience.includes && experience.includes.length > 0 && (
+                    <>
+                      <h2 className="text-2xl font-bold mb-6">What&apos;s included</h2>
+                      <ul className="grid md:grid-cols-2 gap-3">
+                        {experience.includes.map((item: string, index: number) => (
+                          <li key={index} className="flex items-start gap-3 text-slate-700">
+                            <CheckCircle className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   )}
                   {experience.meetingPoint && (
-                    <div className="mt-6 pt-6 border-t border-slate-100 flex items-start gap-3">
+                    <div
+                      className={
+                        experience.includes?.length
+                          ? 'mt-6 pt-6 border-t border-slate-100 flex items-start gap-3'
+                          : 'flex items-start gap-3'
+                      }
+                    >
                       <MapPin className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
                       <div>
                         <p className="font-bold text-sm text-slate-900">Meeting point</p>

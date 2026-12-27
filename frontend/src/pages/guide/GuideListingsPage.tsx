@@ -19,6 +19,7 @@ import { useGoBack } from '../../utils/backNavigation';
 import { guideDashboardApi, type GuideListing } from '../../services/guideDashboardApi';
 import { useCurrency } from '../../contexts/CurrencyContext';
 import { getGuideListedExperiences } from '../../data/guideListedExperiences';
+import { experienceSlugPath } from '../../utils/canonicalExperience';
 import { kathmanduRichData } from '../../data/kathmanduRichData';
 import { pokharaRichData } from '../../data/pokharaRichData';
 import { lalitpurRichData } from '../../data/lalitpurRichData';
@@ -212,7 +213,7 @@ const GuideListingsPage: React.FC = () => {
                         </div>
                         {l.public_slug && (
                           <Link
-                            to={`/experience/${l.public_slug}`}
+                            to={experienceSlugPath(l.public_slug)}
                             className="flex items-center gap-1 rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:border-gray-400 transition-colors"
                           >
                             <ExternalLink className="h-3 w-3" /> View public page

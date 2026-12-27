@@ -132,62 +132,6 @@ export const pokharaRichData: RichExperienceData[] = [
     reviews: 25,
   },
   {
-    id: 104,
-    slug: 'everest-base-camp-trek',
-    title: 'Everest Base Camp Trek',
-    heroImage:
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1740&q=80',
-    host: {
-      name: 'Magical Nepal',
-      image:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
-      type: 'Trekking Agency',
-    },
-    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
-    description:
-      'Most people who email us, or walk into the office in Jamal, start with the same question: \u201cCan I actually do this?\u201d After running 600 to 800 trekkers through the Khumbu every year, the honest answer is yes, provided you can walk 5 to 7 hours a day on uneven ground for two weeks, and you take altitude seriously. This is the 14-day version: 12 days on the trail from Lukla, two acclimatization stops, and Kala Patthar at 5,545 m / 18,192 ft for the Everest view that Base Camp itself does not give you.',
-    tourStructure: {
-      steps: [
-        { name: 'Kathmandu', label: 'Day 1 Arrive' },
-        { name: 'Lukla', label: 'Day 2 Fly' },
-        { name: 'Phakding', label: 'Day 2 Trek' },
-        { name: 'Namche', label: 'Day 3-4' },
-        { name: 'Tengboche', label: 'Day 5' },
-        { name: 'Dingboche', label: 'Day 6-7' },
-        { name: 'Lobuche', label: 'Day 8' },
-        { name: 'EBC + Kala Patthar', label: 'Day 9 Summit' },
-        { name: 'Pheriche', label: 'Day 10 Descent' },
-        { name: 'Namche', label: 'Day 11 Descent' },
-        { name: 'Lukla', label: 'Day 12 Descent' },
-        { name: 'Kathmandu', label: 'Day 13-14 Return' },
-      ],
-    },
-    exploration: {
-      title: 'Everest Base Camp Trek Highlights',
-      description:
-        'The route runs from Lukla up the Dudh Koshi valley through Phakding, Namche Bazaar, Tengboche and Dingboche, then into open rocky ground around Lobuche and Gorakshep. Roughly 115 km / 71 miles of scheduled walking with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
-      points: [
-        'Stand at Everest Base Camp (5,364 m) beneath the Khumbu icefall',
-        'Sunrise over Everest from Kala Patthar (5,545 m)',
-        'Namche Bazaar \u2014 the trading capital of the Khumbu',
-        'Tengboche monastery, the spiritual heart of the Khumbu',
-        'Cross the suspension bridges and mani walls of the Dudh Koshi valley',
-        'Sherpa teahouse hospitality, dal bhat and apple pie every evening',
-        'Sagarmatha National Park \u2014 yeti scalp legend and Himalayan wildlife',
-      ],
-    },
-    atmosphere:
-      'Demanding but achievable. A strenuous trek that rewards trekkers with the closest views of the highest mountains on earth. Trek with licensed, English-speaking guides who know the Khumbu region inside out, with trekking essentials such as sleeping bags and down jackets provided.',
-    hiddenGems:
-      'The Everest View Hotel breakfast above Namche, the Sherpa museum in Namche, and the quiet memorial chortens above Thukla pass.',
-    city: 'Pokhara',
-    price: 1456,
-    duration: '14 days',
-    type: 'Trekking',
-    rating: 5.0,
-    reviews: 55,
-  },
-  {
     id: 105,
     slug: 'annapurna-circuit-trek',
     title: 'Annapurna Circuit Trek',
@@ -295,59 +239,6 @@ export const pokharaRichData: RichExperienceData[] = [
     reviews: 48,
   },
   {
-    id: 107,
-    slug: 'langtang-valley-trek',
-    title: 'Langtang Valley Trek',
-    heroImage:
-      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1740&q=80',
-    host: {
-      name: 'Magical Nepal',
-      image:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
-      type: 'Trekking Agency',
-    },
-    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
-    description:
-      'The Langtang Valley trek is the most accessible of Nepal’s great treks — a day’s drive from Kathmandu and you are walking through Tamang villages, yak pastures and hanging glaciers towards the Langtang Lirung (7,227 m). The valley was rebuilt stone by stone after the 2015 earthquake, and trekking here is among the most meaningful ways to support the communities that have welcomed travellers for generations.\n\nThe route climbs gently from Syabrubesi along the Langtang Khola through Lama Hotel and Langtang village to Kyanjin Gompa, the last settlement, ringed by ice walls. Optional walks climb Kyanjin Ri and Tsergo Ri for views across to the Tibetan frontier — the whole trek stays moderate in difficulty with a highest point under 4,000 m.',
-    tourStructure: {
-      steps: [
-        { name: 'Kathmandu', label: 'Day 1 Start' },
-        { name: 'Syabrubesi', label: 'Day 2' },
-        { name: 'Lama Hotel', label: 'Day 3' },
-        { name: 'Langtang village', label: 'Day 4' },
-        { name: 'Trail', label: 'Day 5' },
-        { name: 'Kyanjin Gompa', label: 'Day 6' },
-        { name: 'Lama Hotel', label: 'Day 7' },
-        { name: 'Syabrubesi', label: 'Day 8' },
-        { name: 'Buffer / weather d', label: 'Day 9 Finish' },
-      ],
-    },
-    exploration: {
-      title: 'Langtang Valley Trek Highlights',
-      description:
-        'Tamang villages and glaciers a day from Kathmandu. 9 days on the trail with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
-      points: [
-        'Langtang Lirung (7,227 m) filling the head of the valley',
-        'Tamang villages, monasteries and cheese factories',
-        'Sunrise from Kyanjin Ri or Tsergo Ri',
-        'Yak pastures, Himalayan tahr and red pandas in the national park',
-        'Views across to the Tibetan plateau from the ridgelines',
-        'Rebuilt with community homestays — trekking that gives back',
-        'Shortest access to true alpine trekking from Kathmandu',
-      ],
-    },
-    atmosphere:
-      'Authentic and immersive. A licensed, English-speaking local guide who knows the route inside out, with trekking essentials such as sleeping bags and down jackets provided.',
-    hiddenGems:
-      'The Kyanjin cheese factory, the rebuilt Tamang villages, and the quiet trail to Tsergo Ri.',
-    city: 'Pokhara',
-    price: 690,
-    duration: '9 days',
-    type: 'Trekking',
-    rating: 4.9,
-    reviews: 27,
-  },
-  {
     id: 108,
     slug: 'mardi-himal-trek',
     title: 'Mardi Himal Trek',
@@ -451,55 +342,164 @@ export const pokharaRichData: RichExperienceData[] = [
     reviews: 19,
   },
   {
-    id: 110,
-    slug: 'helambu-gosainkunda-trek',
-    title: 'Helambu Gosainkunda Trek',
+    id: 111,
+    slug: 'phewa-lake-sunset-night-boating',
+    title: 'Phewa Lake Sunset & Night Boating',
     heroImage:
-      'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80',
+      'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1740&q=80',
     host: {
-      name: 'Magical Nepal',
-      image:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80',
-      type: 'Trekking Agency',
+      name: 'Ang',
+      image: requireGuideById(178).image,
+      type: 'Phewa Lake Sunset Guide',
     },
-    guides: [requireGuideById(203), requireGuideById(287)], // Pasang & Pema
+    guides: [requireGuideById(178), requireGuideById(156), requireGuideById(287)],
     description:
-      'This quiet route follows the watershed north of the Kathmandu Valley through Helambu — the home of the Hyolmo (Helambu Sherpa) people — to Gosainkunda, a chain of glacial lakes sacred to Hindus and Buddhists alike, where Shiva is said to have struck the earth with his trident to release the water.\n\nThe trek climbs from Sundarijal through the Shivapuri ridge to the Tamang and Hyolmo villages of Tharepati and Timbu, then over high pastures to the lakes at 4,380 m, ringed by Langtang Lirung. Pilgrims bathe in the lake during the Janai Purnima festival each August; outside festival season the ridges are almost empty. The walk is moderate, staying under 4,400 m, and the whole route sits within earshot of Kathmandu yet feels a world away.',
+      'Row across Phewa Lake at sunset and watch the city lights reflect on the water. A calm night boating experience with views of Pokhara and the mountains in the distance.',
     tourStructure: {
       steps: [
-        { name: 'Kathmandu', label: 'Day 1 Start' },
-        { name: 'Chisopati', label: 'Day 2' },
-        { name: 'Mulkharka', label: 'Day 3' },
-        { name: 'Tharepati', label: 'Day 4' },
-        { name: 'around the lakes', label: 'Day 5' },
-        { name: 'Gosainkunda', label: 'Day 6' },
-        { name: 'Laurebina', label: 'Day 7' },
-        { name: 'Dhunche', label: 'Day 8 Finish' },
+        { name: 'Lakeside', label: 'Meet Up' },
+        { name: 'Phewa Lake', label: 'Sunset Boat' },
+        { name: 'Lakeshore', label: 'Night Views' },
       ],
     },
     exploration: {
-      title: 'Helambu Gosainkunda Trek Highlights',
-      description:
-        'Sacred alpine lakes above the Helambu villages. 8 days on the trail with a licensed, English-speaking local guide, permits, transport, and three meals a day.',
+      title: 'How we explore the lake at night',
+      description: 'A gentle boat ride as the sun goes down and the town lights come on.',
       points: [
-        'Gosainkunda lake (4,380 m) and its ring of sacred ponds',
-        'Hyolmo (Helambu Sherpa) and Tamang villages and monasteries',
-        'Ridge walking along the Shivapuri watershed',
-        'Langtang Lirung and the Ganesh Himal from the pass',
-        'The Janai Purnima pilgrimage in August, if timed well',
-        'Cloud forest, waterfalls and the source of the Bagmati river',
-        'A short drive from Kathmandu — no domestic flights needed',
+        'Sunset rowboat ride on Phewa Lake',
+        'City lights reflecting on the water',
+        'Views of Pokhara and distant peaks',
+        'Peaceful evening on the water',
       ],
     },
-    atmosphere:
-      'Authentic and immersive. A licensed, English-speaking local guide who knows the route inside out, with trekking essentials such as sleeping bags and down jackets provided.',
-    hiddenGems:
-      'The ring of sacred ponds around Gosainkunda, the Hyolmo villages, and the source of the Bagmati.',
+    atmosphere: 'Calm and romantic. The lake is quiet after sunset.',
+    hiddenGems: 'A quiet corner of the lake with the best view of the lights.',
     city: 'Pokhara',
-    price: 610,
-    duration: '8 days',
-    type: 'Trekking',
-    rating: 4.8,
-    reviews: 17,
+    price: 35,
+    duration: '2 hours',
+    type: 'Night Tour',
+    rating: 4.9,
+    reviews: 278,
+  },
+  {
+    id: 112,
+    slug: 'pokhara-lakeside-bike-ride',
+    title: 'Pokhara Lakeside Activity Ride',
+    heroImage:
+      'https://images.unsplash.com/photo-1533245707348-571b8e16f54b?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Pema',
+      image: requireGuideById(287).image,
+      type: 'Pokhara Cycling Guide',
+    },
+    guides: [requireGuideById(287), requireGuideById(178), requireGuideById(445)],
+    description:
+      'Ride along the peaceful Phewa Lake shore with mountain views in the distance. A relaxed lakeside bike tour with a local Pokhara cyclist who knows the best quiet roads and photo spots.',
+    tourStructure: {
+      steps: [
+        { name: 'Lakeside', label: 'Start Ride' },
+        { name: 'Phewa Shore', label: 'Scenic Ride' },
+        { name: 'Tea Stop', label: 'Break' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore the lakeside by bike',
+      description: 'A gentle ride along the lake road with plenty of stops for photos.',
+      points: [
+        'Lakeside bike ride along Phewa Lake',
+        'Quiet roads with mountain views',
+        'Local cycling guide',
+        'Photo stops and tea break',
+      ],
+    },
+    atmosphere: 'Relaxed and scenic. Suitable for most fitness levels.',
+    hiddenGems: 'A quiet lakeside path with mountain views and few visitors.',
+    city: 'Pokhara',
+    price: 32,
+    duration: '3 hours',
+    type: 'Bike Tour',
+    rating: 4.9,
+    reviews: 342,
+  },
+  {
+    id: 113,
+    slug: 'pokhara-paragliding',
+    title: 'Paragliding over Phewa Lake',
+    heroImage:
+      'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Ang',
+      image: requireGuideById(178).image,
+      type: 'Paragliding Pilot',
+    },
+    guides: [requireGuideById(178), requireGuideById(287)],
+    description:
+      'Experience the thrill of flying over the beautiful Phewa Lake. Launch from the Sarangkot ridge with a certified pilot and land beside the lake.',
+    tourStructure: {
+      steps: [
+        { name: 'Sarangkot', label: 'Briefing' },
+        { name: 'Ridge', label: 'Take Off' },
+        { name: 'Lakeside', label: 'Landing' },
+      ],
+    },
+    exploration: {
+      title: 'How we fly over Pokhara',
+      description: 'A tandem flight with a certified pilot and full safety briefing.',
+      points: [
+        'Tandem flight over Phewa Lake',
+        'Views of the Annapurna range',
+        'Certified pilot and safety gear',
+        'Photos and video on request',
+      ],
+    },
+    atmosphere: 'Exciting and freeing. The valley looks completely different from the air.',
+    hiddenGems: 'The quiet landing field beside the lake, with a view of the mountains.',
+    city: 'Pokhara',
+    price: 90,
+    duration: '3 hours',
+    type: 'Adventure',
+    rating: 4.9,
+    reviews: 350,
+  },
+  {
+    id: 114,
+    slug: 'trishuli-river-rafting',
+    title: 'Trishuli River Rafting',
+    heroImage:
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80',
+    host: {
+      name: 'Pasang',
+      image: requireGuideById(203).image,
+      type: 'The River Guide',
+    },
+    guides: [requireGuideById(203), requireGuideById(287), requireGuideById(267)],
+    description:
+      'Ride the rapids of the Trishuli River with a licensed river guide. A full day of white water, calm stretches and riverbank lunch on the road between Pokhara and Kathmandu.',
+    tourStructure: {
+      steps: [
+        { name: 'Put-in Point', label: 'Safety Brief' },
+        { name: 'River', label: 'Rapids' },
+        { name: 'Riverbank', label: 'Lunch Stop' },
+        { name: 'Take-out', label: 'Finish' },
+      ],
+    },
+    exploration: {
+      title: 'How we run the river',
+      description: 'A guided rafting day for first-timers and experienced paddlers alike.',
+      points: [
+        'White-water rapids with a licensed guide',
+        'Calm stretches with valley views',
+        'Helmet, life jacket and paddle provided',
+        'Lunch on the riverbank',
+      ],
+    },
+    atmosphere: 'Fun and thrilling. No previous rafting experience is needed.',
+    hiddenGems: 'A quiet sandy beach along the river where we stop for lunch.',
+    city: 'Pokhara',
+    price: 89,
+    duration: '1 day',
+    type: 'Water Sports',
+    rating: 4.7,
+    reviews: 378,
   },
 ];

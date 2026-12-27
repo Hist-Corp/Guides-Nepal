@@ -1165,6 +1165,10 @@ def _guide_listing_to_public(db: Session, listing: GuideListing) -> Optional[dic
         "reviews": 0,
         "city": listing.city,
         "category": _GUIDE_LISTING_CATEGORY_MAP.get(listing.category, listing.category),
+        "area": listing.area,
+        "difficulty": listing.difficulty,
+        "meetingPoint": listing.meeting_point,
+        "itinerary": listing.itinerary,
         "host": host,
     }
     # The owner leads her own listing, then the guides approved for it.

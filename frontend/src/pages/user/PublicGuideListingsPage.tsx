@@ -6,6 +6,9 @@ import { MapPin, Star, Users, Clock } from 'lucide-react';
 import { guideDashboardApi, type GuideListing } from '../../services/guideDashboardApi';
 import { useCurrency } from '../../contexts/CurrencyContext';
 
+const listingPath = (listing: GuideListing) =>
+  `/experience/${listing.public_slug ?? `guide-${listing.id}`}`;
+
 /** Public page: travelers browse all active guide/host listings. No auth required. */
 const PublicGuideListingsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -78,7 +81,7 @@ const PublicGuideListingsPage: React.FC = () => {
                 <article
                 key={l.id}
                 className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm hover:shadow-md transition-shadow group cursor-pointer"
-                onClick={() => navigate(`/experience/${l.id}`)}
+                onClick={() => navigate(listingPath(l))}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                   <div>
@@ -117,7 +120,7 @@ const PublicGuideListingsPage: React.FC = () => {
                     {l.available_spots} spots left
                   </span>
                   <Link
-                    to={`/experience/${l.id}`}
+                    to={listingPath(l)}
                     className="text-sm font-bold text-primary hover:underline"
                   >
                     View details

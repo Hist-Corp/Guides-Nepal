@@ -65,8 +65,12 @@ class ExperienceBase(BaseModel):
     title: str
     heroImage: str
     description: str
+    city: Optional[str] = None
+    category: Optional[str] = None
+    area: Optional[str] = None
     price: Optional[float] = None
     duration: Optional[str] = None
+    difficulty: Optional[str] = None
     rating: Optional[float] = None
     reviews: Optional[int] = None
     # Live capacity of a published guide listing, so the traveller booking card
@@ -74,6 +78,8 @@ class ExperienceBase(BaseModel):
     maxGuests: Optional[int] = None
     bookedGuests: Optional[int] = None
     availableSlots: Optional[int] = None
+    meetingPoint: Optional[str] = None
+    itinerary: Optional[str] = None
 
 
 class ExperienceResponse(ExperienceBase):

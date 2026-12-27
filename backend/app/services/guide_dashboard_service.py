@@ -320,6 +320,16 @@ class GuideDashboardService:
             *self.list_assigned_experiences(guide_id),
         ]
 
+    def list_public_listings(self) -> list[dict]:
+        """Active guide listings shown on the public listings page."""
+        rows = (
+            self.db.query(GuideListing)
+            .filter(GuideListing.is_active.is_(True))
+            .order_by(GuideListing.created_at.desc())
+            .all()
+        )
+        return [_listing_to_dict(row) for row in rows]
+
     def create_listing(self, guide: User, payload: GuideListingCreate) -> dict:
         listing = GuideListing(guide_user_id=guide.id, **payload.model_dump())
         self.db.add(listing)

@@ -17,6 +17,7 @@ import { useCurrency } from '../contexts/CurrencyContext';
 import { useGoBack } from '../utils/backNavigation';
 import { guideProfilePath } from '../utils/guideUrl';
 import { allGuides } from '../data/guidesData';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 
 const bikeLocals = [
   {
@@ -259,7 +260,7 @@ export const ActivityTourPage: React.FC = () => {
                 key={tour.id}
                 className="group relative rounded-3xl overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
@@ -433,7 +434,7 @@ export const ActivityTourPage: React.FC = () => {
                 key={tour.id}
                 className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >

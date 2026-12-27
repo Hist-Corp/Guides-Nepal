@@ -33,14 +33,6 @@ import {
   ABCMain,
 } from './AnnapurnaReference';
 import {
-  EverestSprite,
-  EverestHeading,
-  EverestStickyNav,
-  EverestGallery,
-  EverestTrustStrip,
-  EverestMain,
-} from './EverestReference';
-import {
   AnnapurnaCircuitSprite,
   AnnapurnaCircuitHeading,
   AnnapurnaCircuitStickyNav,
@@ -57,14 +49,6 @@ import {
   GhorepaniPoonHillMain,
 } from './GhorepaniPoonHillReference';
 import {
-  LangtangValleySprite,
-  LangtangValleyHeading,
-  LangtangValleyStickyNav,
-  LangtangValleyGallery,
-  LangtangValleyTrustStrip,
-  LangtangValleyMain,
-} from './LangtangValleyReference';
-import {
   MardiHimalSprite,
   MardiHimalHeading,
   MardiHimalStickyNav,
@@ -80,14 +64,6 @@ import {
   KhopraRidgeTrustStrip,
   KhopraRidgeMain,
 } from './KhopraRidgeReference';
-import {
-  HelambuGosainkundaSprite,
-  HelambuGosainkundaHeading,
-  HelambuGosainkundaStickyNav,
-  HelambuGosainkundaGallery,
-  HelambuGosainkundaTrustStrip,
-  HelambuGosainkundaMain,
-} from './HelambuGosainkundaReference';
 import {
   SarangkotSprite,
   SarangkotHeading,
@@ -211,14 +187,6 @@ const PokharaExperiencePage: React.FC = () => {
       TrustStrip: ABCTrustStrip,
       Main: ABCMain,
     },
-    'everest-base-camp-trek': {
-      Sprite: EverestSprite,
-      Heading: EverestHeading,
-      StickyNav: EverestStickyNav,
-      Gallery: EverestGallery,
-      TrustStrip: EverestTrustStrip,
-      Main: EverestMain,
-    },
     'annapurna-circuit-trek': {
       Sprite: AnnapurnaCircuitSprite,
       Heading: AnnapurnaCircuitHeading,
@@ -235,14 +203,6 @@ const PokharaExperiencePage: React.FC = () => {
       TrustStrip: GhorepaniPoonHillTrustStrip,
       Main: GhorepaniPoonHillMain,
     },
-    'langtang-valley-trek': {
-      Sprite: LangtangValleySprite,
-      Heading: LangtangValleyHeading,
-      StickyNav: LangtangValleyStickyNav,
-      Gallery: LangtangValleyGallery,
-      TrustStrip: LangtangValleyTrustStrip,
-      Main: LangtangValleyMain,
-    },
     'mardi-himal-trek': {
       Sprite: MardiHimalSprite,
       Heading: MardiHimalHeading,
@@ -258,14 +218,6 @@ const PokharaExperiencePage: React.FC = () => {
       Gallery: KhopraRidgeGallery,
       TrustStrip: KhopraRidgeTrustStrip,
       Main: KhopraRidgeMain,
-    },
-    'helambu-gosainkunda-trek': {
-      Sprite: HelambuGosainkundaSprite,
-      Heading: HelambuGosainkundaHeading,
-      StickyNav: HelambuGosainkundaStickyNav,
-      Gallery: HelambuGosainkundaGallery,
-      TrustStrip: HelambuGosainkundaTrustStrip,
-      Main: HelambuGosainkundaMain,
     },
     'sarangkot-sunrise-hike': {
       Sprite: SarangkotSprite,

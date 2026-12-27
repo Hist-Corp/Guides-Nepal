@@ -17,6 +17,7 @@ import { useGoBack } from '../utils/backNavigation';
 import { guideProfilePath } from '../utils/guideUrl';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { allGuides } from '../data/guidesData';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 
 const culturalTourLocals = [
   {
@@ -77,7 +78,7 @@ export const culturalTours = [
     price: 37,
     image: '/images/hikes/treasures-of-kathmandu/treasures-01.jpg',
     locals: ['Araya'],
-    slug: 'kathmandu-buddhism-monks-tour',
+    slug: 'treasures-of-kathmandu-buddhism',
   },
   {
     id: 2,
@@ -89,7 +90,7 @@ export const culturalTours = [
     price: 49,
     image: '/images/hikes/highlights-hidden-gems/highlights-hidden-gems-01.jpg',
     locals: ['Artty', 'Sammy'],
-    slug: 'kathmandu-highlights-hidden-gems',
+    slug: 'highlights-hidden-gems-kathmandu',
   },
   {
     id: 3,
@@ -101,7 +102,7 @@ export const culturalTours = [
     price: 46,
     image: '/images/hikes/tastings-kathmandu/tastings-kathmandu-01.jpg',
     locals: ['Araya', 'Sammy', 'Artty'],
-    slug: 'kathmandu-street-food-tastings',
+    slug: '10-tastings-kathmandu-street-food',
   },
   {
     id: 4,
@@ -113,7 +114,7 @@ export const culturalTours = [
     price: 35,
     image: '/images/hikes/taste-of-kathmandu/taste-of-kathmandu-01.jpg',
     locals: ['Wasana', 'Chef Jekky'],
-    slug: 'kathmandu-street-food-tour',
+    slug: 'taste-of-kathmandu-street-food',
   },
   {
     id: 5,
@@ -125,7 +126,7 @@ export const culturalTours = [
     price: 41,
     image: '/images/hikes/drinks-bites-kathmandu/drinks-01.jpg',
     locals: ['Zarut', 'Apicha'],
-    slug: 'kathmandu-drinks-bites-tour',
+    slug: 'drinks-bites-kathmandu',
   },
   {
     id: 6,
@@ -302,7 +303,7 @@ export const CulturalToursPage: React.FC = () => {
                 key={tour.id}
                 className="group relative rounded-3xl overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
@@ -482,7 +483,7 @@ export const CulturalToursPage: React.FC = () => {
                 key={tour.id}
                 className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >

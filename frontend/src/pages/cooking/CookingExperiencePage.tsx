@@ -173,6 +173,166 @@ export const cookingExperiencesData: CookingExperience[] = [
     hiddenGems:
       "I'll teach you the secret to making momos that don't fall apart during steaming, plus my special spice blend that makes the fillings incredibly flavorful. You'll also learn how to freeze momos properly so you can enjoy them anytime!",
   },
+  {
+    id: 3,
+    title: 'Traditional Newari Feast Cooking Experience',
+    slug: 'newari-feast-cooking',
+    heroImage:
+      'https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=1740&q=80',
+    rating: 4.9,
+    reviews: 445,
+    price: 78,
+    duration: '5 hours',
+    host: {
+      name: 'Chef Sita',
+      type: 'Cultural Cooking',
+      image:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&h=128&q=80',
+    },
+    guides: [],
+    description:
+      'Learn the recipes of a traditional Newari feast in a Kathmandu home kitchen. Prepare yomari, chatamari, bara and other festival dishes with a local chef.',
+    tourStructure: {
+      steps: [
+        { name: 'Spice Market', label: '30 min' },
+        { name: 'Ingredient Prep', label: '1 hour' },
+        { name: 'Cooking', label: '2 hours' },
+        { name: 'Shared Feast', label: '1.5 hours' },
+      ],
+    },
+    exploration: {
+      title: "What you'll learn",
+      description: 'A hands-on class in the dishes served at Newari festivals and family gatherings.',
+      points: [
+        'Making yomari and chatamari',
+        'Balancing the spices of a Newari feast',
+        'Traditional cooking methods and kitchen tools',
+        'Serving and sharing a festive meal',
+      ],
+    },
+    atmosphere: 'Warm and festive. You will cook and eat together like a local family.',
+    hiddenGems: 'A family recipe for sweet yomari that is rarely written down.',
+  },
+  {
+    id: 4,
+    title: 'Organic Farm Visit & Farm-to-Table Cooking',
+    slug: 'organic-farm-cooking',
+    heroImage:
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1740&q=80',
+    rating: 4.7,
+    reviews: 334,
+    price: 85,
+    duration: '6 hours',
+    host: {
+      name: 'Maya',
+      type: 'Farm Experience',
+      image:
+        'https://images.unsplash.com/photo-1511729198227-bc431c391c5e?auto=format&fit=crop&w=128&h=128&q=80',
+    },
+    guides: [],
+    description:
+      'Spend a day on an organic farm near Kathmandu. Pick fresh vegetables with the farmers, then cook a seasonal Nepali meal from the harvest in the farm kitchen.',
+    tourStructure: {
+      steps: [
+        { name: 'Farm Tour', label: '45 min' },
+        { name: 'Harvest', label: '1.5 hours' },
+        { name: 'Cooking', label: '2 hours' },
+        { name: 'Farm Lunch', label: '1 hour' },
+      ],
+    },
+    exploration: {
+      title: "What you'll learn",
+      description: 'A farm-to-table day that shows where Nepali food comes from.',
+      points: [
+        'Visiting an organic family farm',
+        'Picking vegetables and herbs for the class',
+        'Cooking with fresh seasonal produce',
+        'Sharing a meal in the farm courtyard',
+      ],
+    },
+    atmosphere: 'Relaxed and outdoorsy. A good break from the busy city.',
+    hiddenGems: 'A farm greenhouse where the family grows rare local herbs.',
+  },
+  {
+    id: 5,
+    title: "Dal Bhat Cooking: Nepal's National Dish",
+    slug: 'dal-bhat-cooking-class',
+    heroImage:
+      'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1740&q=80',
+    rating: 4.8,
+    reviews: 723,
+    price: 52,
+    duration: '3.5 hours',
+    host: {
+      name: 'Araya',
+      type: 'Traditional Cooking',
+      image:
+        'https://images.unsplash.com/photo-1489424723077-5477077dc8e2?auto=format&fit=crop&w=128&h=128&q=80',
+    },
+    guides: [],
+    description:
+      'Learn to cook dal bhat, the dish Nepalis eat every day. Season lentil soup, steam fluffy rice, cook seasonal vegetables and make fresh pickles in a Kathmandu home kitchen.',
+    tourStructure: {
+      steps: [
+        { name: 'Market', label: '30 min' },
+        { name: 'Prep', label: '45 min' },
+        { name: 'Cooking', label: '1.5 hours' },
+        { name: 'Meal', label: '45 min' },
+      ],
+    },
+    exploration: {
+      title: "What you'll learn",
+      description: 'A complete class in Nepal’s everyday meal, from the spice tempering to the pickle.',
+      points: [
+        'Tempering spices for dal',
+        'Cooking rice without a rice cooker',
+        'Making seasonal vegetable sides',
+        'Preparing a fresh tomato achar',
+      ],
+    },
+    atmosphere: 'Friendly and practical. You will cook a full meal from scratch.',
+    hiddenGems: 'The family tip for making dal taste rich without much oil.',
+  },
+  {
+    id: 6,
+    title: 'Vegetarian Nepali Cuisine Masterclass',
+    slug: 'vegetarian-nepali-cooking',
+    heroImage:
+      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1740&q=80',
+    rating: 4.6,
+    reviews: 278,
+    price: 58,
+    duration: '4 hours',
+    host: {
+      name: 'Priya',
+      type: 'Vegetarian Cooking',
+      image:
+        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=128&h=128&q=80',
+    },
+    guides: [],
+    description:
+      'Master vegetarian Nepali cooking with a local home chef. Cook dal, seasonal curries, momos and pickles in a class built around fresh vegetables and spices.',
+    tourStructure: {
+      steps: [
+        { name: 'Spices', label: '30 min' },
+        { name: 'Prep', label: '1 hour' },
+        { name: 'Cooking', label: '1.5 hours' },
+        { name: 'Meal', label: '1 hour' },
+      ],
+    },
+    exploration: {
+      title: "What you'll learn",
+      description: 'A fully vegetarian menu with tips for balancing flavour and nutrition.',
+      points: [
+        'Vegetarian momo fillings',
+        'Seasonal vegetable curries',
+        'Lentil dishes and spice blends',
+        'Simple pickles and chutneys',
+      ],
+    },
+    atmosphere: 'Calm and creative. Meat-free cooking that still feels like a feast.',
+    hiddenGems: 'A local technique for turning simple vegetables into a rich curry.',
+  },
 ];
 
 const ReadMoreText = ({

@@ -333,6 +333,12 @@ def guide_list_listings(
     return GuideDashboardService(db).list_all_listings(int(guide.id))
 
 
+@router.get("/listings/public")
+def public_guide_listings(db: Session = Depends(get_db)) -> list:
+    """Active guide listings for the public listings page. No auth required."""
+    return GuideDashboardService(db).list_public_listings()
+
+
 @router.post("/listings", status_code=201)
 def guide_create_listing(
     payload: GuideListingCreate,

@@ -2,6 +2,7 @@ import { act, render, screen, fireEvent, within, waitFor } from '../../test/util
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ExperiencePage from '../../pages/ExperiencePage';
+import guidesApi, { type Experience as ApiExperience } from '../../services/guidesApi';
 import { useAuthStore } from '../../store/authStore';
 import { useBookingStore } from '../../store/bookingStore';
 import { useUIStore } from '../../store/uiStore';
@@ -47,9 +48,9 @@ vi.mock('../../components/common/BookingCalendar', () => ({
 
 const renderPage = () =>
   render(
-    <MemoryRouter initialEntries={['/experience/kathmandu-buddhism-monks-tour']}>
+    <MemoryRouter initialEntries={['/hike/shivapuri-day-hike']}>
       <Routes>
-        <Route path="/experience/:id" element={<ExperiencePage />} />
+        <Route path="/hike/:slug" element={<ExperiencePage />} />
         <Route path="/bookings" element={<div>Bookings page</div>} />
       </Routes>
     </MemoryRouter>
@@ -72,18 +73,19 @@ describe('ExperiencePage', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
   it('renders the tour with the sticky mobile footer (price + Book Now)', () => {
     renderPage();
     expect(
-      screen.getByRole('heading', { name: 'Treasures of Kathmandu: Buddhism and Monks Tour' })
+      screen.getByRole('heading', { name: 'Shivapuri National Park Hike' })
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show dates' })).toBeInTheDocument();
     // Card CTA + sticky footer CTA (sheet closed).
     expect(screen.getAllByRole('button', { name: 'Book Now' })).toHaveLength(2);
-    expect(screen.getAllByText('€37').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('€29').length).toBeGreaterThan(0);
   });
 
   it('opens the configure-booking sheet from the sticky footer and flags the ui store', () => {
@@ -140,11 +142,73 @@ describe('ExperiencePage', () => {
     expect(bookings).toHaveLength(1);
     expect(bookings[0]).toMatchObject({
       date: '2026-06-01',
-      experienceTitle: 'Treasures of Kathmandu: Buddhism and Monks Tour',
+      experienceTitle: 'Shivapuri National Park Hike',
     });
 
     fireEvent.click(screen.getByRole('button', { name: /view my bookings/i }));
     expect(screen.getByText('Bookings page')).toBeInTheDocument();
     expect(useUIStore.getState().isBookingSheetOpen).toBe(false);
+  });
+
+  it('shows the guide listing category, area, difficulty, meeting point and itinerary', async () => {
+    const listing: ApiExperience = {
+      id: 200016,
+      slug: 'guide-16',
+      title: 'Chhapiya Village Walk',
+      city: 'Pokhara',
+      category: 'Cultural',
+      area: 'Lakeside',
+      difficulty: 'Moderate',
+      meetingPoint: 'Phewa Lake gate',
+      itinerary: 'Morning: walk along Phewa Lake.\nAfternoon: visit the old village.',
+      heroImage: '/images/guide.jpg',
+      description: 'A slow walk through Chhapiya with a local guide.',
+      price: 38,
+      duration: '3 hours',
+      rating: 4.8,
+      reviews: 0,
+      maxGuests: 8,
+      bookedGuests: 2,
+      availableSlots: 6,
+      host: {
+        id: 9,
+        name: 'Ram LAang',
+        image: '/images/guide.jpg',
+        role: 'Experience Guide',
+        rating: 4.8,
+        reviews: 0,
+        bio: '',
+        languages: ['English', 'Nepali'],
+        verified: false,
+        cities: ['Pokhara'],
+        gallery: [],
+        is_active: true,
+      },
+      guides: [],
+    };
+    vi.spyOn(guidesApi, 'getExperiences').mockResolvedValue([listing]);
+    const jsonResponse = (body: unknown) =>
+      Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+      if (String(input).includes('/reviews/')) return jsonResponse([]);
+      return jsonResponse({});
+    }));
+
+    render(
+      <MemoryRouter initialEntries={['/experience/guide-16']}>
+        <Routes>
+          <Route path="/experience/:id" element={<ExperiencePage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Chhapiya Village Walk' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Cultural')).toBeInTheDocument();
+    expect(screen.getByText('Lakeside')).toBeInTheDocument();
+    expect(screen.getByText('Moderate')).toBeInTheDocument();
+    expect(screen.getByText('Phewa Lake gate')).toBeInTheDocument();
+    expect(screen.getByText(/Morning: walk along Phewa Lake/)).toBeInTheDocument();
   });
 });

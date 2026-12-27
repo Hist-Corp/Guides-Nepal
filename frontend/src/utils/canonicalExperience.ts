@@ -34,8 +34,18 @@ export const getExperienceCity = (slug: string): string | undefined =>
 // Legacy global experience slugs that never existed in a city catalog but
 // belong to a city-owned experience. Keyed by legacy slug, valued by the
 // canonical city slug.
-// (annapurna-circuit-trek now has its own dedicated pokharaRichData entry.)
-const legacySlugAliases: Record<string, string> = {};
+// Old category-page slugs, kept so old bookmarks and shared links redirect.
+// Do not alias old mock-catalogue slugs here: assigned guides are matched on
+// the mock slug/title, so redirecting them to a differently named city page
+// would hide those guides.
+const legacySlugAliases: Record<string, string> = {
+  'kathmandu-buddhism-monks-tour': 'treasures-of-kathmandu-buddhism',
+  'kathmandu-highlights-hidden-gems': 'highlights-hidden-gems-kathmandu',
+  'kathmandu-street-food-tastings': '10-tastings-kathmandu-street-food',
+  'kathmandu-street-food-tour': 'taste-of-kathmandu-street-food',
+  'kathmandu-drinks-bites-tour': 'drinks-bites-kathmandu',
+  'bhaktapur-lantern-evening-tour': 'bhaktapur-night-tour',
+};
 
 export interface CanonicalExperience {
   path: string;

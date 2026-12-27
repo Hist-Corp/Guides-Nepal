@@ -18,6 +18,7 @@ import { useCurrency } from '../contexts/CurrencyContext';
 import { useGoBack } from '../utils/backNavigation';
 import { guideProfilePath } from '../utils/guideUrl';
 import { allGuides } from '../data/guidesData';
+import { experienceSlugPath } from '../utils/canonicalExperience';
 
 const nightLocals = [
   {
@@ -58,7 +59,7 @@ export const nightTours = [
   },
   {
     id: 2,
-    title: 'Bhaktapur Lantern Evening Tour',
+    title: 'Bhaktapur Night Tour',
     rating: 4.8,
     reviews: 219,
     type: 'Night Heritage Tour',
@@ -67,7 +68,7 @@ export const nightTours = [
     image:
       'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
     locals: ['Pasang', 'Tashi'],
-    slug: 'bhaktapur-lantern-evening-tour',
+    slug: 'bhaktapur-night-tour',
   },
   {
     id: 3,
@@ -298,7 +299,7 @@ export const NightTourPage: React.FC = () => {
                 key={tour.id}
                 className="group relative rounded-3xl overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
@@ -475,7 +476,7 @@ export const NightTourPage: React.FC = () => {
                 key={tour.id}
                 className="flex flex-col border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 bg-white group cursor-pointer"
                 onClick={() => {
-                  navigate(`/experience/${tour.slug}`);
+                  navigate(experienceSlugPath(tour.slug));
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >

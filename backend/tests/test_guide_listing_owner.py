@@ -41,18 +41,20 @@ def _catalog_guide(db, name: str) -> Guide:
     return guide
 
 
-def _listing(db, owner: User) -> GuideListing:
-    listing = GuideListing(
-        guide_user_id=owner.id,
-        title="Owned Walk",
-        category="tour",
-        city="Kathmandu",
-        description="A walk led by the guide who listed it.",
-        duration="2 hours",
-        price=50.0,
-        max_guests=8,
-        is_active=True,
-    )
+def _listing(db, owner: User, city: str = "Kathmandu", **overrides) -> GuideListing:
+    data = {
+        "guide_user_id": owner.id,
+        "title": "Owned Walk",
+        "category": "tour",
+        "city": city,
+        "description": "A walk led by the guide who listed it.",
+        "duration": "2 hours",
+        "price": 50.0,
+        "max_guests": 8,
+        "is_active": True,
+    }
+    data.update(overrides)
+    listing = GuideListing(**data)
     db.add(listing)
     db.commit()
     db.refresh(listing)
@@ -120,3 +122,54 @@ def test_owner_keeps_her_card_when_the_link_points_back_to_her(client, db_sessio
     assert [guide["id"] for guide in _guides(client, _listing(db_session, owner))] == [
         owner.id
     ]
+
+
+def test_guide_listing_experience_keeps_its_city(client, db_session):
+    owner = _user(db_session, "pokhara-owner@example.com")
+    listing = _listing(db_session, owner, city="Pokhara")
+
+    detail = client.get(f"/api/v1/experiences/guide-{listing.id}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["city"] == "Pokhara"
+
+    feed = client.get("/api/v1/experiences")
+    assert feed.status_code == 200, feed.text
+    row = next(
+        item for item in feed.json() if item["slug"] == f"guide-{listing.id}"
+    )
+    assert row["city"] == "Pokhara"
+
+
+def test_guide_listing_experience_returns_detail_fields(client, db_session):
+    owner = _user(db_session, "detail-fields-owner@example.com")
+    itinerary = "Morning: walk along Phewa Lake.\nAfternoon: visit the old village."
+    listing = _listing(
+        db_session,
+        owner,
+        city="Pokhara",
+        category="specialized",
+        area="Lakeside",
+        difficulty="Moderate",
+        meeting_point="Phewa Lake gate",
+        itinerary=itinerary,
+    )
+    expected = {
+        "category": "Workshop",
+        "area": "Lakeside",
+        "difficulty": "Moderate",
+        "meetingPoint": "Phewa Lake gate",
+        "itinerary": itinerary,
+    }
+
+    detail = client.get(f"/api/v1/experiences/guide-{listing.id}")
+    assert detail.status_code == 200, detail.text
+    for key, value in expected.items():
+        assert detail.json()[key] == value
+
+    feed = client.get("/api/v1/experiences")
+    assert feed.status_code == 200, feed.text
+    row = next(
+        item for item in feed.json() if item["slug"] == f"guide-{listing.id}"
+    )
+    for key, value in expected.items():
+        assert row[key] == value
