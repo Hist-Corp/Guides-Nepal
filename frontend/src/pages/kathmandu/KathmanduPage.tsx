@@ -22,7 +22,13 @@ import { experienceDetailPath } from '../../utils/canonicalExperience';
 import { allGuides } from '../../data/guidesData';
 
 const kathmanduLocals = [
-  { id: 814, name: 'Artty', title: 'The Lovely Storyteller', reviews: 814, languages: 'English・Nepali' },
+  {
+    id: 814,
+    name: 'Artty',
+    title: 'The Lovely Storyteller',
+    reviews: 814,
+    languages: 'English・Nepali',
+  },
   {
     id: 195,
     name: 'Chef Jekky',
@@ -45,9 +51,27 @@ const kathmanduLocals = [
     reviews: 420,
     languages: 'English・French・Nepali',
   },
-  { id: 1, name: 'Apicha', title: 'The local food expert', reviews: 54, languages: 'English・Nepali' },
-  { id: 933, name: 'Zarut', title: 'Recommended local insider', reviews: 115, languages: 'English・Nepali' },
-  { id: 1007, name: 'Tuangtip', title: 'The Food Magician', reviews: 933, languages: 'English・Nepali' },
+  {
+    id: 1,
+    name: 'Apicha',
+    title: 'The local food expert',
+    reviews: 54,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 933,
+    name: 'Zarut',
+    title: 'Recommended local insider',
+    reviews: 115,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 1007,
+    name: 'Tuangtip',
+    title: 'The Food Magician',
+    reviews: 933,
+    languages: 'English・Nepali',
+  },
   { id: 57, name: 'Jojo', title: 'The Nature Lover', reviews: 57, languages: 'English' },
   { id: 39, name: 'Kung', title: 'The Easygoing Local', reviews: 39, languages: 'English・Nepali' },
 ];
@@ -64,7 +88,7 @@ export const KathmanduPage: React.FC = () => {
       <Header />
 
       {/* Hero Section */}
-      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#FFF0E6]">
+      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#DCE5ED]">
         <div className="container mx-auto px-4 relative z-10">
           <button
             onClick={goBack}
@@ -158,14 +182,14 @@ export const KathmanduPage: React.FC = () => {
         {/* Value Props */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-20 text-center">
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Users className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">Real People. Real Stories.</h3>
             <p className="text-gray-500 max-w-xs">Really Good Travel.</p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">
@@ -176,7 +200,7 @@ export const KathmanduPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Check className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">More you, less checklist</h3>
@@ -205,7 +229,10 @@ export const KathmanduPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex flex-row gap-4 overflow-x-auto pb-4 scroll-snap-x scroll-snap-mandatory no-scrollbar">
+          <div
+            className="flex flex-row gap-4 overflow-x-auto pb-4 scroll-snap-x scroll-snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
             {kathmanduTours.slice(0, 6).map((tour) => (
               <div
                 key={tour.id}
@@ -215,43 +242,47 @@ export const KathmanduPage: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10"></div>
                 <img
                   src={tour.image}
                   alt={tour.title}
                   className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
 
-                <div className="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold text-gray-900">
+                <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold shadow-sm border border-white/20">
                   <Star className="w-3 h-3 fill-brand-yellow text-brand-yellow" />
-                  {tour.rating} ({tour.reviews})
+                  <span className="text-white">{tour.rating}</span>
+                  <span className="text-white/80 text-[10px]">({tour.reviews})</span>
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 p-8 z-20 text-white">
-                  <h3 className="text-2xl font-bold mb-2 leading-tight">{tour.title}</h3>
-                  <div className="flex items-center gap-4 text-sm font-medium text-white/90 mb-6">
-                    <span>{tour.type}</span>
-                    <span>•</span>
-                    <span>{tour.duration}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex -space-x-3">
-                        <img
-                          src={`https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80`}
-                          className="w-10 h-10 rounded-full border-2 border-white object-cover"
-                        />
-                        <div className="w-10 h-10 rounded-full border-2 border-white bg-white/20 backdrop-blur-md flex items-center justify-center text-xs font-bold">
-                          +12
-                        </div>
-                      </div>
-                      <span className="text-sm font-bold">Choose your local</span>
+                <div className="absolute inset-0 z-20 flex items-end text-white drop-shadow-md">
+                  {/* Dark glassmorphism text panel — full card width */}
+                  <div className="w-full p-8 pb-10 bg-black/40 backdrop-blur-[32px] border border-white/20 rounded-xl shadow-2xl">
+                    <h3 className="text-2xl font-bold mb-2 leading-tight">{tour.title}</h3>
+                    <div className="flex items-center gap-4 text-sm font-medium mb-6">
+                      <span>{tour.type}</span>
+                      <span className="text-white/70">•</span>
+                      <span>{tour.duration}</span>
                     </div>
-                    <div className="text-right">
-                      <div className="text-xs opacity-80">From</div>
-                      <div className="text-xl font-bold">
-                        <Price amount={tour.price} />
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex -space-x-3">
+                          <img
+                            src={`https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80`}
+                            className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm"
+                          />
+                          <div className="w-10 h-10 rounded-full border-2 border-white bg-black/50 backdrop-blur-md flex items-center justify-center text-xs font-bold text-white shadow-sm">
+                            +12
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold">Choose your local</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs text-white/70 uppercase tracking-wider">From</div>
+                        <div className="text-xl font-bold text-white">
+                          <Price amount={tour.price} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -262,7 +293,7 @@ export const KathmanduPage: React.FC = () => {
         </div>
 
         {/* Reviews Section (Pink Background) */}
-        <div className="full-width bg-[#FFF0E6] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
+        <div className="full-width bg-[#DCE5ED] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Travelers love our locals</h2>
             <p className="text-gray-600">Reviews from guests about our tours and locals</p>
@@ -342,7 +373,9 @@ export const KathmanduPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />
@@ -549,7 +582,7 @@ export const KathmanduPage: React.FC = () => {
                   experience of a home cooked meal. You'll enjoy the presence of some lovely hosts,
                   who will share their stories with you.
                 </p>
-                <div className="bg-[#FFF0E6] p-6 rounded-2xl border-l-4 border-[#213448]">
+                <div className="bg-[#DCE5ED] p-6 rounded-2xl border-l-4 border-[#213448]">
                   <h4 className="font-bold text-[#213448] mb-2">Must Try Dishes</h4>
                   <p className="text-sm text-gray-700">
                     Dal Bhat, Momo, Thukpa, Sel Roti, Gundruk, Choila
@@ -648,7 +681,7 @@ export const KathmanduPage: React.FC = () => {
               },
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-4">
+                <div className="w-16 h-16 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-4">
                   {item.icon}
                 </div>
                 <h3 className="font-bold text-lg text-gray-900 mb-2">{item.title}</h3>
@@ -739,7 +772,7 @@ export const KathmanduPage: React.FC = () => {
               <a
                 key={i}
                 href="#"
-                className="px-3 py-1.5 bg-[#FFF0E6] text-[#213448] text-xs font-bold rounded hover:bg-[#213448] hover:text-white transition-colors"
+                className="px-3 py-1.5 bg-[#DCE5ED] text-[#213448] text-xs font-bold rounded hover:bg-[#213448] hover:text-white transition-colors"
               >
                 {tag}
               </a>

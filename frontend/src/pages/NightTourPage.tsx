@@ -27,12 +27,48 @@ const nightLocals = [
     reviews: 214,
     languages: 'English・Nepali・Newari',
   },
-  { id: 267, name: 'Tashi', title: 'The Evening Heritage Expert', reviews: 178, languages: 'English・Nepali' },
-  { id: 1001, name: 'Sita', title: 'The Night Market Foodie', reviews: 163, languages: 'English・Nepali' },
-  { id: 156, name: 'Mingma', title: 'The Kathmandu After-Dark Guide', reviews: 156, languages: 'English・Nepali' },
-  { id: 203, name: 'Pasang', title: 'The Bhaktapur Lantern Guide', reviews: 142, languages: 'English・Nepali' },
-  { id: 178, name: 'Ang', title: 'The Phewa Lake Sunset Guide', reviews: 139, languages: 'English・Nepali' },
-  { id: 321, name: 'Nima', title: 'The Spiritual Night Guide', reviews: 127, languages: 'English・Nepali' },
+  {
+    id: 267,
+    name: 'Tashi',
+    title: 'The Evening Heritage Expert',
+    reviews: 178,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 1001,
+    name: 'Sita',
+    title: 'The Night Market Foodie',
+    reviews: 163,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 156,
+    name: 'Mingma',
+    title: 'The Kathmandu After-Dark Guide',
+    reviews: 156,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 203,
+    name: 'Pasang',
+    title: 'The Bhaktapur Lantern Guide',
+    reviews: 142,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 178,
+    name: 'Ang',
+    title: 'The Phewa Lake Sunset Guide',
+    reviews: 139,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 321,
+    name: 'Nima',
+    title: 'The Spiritual Night Guide',
+    reviews: 127,
+    languages: 'English・Nepali',
+  },
   {
     id: 342,
     name: 'Tenzin',
@@ -176,8 +212,8 @@ export const NightTourPage: React.FC = () => {
               </h1>
 
               <p className="text-xl text-gray-600 max-w-lg leading-relaxed">
-                Experience lantern-lit heritage squares, night food walks, and moonlit lake
-                rides with a friendly local agency who shares the hidden gems after sunset.
+                Experience lantern-lit heritage squares, night food walks, and moonlit lake rides
+                with a friendly local agency who shares the hidden gems after sunset.
               </p>
 
               <div className="flex flex-wrap gap-4 pt-2">
@@ -205,7 +241,7 @@ export const NightTourPage: React.FC = () => {
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
                     />
                   </div>
-                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#FFF0E6] p-4 flex items-center justify-center text-center">
+                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#DCE5ED] p-4 flex items-center justify-center text-center">
                     <div>
                       <div className="text-3xl font-bold text-[#213448] mb-1">30+</div>
                       <div className="text-gray-600 font-medium">Night Guides</div>
@@ -257,7 +293,9 @@ export const NightTourPage: React.FC = () => {
             <div className="w-20 h-20 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
-            <h3 className="font-bold text-xl mb-3 text-gray-900">Feel like a local, not a tourist</h3>
+            <h3 className="font-bold text-xl mb-3 text-gray-900">
+              Feel like a local, not a tourist
+            </h3>
             <p className="text-gray-500 max-w-xs">
               Always private. It's just you and your local agency. No strangers, no groups.
             </p>
@@ -349,7 +387,9 @@ export const NightTourPage: React.FC = () => {
         {/* Reviews Section */}
         <div className="full-width bg-[#E0F2FE] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Travelers love our night guides</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Travelers love our night guides
+            </h2>
             <p className="text-gray-600">Reviews from guests about our night tours and locals</p>
           </div>
 
@@ -358,7 +398,7 @@ export const NightTourPage: React.FC = () => {
               {
                 name: 'Sarah',
                 review:
-                  "Lhakpa took us on a magical Thamel night walk. The hidden courtyards and night markets were unforgettable. Highly recommended!",
+                  'Lhakpa took us on a magical Thamel night walk. The hidden courtyards and night markets were unforgettable. Highly recommended!',
                 host: 'Lhakpa',
                 date: 'Kathmandu, February 1, 2026',
               },
@@ -406,7 +446,8 @@ export const NightTourPage: React.FC = () => {
         <div className="mb-24" id="locals-section">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Explore Nepal at night with our <span className="text-[#213448]">incredible locals</span>
+              Explore Nepal at night with our{' '}
+              <span className="text-[#213448]">incredible locals</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
               Learn about their personal stories and find out how you can explore Nepal after dark
@@ -426,7 +467,9 @@ export const NightTourPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />
@@ -541,7 +584,9 @@ export const NightTourPage: React.FC = () => {
         {/* Categories */}
         <div className="mb-24">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#213448] mb-2">Find night experiences by category</h2>
+            <h2 className="text-2xl font-bold text-[#213448] mb-2">
+              Find night experiences by category
+            </h2>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
@@ -622,15 +667,13 @@ export const NightTourPage: React.FC = () => {
           </h2>
           <div className="space-y-6 text-gray-600 leading-relaxed text-sm md:text-base">
             <p>
-              Nepal doesn't sleep when the sun sets. From lantern-lit heritage squares in
-              Bhaktapur to moonlit shores of Phewa Lake, the country reveals a different charm
-              after dark.
+              Nepal doesn't sleep when the sun sets. From lantern-lit heritage squares in Bhaktapur
+              to moonlit shores of Phewa Lake, the country reveals a different charm after dark.
             </p>
             <p>
-              Start with a{' '}
-              <strong className="text-gray-900">night walk through Thamel</strong>, where
-              Kathmandu's vibrant streets come alive with lights, food stalls, and local stories
-              shared by your guide.
+              Start with a <strong className="text-gray-900">night walk through Thamel</strong>,
+              where Kathmandu's vibrant streets come alive with lights, food stalls, and local
+              stories shared by your guide.
             </p>
             <p>
               For heritage lovers,{' '}
@@ -646,8 +689,8 @@ export const NightTourPage: React.FC = () => {
             </p>
             <p>
               No matter which night experience you choose, exploring Nepal with a local guide
-              ensures safety, cultural insight, and access to hidden spots off the beaten path.
-              Book your private night tour today and discover Nepal after dark!
+              ensures safety, cultural insight, and access to hidden spots off the beaten path. Book
+              your private night tour today and discover Nepal after dark!
             </p>
           </div>
         </div>

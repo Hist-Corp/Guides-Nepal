@@ -4,12 +4,21 @@ import { ArrowLeft } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { useAuthStore } from '../../store/authStore';
-import { experienceWorkflowApi, type ExperienceChangeRequest } from '../../services/experienceWorkflowApi';
+import {
+  experienceWorkflowApi,
+  type ExperienceChangeRequest,
+} from '../../services/experienceWorkflowApi';
 import { StatusBadge } from './workflowUi';
 import { useGoBack } from '../../utils/backNavigation';
 
 const fmt = (v: unknown) =>
-  v === null || v === undefined || v === '' ? '—' : typeof v === 'boolean' ? (v ? 'active' : 'paused') : String(v);
+  v === null || v === undefined || v === ''
+    ? '—'
+    : typeof v === 'boolean'
+      ? v
+        ? 'active'
+        : 'paused'
+      : String(v);
 
 /** Change-request detail: current → proposed diff + SOP-GN-EXP-002 gate actions. */
 const GuideChangeRequestDetailPage: React.FC = () => {
@@ -68,7 +77,10 @@ const GuideChangeRequestDetailPage: React.FC = () => {
         </button>
       </div>
       <main id="main-content" className="mx-auto w-full max-w-4xl flex-grow px-4 py-8">
-        <Link to="/guide/proposals" className="flex items-center gap-1 text-sm font-bold text-primary hover:underline mb-4">
+        <Link
+          to="/guide/proposals"
+          className="flex items-center gap-1 text-sm font-bold text-primary hover:underline mb-4"
+        >
           <ArrowLeft className="h-4 w-4" /> Back to proposals
         </Link>
         {!cr ? (
@@ -90,13 +102,17 @@ const GuideChangeRequestDetailPage: React.FC = () => {
             </div>
 
             {error && (
-              <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">{error}</p>
+              <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                {error}
+              </p>
             )}
-
 
             <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
               <h2 className="font-bold text-gray-900">Proposed changes (current → proposed)</h2>
-              <div className="mt-3 overflow-x-auto">
+              <div
+                className="mt-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              >
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-left text-gray-500">
@@ -108,9 +124,13 @@ const GuideChangeRequestDetailPage: React.FC = () => {
                   <tbody>
                     {cr.changes.map((c) => (
                       <tr key={c.field} className="border-b last:border-0">
-                        <td className="p-2 font-bold capitalize text-gray-800">{c.field.replace('_', ' ')}</td>
+                        <td className="p-2 font-bold capitalize text-gray-800">
+                          {c.field.replace('_', ' ')}
+                        </td>
                         <td className="p-2 text-gray-500 break-words">{fmt(c.current)}</td>
-                        <td className="p-2 font-semibold text-gray-900 break-words">{fmt(c.proposed)}</td>
+                        <td className="p-2 font-semibold text-gray-900 break-words">
+                          {fmt(c.proposed)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -121,12 +141,17 @@ const GuideChangeRequestDetailPage: React.FC = () => {
             <section className="mt-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
               <h2 className="font-bold text-gray-900">Approval timeline</h2>
               <ul className="mt-2 space-y-1 text-sm text-gray-700">
-                <li>Submitted: {cr.submitted_at ? new Date(cr.submitted_at).toLocaleString() : 'not yet'}</li>
+                <li>
+                  Submitted:{' '}
+                  {cr.submitted_at ? new Date(cr.submitted_at).toLocaleString() : 'not yet'}
+                </li>
                 <li>
                   Decision: {cr.decided_at ? new Date(cr.decided_at).toLocaleString() : 'pending'}
                   {cr.decided_by_role ? ` (by ${cr.decided_by_role})` : ''}
                 </li>
-                <li>Applied: {cr.applied_at ? new Date(cr.applied_at).toLocaleString() : 'not yet'}</li>
+                <li>
+                  Applied: {cr.applied_at ? new Date(cr.applied_at).toLocaleString() : 'not yet'}
+                </li>
               </ul>
               {cr.decision_notes && (
                 <p className="mt-3 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
@@ -142,7 +167,9 @@ const GuideChangeRequestDetailPage: React.FC = () => {
                   onClick={() => act(experienceWorkflowApi.submitChangeRequest)}
                   className="rounded-full bg-[#213448] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1a2a3a] disabled:opacity-60"
                 >
-                  {cr.status === 'changes_requested' ? 'Resubmit for approval' : 'Submit for approval'}
+                  {cr.status === 'changes_requested'
+                    ? 'Resubmit for approval'
+                    : 'Submit for approval'}
                 </button>
               )}
               {cr.status === 'submitted' && (

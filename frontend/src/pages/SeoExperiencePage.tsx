@@ -262,7 +262,10 @@ const SeoExperiencePage: React.FC = () => {
           </div>
 
           {/* Anchor Tabs (OCR Requirement) */}
-          <div className="sticky top-0 z-20 bg-background-white pt-4 pb-2 border-b border-gray-200 mb-8 overflow-x-auto flex">
+          <div
+            className="sticky top-0 z-20 bg-background-white pt-4 pb-2 border-b border-gray-200 mb-8 overflow-x-auto flex [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
             {[
               { label: 'Overview', id: 'overview' },
               { label: 'Amenities', id: 'amenities' },

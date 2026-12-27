@@ -28,8 +28,20 @@ const outdoorLocals = [
     reviews: 342,
     languages: 'English・Nepali・Sherpa',
   },
-  { id: 287, name: 'Pema', title: 'The Adventure Expert', reviews: 287, languages: 'English・Nepali' },
-  { id: 198, name: 'Dorje', title: 'The Jungle Explorer', reviews: 198, languages: 'English・Nepali' },
+  {
+    id: 287,
+    name: 'Pema',
+    title: 'The Adventure Expert',
+    reviews: 287,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 198,
+    name: 'Dorje',
+    title: 'The Jungle Explorer',
+    reviews: 198,
+    languages: 'English・Nepali',
+  },
   {
     id: 445,
     name: 'Lhakpa',
@@ -37,10 +49,28 @@ const outdoorLocals = [
     reviews: 445,
     languages: 'English・French・Nepali',
   },
-  { id: 156, name: 'Mingma', title: 'The Rock Climbing Pro', reviews: 156, languages: 'English・Nepali' },
+  {
+    id: 156,
+    name: 'Mingma',
+    title: 'The Rock Climbing Pro',
+    reviews: 156,
+    languages: 'English・Nepali',
+  },
   { id: 203, name: 'Pasang', title: 'The River Guide', reviews: 203, languages: 'English・Nepali' },
-  { id: 178, name: 'Ang', title: 'The Paragliding Pilot', reviews: 178, languages: 'English・Nepali' },
-  { id: 321, name: 'Nima', title: 'The Wildlife Expert', reviews: 321, languages: 'English・Nepali' },
+  {
+    id: 178,
+    name: 'Ang',
+    title: 'The Paragliding Pilot',
+    reviews: 178,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 321,
+    name: 'Nima',
+    title: 'The Wildlife Expert',
+    reviews: 321,
+    languages: 'English・Nepali',
+  },
   { id: 39, name: 'Kung', title: 'The Easygoing Local', reviews: 39, languages: 'English・Nepali' },
 ];
 
@@ -208,7 +238,7 @@ export const OutdoorActivitiesPage: React.FC = () => {
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
                     />
                   </div>
-                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#FFF0E6] p-4 flex items-center justify-center text-center">
+                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#DCE5ED] p-4 flex items-center justify-center text-center">
                     <div>
                       <div className="text-3xl font-bold text-[#213448] mb-1">30+</div>
                       <div className="text-gray-600 font-medium">Adventure Guides</div>
@@ -434,7 +464,9 @@ export const OutdoorActivitiesPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />

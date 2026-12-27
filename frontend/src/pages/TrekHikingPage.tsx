@@ -479,7 +479,7 @@ export const TrekHikingPage: React.FC = () => {
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
                     />
                   </div>
-                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#FFF0E6] p-4 flex items-center justify-center text-center">
+                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#DCE5ED] p-4 flex items-center justify-center text-center">
                     <div>
                       <div className="text-3xl font-bold text-[#213448] mb-1">12</div>
                       <div className="text-gray-600 font-medium">Signature Routes</div>
@@ -746,7 +746,7 @@ export const TrekHikingPage: React.FC = () => {
         </div>
 
         {/* Best Season Section */}
-        <div className="full-width bg-[#FFF0E6] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
+        <div className="full-width bg-[#DCE5ED] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
             <span className="text-[#213448] font-bold uppercase tracking-wider text-sm block mb-2">
               Plan your dates

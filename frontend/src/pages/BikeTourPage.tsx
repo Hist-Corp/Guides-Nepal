@@ -26,12 +26,48 @@ const bikeLocals = [
     reviews: 214,
     languages: 'English・Nepali',
   },
-  { id: 445, name: 'Lhakpa', title: 'The Kathmandu Valley Cyclist', reviews: 178, languages: 'English・Nepali' },
-  { id: 267, name: 'Tashi', title: 'The Bhaktapur Activity Explorer', reviews: 163, languages: 'English・Nepali' },
-  { id: 156, name: 'Mingma', title: 'The Hillside Ride Leader', reviews: 156, languages: 'English・Nepali' },
-  { id: 203, name: 'Pasang', title: 'The Riverside Cycling Guide', reviews: 142, languages: 'English・Nepali' },
-  { id: 178, name: 'Ang', title: 'The Lakeside Activity Agency', reviews: 139, languages: 'English・Nepali' },
-  { id: 321, name: 'Nima', title: 'The Cultural Cycling Guide', reviews: 127, languages: 'English・Nepali' },
+  {
+    id: 445,
+    name: 'Lhakpa',
+    title: 'The Kathmandu Valley Cyclist',
+    reviews: 178,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 267,
+    name: 'Tashi',
+    title: 'The Bhaktapur Activity Explorer',
+    reviews: 163,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 156,
+    name: 'Mingma',
+    title: 'The Hillside Ride Leader',
+    reviews: 156,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 203,
+    name: 'Pasang',
+    title: 'The Riverside Cycling Guide',
+    reviews: 142,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 178,
+    name: 'Ang',
+    title: 'The Lakeside Activity Agency',
+    reviews: 139,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 321,
+    name: 'Nima',
+    title: 'The Cultural Cycling Guide',
+    reviews: 127,
+    languages: 'English・Nepali',
+  },
   {
     id: 342,
     name: 'Tenzin',
@@ -151,9 +187,7 @@ export const ActivityTourPage: React.FC = () => {
               </p>
 
               <div className="flex flex-wrap gap-4 pt-2">
-                <button
-                  className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-                >
+                <button className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                   Find your local
                 </button>
               </div>
@@ -169,7 +203,7 @@ export const ActivityTourPage: React.FC = () => {
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
                     />
                   </div>
-                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#FFF0E6] p-4 flex items-center justify-center text-center">
+                  <div className="aspect-square rounded-2xl overflow-hidden shadow-lg bg-[#DCE5ED] p-4 flex items-center justify-center text-center">
                     <div>
                       <div className="text-3xl font-bold text-[#213448] mb-1">20+</div>
                       <div className="text-gray-600 font-medium">Activity Guides</div>
@@ -219,7 +253,9 @@ export const ActivityTourPage: React.FC = () => {
             <div className="w-20 h-20 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
-            <h3 className="font-bold text-xl mb-3 text-gray-900">Feel like a local, not a tourist</h3>
+            <h3 className="font-bold text-xl mb-3 text-gray-900">
+              Feel like a local, not a tourist
+            </h3>
             <p className="text-gray-500 max-w-xs">
               Always private. It's just you and your local agency on the road.
             </p>
@@ -309,7 +345,9 @@ export const ActivityTourPage: React.FC = () => {
 
         <div className="full-width bg-[#E0F2FE] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Travelers love our bike guides</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Travelers love our bike guides
+            </h2>
             <p className="text-gray-600">Reviews from guests about our bike tours and locals</p>
           </div>
 
@@ -365,7 +403,8 @@ export const ActivityTourPage: React.FC = () => {
         <div className="mb-24" id="locals-section">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Explore Nepal by bike with our <span className="text-[#213448]">incredible locals</span>
+              Explore Nepal by bike with our{' '}
+              <span className="text-[#213448]">incredible locals</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
               Learn about their personal stories and find out how you can explore Nepal on two
@@ -385,7 +424,9 @@ export const ActivityTourPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />
@@ -498,7 +539,9 @@ export const ActivityTourPage: React.FC = () => {
 
         <div className="mb-24">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#213448] mb-2">Find bike experiences by category</h2>
+            <h2 className="text-2xl font-bold text-[#213448] mb-2">
+              Find bike experiences by category
+            </h2>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
@@ -571,9 +614,7 @@ export const ActivityTourPage: React.FC = () => {
         </div>
 
         <div className="mb-24 text-center max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-[#213448] mb-6">
-            Best bike experiences in Nepal
-          </h2>
+          <h2 className="text-2xl font-bold text-[#213448] mb-6">Best bike experiences in Nepal</h2>
           <div className="space-y-6 text-gray-600 leading-relaxed text-sm md:text-base">
             <p>
               Nepal is beautiful on two wheels. From Pokhara's peaceful lakeside roads to Kathmandu
@@ -582,8 +623,8 @@ export const ActivityTourPage: React.FC = () => {
             </p>
             <p>
               Start with a{' '}
-              <strong className="text-gray-900">lakeside bike ride around Phewa Lake</strong>,
-              where flat roads and mountain views make for a relaxed, scenic experience.
+              <strong className="text-gray-900">lakeside bike ride around Phewa Lake</strong>, where
+              flat roads and mountain views make for a relaxed, scenic experience.
             </p>
             <p>
               For culture lovers,{' '}
@@ -593,13 +634,13 @@ export const ActivityTourPage: React.FC = () => {
             <p>
               Adventure riders can enjoy{' '}
               <strong className="text-gray-900">Kathmandu Valley cycling</strong>,{' '}
-              <strong className="text-gray-900">Nagarkot hill cycling</strong>, or a full-day
-              ride through the countryside with a local guide.
+              <strong className="text-gray-900">Nagarkot hill cycling</strong>, or a full-day ride
+              through the countryside with a local guide.
             </p>
             <p>
-              No matter which bike experience you choose, exploring Nepal with a local cycling
-              guide ensures safety, great routes, and access to quiet spots off the beaten path.
-              Book your private bike tour today and discover Nepal on two wheels!
+              No matter which bike experience you choose, exploring Nepal with a local cycling guide
+              ensures safety, great routes, and access to quiet spots off the beaten path. Book your
+              private bike tour today and discover Nepal on two wheels!
             </p>
           </div>
         </div>
