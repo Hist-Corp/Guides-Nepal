@@ -19,7 +19,13 @@ import { useCurrency } from '../contexts/CurrencyContext';
 import { allGuides } from '../data/guidesData';
 
 const culturalTourLocals = [
-  { id: 814, name: 'Artty', title: 'The Lovely Storyteller', reviews: 814, languages: 'English・Nepali' },
+  {
+    id: 814,
+    name: 'Artty',
+    title: 'The Lovely Storyteller',
+    reviews: 814,
+    languages: 'English・Nepali',
+  },
   {
     id: 195,
     name: 'Chef Jekky',
@@ -42,8 +48,20 @@ const culturalTourLocals = [
     reviews: 420,
     languages: 'English・French・Nepali',
   },
-  { id: 1, name: 'Apicha', title: 'The local culture expert', reviews: 54, languages: 'English・Nepali' },
-  { id: 933, name: 'Zarut', title: 'The Culture Magician', reviews: 933, languages: 'English・Nepali' },
+  {
+    id: 1,
+    name: 'Apicha',
+    title: 'The local culture expert',
+    reviews: 54,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 933,
+    name: 'Zarut',
+    title: 'The Culture Magician',
+    reviews: 933,
+    languages: 'English・Nepali',
+  },
   { id: 57, name: 'Jojo', title: 'The Nature Lover', reviews: 57, languages: 'English' },
   { id: 39, name: 'Kung', title: 'The Easygoing Local', reviews: 39, languages: 'English・Nepali' },
 ];
@@ -57,8 +75,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '3 hours',
     price: 37,
-    image:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Swayambhu%2C_Kathmandu%2C_Nepal.jpg/960px-Swayambhu%2C_Kathmandu%2C_Nepal.jpg',
+    image: '/images/hikes/treasures-of-kathmandu/treasures-01.jpg',
     locals: ['Araya'],
     slug: 'kathmandu-buddhism-monks-tour',
   },
@@ -70,8 +87,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '3 hours',
     price: 49,
-    image:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Thamel_Kathmandu_Nepal.jpg/960px-Thamel_Kathmandu_Nepal.jpg',
+    image: '/images/hikes/highlights-hidden-gems/highlights-hidden-gems-01.jpg',
     locals: ['Artty', 'Sammy'],
     slug: 'kathmandu-highlights-hidden-gems',
   },
@@ -83,8 +99,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '3 hours',
     price: 46,
-    image:
-      'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/tastings-kathmandu/tastings-kathmandu-01.jpg',
     locals: ['Araya', 'Sammy', 'Artty'],
     slug: 'kathmandu-street-food-tastings',
   },
@@ -96,8 +111,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '2.5 hours',
     price: 35,
-    image:
-      'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/taste-of-kathmandu/taste-of-kathmandu-01.jpg',
     locals: ['Wasana', 'Chef Jekky'],
     slug: 'kathmandu-street-food-tour',
   },
@@ -109,8 +123,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '2.5 hours',
     price: 41,
-    image:
-      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/drinks-bites-kathmandu/drinks-01.jpg',
     locals: ['Zarut', 'Apicha'],
     slug: 'kathmandu-drinks-bites-tour',
   },
@@ -122,8 +135,7 @@ export const culturalTours = [
     type: 'Cultural tours',
     duration: '12 hours',
     price: 137,
-    image:
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/nagarkot-day-trip/nagarkot-01.jpg',
     locals: ['Jojo', 'Kung'],
     slug: 'nagarkot-day-trip',
   },
@@ -419,7 +431,9 @@ export const CulturalToursPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />

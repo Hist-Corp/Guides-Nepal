@@ -230,8 +230,7 @@ const cityData: Record<string, CityData> = {
         rating: 4.9,
         reviews: 312,
         price: 30,
-        image:
-          'https://images.unsplash.com/photo-1545126178-862cdb469409?auto=format&fit=crop&w=1740&q=80',
+        image: '/images/hikes/sarangkot/sarangkot-01.jpg',
       },
       {
         id: 202,

@@ -17,19 +17,25 @@ export interface TrekRouteContent {
 }
 
 const G = {
-  peaks: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-  trail: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80',
+  peaks:
+    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+  trail:
+    'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=80',
   annapurna:
     'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80',
-  everest: 'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
+  everest:
+    'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
   forest:
     'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
-  hills: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80',
+  hills:
+    'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80',
   lake: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
   nature:
     'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80',
-  night: 'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
-  phewa: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80',
+  night:
+    'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80',
+  phewa:
+    'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80',
 };
 
 export const trekRouteContent: Record<string, TrekRouteContent> = {
@@ -271,12 +277,14 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 8',
         title: 'Manang to Yak Kharka (4,050 m)',
-        detail: 'Into the high grazing country of Gandaruchaland, with yaks and blue sheep for company.',
+        detail:
+          'Into the high grazing country of Gandaruchaland, with yaks and blue sheep for company.',
       },
       {
         day: 'Day 9',
         title: 'Yak Kharka to Thorong Phedi (4,525 m)',
-        detail: 'A short day to the base of the pass — early dinner, earlier bed, and a very early start.',
+        detail:
+          'A short day to the base of the pass — early dinner, earlier bed, and a very early start.',
       },
       {
         day: 'Day 10',
@@ -293,17 +301,20 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 12',
         title: 'Marpha to Tatopani (1,200 m)',
-        detail: 'Down the Kali Gandaki through Ghasa and the waterfalls of Rupse Chhoro to the hot springs.',
+        detail:
+          'Down the Kali Gandaki through Ghasa and the waterfalls of Rupse Chhoro to the hot springs.',
       },
       {
         day: 'Day 13',
         title: 'Tatopani to Ghorepani (2,850 m)',
-        detail: 'The long climb out of the gorge through Shikha to the ridge-top village of Ghorepani.',
+        detail:
+          'The long climb out of the gorge through Shikha to the ridge-top village of Ghorepani.',
       },
       {
         day: 'Day 14',
         title: 'Poon Hill (3,210 m) sunrise, trek to Nayapul and drive to Pokhara',
-        detail: 'A dawn climb to Poon Hill for the Dhaulagiri–Annapurna panorama, then down to the road.',
+        detail:
+          'A dawn climb to Poon Hill for the Dhaulagiri–Annapurna panorama, then down to the road.',
       },
     ],
     includes: [
@@ -362,7 +373,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 5',
         title: 'Ghandruk to Nayapul, drive to Pokhara',
-        detail: 'A final walk down through Kimche and Siwai to the roadhead and the drive back to the lake.',
+        detail:
+          'A final walk down through Kimche and Siwai to the roadhead and the drive back to the lake.',
       },
     ],
     includes: [
@@ -396,7 +408,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 1',
         title: 'Drive Kathmandu to Syabrubesi (1,462 m)',
-        detail: 'A scenic seven-hour drive along the Trishuli river through the hills to the trailhead.',
+        detail:
+          'A scenic seven-hour drive along the Trishuli river through the hills to the trailhead.',
       },
       {
         day: 'Day 2',
@@ -429,7 +442,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 7',
         title: 'Lama Hotel to Syabrubesi',
-        detail: 'The last day on the trail, descending the last of the river valley to the roadhead.',
+        detail:
+          'The last day on the trail, descending the last of the river valley to the roadhead.',
       },
       {
         day: 'Day 8',
@@ -453,7 +467,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       'First aid and daily altitude checks',
     ],
     meetingPoint: 'Kathmandu hotel pickup, 6:30 AM for the drive to Syabrubesi.',
-    bestSeason: 'September–November and March–May; winter roads to Syabrubesi can be blocked by snow.',
+    bestSeason:
+      'September–November and March–May; winter roads to Syabrubesi can be blocked by snow.',
     gallery: [G.forest, G.peaks, G.nature],
   },
 
@@ -474,12 +489,14 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 1',
         title: 'Drive Pokhara to Phedi, trek to Forest Camp (2,600 m)',
-        detail: 'An hour’s drive to Phedi and a steady climb through farmland into the first forest camps.',
+        detail:
+          'An hour’s drive to Phedi and a steady climb through farmland into the first forest camps.',
       },
       {
         day: 'Day 2',
         title: 'Forest Camp to Low Camp (3,000 m)',
-        detail: 'The ridge narrows and the forest turns to rhododendron, with first gaps showing Annapurna South.',
+        detail:
+          'The ridge narrows and the forest turns to rhododendron, with first gaps showing Annapurna South.',
       },
       {
         day: 'Day 3',
@@ -489,7 +506,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 4',
         title: 'High Camp to Mardi Himal base camp (3,580 m) and back',
-        detail: 'A dawn walk to the base camp viewpoint above the treeline, back to High Camp for lunch and the afternoon light.',
+        detail:
+          'A dawn walk to the base camp viewpoint above the treeline, back to High Camp for lunch and the afternoon light.',
       },
       {
         day: 'Day 5',
@@ -499,7 +517,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 6',
         title: 'Forest Camp to Landruk (1,565 m)',
-        detail: 'A steep, beautiful descent through the village of Chauket to the stone-slabbed lanes of Landruk.',
+        detail:
+          'A steep, beautiful descent through the village of Chauket to the stone-slabbed lanes of Landruk.',
       },
       {
         day: 'Day 7',
@@ -538,22 +557,26 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Pre-dawn',
         title: 'Hotel pickup and drive to Sarangkot',
-        detail: 'Pickup at 4:30 AM and a short drive up the Sarangkot road, arriving as the stars fade.',
+        detail:
+          'Pickup at 4:30 AM and a short drive up the Sarangkot road, arriving as the stars fade.',
       },
       {
         day: 'Sunrise',
         title: 'Hike to the viewpoint (1,592 m)',
-        detail: 'A 45-minute walk up through the village and forest to the viewpoint tower for the sunrise.',
+        detail:
+          'A 45-minute walk up through the village and forest to the viewpoint tower for the sunrise.',
       },
       {
         day: 'Morning',
         title: 'Breakfast with a local family',
-        detail: 'Roti, Tibetan bread and milk tea with hosts in Sarangkot, with paragliders drifting overhead.',
+        detail:
+          'Roti, Tibetan bread and milk tea with hosts in Sarangkot, with paragliders drifting overhead.',
       },
       {
         day: 'Mid-morning',
         title: 'Village walk and return to Pokhara',
-        detail: 'A stroll through Sarangkot village before the walk down and drive back to the lake by 9:00 AM.',
+        detail:
+          'A stroll through Sarangkot village before the walk down and drive back to the lake by 9:00 AM.',
       },
     ],
     includes: [
@@ -564,8 +587,13 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       'Village walk and viewpoint entry',
     ],
     meetingPoint: 'Pokhara lakeside hotel pickup at 4:30 AM (guide arrives the evening before).',
-    bestSeason: 'September–November for the clearest Himalayan views; winter mornings are crisp and clear.',
-    gallery: [G.phewa, G.annapurna, G.nature],
+    bestSeason:
+      'September–November for the clearest Himalayan views; winter mornings are crisp and clear.',
+    gallery: [
+      '/images/hikes/sarangkot/sarangkot-04.jpg',
+      '/images/hikes/sarangkot/sarangkot-01.jpg',
+      '/images/hikes/sarangkot/sarangkot-10.jpg',
+    ],
   },
 
   'changu-narayan-hike': {
@@ -585,17 +613,20 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Morning',
         title: 'Bhaktapur pickup and walk to the Changu ridge',
-        detail: 'A short drive to the Changunarayan trailhead north of Bhaktapur, then a two-hour forest walk up to the temple.',
+        detail:
+          'A short drive to the Changunarayan trailhead north of Bhaktapur, then a two-hour forest walk up to the temple.',
       },
       {
         day: 'Midday',
         title: 'Temple visit with a local storyteller',
-        detail: 'Explore the courtyard, the carved wooden struts and the museum with a guide who knows the Licchavi legends.',
+        detail:
+          'Explore the courtyard, the carved wooden struts and the museum with a guide who knows the Licchavi legends.',
       },
       {
         day: 'Afternoon',
         title: 'Lunch in Bhaktapur and return',
-        detail: 'Walk or drive down to Bhaktapur Durbar Square for juju dhau curd and a pottery square stroll.',
+        detail:
+          'Walk or drive down to Bhaktapur Durbar Square for juju dhau curd and a pottery square stroll.',
       },
     ],
     includes: [
@@ -605,8 +636,13 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       'Bottled water and trail snacks',
     ],
     meetingPoint: 'Bhaktapur Durbar Square (or Kathmandu hotel) pickup at 8:00 AM.',
-    bestSeason: 'September–November and February–April for clear views; monsoon evenings are dramatic.',
-    gallery: [G.forest, G.hills, G.nature],
+    bestSeason:
+      'September–November and February–April for clear views; monsoon evenings are dramatic.',
+    gallery: [
+      '/images/hikes/changu-narayan/changu-narayan-02.jpg',
+      '/images/hikes/changu-narayan/changu-narayan-05.jpg',
+      '/images/hikes/changu-narayan/changu-narayan-09.jpg',
+    ],
   },
 
   'khopra-ridge-trek': {
@@ -626,27 +662,32 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 1',
         title: 'Drive Pokhara to Kimche, trek to Ghandruk (1,940 m)',
-        detail: 'The drive up the Modi valley to Kimche, then the climb through savoury farmland to Ghandruk.',
+        detail:
+          'The drive up the Modi valley to Kimche, then the climb through savoury farmland to Ghandruk.',
       },
       {
         day: 'Day 2',
         title: 'Ghandruk to Bayeli (2,850 m)',
-        detail: 'A quiet forest trail above the main route, staying high above the Kimrong Khola to the hamlet of Bayeli.',
+        detail:
+          'A quiet forest trail above the main route, staying high above the Kimrong Khola to the hamlet of Bayeli.',
       },
       {
         day: 'Day 3',
         title: 'Bayeli to Khopra ridge via Khayer Lake (3,660 m)',
-        detail: 'Climb through alpine pasture past the glacial tarn of Khayer Lake to the teahouses on the Khopra ridge.',
+        detail:
+          'Climb through alpine pasture past the glacial tarn of Khayer Lake to the teahouses on the Khopra ridge.',
       },
       {
         day: 'Day 4',
         title: 'Rest day on the ridge',
-        detail: 'A slow day for the Dhaulagiri sunrise, the pond crossers and the herders’ trails along the crest.',
+        detail:
+          'A slow day for the Dhaulagiri sunrise, the pond crossers and the herders’ trails along the crest.',
       },
       {
         day: 'Day 5',
         title: 'Khopra ridge to Swanta (2,200 m)',
-        detail: 'A long, beautiful descent through oak and magnolia forest to the community village of Swanta.',
+        detail:
+          'A long, beautiful descent through oak and magnolia forest to the community village of Swanta.',
       },
       {
         day: 'Day 6',
@@ -656,7 +697,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 7',
         title: 'Poon Hill (3,210 m) sunrise, trek to Hile',
-        detail: 'The dawn climb to Poon Hill, then a full day of descent through Ulleri and Birethanti to Hile.',
+        detail:
+          'The dawn climb to Poon Hill, then a full day of descent through Ulleri and Birethanti to Hile.',
       },
       {
         day: 'Day 8',
@@ -674,7 +716,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       'First aid and daily altitude checks',
     ],
     meetingPoint: 'Pokhara lakeside hotel pickup, 6:30 AM for the drive to Kimche.',
-    bestSeason: 'September–November for clear ridgeline views; spring for rhododendron and wildflowers.',
+    bestSeason:
+      'September–November for clear ridgeline views; spring for rhododendron and wildflowers.',
     gallery: [G.nature, G.hills, G.peaks],
   },
 
@@ -695,17 +738,20 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 1',
         title: 'Drive Kathmandu to Sundarijal, trek to Chisopati (1,600 m)',
-        detail: 'The trailhead at the edge of Shivapuri National Park and a gentle first day along the Bagmati.',
+        detail:
+          'The trailhead at the edge of Shivapuri National Park and a gentle first day along the Bagmati.',
       },
       {
         day: 'Day 2',
         title: 'Chisopati to Mulkharka (1,896 m)',
-        detail: 'Climbing through oak forest and farming hamlets, with waterfalls crossing the trail.',
+        detail:
+          'Climbing through oak forest and farming hamlets, with waterfalls crossing the trail.',
       },
       {
         day: 'Day 3',
         title: 'Mulkharka to Tharepati (3,500 m)',
-        detail: 'The long climb onto the Helambu ridge, with the first high villages and open pastures.',
+        detail:
+          'The long climb onto the Helambu ridge, with the first high villages and open pastures.',
       },
       {
         day: 'Day 4',
@@ -715,12 +761,14 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 5',
         title: 'Exploration day around the lakes',
-        detail: 'Walks to Bhairab Kunda and Saraswati Kunda, and the Laurebina pass viewpoint above the lakes.',
+        detail:
+          'Walks to Bhairab Kunda and Saraswati Kunda, and the Laurebina pass viewpoint above the lakes.',
       },
       {
         day: 'Day 6',
         title: 'Gosainkunda to Laurebina (3,700 m)',
-        detail: 'A wild descent along the Laurebina valley through the national park to its base lodges.',
+        detail:
+          'A wild descent along the Laurebina valley through the national park to its base lodges.',
       },
       {
         day: 'Day 7',
@@ -730,7 +778,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 8',
         title: 'Drive Dhunche to Kathmandu',
-        detail: 'The return drive along the Trishuli river, arriving back in Kathmandu by late afternoon.',
+        detail:
+          'The return drive along the Trishuli river, arriving back in Kathmandu by late afternoon.',
       },
     ],
     includes: [
@@ -743,7 +792,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       'First aid and daily altitude checks',
     ],
     meetingPoint: 'Kathmandu hotel pickup, 6:30 AM for the drive to Sundarijal.',
-    bestSeason: 'April–June and September–November; August for the Janai Purnima pilgrimage festival.',
+    bestSeason:
+      'April–June and September–November; August for the Janai Purnima pilgrimage festival.',
     gallery: [G.night, G.peaks, G.forest],
   },
 
@@ -764,7 +814,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Morning',
         title: 'Drive to Sundarijal and hike to Shivapuri peak (2,732 m)',
-        detail: 'The trail climbs from Sundarijal past Bagdwar and through the forest to the summit temple.',
+        detail:
+          'The trail climbs from Sundarijal past Bagdwar and through the forest to the summit temple.',
       },
       {
         day: 'Midday',
@@ -774,7 +825,8 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Afternoon',
         title: 'Descend via Nagi Gumba and return',
-        detail: 'A loop descent through the ridge forest past Nagi Gumba monastery to the road and drive back.',
+        detail:
+          'A loop descent through the ridge forest past Nagi Gumba monastery to the road and drive back.',
       },
     ],
     includes: [
@@ -805,12 +857,14 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
       {
         day: 'Day 1',
         title: 'Drive to Nagarkot, sunrise and ridge walk to Chaukot area',
-        detail: 'An afternoon arrival for the sunset over the Himalaya, then an early start for the sunrise before the ridge walk east to an overnight village lodge.',
+        detail:
+          'An afternoon arrival for the sunset over the Himalaya, then an early start for the sunrise before the ridge walk east to an overnight village lodge.',
       },
       {
         day: 'Day 2',
         title: 'Ridge to Namobuddha and on to Dhulikhel (2,195 m)',
-        detail: 'Continue along the ridge through Tathali, with the option to detour to the Namobuddha stupa, finishing in Dhulikhel for the drive back.',
+        detail:
+          'Continue along the ridge through Tathali, with the option to detour to the Namobuddha stupa, finishing in Dhulikhel for the drive back.',
       },
     ],
     includes: [
@@ -822,6 +876,10 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
     ],
     meetingPoint: 'Kathmandu or Bhaktapur hotel pickup at 12:00 PM for the drive to Nagarkot.',
     bestSeason: 'September–November and February–April for clear mountain views from the ridge.',
-    gallery: [G.hills, G.peaks, G.forest],
+    gallery: [
+      '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-01.jpg',
+      '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-13.jpg',
+      '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-19.jpg',
+    ],
   },
 };

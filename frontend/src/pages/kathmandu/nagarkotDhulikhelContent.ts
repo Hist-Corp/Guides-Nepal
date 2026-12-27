@@ -66,38 +66,65 @@ export const nagarkotDhulikhelGalleryHtml =
   '  <div class="tg-mwrap" data-gwrap="our">' +
   '    <div class="tg-ogrid">' +
   '      <button type="button" class="tg-ph tg-ph--hero" data-gopen="our:0" aria-label="View Nagarkot ridge photo">' +
-  '        <img alt="Nagarkot to Dhulikhel ridge hike view" loading="eager" width="800" height="533" fetchpriority="high" src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="tg-hero" decoding="async" />' +
+  '        <img alt="Nagarkot ridge panorama with Nepali flag and Himalayan skyline" loading="eager" width="800" height="533" fetchpriority="high" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-03.jpg" class="tg-hero" decoding="async" />' +
   '      </button>' +
   '      <button type="button" class="tg-ph" data-gopen="our:1" aria-label="View photo">' +
-  '        <img alt="Everest range from Nagarkot ridge" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1506905925366-2e255874a9f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '        <img alt="Mustard fields, red houses and snow peaks on the ridge" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-13.jpg" decoding="async" />' +
   '      </button>' +
   '      <button type="button" class="tg-ph" data-gopen="our:2" aria-label="View photo">' +
-  '        <img alt="Pine forest trail to Dhulikhel" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '        <img alt="Sunrise over the village and clouds with prayer flags" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-19.jpg" decoding="async" />' +
+  '        <span class="tg-allpill"><svg width="15" height="15" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>View all 10 photos</span>' +
   '      </button>' +
-  '      <button type="button" class="tg-ph" data-gopen="our:3" aria-label="View photo">' +
-  '        <img alt="Village lodge accommodation" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '      <button type="button" class="tg-ph tg-ph--travmix" data-gopen="photos:0" aria-label="View hikers photo">' +
+  '        <img alt="Hikers in yellow flowers with the Himalayan range behind" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-08.jpg" decoding="async" />' +
+  '        <span class="tg-mixbadge"><svg width="12" height="12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> Hikers photo</span>' +
   '      </button>' +
-  '      <button type="button" class="tg-ph" data-gopen="our:4" aria-label="View hiking trail to Dhulikhel">' +
-  '        <img alt="Ridge trail with Mahabharat range" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '      <button type="button" class="tg-ph tg-ph--travmix" data-gopen="photos:1" aria-label="View hikers photo">' +
+  '        <img alt="Couple posing in mustard fields on the ridge" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-17.jpg" decoding="async" />' +
+  '        <span class="tg-mixbadge"><svg width="12" height="12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> Hikers photo</span>' +
   '      </button>' +
   '    </div>' +
   '  </div>' +
   '  <div class="tg-mwrap" data-gwrap="photos" style="display:none">' +
   '    <div class="tg-ogrid">' +
-  '      <button type="button" class="tg-ph" data-gopen="photos:0" aria-label="View hikers photo">' +
-  '        <img alt="Hikers enjoying the Nagarkot Dhulikhel ridge" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '      <button type="button" class="tg-ph tg-ph--hero" data-gopen="photos:0" aria-label="View hikers photo">' +
+  '        <img alt="Hikers in yellow flowers with the Himalayan range behind" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-08.jpg" class="tg-hero" decoding="async" />' +
   '      </button>' +
   '      <button type="button" class="tg-ph" data-gopen="photos:1" aria-label="View hikers photo">' +
-  '        <img alt="Group of hikers at Namobuddha viewpoint" loading="eager" width="800" height="533" src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" decoding="async" />' +
+  '        <img alt="Couple posing in mustard fields on the ridge" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-17.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:2" aria-label="View hikers photo">' +
+  '        <img alt="Hiker in red standing at the ridge viewpoint" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-04.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:3" aria-label="View hikers photo">' +
+  '        <img alt="Woman hiker walking through yellow mustard flowers" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-05.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:4" aria-label="View hikers photo">' +
+  '        <img alt="Hiker walking a misty forest trail" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-07.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:5" aria-label="View hikers photo">' +
+  '        <img alt="Hiker watching sunrise over the mountains" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-09.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:6" aria-label="View hikers photo">' +
+  '        <img alt="Local woman carrying a basket on the ridge trail" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-14.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:7" aria-label="View hikers photo">' +
+  '        <img alt="Traveler at the Nagarkot viewpoint" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-15.png" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:8" aria-label="View hikers photo">' +
+  '        <img alt="Traveler with camera on the ridge trail" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-16.jpg" decoding="async" />' +
+  '      </button>' +
+  '      <button type="button" class="tg-ph" data-gopen="photos:9" aria-label="View hikers photo">' +
+  '        <img alt="Two hikers walking the forest trail" loading="eager" width="800" height="533" src="/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-18.jpg" decoding="async" />' +
   '      </button>' +
   '    </div>' +
   '  </div>' +
   '  <div class="tg-switch" role="tablist" aria-label="Gallery source">' +
   '    <button type="button" class="tg-switch__btn is-active" data-gtab="our" role="tab">' +
-  '      Hike gallery <span class="tg-switch__count">5</span>' +
+  '      Hike gallery <span class="tg-switch__count">10</span>' +
   '    </button>' +
   '    <button type="button" class="tg-switch__btn" data-gtab="photos" role="tab">' +
-  '      Hikers photo <span class="tg-switch__count">2</span>' +
+  '      Hikers photo <span class="tg-switch__count">10</span>' +
   '    </button>' +
   '  </div>' +
   '</section>';
@@ -106,285 +133,90 @@ export const nagarkotDhulikhelTrustHtml =
   '<div class="trip-trust-strip" aria-label="Why book with us">     <span><svg width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg> Licensed local guide</span>     <span><svg width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Private transport Kathmandu\u2013Nagarkot\u2013Dhulikhel\u2013Kathmandu</span>     <span><svg width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg> Village lodge accommodation included</span>     <span><svg width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"></path></svg> No permit required</span>   </div>';
 
 export const nagarkotDhulikhelMainHtml =
-  '<div id="overview" class="block-unfold relative pb-5">' +
-  '  <h2>Introduction to Nagarkot to Dhulikhel Ridge Hike</h2>' +
-  '  <p>Nagarkot and Dhulikhel are the Kathmandu Valley\u2019s two celebrated sunrise viewpoints, and the ridge that joins them is a gentle two-day walk through farming villages, pine groves and quiet forest \u2014 with the Everest range on the horizon on a clear morning and the whole valley falling away to the south.</p>' +
-  '  <p>The route starts before dawn at Nagarkot, follows the ridgeline east through the villages of Chaukot and Tathali, and can take in the hilltop monastery of Namobuddha before finishing at Dhulikhel. It is an easy walk with modest daily distances, ideal as a first multi-day hike or a comfortable weekend between the temples of Bhaktapur and the city.</p>' +
-  '  <p>Highlights include sunrise over Everest, Ganesh Himal and Langtang from Nagarkot, ridge trails with the Mahabharat range to the south, village life in Chaukot and Tathali, an optional visit to Namobuddha monastery, and a sunrise finale from Dhulikhel\u2019s viewpoint.</p>' +
-  '</div>' +
-  '<div id="itinerary" class="block-unfold relative pb-5">' +
-  '  <h2 id="itinerary-title" class="wp-block-heading page-title">Nagarkot to Dhulikhel Ridge Hike Itinerary</h2>' +
-  '  <div class="itn-controls flex gap-2 mb-6">' +
-  '    <button type="button" class="itn-toggle" data-trigger="show" aria-expanded="false">Show all days</button>' +
-  '    <button type="button" class="itn-toggle" data-trigger="hide" aria-expanded="false" style="display:none">Hide all days</button>' +
-  '  </div>' +
-  '  <div class="acf-innerblocks-container">' +
-  '    <div class="block-itinerary__item relative pl-10 py-4">' +
-  '      <img alt="map point wave icon" width="36" height="36" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute -left-2 text-lg z-10 p-2 rounded-full bg-slate-200" decoding="async" />' +
-  '      <div class="acf-innerblocks-container">' +
-  '        <div class="block-itinerary__item__header cursor-pointer relative">' +
-  '          <h3 class="block-itinerary__item__time font-semibold text-[#213448]">Day 1</h3>' +
-  '          <h4 class="block-itinerary__item__title font-semibold text-gray-900">Drive to Nagarkot, sunrise &amp; ridge walk</h4>' +
-  '          <p class="block-itinerary__item__meta text-sm text-gray-500">Afternoon arrival &middot; overnight village lodge</p>' +
-  '        </div>' +
-  '        <div class="block-itinerary__item__details relative overflow-hidden" style="height:0px">' +
-  '          <div class="block-itinerary__item__description p-4 text-gray-700 leading-relaxed">' +
-  '            Arrive at Nagarkot for sunset over the Himalaya, then an early start for sunrise before the ridge walk east to an overnight village lodge.' +
-  '          </div>' +
-  '        </div>' +
-  '      </div>' +
-  '    </div>' +
-  '    <div class="block-itinerary__item relative pl-10 py-4">' +
-  '      <img alt="map point wave icon" width="36" height="36" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute -left-2 text-lg z-10 p-2 rounded-full bg-slate-200" decoding="async" />' +
-  '      <div class="acf-innerblocks-container">' +
-  '        <div class="block-itinerary__item__header cursor-pointer relative">' +
-  '          <h3 class="block-itinerary__item__time font-semibold text-[#213448]">Day 2</h3>' +
-  '          <h4 class="block-itinerary__item__title font-semibold text-gray-900">Ridge to Namobuddha and on to Dhulikhel</h4>' +
-  '          <p class="block-itinerary__item__meta text-sm text-gray-500">Continue along the ridge &middot; finish at Dhulikhel</p>' +
-  '        </div>' +
-  '        <div class="block-itinerary__item__details relative overflow-hidden" style="height:0px">' +
-  '          <div class="block-itinerary__item__description p-4 text-gray-700 leading-relaxed">' +
-  '            Continue along the ridge through Tathali, with the option to detour to the Namobuddha stupa, finishing in Dhulikhel for the drive back.' +
-  '          </div>' +
-  '        </div>' +
-  '      </div>' +
-  '    </div>' +
-  '  </div>' +
-  '</div>' +
-  '<div id="what-to-bring" class="block-unfold relative pb-5 mb-6">' +
-  '  <h2 class="wp-block-heading page-title">What to bring</h2>' +
-  '  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Comfortable hiking shoes</span>' +
-  '        <span class="inc-desc">The trail has ridge paths and village roads.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Warm layers</span>' +
-  '        <span class="inc-desc">Ridge temperatures drop at sunrise and sunset.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Water bottle</span>' +
-  '        <span class="inc-desc">Stay hydrated on the ridge walk.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Camera</span>' +
-  '        <span class="inc-desc">The Himalayan views and village scenes are photogenic.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Small NPR cash</span>' +
-  '        <span class="inc-desc">For lodge extras, tea, and tips.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '  </div>' +
-  '</div>' +
-  '<div id="best-time-to-go" class="block-unfold relative pb-5 mb-6">' +
-  '  <h2 class="wp-block-heading page-title">Best time to go</h2>' +
-  '  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">September\u2013November</span>' +
-  '        <span class="inc-desc">Clearest mountain views after the monsoon \u2014 the classic window.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">December\u2013February</span>' +
-  '        <span class="inc-desc">Crystal-clear, crisp and cool; dress warmly for the ridge.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">March\u2013April</span>' +
-  '        <span class="inc-desc">Spring blooms and warm days; haze can build later in the morning.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">May\u2013August</span>' +
-  '        <span class="inc-desc">Monsoon \u2014 lush valleys but peaks often wrapped in cloud.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '  </div>' +
-  '</div>' +
-  '<div id="getting-there" class="block-unfold relative pb-5 mb-6">' +
-  '  <h2 class="wp-block-heading page-title">Getting there &amp; meeting point</h2>' +
-  '  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Meeting point</span>' +
-  '        <span class="inc-desc">Hotel pickup from Kathmandu or Bhaktapur at 12:00 PM (your guide confirms the exact time the evening before).</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Distance &amp; transport</span>' +
-  '        <span class="inc-desc">Nagarkot is about 32 km / 1 hour from Kathmandu. Private transport to Nagarkot and return from Dhulikhel included.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Return</span>' +
-  '        <span class="inc-desc">The hike finishes in Dhulikhel on Day 2, with a drive back to Kathmandu or Bhaktapur.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '    <hr class="wp-block-separator has-alpha-channel-opacity" />' +
-  '    <div class="block-icon-text flex gap-2 is-includes">' +
-  '      <span class="inc-chip" aria-hidden="true">' +
-  '        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
-  '      </span>' +
-  '      <span class="inc-body">' +
-  '        <span class="inc-title">Permits</span>' +
-  '        <span class="inc-desc">None required for the hike.</span>' +
-  '      </span>' +
-  '    </div>' +
-  '  </div>' +
-  '</div>' +
-  '<div id="tripdetails" class="block-unfold relative pb-5 mb-6">' +
-  '  <h2 class="wp-block-heading page-title">Trip Details</h2>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7H17"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Duration</p>' +
-  '      <p class="text-gray-700">2 days (door to door)</p>' +
-  '    </div>' +
-  '  </div>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Max altitude</p>' +
-  '      <p class="text-gray-700">2,195 m / 7,201 ft</p>' +
-  '    </div>' +
-  '  </div>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Z"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Difficulty</p>' +
-  '      <p class="text-gray-700">Easy — gentle walk, suitable for first-time hikers</p>' +
-  '    </div>' +
-  '  </div>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/><path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Region</p>' +
-  '      <p class="text-gray-700">Kathmandu Valley</p>' +
-  '    </div>' +
-  '  </div>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6V4m0 2v12m-6 4h12M4 16l4.58-4.59m0 0L7.07 16m-2.53-7.34a6 6 0 0 1 8.49 8.49L15.41 16M20 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Start time</p>' +
-  '      <p class="text-gray-700">12:00 PM pickup from Kathmandu or Bhaktapur</p>' +
-  '    </div>' +
-  '  </div>' +
-  '  <div class="block-icon-text flex gap-3 items-start mb-4">' +
-  '    <div class="w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-[#213448] shrink-0">' +
-  '      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/></svg>' +
-  '    </div>' +
-  '    <div>' +
-  '      <p class="font-semibold text-gray-900 mb-1">Permits</p>' +
-  '      <p class="text-gray-700">None required</p>' +
-  '    </div>' +
-  '  </div>' +
-  '</div>' +
-  '<div id="map" class="block-unfold relative pb-5 mb-6">' +
-  '  <h2 class="wp-block-heading page-title">Map</h2>' +
-  '  <p class="text-gray-600">The route runs from Nagarkot along the ridgeline east through Chaukot and Tathali, with an optional detour to Namobuddha monastery, finishing at Dhulikhel.</p>' +
-  '</div>';
+  '<div id="overview" class="block-unfold relative pb-5">  <h2>Introduction to Nagarkot to Dhulikhel Ridge Hike</h2>  <p>Nagarkot and Dhulikhel are the Kathmandu Valley’s two celebrated sunrise viewpoints, and the ridge that joins them is a gentle two-day walk through farming villages, pine groves and quiet forest — with the Everest range on the horizon on a clear morning and the whole valley falling away to the south.</p>  <p>The route starts before dawn at Nagarkot, follows the ridgeline east through the villages of Chaukot and Tathali, and can take in the hilltop monastery of Namobuddha before finishing at Dhulikhel. It is an easy walk with modest daily distances, ideal as a first multi-day hike or a comfortable weekend between the temples of Bhaktapur and the city.</p>  <p>Highlights include sunrise over Everest, Ganesh Himal and Langtang from Nagarkot, ridge trails with the Mahabharat range to the south, village life in Chaukot and Tathali, an optional visit to Namobuddha monastery, and a sunrise finale from Dhulikhel’s viewpoint.</p></div><div id="itinerary" class="block-unfold relative pb-5">  <h2 id="itinerary-title" class="wp-block-heading page-title">Nagarkot to Dhulikhel Ridge Hike Itinerary</h2>  <div class="itn-controls flex gap-2 mb-6">    <button type="button" class="itn-toggle" data-trigger="show" aria-expanded="false">Show all days</button>    <button type="button" class="itn-toggle" data-trigger="hide" aria-expanded="false" style="display:none">Hide all days</button>  </div>  <div class="acf-innerblocks-container">    <div class="block-itinerary__item relative pl-10 py-4">      <img alt="map point wave icon" width="36" height="36" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute -left-2 text-lg z-10 p-2 rounded-full bg-slate-200" decoding="async" />      <div class="acf-innerblocks-container">        <div class="block-itinerary__item__header cursor-pointer relative">          <h3 class="block-itinerary__item__time font-semibold text-[#213448]">Day 1</h3>          <h4 class="block-itinerary__item__title font-semibold text-gray-900">Drive to Nagarkot, sunrise &amp; ridge walk</h4>          <p class="block-itinerary__item__meta text-sm text-gray-500">Afternoon arrival &middot; overnight village lodge</p>        </div>        <div class="block-itinerary__item__details relative overflow-hidden" style="height:0px">          <div class="block-itinerary__item__description p-4 text-gray-700 leading-relaxed">            Arrive at Nagarkot for sunset over the Himalaya, then an early start for sunrise before the ridge walk east to an overnight village lodge.          </div>        </div>      </div>    </div>    <div class="block-itinerary__item relative pl-10 py-4">      <img alt="map point wave icon" width="36" height="36" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="absolute -left-2 text-lg z-10 p-2 rounded-full bg-slate-200" decoding="async" />      <div class="acf-innerblocks-container">        <div class="block-itinerary__item__header cursor-pointer relative">          <h3 class="block-itinerary__item__time font-semibold text-[#213448]">Day 2</h3>          <h4 class="block-itinerary__item__title font-semibold text-gray-900">Ridge to Namobuddha and on to Dhulikhel</h4>          <p class="block-itinerary__item__meta text-sm text-gray-500">Continue along the ridge &middot; finish at Dhulikhel</p>        </div>        <div class="block-itinerary__item__details relative overflow-hidden" style="height:0px">          <div class="block-itinerary__item__description p-4 text-gray-700 leading-relaxed">            Continue along the ridge through Tathali, with the option to detour to the Namobuddha stupa, finishing in Dhulikhel for the drive back.          </div>        </div>      </div>    </div>  </div></div><div id="what-to-bring" class="block-unfold relative pb-5 mb-6">  <h2 class="wp-block-heading page-title">What to bring</h2>  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Comfortable hiking shoes</span>        <span class="inc-desc">The trail has ridge paths and village roads.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Warm layers</span>        <span class="inc-desc">Ridge temperatures drop at sunrise and sunset.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Water bottle</span>        <span class="inc-desc">Stay hydrated on the ridge walk.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Camera</span>        <span class="inc-desc">The Himalayan views and village scenes are photogenic.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Small NPR cash</span>        <span class="inc-desc">For lodge extras, tea, and tips.</span>      </span>    </div>  </div></div><div id="best-time-to-go" class="block-unfold relative pb-5 mb-6">  <h2 class="wp-block-heading page-title">Best time to go</h2>  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">September–November</span>        <span class="inc-desc">Clearest mountain views after the monsoon — the classic window.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">December–February</span>        <span class="inc-desc">Crystal-clear, crisp and cool; dress warmly for the ridge.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">March–April</span>        <span class="inc-desc">Spring blooms and warm days; haze can build later in the morning.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">May–August</span>        <span class="inc-desc">Monsoon — lush valleys but peaks often wrapped in cloud.</span>      </span>    </div>  </div></div><div id="getting-there" class="block-unfold relative pb-5 mb-6">  <h2 class="wp-block-heading page-title">Getting there &amp; meeting point</h2>  <div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-9790f0ff wp-block-group-is-layout-constrained">    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Meeting point</span>        <span class="inc-desc">Hotel pickup from Kathmandu or Bhaktapur at 12:00 PM (your guide confirms the exact time the evening before).</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity is-style-default" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Distance &amp; transport</span>        <span class="inc-desc">Nagarkot is about 32 km / 1 hour from Kathmandu. Private transport to Nagarkot and return from Dhulikhel included.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Return</span>        <span class="inc-desc">The hike finishes in Dhulikhel on Day 2, with a drive back to Kathmandu or Bhaktapur.</span>      </span>    </div>    <hr class="wp-block-separator has-alpha-channel-opacity" />    <div class="block-icon-text flex gap-2 is-includes">      <span class="inc-chip" aria-hidden="true">        <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>      </span>      <span class="inc-body">        <span class="inc-title">Permits</span>        <span class="inc-desc">None required for the hike.</span>      </span>    </div>  </div></div><div id="tripdetails" class="block-unfold relative pb-5 mb-6">  <h2 class="wp-block-heading page-title">Trip Details</h2>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Duration</p>      <p class="text-gray-700">2 days (door to door)</p>    </div>  </div>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Max altitude</p>      <p class="text-gray-700">2,195 m / 7,201 ft</p>    </div>  </div>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Difficulty</p>      <p class="text-gray-700">Easy — gentle walk, suitable for first-time hikers</p>    </div>  </div>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Region</p>      <p class="text-gray-700">Kathmandu Valley</p>    </div>  </div>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Start time</p>      <p class="text-gray-700">12:00 PM pickup from Kathmandu or Bhaktapur</p>    </div>  </div>  <div class="block-icon-text flex gap-4 items-start mb-4 group"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 ring-1 ring-sky-200/70 shadow-sm flex items-center justify-center shrink-0 transition-all duration-300 group-hover:from-[#213448] group-hover:to-[#1d3557] group-hover:ring-[#213448]"><svg class="w-5 h-5 text-[#213448] transition-all duration-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></div><div><p class="font-semibold text-gray-900 mb-1">Permits</p>      <p class="text-gray-700">None required</p>    </div>  </div></div><div id="map" class="block-unfold relative pb-5 mb-6">  <h2 class="wp-block-heading page-title">Map</h2>  <p class="text-gray-600">The route runs from Nagarkot along the ridgeline east through Chaukot and Tathali, with an optional detour to Namobuddha monastery, finishing at Dhulikhel.</p></div>';
 
 export const nagarkotDhulikhelGalleryData = {
   our: [
     {
-      src: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-03.jpg',
       review: '',
     },
     {
-      src: 'https://images.unsplash.com/photo-1506905925366-2e255874a9f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-13.jpg',
       review: '',
     },
     {
-      src: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-19.jpg',
       review: '',
     },
     {
-      src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-01.jpg',
       review: '',
     },
     {
-      src: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-02.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-06.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-10.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-11.png',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-12.png',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-20.jpg',
       review: '',
     },
   ],
   photos: [
     {
-      src: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-08.jpg',
       review: '',
     },
     {
-      src: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-17.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-04.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-05.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-07.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-09.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-14.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-15.png',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-16.jpg',
+      review: '',
+    },
+    {
+      src: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-18.jpg',
       review: '',
     },
   ],

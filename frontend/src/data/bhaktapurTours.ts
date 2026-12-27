@@ -55,8 +55,7 @@ export const bhaktapurTours = [
     price: 40.0,
     description:
       'Hike through pine forests and villages to reach the oldest temple in Nepal, Changu Narayan, a UNESCO World Heritage site.',
-    image:
-      'https://images.unsplash.com/photo-1545126178-862cdb469409?auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/changu-narayan/changu-narayan-01.jpg',
     locals: ['Laxmi', 'Krishna'],
   },
   {

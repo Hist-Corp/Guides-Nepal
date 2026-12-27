@@ -17,8 +17,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 701,
     slug: 'chitwan-jungle-safari',
     title: 'Chitwan Jungle Safari',
-    heroImage:
-      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/chitwan-jungle-safari/chitwan-jungle-safari-01.jpg',
     host: {
       name: 'Ram',
       image:
@@ -58,8 +57,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 702,
     slug: 'tharu-village-culture-tour',
     title: 'Tharu Village Culture Tour',
-    heroImage:
-      'https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/tharu-village-culture-tour/tharu-village-culture-tour-01.jpg',
     host: {
       name: 'Sita',
       image:
@@ -99,8 +97,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 703,
     slug: 'canoe-ride-rapti-river',
     title: 'Canoe Ride on Rapti River',
-    heroImage:
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/canoe-ride-rapti-river/canoe-ride-rapti-river-01.jpg',
     host: {
       name: 'Bishnu',
       image:
@@ -140,8 +137,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 704,
     slug: 'elephant-breeding-center',
     title: 'Elephant Breeding Center Visit',
-    heroImage:
-      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/elephant-breeding-center/elephant-breeding-center-01.jpg',
     host: {
       name: 'Kumar',
       image:
@@ -181,8 +177,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 705,
     slug: 'bishazari-tal-bird-watching',
     title: '20,000 Lake Bird Watching',
-    heroImage:
-      'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/bishazari-tal-bird-watching/bishazari-tal-bird-watching-01.jpg',
     host: {
       name: 'Ramesh',
       image:
@@ -222,8 +217,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 706,
     slug: 'devghat-spiritual-tour',
     title: 'Devghat Spiritual Tour',
-    heroImage:
-      'https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/devghat-spiritual-tour/devghat-spiritual-tour-01.jpg',
     host: {
       name: 'Pandit',
       image:

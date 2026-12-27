@@ -23,8 +23,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 1,
     slug: '10-tastings-kathmandu-street-food',
     title: 'The 10 Tastings of Kathmandu: Street Food',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Dal_bhat.jpg/960px-Dal_bhat.jpg',
+    heroImage: '/images/hikes/tastings-kathmandu/tastings-kathmandu-01.jpg',
     host: {
       name: 'Apicha',
       image:
@@ -68,8 +67,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 2,
     slug: 'taste-of-kathmandu-street-food',
     title: 'A Taste of Kathmandu: Street Food Tour',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/960px-Momo_nepal.jpg',
+    heroImage: '/images/hikes/taste-of-kathmandu/taste-of-kathmandu-01.jpg',
     host: {
       name: 'Jojo',
       image:
@@ -113,8 +111,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 3,
     slug: 'highlights-hidden-gems-kathmandu',
     title: 'Highlights & Hidden Gems of Kathmandu',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Three_saddhus_at_Kathmandu_Durbar_Square.jpg/960px-Three_saddhus_at_Kathmandu_Durbar_Square.jpg',
+    heroImage: '/images/hikes/highlights-hidden-gems/highlights-hidden-gems-01.jpg',
     host: {
       name: 'Artty',
       image:
@@ -159,8 +156,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 4,
     slug: 'treasures-of-kathmandu-buddhism',
     title: 'Treasures of Kathmandu: Buddhism and Monks Tour',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Boudha_Stupa_2018_04.jpg/960px-Boudha_Stupa_2018_04.jpg',
+    heroImage: '/images/hikes/treasures-of-kathmandu/treasures-01.jpg',
     host: {
       name: 'Piyawee',
       image:
@@ -199,8 +195,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 5,
     slug: 'drinks-bites-kathmandu',
     title: 'Drinks & Bites in Kathmandu Tour',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Thamel_Kathmandu_Nepal.jpg/960px-Thamel_Kathmandu_Nepal.jpg',
+    heroImage: '/images/hikes/drinks-bites-kathmandu/drinks-01.jpg',
     host: {
       name: 'Nok',
       image:
@@ -239,8 +234,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 6,
     slug: 'nagarkot-day-trip',
     title: 'City Escape: Nagarkot Day Trip',
-    heroImage:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/nagarkot-day-trip/nagarkot-01.jpg',
     host: {
       name: 'Chef Hnoi',
       image:
@@ -278,8 +272,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 7,
     slug: 'bhaktapur-day-trip',
     title: 'The Ultimate Ancient City of Bhaktapur Day Trip',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Historic_Pagoda_Style_Architecture_in_Kathmandu_Durbar_Square-IMG_4069.jpg/960px-Historic_Pagoda_Style_Architecture_in_Kathmandu_Durbar_Square-IMG_4069.jpg',
+    heroImage: '/images/hikes/bhaktapur-day-trip/bhaktapur-day-trip-01.jpg',
     host: {
       name: 'Natcha',
       image:
@@ -318,8 +311,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 8,
     slug: 'culinary-kickstart-kathmandu',
     title: 'Culinary Kickstart Tour: Kathmandu',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Momo_nepal.jpg/960px-Momo_nepal.jpg',
+    heroImage: '/images/hikes/culinary-kickstart-kathmandu/culinary-kickstart-kathmandu-01.jpg',
     host: {
       name: 'Nakarin',
       image:
@@ -357,8 +349,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 9,
     slug: 'full-coverage-kathmandu',
     title: 'Full Coverage Kathmandu City Tour',
-    heroImage:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Kathmandu_Durbar_Square%2C_Shiva_Parvati_Temple%2C_Nepal_%28edit%29.jpg/960px-Kathmandu_Durbar_Square%2C_Shiva_Parvati_Temple%2C_Nepal_%28edit%29.jpg',
+    heroImage: '/images/hikes/full-coverage-kathmandu/full-coverage-kathmandu-01.jpg',
     host: {
       name: 'Agrindra',
       image:
@@ -396,8 +387,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 10,
     slug: 'chandragiri-hills-day-trip',
     title: 'Chandragiri Hills & Cable Car Day Trip',
-    heroImage:
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/chandragiri-hills-day-trip/chandragiri-hills-day-trip-01.jpg',
     host: {
       name: 'Sudarat',
       image:
@@ -435,8 +425,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 11,
     slug: 'nagarkot-dhulikhel-hike',
     title: 'Nagarkot to Dhulikhel Ridge Hike',
-    heroImage:
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-03.jpg',
     host: {
       name: 'Nima',
       image:

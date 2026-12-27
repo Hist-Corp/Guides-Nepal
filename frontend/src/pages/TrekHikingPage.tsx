@@ -50,13 +50,49 @@ const trekLocals = [
     reviews: 512,
     languages: 'English・Sherpa・Nepali',
   },
-  { id: 342, name: 'Tenzin', title: 'The Trekking Specialist', reviews: 445, languages: 'English・Nepali・Tibetan' },
-  { id: 287, name: 'Pema', title: 'The Annapurna Expert', reviews: 287, languages: 'English・Nepali' },
+  {
+    id: 342,
+    name: 'Tenzin',
+    title: 'The Trekking Specialist',
+    reviews: 445,
+    languages: 'English・Nepali・Tibetan',
+  },
+  {
+    id: 287,
+    name: 'Pema',
+    title: 'The Annapurna Expert',
+    reviews: 287,
+    languages: 'English・Nepali',
+  },
   { id: 321, name: 'Nima', title: 'The Sunrise Hiker', reviews: 198, languages: 'English・Nepali' },
-  { id: 198, name: 'Dorje', title: 'The Trail Photographer', reviews: 176, languages: 'English・Nepali' },
-  { id: 203, name: 'Pasang', title: 'The Rhododendron Guide', reviews: 163, languages: 'English・Nepali' },
-  { id: 156, name: 'Mingma', title: 'The High-Altitude Runner', reviews: 156, languages: 'English・Nepali' },
-  { id: 267, name: 'Tashi', title: 'The Eco Trekker', reviews: 267, languages: 'English・German・Nepali' },
+  {
+    id: 198,
+    name: 'Dorje',
+    title: 'The Trail Photographer',
+    reviews: 176,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 203,
+    name: 'Pasang',
+    title: 'The Rhododendron Guide',
+    reviews: 163,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 156,
+    name: 'Mingma',
+    title: 'The High-Altitude Runner',
+    reviews: 156,
+    languages: 'English・Nepali',
+  },
+  {
+    id: 267,
+    name: 'Tashi',
+    title: 'The Eco Trekker',
+    reviews: 267,
+    languages: 'English・German・Nepali',
+  },
 ];
 
 // The Trek/Hiking sub-category: multi-day teahouse treks plus single-day
@@ -183,8 +219,7 @@ export const trekRoutes: TrekRoute[] = [
     highlight:
       'A pre-dawn start from Pokhara for a golden Annapurna sunrise, followed by breakfast with a local family.',
     price: 45,
-    image:
-      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/sarangkot/sarangkot-01.jpg',
     locals: ['Nima', 'Pema'],
     slug: 'sarangkot-sunrise-hike',
   },
@@ -201,8 +236,7 @@ export const trekRoutes: TrekRoute[] = [
     highlight:
       'A pine-forest ridge walk from Bhaktapur to Nepal’s oldest living temple, with valley-to-mountain views.',
     price: 39,
-    image:
-      'https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/changu-narayan/changu-narayan-01.jpg',
     locals: ['Dorje', 'Pasang'],
     slug: 'changu-narayan-hike',
   },
@@ -273,8 +307,7 @@ export const trekRoutes: TrekRoute[] = [
     highlight:
       'Ridge walking between two classic hill stations, with the Everest range on the horizon and sunset over the valley below.',
     price: 99,
-    image:
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/nagarkot-dhulikhel/nagarkot-dhulikhel-03.jpg',
     locals: ['Nima', 'Mingma'],
     slug: 'nagarkot-dhulikhel-hike',
   },
@@ -608,8 +641,8 @@ export const TrekHikingPage: React.FC = () => {
               Choose your trail by difficulty
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Every route below is walked with a licensed local guide. Pick a grade — we take care of
-              permits, teahouses, transport and the acclimatisation plan.
+              Every route below is walked with a licensed local guide. Pick a grade — we take care
+              of permits, teahouses, transport and the acclimatisation plan.
             </p>
           </div>
 
@@ -842,7 +875,9 @@ export const TrekHikingPage: React.FC = () => {
               >
                 <div className="relative w-32 h-32 mb-4">
                   <img
-                    src={allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'}
+                    src={
+                      allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
+                    }
                     alt={local.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
                   />
@@ -996,8 +1031,7 @@ export const TrekHikingPage: React.FC = () => {
               Nepal is trekking country — a narrow strip of land with eight of the world&apos;s ten
               highest mountains, a network of centuries-old trade trails and a teahouse culture that
               lets you walk for weeks carrying nothing more than a daypack. Whether you want the
-              classic{' '}
-              <strong className="text-gray-900">Annapurna Base Camp Trek</strong>, the epic{' '}
+              classic <strong className="text-gray-900">Annapurna Base Camp Trek</strong>, the epic{' '}
               <strong className="text-gray-900">Everest Base Camp Trek</strong> or a gentle morning
               hike above Pokhara, a licensed local guide turns a route into a story.
             </p>
@@ -1009,19 +1043,19 @@ export const TrekHikingPage: React.FC = () => {
               straight beneath Machhapuchhre. For fewer crowds, the{' '}
               <strong className="text-gray-900">Khopra Ridge Trek</strong> runs a community trail
               above the Modi Khola with Dhaulagiri filling the western sky. Longer routes like the{' '}
-              <strong className="text-gray-900">Annapurna Circuit</strong> cross the 5,416 m
-              Thorong La pass, the <strong className="text-gray-900">Langtang Valley</strong>{' '}
-              trek winds through Tamang villages and yak pastures only a day&apos;s drive from
-              Kathmandu, and <strong className="text-gray-900">Helambu & Gosainkunda</strong>{' '}
-              climbs through Sherpa villages to a ring of sacred alpine lakes.
+              <strong className="text-gray-900">Annapurna Circuit</strong> cross the 5,416 m Thorong
+              La pass, the <strong className="text-gray-900">Langtang Valley</strong> trek winds
+              through Tamang villages and yak pastures only a day&apos;s drive from Kathmandu, and{' '}
+              <strong className="text-gray-900">Helambu & Gosainkunda</strong> climbs through Sherpa
+              villages to a ring of sacred alpine lakes.
             </p>
             <p>
               Prefer a single day on foot? The Kathmandu Valley hides excellent hikes: the{' '}
               <strong className="text-gray-900">Nagarkot to Dhulikhel Ridge Hike</strong> and{' '}
               <strong className="text-gray-900">Chandragiri</strong> for sunrise ridgelines,{' '}
               <strong className="text-gray-900">Shivapuri National Park</strong> for cloud forest,
-              and the <strong className="text-gray-900">Changu Narayan Hike</strong> through
-              farming villages to Nepal&apos;s oldest temple. Around Pokhara, the{' '}
+              and the <strong className="text-gray-900">Changu Narayan Hike</strong> through farming
+              villages to Nepal&apos;s oldest temple. Around Pokhara, the{' '}
               <strong className="text-gray-900">Sarangkot Sunrise Hike</strong> looks straight
               across the Annapurnas before breakfast.
             </p>

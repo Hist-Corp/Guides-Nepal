@@ -16,8 +16,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 601,
     slug: 'bhaktapur-heritage-walk',
     title: 'Bhaktapur Heritage Walk',
-    heroImage:
-      'https://images.unsplash.com/photo-1516594798947-e65505dbb29d?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/bhaktapur-heritage-walk/bhaktapur-heritage-walk-01.jpg',
     host: {
       name: 'Krishna',
       image:
@@ -57,8 +56,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 602,
     slug: 'pottery-making-class',
     title: 'Pottery Making Class',
-    heroImage:
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/pottery-making-class/pottery-making-class-01.jpg',
     host: {
       name: 'Radha',
       image:
@@ -98,8 +96,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 603,
     slug: 'taste-juju-dhau',
     title: 'Taste Juju Dhau (King Curd)',
-    heroImage:
-      'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/taste-juju-dhau/taste-juju-dhau-01.jpg',
     host: {
       name: 'Prakash',
       image:
@@ -139,8 +136,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 604,
     slug: 'changu-narayan-hike',
     title: 'Changu Narayan Temple Hike',
-    heroImage:
-      'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/changu-narayan/changu-narayan-01.jpg',
     host: {
       name: 'Laxmi',
       image:
@@ -180,15 +176,17 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 605,
     slug: 'bhaktapur-night-tour',
     title: 'Bhaktapur Night Tour',
-    heroImage:
-      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=400&q=80',
+    heroImage: '/images/hikes/bhaktapur-night-tour/bhaktapur-night-tour-01.jpg',
     host: {
       name: 'Krishna',
       image:
         'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=80',
       type: 'Night Guide',
     },
-    guides: [{ ...krishnaGuide, role: 'Night Guide' }, { ...requireGuideById(933), role: 'Night Guide' }],
+    guides: [
+      { ...krishnaGuide, role: 'Night Guide' },
+      { ...requireGuideById(933), role: 'Night Guide' },
+    ],
     description:
       'Experience the magic of Bhaktapur after dark. The temples are beautifully lit, and the streets are quiet and atmospheric.',
     tourStructure: {
@@ -222,14 +220,17 @@ export const bhaktapurRichData: RichExperienceData[] = [
     slug: 'thangka-painting-workshop-bhaktapur',
     title: 'Thangka Painting Workshop',
     heroImage:
-      'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
+      '/images/hikes/thangka-painting-workshop-bhaktapur/thangka-painting-workshop-bhaktapur-01.jpg',
     host: {
       name: 'Radha',
       image:
         'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80',
       type: 'Art Guide',
     },
-    guides: [{ ...radhaGuide, role: 'Art Guide' }, { ...prakashGuide, role: 'Art Guide' }],
+    guides: [
+      { ...radhaGuide, role: 'Art Guide' },
+      { ...prakashGuide, role: 'Art Guide' },
+    ],
     description:
       'Learn the intricate art of Thangka painting from a master artist. A spiritual and artistic experience.',
     tourStructure: {

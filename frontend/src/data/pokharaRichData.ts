@@ -6,8 +6,7 @@ export const pokharaRichData: RichExperienceData[] = [
     id: 101,
     slug: 'pokhara-lakeside-food-tour',
     title: 'Pokhara Lakeside Food Tour',
-    heroImage:
-      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/pokhara-lakeside-food-tour/pokhara-lakeside-01.jpg',
     host: {
       name: 'Sujal',
       image:
@@ -44,8 +43,7 @@ export const pokharaRichData: RichExperienceData[] = [
     id: 102,
     slug: 'sarangkot-sunrise-hike',
     title: 'Sarangkot Sunrise Hike & Breakfast',
-    heroImage:
-      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1740&q=80',
+    heroImage: '/images/hikes/sarangkot/sarangkot-01.jpg',
     host: {
       name: 'Rohan',
       image:

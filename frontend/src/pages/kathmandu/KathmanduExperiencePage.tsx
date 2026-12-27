@@ -45,6 +45,70 @@ import {
   TasteOfKathmanduTrustStrip,
   TasteOfKathmanduMain,
 } from './TasteOfKathmanduReference';
+import {
+  HighlightsHiddenGemsSprite,
+  HighlightsHiddenGemsHeading,
+  HighlightsHiddenGemsStickyNav,
+  HighlightsHiddenGemsGallery,
+  HighlightsHiddenGemsTrustStrip,
+  HighlightsHiddenGemsMain,
+} from './HighlightsHiddenGemsReference';
+import {
+  TreasuresKathmanduSprite,
+  TreasuresKathmanduHeading,
+  TreasuresKathmanduStickyNav,
+  TreasuresKathmanduGallery,
+  TreasuresKathmanduTrustStrip,
+  TreasuresKathmanduMain,
+} from './TreasuresKathmanduReference';
+import {
+  DrinksBitesKathmanduSprite,
+  DrinksBitesKathmanduHeading,
+  DrinksBitesKathmanduStickyNav,
+  DrinksBitesKathmanduGallery,
+  DrinksBitesKathmanduTrustStrip,
+  DrinksBitesKathmanduMain,
+} from './DrinksBitesKathmanduReference';
+import {
+  NagarkotDayTripSprite,
+  NagarkotDayTripHeading,
+  NagarkotDayTripStickyNav,
+  NagarkotDayTripGallery,
+  NagarkotDayTripTrustStrip,
+  NagarkotDayTripMain,
+} from './NagarkotDayTripReference';
+import {
+  BhaktapurDayTripSprite,
+  BhaktapurDayTripHeading,
+  BhaktapurDayTripStickyNav,
+  BhaktapurDayTripGallery,
+  BhaktapurDayTripTrustStrip,
+  BhaktapurDayTripMain,
+} from './BhaktapurDayTripReference';
+import {
+  CulinaryKickstartSprite,
+  CulinaryKickstartHeading,
+  CulinaryKickstartStickyNav,
+  CulinaryKickstartGallery,
+  CulinaryKickstartTrustStrip,
+  CulinaryKickstartMain,
+} from './CulinaryKickstartReference';
+import {
+  FullCoverageKathmanduSprite,
+  FullCoverageKathmanduHeading,
+  FullCoverageKathmanduStickyNav,
+  FullCoverageKathmanduGallery,
+  FullCoverageKathmanduTrustStrip,
+  FullCoverageKathmanduMain,
+} from './FullCoverageKathmanduReference';
+import {
+  ChandragiriHillsSprite,
+  ChandragiriHillsHeading,
+  ChandragiriHillsStickyNav,
+  ChandragiriHillsGallery,
+  ChandragiriHillsTrustStrip,
+  ChandragiriHillsMain,
+} from './ChandragiriHillsReference';
 import './annapurnaTrek.css';
 import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Price } from '../../components/common/Price';
@@ -160,6 +224,70 @@ const KathmanduExperiencePage: React.FC = () => {
       Gallery: TasteOfKathmanduGallery,
       TrustStrip: TasteOfKathmanduTrustStrip,
       Main: TasteOfKathmanduMain,
+    },
+    'highlights-hidden-gems-kathmandu': {
+      Sprite: HighlightsHiddenGemsSprite,
+      Heading: HighlightsHiddenGemsHeading,
+      StickyNav: HighlightsHiddenGemsStickyNav,
+      Gallery: HighlightsHiddenGemsGallery,
+      TrustStrip: HighlightsHiddenGemsTrustStrip,
+      Main: HighlightsHiddenGemsMain,
+    },
+    'treasures-of-kathmandu-buddhism': {
+      Sprite: TreasuresKathmanduSprite,
+      Heading: TreasuresKathmanduHeading,
+      StickyNav: TreasuresKathmanduStickyNav,
+      Gallery: TreasuresKathmanduGallery,
+      TrustStrip: TreasuresKathmanduTrustStrip,
+      Main: TreasuresKathmanduMain,
+    },
+    'drinks-bites-kathmandu': {
+      Sprite: DrinksBitesKathmanduSprite,
+      Heading: DrinksBitesKathmanduHeading,
+      StickyNav: DrinksBitesKathmanduStickyNav,
+      Gallery: DrinksBitesKathmanduGallery,
+      TrustStrip: DrinksBitesKathmanduTrustStrip,
+      Main: DrinksBitesKathmanduMain,
+    },
+    'nagarkot-day-trip': {
+      Sprite: NagarkotDayTripSprite,
+      Heading: NagarkotDayTripHeading,
+      StickyNav: NagarkotDayTripStickyNav,
+      Gallery: NagarkotDayTripGallery,
+      TrustStrip: NagarkotDayTripTrustStrip,
+      Main: NagarkotDayTripMain,
+    },
+    'bhaktapur-day-trip': {
+      Sprite: BhaktapurDayTripSprite,
+      Heading: BhaktapurDayTripHeading,
+      StickyNav: BhaktapurDayTripStickyNav,
+      Gallery: BhaktapurDayTripGallery,
+      TrustStrip: BhaktapurDayTripTrustStrip,
+      Main: BhaktapurDayTripMain,
+    },
+    'culinary-kickstart-kathmandu': {
+      Sprite: CulinaryKickstartSprite,
+      Heading: CulinaryKickstartHeading,
+      StickyNav: CulinaryKickstartStickyNav,
+      Gallery: CulinaryKickstartGallery,
+      TrustStrip: CulinaryKickstartTrustStrip,
+      Main: CulinaryKickstartMain,
+    },
+    'full-coverage-kathmandu': {
+      Sprite: FullCoverageKathmanduSprite,
+      Heading: FullCoverageKathmanduHeading,
+      StickyNav: FullCoverageKathmanduStickyNav,
+      Gallery: FullCoverageKathmanduGallery,
+      TrustStrip: FullCoverageKathmanduTrustStrip,
+      Main: FullCoverageKathmanduMain,
+    },
+    'chandragiri-hills-day-trip': {
+      Sprite: ChandragiriHillsSprite,
+      Heading: ChandragiriHillsHeading,
+      StickyNav: ChandragiriHillsStickyNav,
+      Gallery: ChandragiriHillsGallery,
+      TrustStrip: ChandragiriHillsTrustStrip,
+      Main: ChandragiriHillsMain,
     },
   };
   const port = slug ? trekPorts[slug] : undefined;

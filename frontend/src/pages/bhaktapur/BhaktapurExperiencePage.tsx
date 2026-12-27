@@ -29,6 +29,46 @@ import {
   ChanguNarayanTrustStrip,
   ChanguNarayanMain,
 } from './ChanguNarayanReference';
+import {
+  BhaktapurHeritageWalkSprite,
+  BhaktapurHeritageWalkHeading,
+  BhaktapurHeritageWalkStickyNav,
+  BhaktapurHeritageWalkGallery,
+  BhaktapurHeritageWalkTrustStrip,
+  BhaktapurHeritageWalkMain,
+} from './BhaktapurHeritageWalkReference';
+import {
+  PotteryMakingClassSprite,
+  PotteryMakingClassHeading,
+  PotteryMakingClassStickyNav,
+  PotteryMakingClassGallery,
+  PotteryMakingClassTrustStrip,
+  PotteryMakingClassMain,
+} from './PotteryMakingClassReference';
+import {
+  TasteJujuDhauSprite,
+  TasteJujuDhauHeading,
+  TasteJujuDhauStickyNav,
+  TasteJujuDhauGallery,
+  TasteJujuDhauTrustStrip,
+  TasteJujuDhauMain,
+} from './TasteJujuDhauReference';
+import {
+  BhaktapurNightTourSprite,
+  BhaktapurNightTourHeading,
+  BhaktapurNightTourStickyNav,
+  BhaktapurNightTourGallery,
+  BhaktapurNightTourTrustStrip,
+  BhaktapurNightTourMain,
+} from './BhaktapurNightTourReference';
+import {
+  ThangkaPaintingWorkshopSprite,
+  ThangkaPaintingWorkshopHeading,
+  ThangkaPaintingWorkshopStickyNav,
+  ThangkaPaintingWorkshopGallery,
+  ThangkaPaintingWorkshopTrustStrip,
+  ThangkaPaintingWorkshopMain,
+} from './ThangkaPaintingWorkshopReference';
 import './annapurnaTrek.css';
 import SpecialBookingInquiry from '../../components/common/SpecialBookingInquiry';
 import { Guide } from '../../data/kathmanduRichData'; // Reuse Guide type
@@ -126,6 +166,46 @@ const BhaktapurExperiencePage: React.FC = () => {
       Gallery: ChanguNarayanGallery,
       TrustStrip: ChanguNarayanTrustStrip,
       Main: ChanguNarayanMain,
+    },
+    'bhaktapur-heritage-walk': {
+      Sprite: BhaktapurHeritageWalkSprite,
+      Heading: BhaktapurHeritageWalkHeading,
+      StickyNav: BhaktapurHeritageWalkStickyNav,
+      Gallery: BhaktapurHeritageWalkGallery,
+      TrustStrip: BhaktapurHeritageWalkTrustStrip,
+      Main: BhaktapurHeritageWalkMain,
+    },
+    'pottery-making-class': {
+      Sprite: PotteryMakingClassSprite,
+      Heading: PotteryMakingClassHeading,
+      StickyNav: PotteryMakingClassStickyNav,
+      Gallery: PotteryMakingClassGallery,
+      TrustStrip: PotteryMakingClassTrustStrip,
+      Main: PotteryMakingClassMain,
+    },
+    'taste-juju-dhau': {
+      Sprite: TasteJujuDhauSprite,
+      Heading: TasteJujuDhauHeading,
+      StickyNav: TasteJujuDhauStickyNav,
+      Gallery: TasteJujuDhauGallery,
+      TrustStrip: TasteJujuDhauTrustStrip,
+      Main: TasteJujuDhauMain,
+    },
+    'bhaktapur-night-tour': {
+      Sprite: BhaktapurNightTourSprite,
+      Heading: BhaktapurNightTourHeading,
+      StickyNav: BhaktapurNightTourStickyNav,
+      Gallery: BhaktapurNightTourGallery,
+      TrustStrip: BhaktapurNightTourTrustStrip,
+      Main: BhaktapurNightTourMain,
+    },
+    'thangka-painting-workshop-bhaktapur': {
+      Sprite: ThangkaPaintingWorkshopSprite,
+      Heading: ThangkaPaintingWorkshopHeading,
+      StickyNav: ThangkaPaintingWorkshopStickyNav,
+      Gallery: ThangkaPaintingWorkshopGallery,
+      TrustStrip: ThangkaPaintingWorkshopTrustStrip,
+      Main: ThangkaPaintingWorkshopMain,
     },
   };
   const port = slug ? trekPorts[slug] : undefined;

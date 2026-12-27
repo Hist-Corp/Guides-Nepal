@@ -216,8 +216,10 @@ const experiencesData: Record<string, Experience> = {
     price: 30,
     duration: '3 hours',
     images: [
-      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
-      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+      '/images/hikes/sarangkot/sarangkot-01.jpg',
+      '/images/hikes/sarangkot/sarangkot-02.jpg',
+      '/images/hikes/sarangkot/sarangkot-04.jpg',
+      '/images/hikes/sarangkot/sarangkot-15.jpg',
     ],
     description:
       'Witness the majestic Annapurna range light up with the first rays of the sun. A short drive and hike will take us to the best viewpoint in Pokhara.',
