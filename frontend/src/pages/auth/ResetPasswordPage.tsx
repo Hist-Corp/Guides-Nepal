@@ -125,9 +125,12 @@ export default function ResetPasswordPage() {
     }
   };
   return (
-    <main id="main-content" className="min-h-screen bg-[#FFF0E6] flex items-center justify-center p-4">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[#DCE5ED] flex items-center justify-center p-4"
+    >
       <div className="w-full max-w-[480px] bg-white rounded-3xl shadow-2xl overflow-hidden">
-        <div className="bg-[#FFF0E6] p-6 text-center">
+        <div className="bg-[#DCE5ED] p-6 text-center">
           <div className="flex justify-center mb-3">
             <div className="w-12 h-12 rounded-full bg-brand-yellow flex items-center justify-center text-[#213448] shadow-sm">
               <Lock className="w-6 h-6" />

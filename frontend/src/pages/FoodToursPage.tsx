@@ -87,7 +87,7 @@ export const FoodToursPage: React.FC = () => {
     <div className="min-h-screen flex flex-col font-sans bg-white">
       <Header />
 
-      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#FFF0E6]">
+      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#DCE5ED]">
         <div className="container mx-auto px-4 relative z-10">
           <button
             onClick={goBack}
@@ -180,7 +180,7 @@ export const FoodToursPage: React.FC = () => {
       <main id="main-content" className="container mx-auto px-4 py-16 max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-20 text-center">
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Users className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">Real people, real flavors</h3>
@@ -189,7 +189,7 @@ export const FoodToursPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">
@@ -200,7 +200,7 @@ export const FoodToursPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Check className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">More you, less checklist</h3>
@@ -219,7 +219,11 @@ export const FoodToursPage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1 items-center">
             {foodGuides.length > 0 ? (
               foodGuides.slice(0, 6).map((guide) => (
-                <Link key={guide.name} to={guideProfilePath(guide)} className="flex flex-col items-center text-center group">
+                <Link
+                  key={guide.name}
+                  to={guideProfilePath(guide)}
+                  className="flex flex-col items-center text-center group"
+                >
                   <div className="aspect-[3/4] rounded-sm overflow-hidden shadow-sm mb-1.5 group-hover:shadow-md transition-shadow duration-300">
                     <img
                       src={guide.image}
@@ -230,9 +234,7 @@ export const FoodToursPage: React.FC = () => {
                   <h3 className="font-semibold text-lg text-gray-900 transition-colors duration-300 leading-tight">
                     {guide.name}
                   </h3>
-                  <p className="text-sm font-medium text-gray-900 leading-tight">
-                    {guide.role}
-                  </p>
+                  <p className="text-sm font-medium text-gray-900 leading-tight">{guide.role}</p>
                 </Link>
               ))
             ) : (

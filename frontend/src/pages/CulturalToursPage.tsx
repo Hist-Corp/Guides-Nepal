@@ -155,7 +155,7 @@ export const CulturalToursPage: React.FC = () => {
       <Header />
 
       {/* Hero Section */}
-      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#FFF0E6]">
+      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#DCE5ED]">
         <div className="container mx-auto px-4 relative z-10">
           <button
             onClick={goBack}
@@ -250,14 +250,14 @@ export const CulturalToursPage: React.FC = () => {
         {/* Value Props */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-20 text-center">
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Users className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">Real People. Real Stories.</h3>
             <p className="text-gray-500 max-w-xs">Really Good Travel.</p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">
@@ -268,7 +268,7 @@ export const CulturalToursPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Check className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">More you, less checklist</h3>
@@ -352,7 +352,7 @@ export const CulturalToursPage: React.FC = () => {
         </div>
 
         {/* Reviews Section (Pink Background) */}
-        <div className="full-width bg-[#FFF0E6] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
+        <div className="full-width bg-[#DCE5ED] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Travelers love our locals</h2>
             <p className="text-gray-600">Reviews from guests about our tours and locals</p>
@@ -615,7 +615,7 @@ export const CulturalToursPage: React.FC = () => {
               },
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-4">
+                <div className="w-16 h-16 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-4">
                   {item.icon}
                 </div>
                 <h3 className="font-bold text-lg text-gray-900 mb-2">{item.title}</h3>

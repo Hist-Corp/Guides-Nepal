@@ -1,4 +1,4 @@
-import { Utensils, Landmark, Mountain, Soup } from 'lucide-react';
+import { Utensils, Landmark, Mountain, Soup, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../common/Button';
 import { SafeImage } from '../common/SafeImage';
@@ -78,26 +78,30 @@ export const CategoryGrid: React.FC = () => {
             <Reveal key={cat.id} variant="pop" delay={index * 90}>
               <Link
                 to={cat.path}
-                className="group relative rounded-xl overflow-hidden h-80 block transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                className="group relative rounded-2xl overflow-hidden h-96 block transition-all duration-500 ease-out hover:-translate-y-4 hover:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.18)] hover:border hover:border-brand-yellow/40 border border-transparent"
               >
                 <SafeImage
                   src={cat.image}
                   alt={cat.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-6 left-0 right-0 text-center px-4">
-                  <div className="inline-block bg-white/20 backdrop-blur-sm rounded-full p-3 mb-3 transition-transform duration-300 group-hover:scale-110">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent z-10" />
+                <div className="absolute bottom-8 left-0 right-0 text-center px-6 z-20">
+                  <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md rounded-full px-4 py-2 mb-4 transition-all duration-300 group-hover:bg-white/30 group-hover:scale-105 border border-white/20">
                     {cat.icon}
                   </div>
-                  <h3 className="text-white font-bold text-lg mb-1">{cat.title}</h3>
-                  <p className="text-white/90 text-sm mb-4">{cat.description}</p>
+                  <h3 className="text-white font-bold text-xl mb-2 tracking-tight drop-shadow-sm">
+                    {cat.title}
+                  </h3>
+                  <p className="text-white/90 text-sm mb-6 drop-shadow-sm">{cat.description}</p>
                   <Button
-                    variant="primary"
-                    size="sm"
-                    className="bg-brand-yellow text-slate-900 hover:bg-[#ffba0a] border-none font-bold"
+                    variant="accent"
+                    size="md"
+                    fullWidth
+                    className="bg-brand-yellow text-slate-900 hover:bg-[#ffba0a] border-none font-bold text-sm py-3.5 px-8 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 flex items-center justify-center gap-2"
                   >
-                    Explore
+                    Explore{' '}
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </div>
               </Link>

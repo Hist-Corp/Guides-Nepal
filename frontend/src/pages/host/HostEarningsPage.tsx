@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Wallet, TrendingUp, DollarSign, Download, CreditCard, ArrowUpRight, ChevronDown } from 'lucide-react';
+import {
+  Wallet,
+  TrendingUp,
+  DollarSign,
+  Download,
+  CreditCard,
+  ArrowUpRight,
+  ChevronDown,
+} from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
 import { PageBackButton } from '../../components/common/PageBackButton';
@@ -251,7 +259,10 @@ const HostEarningsPage: React.FC = () => {
           ) : filteredPayouts.length === 0 ? (
             <p className="text-gray-500 text-center py-4">No payouts found.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
               <table className="w-full text-left divide-y divide-gray-100">
                 <thead>
                   <tr className="bg-gray-50">

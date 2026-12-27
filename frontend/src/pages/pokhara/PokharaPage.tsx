@@ -36,7 +36,7 @@ export const PokharaPage: React.FC = () => {
       <Header />
 
       {/* Hero Section */}
-      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#FFF0E6]">
+      <div data-page-hero="true" className="relative pt-4 pb-16 overflow-hidden bg-[#DCE5ED]">
         <div className="container mx-auto px-4 relative z-10">
           <button
             onClick={goBack}
@@ -131,14 +131,14 @@ export const PokharaPage: React.FC = () => {
         {/* Value Props */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-20 text-center">
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Users className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">Real People. Real Stories.</h3>
             <p className="text-gray-500 max-w-xs">Really Good Travel.</p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">
@@ -149,7 +149,7 @@ export const PokharaPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-center group">
-            <div className="w-20 h-20 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="w-20 h-20 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-6 group-hover:scale-110 transition-transform duration-300">
               <Check className="w-10 h-10" />
             </div>
             <h3 className="font-bold text-xl mb-3 text-gray-900">More you, less checklist</h3>
@@ -176,7 +176,10 @@ export const PokharaPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex flex-row gap-4 overflow-x-auto pb-4 scroll-snap-x scroll-snap-mandatory no-scrollbar">
+          <div
+            className="flex flex-row gap-4 overflow-x-auto pb-4 scroll-snap-x scroll-snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
             {displayedTours.slice(0, 6).map((tour) => (
               <div
                 key={tour.id}
@@ -186,41 +189,42 @@ export const PokharaPage: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10 z-10"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10"></div>
                 <img
                   src={tour.heroImage}
                   alt={tour.title}
                   className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
 
-                <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col p-5 md:p-6 text-white">
-                  {/* Reserved 2-line title keeps meta + footer aligned across all cards */}
-                  <h3 className="text-lg md:text-xl font-bold leading-snug line-clamp-2 min-h-[2.75em]">
-                    {tour.title}
-                  </h3>
+                <div className="absolute inset-0 z-20 flex items-end text-white drop-shadow-md">
+                  {/* Dark glassmorphism text panel — full card width */}
+                  <div className="w-full p-8 pb-10 bg-black/40 backdrop-blur-[32px] border border-white/20 rounded-xl shadow-2xl">
+                    <h3 className="text-lg md:text-xl font-bold leading-snug line-clamp-2 min-h-[2.75em]">
+                      {tour.title}
+                    </h3>
 
-                  <div className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/85">
-                    <span className="truncate">{tour.type}</span>
-                    <span aria-hidden="true">•</span>
-                    <span className="whitespace-nowrap">{tour.duration}</span>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <img
-                        src={tour.host.image}
-                        alt={tour.host.name}
-                        className="h-8 w-8 shrink-0 rounded-full border-2 border-white object-cover"
-                      />
-                      <span className="min-w-0 truncate text-[13px]">
-                        <span className="hidden lg:inline">By </span>
-                        <span className="font-semibold">{tour.host.name}</span>
-                      </span>
+                    <div className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/90">
+                      <span className="truncate">{tour.type}</span>
+                      <span aria-hidden="true">•</span>
+                      <span className="whitespace-nowrap">{tour.duration}</span>
                     </div>
-                    <div className="shrink-0 text-right leading-tight">
-                      <div className="text-[11px] font-medium text-white/75">From</div>
-                      <div className="text-base lg:text-lg font-bold text-white">
-                        <Price amount={tour.price} />
+
+                    <div className="mt-4 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <img
+                          src={tour.host.image}
+                          alt={tour.host.name}
+                          className="h-8 w-8 shrink-0 rounded-full border-2 border-white object-cover shadow-sm"
+                        />
+                        <div className="h-8 w-8 shrink-0 rounded-full border-2 border-white bg-black/50 backdrop-blur-md flex items-center justify-center text-[11px] font-bold text-white shadow-sm">
+                          By
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right leading-tight">
+                        <div className="text-[11px] font-medium text-white/75">From</div>
+                        <div className="text-base lg:text-lg font-bold text-white">
+                          <Price amount={tour.price} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -231,7 +235,7 @@ export const PokharaPage: React.FC = () => {
         </div>
 
         {/* Reviews Section (Pink Background) */}
-        <div className="full-width bg-[#FFF0E6] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
+        <div className="full-width bg-[#DCE5ED] -mx-4 md:-mx-[max(1rem,calc((100vw-80rem)/2))] px-4 md:px-[max(1rem,calc((100vw-80rem)/2))] py-20 mb-24">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Travelers love our locals</h2>
             <p className="text-gray-600">Reviews from guests about our tours and locals</p>
@@ -504,7 +508,7 @@ export const PokharaPage: React.FC = () => {
                   middle of the lake. The reflection of Machhapuchhre mountain in the water is a
                   sight to behold, especially during sunset.
                 </p>
-                <div className="bg-[#FFF0E6] p-6 rounded-2xl border-l-4 border-[#213448]">
+                <div className="bg-[#DCE5ED] p-6 rounded-2xl border-l-4 border-[#213448]">
                   <h4 className="font-bold text-[#213448] mb-2">Best Time</h4>
                   <p className="text-sm text-gray-700">Late afternoon for the golden hour glow.</p>
                 </div>
@@ -554,7 +558,7 @@ export const PokharaPage: React.FC = () => {
               },
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-[#FFF0E6] flex items-center justify-center text-[#213448] mb-4">
+                <div className="w-16 h-16 rounded-full bg-[#DCE5ED] flex items-center justify-center text-[#213448] mb-4">
                   {item.icon}
                 </div>
                 <h3 className="font-bold text-lg text-gray-900 mb-2">{item.title}</h3>
@@ -618,7 +622,7 @@ export const PokharaPage: React.FC = () => {
               <a
                 key={i}
                 href="#"
-                className="px-3 py-1.5 bg-[#FFF0E6] text-[#213448] text-xs font-bold rounded hover:bg-[#213448] hover:text-white transition-colors"
+                className="px-3 py-1.5 bg-[#DCE5ED] text-[#213448] text-xs font-bold rounded hover:bg-[#213448] hover:text-white transition-colors"
               >
                 {tag}
               </a>

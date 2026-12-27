@@ -515,7 +515,10 @@ const BlogDetailPage: React.FC = () => {
                           key={i}
                           className="my-8 rounded-xl border border-slate-200/80 shadow-lg shadow-slate-900/5 overflow-hidden bg-white transition-all duration-200 hover:shadow-md"
                         >
-                          <div className="overflow-x-auto">
+                          <div
+                            className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                          >
                             <table className="w-full text-left text-sm">
                               <thead className="bg-gradient-to-r from-primary via-[#213448] to-[#1a2a3a] text-white">
                                 <tr>

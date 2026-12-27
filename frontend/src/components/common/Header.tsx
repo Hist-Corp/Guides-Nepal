@@ -244,14 +244,14 @@ export const Header: React.FC = () => {
               }`}
             >
               <div className="relative w-full group min-w-[22rem]">
-                  <input
-                    type="text"
-                    placeholder="Where are you going?"
-                    readOnly
-                    tabIndex={showHeaderSearch ? 0 : -1}
-                    onClick={openSearch}
-                    className="w-full h-12 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
-                  />
+                <input
+                  type="text"
+                  placeholder="Where are you going?"
+                  readOnly
+                  tabIndex={showHeaderSearch ? 0 : -1}
+                  onClick={openSearch}
+                  className="w-full h-12 pl-6 pr-14 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+                />
                 <button
                   onClick={openSearch}
                   tabIndex={showHeaderSearch ? 0 : -1}
@@ -837,7 +837,7 @@ export const Header: React.FC = () => {
               ></div>
 
               {/* Search Modal Content */}
-              <div className="relative w-[600px] bg-[#FFF0E6] rounded-2xl shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200 min-h-[500px] max-h-[90vh]">
+              <div className="relative w-[600px] bg-[#DCE5ED] rounded-2xl shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200 min-h-[500px] max-h-[90vh]">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 relative">
                   <button
@@ -935,7 +935,7 @@ export const Header: React.FC = () => {
                                   navigate(item.link);
                                 }}
                               >
-                                <div className="flex items-start gap-4 p-3 rounded-r-xl transition-colors border-l-[4px] border-transparent hover:bg-[#FFF0E6] hover:border-brand-yellow">
+                                <div className="flex items-start gap-4 p-3 rounded-r-xl transition-colors border-l-[4px] border-transparent hover:bg-[#DCE5ED] hover:border-brand-yellow">
                                   {item.image && (
                                     <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 group-hover:scale-105 transition-transform duration-200">
                                       <img
@@ -1043,7 +1043,7 @@ export const Header: React.FC = () => {
                                   navigate(item.link);
                                 }}
                               >
-                                <div className="flex items-start gap-4 p-3 rounded-r-xl transition-colors border-l-[4px] border-transparent hover:bg-[#FFF0E6] hover:border-brand-yellow">
+                                <div className="flex items-start gap-4 p-3 rounded-r-xl transition-colors border-l-[4px] border-transparent hover:bg-[#DCE5ED] hover:border-brand-yellow">
                                   {item.image && (
                                     <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-gray-100 group-hover:scale-105 transition-transform duration-200 border-2 border-gray-100">
                                       <img
