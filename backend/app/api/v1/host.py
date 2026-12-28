@@ -2,14 +2,18 @@
 import re
 from collections import defaultdict
 from datetime import UTC, datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.enums import BookingStatus
 from app.core.security import get_user_id_from_token
-from app.models.booking import HostBooking, HostExperience, HostTour
+from app.models.booking import Booking, HostBooking, HostExperience, HostTour
+from app.models.booking_event import BookingEvent
+from app.models.booking_message import BookingMessage
 from app.models.host_guide import HostExperienceGuide
 from app.models.user import User
 from app.schemas.guide_availability import GuideAvailabilityUpdate
@@ -26,6 +30,8 @@ from app.schemas.host import (
     PayoutRequest,
 )
 from app.services.agency_availability_service import AgencyAvailabilityService
+from app.services.booking_service import BookingService
+from app.services.guide_availability_service import invalidate_availability_cache
 
 router = APIRouter(prefix="/host", tags=["host"])
 
@@ -317,10 +323,137 @@ def remove_host_tour(
     return {"status": "ok"}
 
 
-@router.get("/bookings", response_model=list[HostBookingResponse])
-def list_host_bookings(
-    db: Session = Depends(get_db), host: User = Depends(current_host)
-):
+def _agency_marketplace_filters(db: Session, host: User) -> list:
+    """Marketplace bookings this agency may see: picked or owned experience."""
+    owned_ids = [
+        int(row[0])
+        for row in db.query(HostExperience.id)
+        .filter(HostExperience.host_id == host.id)
+        .all()
+    ]
+    public_ids = [HOST_EXPERIENCE_ID_OFFSET + exp_id for exp_id in owned_ids]
+    filters = [Booking.agency_id == host.id]
+    if public_ids:
+        filters.append(Booking.experience_id.in_(public_ids))
+    return filters
+
+
+def _resolve_agency_booking(
+    db: Session, host: User, booking_id: int, source: str | None
+) -> tuple[str | None, HostBooking | Booking | None]:
+    """Find one booking by id and source so the two id spaces never mix."""
+    if source != "marketplace":
+        own = (
+            db.query(HostBooking)
+            .filter(HostBooking.id == booking_id, HostBooking.host_id == host.id)
+            .first()
+        )
+        if own:
+            return "host", own
+    if source != "host":
+        booking = (
+            db.query(Booking)
+            .filter(
+                Booking.id == booking_id,
+                Booking.status != BookingStatus.archived,
+                or_(*_agency_marketplace_filters(db, host)),
+            )
+            .first()
+        )
+        if booking:
+            return "marketplace", booking
+    return None, None
+
+
+def _booking_timeline(db: Session, booking_id: int, source: str) -> list[dict]:
+    rows = (
+        db.query(BookingMessage)
+        .filter(
+            BookingMessage.booking_id == booking_id,
+            BookingMessage.source == source,
+        )
+        .order_by(BookingMessage.id)
+        .all()
+    )
+    return [
+        {
+            "id": message.id,
+            "booking_id": message.booking_id,
+            "event_type": "message",
+            "description": message.body,
+            "created_at": message.created_at,
+            "actor": message.sender_role,
+        }
+        for message in rows
+    ]
+
+
+def _agency_marketplace_bookings(
+    db: Session, host: User, booking_id: int | None = None
+) -> list[dict]:
+    """Traveller bookings that belong to this agency's dashboard.
+
+    These are bookings made with the agency picked (``agency_id``) or made on
+    a host experience the agency owns. The guide account on the booking still
+    does the work; the agency only sees the record here.
+    """
+    query = (
+        db.query(Booking, User)
+        .outerjoin(User, Booking.user_id == User.id)
+        .filter(
+            or_(*_agency_marketplace_filters(db, host)),
+            Booking.status != BookingStatus.archived,
+        )
+    )
+    if booking_id is not None:
+        query = query.filter(Booking.id == booking_id)
+    rows = query.order_by(Booking.date).all()
+    result: list[dict] = []
+    for booking, traveler in rows:
+        parts = [
+            part
+            for part in (
+                traveler.firstName if traveler else None,
+                traveler.lastName if traveler else None,
+            )
+            if part
+        ]
+        name = " ".join(parts).strip() or (
+            traveler.email if traveler else "Guest"
+        )
+        result.append(
+            {
+                "id": booking.id,
+                "experience_id": booking.experience_id,
+                "experience_title": booking.experience_title,
+                "experience_city": booking.city or "",
+                "guest_id": booking.user_id,
+                "guest_name": name,
+                "guest_email": traveler.email if traveler else "",
+                "guest_phone": booking.contact_phone
+                or (traveler.phone if traveler else None),
+                "date": booking.date,
+                "guests": int(booking.guests or 1),
+                "total_price": round(
+                    float(booking.total_price or booking.price or 0), 2
+                ),
+                "notes": booking.notes,
+                "status": (
+                    booking.status.value
+                    if hasattr(booking.status, "value")
+                    else str(booking.status)
+                ),
+                "source": "marketplace",
+                "created_at": booking.created_at,
+                "updated_at": booking.updated_at,
+                "timeline": [],
+            }
+        )
+    return result
+
+
+def _agency_booking_rows(db: Session, host: User) -> list[dict]:
+    """All bookings for this agency: its own book plus marketplace bookings."""
     rows = (
         db.query(HostBooking, HostExperience)
         .join(HostExperience, HostBooking.experience_id == HostExperience.id)
@@ -328,10 +461,67 @@ def list_host_bookings(
         .order_by(HostBooking.date)
         .all()
     )
-    return [
-        {**booking.__dict__, "experience_title": experience.title}
+    own = [
+        {
+            **booking.__dict__,
+            "experience_title": experience.title,
+            "source": "host",
+        }
         for booking, experience in rows
     ]
+    merged = own + _agency_marketplace_bookings(db, host)
+    merged.sort(key=lambda row: row["date"])
+    return merged
+
+
+def _in_month(created_at: datetime | None, month_start: datetime) -> bool:
+    if created_at is None:
+        return False
+    if created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=UTC)
+    return created_at >= month_start
+
+
+@router.get("/bookings", response_model=list[HostBookingResponse])
+def list_host_bookings(
+    db: Session = Depends(get_db), host: User = Depends(current_host)
+):
+    return _agency_booking_rows(db, host)
+
+
+@router.get("/bookings/{booking_id}", response_model=HostBookingResponse)
+def get_host_booking(
+    booking_id: int,
+    source: Literal["host", "marketplace"] | None = Query(default=None),
+    db: Session = Depends(get_db),
+    host: User = Depends(current_host),
+):
+    """One booking for this agency, from its own book or the marketplace.
+
+    The two tables have separate ids, so a host booking and a marketplace
+    booking can share an id. Callers pass ``source`` to pick the right one;
+    without it, a host booking wins (the old behaviour).
+    """
+    if source != "marketplace":
+        own = (
+            db.query(HostBooking, HostExperience)
+            .join(HostExperience, HostBooking.experience_id == HostExperience.id)
+            .filter(HostBooking.id == booking_id, HostBooking.host_id == host.id)
+            .first()
+        )
+        if own:
+            booking, experience = own
+            return {
+                **booking.__dict__,
+                "experience_title": experience.title,
+                "source": "host",
+                "timeline": _booking_timeline(db, booking.id, "host"),
+            }
+    if source != "host":
+        for row in _agency_marketplace_bookings(db, host, booking_id=booking_id):
+            row["timeline"] = _booking_timeline(db, booking_id, "marketplace")
+            return row
+    raise HTTPException(status_code=404, detail="Booking not found")
 
 
 @router.post("/bookings", response_model=HostBookingResponse, status_code=201)
@@ -390,42 +580,103 @@ def create_host_booking(
 def decide_host_booking(
     booking_id: int,
     payload: dict,
+    source: Literal["host", "marketplace"] | None = Query(default=None),
     db: Session = Depends(get_db),
     host: User = Depends(current_host),
 ):
-    status = payload.get("status")
-    if status not in {"accepted", "rejected"}:
+    status = (payload or {}).get("status")
+    if status not in {"accepted", "rejected", "completed"}:
         raise HTTPException(
-            status_code=422, detail="Status must be accepted or rejected"
+            status_code=422,
+            detail="Status must be accepted, rejected or completed",
         )
-    booking = (
-        db.query(HostBooking)
-        .filter(HostBooking.id == booking_id, HostBooking.host_id == host.id)
-        .first()
+    resolved_source, booking = _resolve_agency_booking(
+        db, host, booking_id, source
     )
-    if not booking:
+    if booking is None:
         raise HTTPException(status_code=404, detail="Booking not found")
-    booking.status = status
+    if resolved_source == "host":
+        booking.status = status
+        db.commit()
+        return {"status": status, "source": "host"}
+
+    service = BookingService(db)
+    from_status = (
+        booking.status.value
+        if hasattr(booking.status, "value")
+        else booking.status
+    )
+    if status == "rejected" and booking.status in (
+        BookingStatus.upcoming,
+        BookingStatus.accepted,
+    ):
+        service.release_capacity(booking)
+    booking.status = BookingStatus(status)
+    db.add(
+        BookingEvent(
+            booking_id=booking.id,
+            from_status=str(from_status),
+            to_status=status,
+            actor_id=host.id,
+        )
+    )
     db.commit()
-    return {"status": status}
+    invalidate_availability_cache()
+    db.refresh(booking)
+    service.notify_booking_decision(booking, status)
+    return {"status": status, "source": "marketplace"}
+
+
+@router.post("/bookings/{booking_id}/message")
+def message_host_guest(
+    booking_id: int,
+    payload: dict,
+    source: Literal["host", "marketplace"] | None = Query(default=None),
+    db: Session = Depends(get_db),
+    host: User = Depends(current_host),
+):
+    text = (payload or {}).get("message")
+    if not isinstance(text, str) or not text.strip():
+        raise HTTPException(status_code=422, detail="Message is required")
+    resolved_source, booking = _resolve_agency_booking(
+        db, host, booking_id, source
+    )
+    if booking is None:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    message = BookingMessage(
+        booking_id=booking_id,
+        source=resolved_source,
+        sender_role="host",
+        sender_id=host.id,
+        body=text.strip(),
+    )
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+    return {"status": "ok", "id": message.id}
 
 
 @router.get("/earnings", response_model=HostEarningsSummary)
 def get_host_earnings(
     db: Session = Depends(get_db), host: User = Depends(current_host)
 ):
-    bookings = db.query(HostBooking).filter(HostBooking.host_id == host.id).all()
+    bookings = _agency_booking_rows(db, host)
     now = datetime.now(UTC)
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
-    completed = [b for b in bookings if b.status == "completed"]
-    upcoming = [b for b in bookings if b.status in ("upcoming", "accepted")]
-    pending = [b for b in bookings if b.status == "pending"]
+    completed = [b for b in bookings if b["status"] == "completed"]
+    upcoming = [b for b in bookings if b["status"] in ("upcoming", "accepted")]
+    pending = [b for b in bookings if b["status"] == "pending"]
 
-    total_earnings = round(sum(b.total_price for b in completed), 2)
-    pending_earnings = round(sum(b.total_price for b in pending), 2)
+    total_earnings = round(sum(float(b["total_price"] or 0) for b in completed), 2)
+    pending_earnings = round(sum(float(b["total_price"] or 0) for b in pending), 2)
     revenue_this_month = round(
-        sum(b.total_price for b in completed if b.created_at >= month_start), 2
+        sum(
+            float(b["total_price"] or 0)
+            for b in completed
+            if _in_month(b.get("created_at"), month_start)
+        ),
+        2,
     )
 
     return {
@@ -441,13 +692,13 @@ def get_host_earnings(
 def get_host_earnings_summary(
     db: Session = Depends(get_db), host: User = Depends(current_host)
 ):
-    bookings = db.query(HostBooking).filter(HostBooking.host_id == host.id).all()
-    completed = [b for b in bookings if b.status == "completed"]
-    total_earnings = round(sum(b.total_price for b in completed), 2)
+    bookings = _agency_booking_rows(db, host)
+    completed = [b for b in bookings if b["status"] == "completed"]
+    total_earnings = round(sum(float(b["total_price"] or 0) for b in completed), 2)
 
     by_experience = defaultdict(float)
     for b in completed:
-        by_experience[b.experience_title] += b.total_price
+        by_experience[b["experience_title"]] += float(b["total_price"] or 0)
 
     best_day = max(by_experience.items(), key=lambda x: x[1], default=("", 0))
 

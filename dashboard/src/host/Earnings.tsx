@@ -8,7 +8,7 @@ import Badge from "../components/Badge"
 import Modal from "../components/Modal"
 import { EarningsLineChart, HBarList, WeeklyBarChart } from "../components/charts"
 import { mockEarningsHistory, weeklyBookings, mockPayouts } from "../mock/data"
-import { getHostEarnings, getHostPayouts, requestPayout } from "../services/api"
+import { getHostEarningsSummary, getHostPayouts, requestPayout } from "../services/api"
 
 type EarningsSummary = {
   total_earnings: number
@@ -52,7 +52,7 @@ export default function HostEarnings() {
     setLoading(true)
     try {
       const [summaryData, payoutsData] = await Promise.all([
-        getHostEarnings(),
+        getHostEarningsSummary(),
         getHostPayouts()
       ])
       setSummary(summaryData)

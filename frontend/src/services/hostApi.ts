@@ -58,6 +58,7 @@ interface HostBooking {
   total_price: number;
   notes: string | null;
   status: 'pending' | 'accepted' | 'rejected' | 'completed' | 'cancelled' | 'upcoming';
+  source?: 'host' | 'marketplace';
   created_at: string;
   updated_at: string;
   timeline?: TimelineEvent[];
@@ -194,8 +195,13 @@ const hostApi = {
     return r.json();
   },
 
-  async getBookingDetail(token: string, id: number): Promise<HostBooking> {
-    const r = await fetch(getApiUrl(`/host/bookings/${id}`), {
+  async getBookingDetail(
+    token: string,
+    id: number,
+    source?: 'host' | 'marketplace'
+  ): Promise<HostBooking> {
+    const query = source ? `?source=${source}` : '';
+    const r = await fetch(getApiUrl(`/host/bookings/${id}${query}`), {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!r.ok) throw new Error('Unable to load booking details.');
@@ -205,9 +211,11 @@ const hostApi = {
   async decideBooking(
     token: string,
     id: number,
-    status: 'accepted' | 'rejected' | 'completed'
+    status: 'accepted' | 'rejected' | 'completed',
+    source?: 'host' | 'marketplace'
   ): Promise<{ status: string }> {
-    const r = await fetch(getApiUrl(`/host/bookings/${id}`), {
+    const query = source ? `?source=${source}` : '';
+    const r = await fetch(getApiUrl(`/host/bookings/${id}${query}`), {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
@@ -216,8 +224,14 @@ const hostApi = {
     return r.json();
   },
 
-  async messageGuest(token: string, bookingId: number, message: string): Promise<void> {
-    const r = await fetch(getApiUrl(`/host/bookings/${bookingId}/message`), {
+  async messageGuest(
+    token: string,
+    bookingId: number,
+    message: string,
+    source?: 'host' | 'marketplace'
+  ): Promise<void> {
+    const query = source ? `?source=${source}` : '';
+    const r = await fetch(getApiUrl(`/host/bookings/${bookingId}/message${query}`), {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ message }),
@@ -227,34 +241,15 @@ const hostApi = {
 
   // Earnings
   async getEarnings(token: string): Promise<HostEarnings> {
-    const r = await fetch(getApiUrl('/host/bookings'), {
+    const r = await fetch(getApiUrl('/host/earnings'), {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!r.ok) throw new Error('Unable to load earnings.');
-    const bookings = await r.json();
-    const completed = bookings.filter((b: HostBooking) => b.status === 'completed');
-    const pending = bookings.filter((b: HostBooking) => b.status === 'accepted');
-    const upcoming = bookings.filter((b: HostBooking) => b.status === 'upcoming');
-    const now = new Date();
-    const thisMonth = bookings.filter((b: HostBooking) => {
-      const d = new Date(b.date);
-      return (
-        d.getMonth() === now.getMonth() &&
-        d.getFullYear() === now.getFullYear() &&
-        b.status === 'completed'
-      );
-    });
-    return {
-      total_earnings: completed.reduce((sum, b) => sum + b.total_price, 0),
-      pending_earnings: pending.reduce((sum, b) => sum + b.total_price, 0),
-      completed_bookings: completed.length,
-      upcoming_bookings: upcoming.length,
-      revenue_this_month: thisMonth.reduce((sum, b) => sum + b.total_price, 0),
-    };
+    return r.json();
   },
 
   async getEarningsSummary(token: string): Promise<EarningsSummary> {
-    const r = await fetch(getApiUrl('/host/earnings'), {
+    const r = await fetch(getApiUrl('/host/earnings/summary'), {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!r.ok) throw new Error('Unable to load earnings summary.');

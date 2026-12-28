@@ -893,6 +893,11 @@ const ExperiencePage: React.FC = () => {
   // Keep every guide visible once one is picked, so the traveller can switch
   // to another guide even when the auto-picked date is closed for them.
   const whoGuides = selectedGuide ? pageGuides : visibleGuides;
+  // Host experiences (100000-199999) have no single owner guide, so the
+  // traveller must pick a guide or an agency before booking.
+  const requiresGuidePick =
+    whoGuides.length > 0 ||
+    (experience !== undefined && experience.id >= 100000 && experience.id < 200000);
   const { selectedAgency, selectAgency: handleSelectAgency } = useAgencySelection({
     guides: pageGuides,
     selectedGuideId,
@@ -1097,6 +1102,11 @@ const ExperiencePage: React.FC = () => {
       return;
     }
 
+    if (!selectedGuide && !selectedAgency && requiresGuidePick) {
+      setBookingError('Select a guide or an agency before booking.');
+      return;
+    }
+
     // Pre-check guide availability before opening the Confirm Booking popup.
     // Only block when the guide is already booked/reserved on the chosen date.
     const apiDate = (() => {
@@ -1158,6 +1168,10 @@ const ExperiencePage: React.FC = () => {
     }
     if (!isAuthenticated) {
       setSheetError('Please log in to book this experience');
+      return;
+    }
+    if (!selectedGuide && !selectedAgency && requiresGuidePick) {
+      setSheetError('Select a guide or an agency before booking.');
       return;
     }
     // Pre-check guide availability before confirming on mobile too.

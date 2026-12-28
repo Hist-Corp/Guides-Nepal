@@ -43,6 +43,8 @@ from app.models.guide import Guide
 from app.models.guide_availability import GuideAvailabilityDate
 from app.models.guide_listing import GuideListing
 from app.models.host_guide import HostExperienceGuide, HostGuide
+from app.models.user import User
+from app.services.agency_availability_service import AgencyAvailabilityService
 from app.services.guide_availability_service import GuideAvailabilityService
 from scripts.catalog_guides import CATALOG_GUIDES
 
@@ -300,6 +302,53 @@ def _open_live_experiences(
     return opened
 
 
+def _open_live_agency_experiences(db, dates: list[str]) -> int:
+    """Open each staffing agency's own calendar for live host experiences.
+
+    An agency booking checks the agency calendar, not the guides' calendars, so
+    the agency rows have to be opened for the host experience to be bookable
+    through an agency pick.
+    """
+    opened = 0
+    availability = AgencyAvailabilityService(db)
+    hosts = (
+        db.query(HostExperience)
+        .filter(HostExperience.is_active.is_(True))
+        .order_by(HostExperience.id)
+        .all()
+    )
+    for experience in hosts:
+        experience_id = HOST_EXPERIENCE_ID_OFFSET + int(experience.id)
+        host_ids = sorted(
+            {
+                int(host_id)
+                for (host_id,) in db.query(HostExperienceGuide.host_id)
+                .filter(HostExperienceGuide.experience_id == int(experience.id))
+                .all()
+                if host_id is not None
+            }
+        )
+        for host_id in host_ids:
+            agency = db.get(User, host_id)
+            if agency is None or agency.role != "host" or not agency.is_active:
+                continue
+            availability.set_dates(
+                host_id,
+                dates,
+                "available",
+                experience_id=experience_id,
+                max_slots=SLOTS,
+                price_per_person=float(experience.price or 0.0),
+            )
+            opened += 1
+            print(
+                f"{experience.city} host experience {experience_id} "
+                f"({experience.title}): agency {host_id} open "
+                f"{dates[0]}..{dates[-1]} ${float(experience.price or 0.0):.0f}"
+            )
+    return opened
+
+
 def ensure_catalog_guides(db) -> int:
     """Create the catalog guides the city pages need, and keep their cities.
 
@@ -425,6 +474,7 @@ def seed_city_availability() -> None:
                 )
 
         opened += _open_live_experiences(db, service, dates)
+        opened += _open_live_agency_experiences(db, dates)
 
         print(
             f"{opened} guide calendars opened for {len(dates)} days, {closed} stale opens closed"

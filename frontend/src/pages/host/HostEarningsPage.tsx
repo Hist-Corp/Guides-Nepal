@@ -143,11 +143,7 @@ const HostEarningsPage: React.FC = () => {
     (earnings.completed_bookings > 0
       ? Math.round(earnings.total_earnings / earnings.completed_bookings)
       : 0);
-  const byExperience = summary?.by_experience ?? [
-    { label: 'Bhaktapur Heritage Walk', value: 2130, display: '$2,130' },
-    { label: 'Patan Cultural Circuit', value: 1480, display: '$1,480' },
-    { label: 'Pokhara Lakeside Evening', value: 920, display: '$920' },
-  ];
+  const byExperience = summary?.by_experience ?? [];
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">

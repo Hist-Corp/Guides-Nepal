@@ -20,6 +20,7 @@ type Booking = {
   guests: number
   total_price: number
   status: "pending" | "accepted" | "rejected" | "completed" | "cancelled" | "upcoming"
+  source?: "host" | "marketplace"
   notes?: string
   created_at: string
   updated_at: string
@@ -85,11 +86,15 @@ export default function HostBookings() {
     void load()
   }, [])
 
-  const decide = async (id: number, status: "accepted" | "rejected") => {
+  const decide = async (
+    id: number,
+    status: "accepted" | "rejected" | "completed",
+    source?: "host" | "marketplace"
+  ) => {
     if (!window.confirm(status === "accepted" ? "Accept this booking request?" : "Reject this booking request?")) return
     setActionId(id)
     try {
-      await decideHostBooking(id, status)
+      await decideHostBooking(id, status, source)
       await load()
     } catch (e: any) {
       const _d = e?.response?.data?.detail
@@ -105,7 +110,7 @@ export default function HostBookings() {
     if (!booking.timeline?.length) {
       setBookingDetailLoading(true)
       try {
-        const detail = await getHostBookingDetail(booking.id)
+        const detail = await getHostBookingDetail(booking.id, booking.source)
         setViewingBooking(detail)
       } catch (e) {
         console.error("Failed to load booking detail", e)
@@ -117,8 +122,8 @@ export default function HostBookings() {
 
   const handleMessageGuest = async (bookingId: number, message: string) => {
     try {
-      await messageGuest(bookingId, message)
-      const detail = await getHostBookingDetail(bookingId)
+      await messageGuest(bookingId, message, viewingBooking?.source)
+      const detail = await getHostBookingDetail(bookingId, viewingBooking?.source)
       setViewingBooking(detail)
     } catch (e) {
       alert("Failed to send message")
@@ -149,7 +154,7 @@ export default function HostBookings() {
       ) : (
         <div className="space-y-3">
           {bookings.map((booking) => (
-            <div key={booking.id} className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+            <div key={`${booking.source ?? "host"}-${booking.id}`} className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-semibold text-main">{booking.experience_title}</h3>
@@ -166,12 +171,12 @@ export default function HostBookings() {
               <div className="mt-4 flex flex-wrap gap-2">
                 {booking.status === "pending" && (
                   <>
-                    <Button size="sm" onClick={() => decide(booking.id, "accepted")} disabled={actionId === booking.id}>Accept</Button>
-                    <Button size="sm" variant="secondary" onClick={() => decide(booking.id, "rejected")} disabled={actionId === booking.id}>Reject</Button>
+                    <Button size="sm" onClick={() => decide(booking.id, "accepted", booking.source)} disabled={actionId === booking.id}>Accept</Button>
+                    <Button size="sm" variant="secondary" onClick={() => decide(booking.id, "rejected", booking.source)} disabled={actionId === booking.id}>Reject</Button>
                   </>
                 )}
                 {booking.status === "accepted" && (
-                  <Button size="sm" variant="secondary" onClick={() => decide(booking.id, "rejected")} disabled={actionId === booking.id}>Cancel booking</Button>
+                  <Button size="sm" variant="secondary" onClick={() => decide(booking.id, "rejected", booking.source)} disabled={actionId === booking.id}>Cancel booking</Button>
                 )}
                 <Button size="sm" variant="ghost" onClick={() => viewDetail(booking)}>View details</Button>
               </div>

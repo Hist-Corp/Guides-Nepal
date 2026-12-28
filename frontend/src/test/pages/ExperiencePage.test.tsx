@@ -119,11 +119,24 @@ describe('ExperiencePage', () => {
       Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes('/bookings/availability/guides')) {
+        const ids = new URL(url).searchParams.get('guide_ids')?.split(',').filter(Boolean) ?? [];
+        return jsonResponse({ guide_ids: ids });
+      }
       if (url.includes('/bookings/availability')) return jsonResponse({ available: true });
       if (url.includes('/bookings/quote')) return jsonResponse({ quote_id: 'quote-1' });
       return jsonResponse({ id: 1 });
     });
     vi.stubGlobal('fetch', fetchMock);
+
+    // A guide must be picked before the booking can go through.
+    const guideButton = within(dialog())
+      .getAllByRole('button')
+      .find((button) => button.getAttribute('aria-pressed') !== null);
+    expect(guideButton).toBeDefined();
+    fireEvent.click(guideButton!);
+    // Picking a guide clears the date, so pick it again before booking.
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Pick date' }));
     fireEvent.click(confirmButton());
 
     await waitFor(() =>

@@ -1471,8 +1471,15 @@ def _guide_availability_experience_ids(
     )
     for (raw_id,) in assigned_ids:
         value = int(raw_id or 0)
-        if 0 < value < HOST_EXPERIENCE_ID_OFFSET and value not in ids:
-            ids.append(value)
+        if 0 < value < HOST_EXPERIENCE_ID_OFFSET:
+            if value not in ids:
+                ids.append(value)
+            # Host experience assignments store the raw row id, but the
+            # calendar opens and reads the public id.
+            if db.get(HostExperience, value) is not None:
+                public_id = HOST_EXPERIENCE_ID_OFFSET + value
+                if public_id not in ids:
+                    ids.append(public_id)
     for value in LOCAL_CATALOGUE_OFFERS.get(int(guide.id), ()):
         if value not in ids:
             ids.append(value)

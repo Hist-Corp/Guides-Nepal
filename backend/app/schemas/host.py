@@ -63,6 +63,8 @@ class HostBookingResponse(BaseModel):
     id: int
     experience_id: int
     experience_title: str
+    experience_city: str | None = None
+    guest_id: int | None = None
     guest_name: str
     guest_email: str
     guest_phone: str | None
@@ -71,6 +73,13 @@ class HostBookingResponse(BaseModel):
     total_price: float
     notes: str | None
     status: Literal["upcoming", "accepted", "rejected", "completed", "cancelled"]
+    # "host" rows come from host_bookings; "marketplace" rows are traveller
+    # bookings taken through this agency. The ids can collide, so the source
+    # tells the two records apart.
+    source: Literal["host", "marketplace"] = "host"
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    timeline: list[dict] = Field(default_factory=list)
 
     class Config:
         from_attributes = True

@@ -46,13 +46,25 @@ const HostBookingsPage: React.FC = () => {
 
   const filtered = bookings.filter((b) => activeTab === 'all' || b.status === activeTab);
 
-  const decide = async (id: number, status: 'accepted' | 'rejected' | 'completed') => {
+  const decide = async (
+    id: number,
+    status: 'accepted' | 'rejected' | 'completed',
+    source?: 'host' | 'marketplace'
+  ) => {
     try {
-      await hostApi.decideBooking(accessToken!, id, status);
+      await hostApi.decideBooking(accessToken!, id, status, source);
       await load();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to update booking.');
+      return false;
     }
+  };
+
+  const handleModalDecide = async (status: 'accepted' | 'rejected' | 'completed') => {
+    if (!viewingBooking) return;
+    const ok = await decide(viewingBooking.id, status, viewingBooking.source);
+    if (ok) setViewingBooking(null);
   };
 
   const viewDetail = async (booking: HostBooking) => {
@@ -60,7 +72,7 @@ const HostBookingsPage: React.FC = () => {
     if (!booking.timeline?.length) {
       setBookingDetailLoading(true);
       try {
-        const detail = await hostApi.getBookingDetail(accessToken!, booking.id);
+        const detail = await hostApi.getBookingDetail(accessToken!, booking.id, booking.source);
         setViewingBooking(detail);
       } catch (e) {
         console.error('Failed to load booking detail', e);
@@ -74,8 +86,17 @@ const HostBookingsPage: React.FC = () => {
     event.preventDefault();
     if (!messageText.trim() || !viewingBooking) return;
     try {
-      await hostApi.messageGuest(accessToken!, viewingBooking.id, messageText);
-      const detail = await hostApi.getBookingDetail(accessToken!, viewingBooking.id);
+      await hostApi.messageGuest(
+        accessToken!,
+        viewingBooking.id,
+        messageText,
+        viewingBooking.source
+      );
+      const detail = await hostApi.getBookingDetail(
+        accessToken!,
+        viewingBooking.id,
+        viewingBooking.source
+      );
       setViewingBooking(detail);
       setMessageText('');
     } catch {
@@ -193,7 +214,7 @@ const HostBookingsPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.map((b) => (
-                  <tr key={b.id} className="hover:bg-gray-50 transition-colors">
+                  <tr key={`${b.source ?? 'host'}-${b.id}`} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
@@ -235,16 +256,16 @@ const HostBookingsPage: React.FC = () => {
                         >
                           <MessageSquare className="w-3 h-3 mr-1" /> Details
                         </button>
-                        {b.status === 'pending' && (
+                        {(b.status === 'pending' || b.status === 'upcoming') && (
                           <>
                             <button
-                              onClick={() => decide(b.id, 'accepted')}
+                              onClick={() => decide(b.id, 'accepted', b.source)}
                               className="px-3 py-1.5 rounded-full bg-green-600 text-xs font-bold text-white hover:bg-green-700"
                             >
                               Accept
                             </button>
                             <button
-                              onClick={() => decide(b.id, 'rejected')}
+                              onClick={() => decide(b.id, 'rejected', b.source)}
                               className="px-3 py-1.5 rounded-full bg-red-600 text-xs font-bold text-white hover:bg-red-700"
                             >
                               Reject
@@ -253,7 +274,7 @@ const HostBookingsPage: React.FC = () => {
                         )}
                         {b.status === 'accepted' && (
                           <button
-                            onClick={() => decide(b.id, 'completed')}
+                            onClick={() => decide(b.id, 'completed', b.source)}
                             className="px-3 py-1.5 rounded-full bg-gray-900 text-xs font-bold text-white hover:bg-black"
                           >
                             Mark completed
@@ -275,6 +296,7 @@ const HostBookingsPage: React.FC = () => {
           booking={viewingBooking}
           onClose={() => setViewingBooking(null)}
           onMessage={handleSendMessage}
+          onDecide={handleModalDecide}
           loading={bookingDetailLoading}
           messageText={messageText}
           setMessageText={setMessageText}
@@ -288,6 +310,7 @@ function BookingDetailModal({
   booking,
   onClose,
   onMessage,
+  onDecide,
   loading,
   messageText,
   setMessageText,
@@ -295,6 +318,7 @@ function BookingDetailModal({
   booking: HostBooking;
   onClose: () => void;
   onMessage: (e: React.FormEvent) => void;
+  onDecide: (status: 'accepted' | 'rejected' | 'completed') => void;
   loading: boolean;
   messageText: string;
   setMessageText: (value: string) => void;
@@ -353,11 +377,37 @@ function BookingDetailModal({
                 <h2 className="text-xl font-bold text-gray-900">{booking.experience_title}</h2>
                 <p className="text-sm text-gray-500">{booking.experience_city}</p>
               </div>
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${statusColor(booking.status)}`}
-              >
-                {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${statusColor(booking.status)}`}
+                >
+                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                </span>
+                {(booking.status === 'pending' || booking.status === 'upcoming') && (
+                  <>
+                    <button
+                      onClick={() => onDecide('accepted')}
+                      className="px-3 py-1.5 rounded-full bg-green-600 text-xs font-bold text-white hover:bg-green-700"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      onClick={() => onDecide('rejected')}
+                      className="px-3 py-1.5 rounded-full bg-red-600 text-xs font-bold text-white hover:bg-red-700"
+                    >
+                      Reject
+                    </button>
+                  </>
+                )}
+                {booking.status === 'accepted' && (
+                  <button
+                    onClick={() => onDecide('completed')}
+                    className="px-3 py-1.5 rounded-full bg-gray-900 text-xs font-bold text-white hover:bg-black"
+                  >
+                    Mark completed
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

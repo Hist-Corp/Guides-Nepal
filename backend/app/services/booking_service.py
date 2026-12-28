@@ -690,6 +690,20 @@ class BookingService:
             "listings_count": listings_count,
         }
 
+    def _assignment_experience_id(self, experience_id: int | None) -> int | None:
+        """Id that ``host_experience_guides`` rows use for this experience.
+
+        A host experience is addressed publicly as ``100000 + row id``, but its
+        assignment rows keep the raw row id.  Guide listings keep the public
+        id, so only host experiences are mapped back.
+        """
+        if experience_id is None:
+            return None
+        resolved = _resolve_experience(self.db, experience_id)
+        if resolved and resolved.get("source") == "host_experience":
+            return int(resolved["record_id"])
+        return int(experience_id)
+
     def _resolve_availability_guides(
         self, guide_id: int | None, experience_id: int | None = None
     ) -> list[int]:
@@ -712,12 +726,15 @@ class BookingService:
             owner = self._guide_listing_for(experience_id)
             if owner is not None and owner.guide_user_id:
                 return [int(owner.guide_user_id)]
-            # Catalogue experiences have no single owner: read every guide
-            # staffed on the experience, so the traveller calendar shows the
-            # dates one of them can take it before a guide is picked.
+            # Catalogue and host experiences have no single owner: read every
+            # guide staffed on the experience, so the traveller calendar shows
+            # the dates one of them can take it before a guide is picked.
             rows = (
                 self.db.query(HostExperienceGuide.guide_id)
-                .filter(HostExperienceGuide.experience_id == int(experience_id))
+                .filter(
+                    HostExperienceGuide.experience_id
+                    == self._assignment_experience_id(experience_id)
+                )
                 .all()
             )
             accounts: list[int] = []
@@ -1024,9 +1041,12 @@ class BookingService:
                 else []
             )
             if not account_ids:
+                # Host experiences have no single owner account: the traveller
+                # has to pick a guide or an agency, so the booking always lands
+                # on the guide the traveller chose.
                 raise HTTPException(
                     status_code=422,
-                    detail="Select a guide for this experience before booking.",
+                    detail="Select a guide or an agency before booking.",
                 )
         # A guide cannot book themselves as the guide for an experience.
         if any(int(account_id) == int(user_id) for account_id in account_ids):

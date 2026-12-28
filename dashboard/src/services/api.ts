@@ -58,8 +58,12 @@ export async function createHostBooking(payload: Record<string, unknown>) {
   return res.data
 }
 
-export async function decideHostBooking(id: number, status: "accepted" | "rejected") {
-  const res = await http.patch(`/host/bookings/${id}`, { status })
+export async function decideHostBooking(
+  id: number,
+  status: "accepted" | "rejected" | "completed",
+  source?: "host" | "marketplace"
+) {
+  const res = await http.patch(`/host/bookings/${id}`, { status }, { params: source ? { source } : {} })
   return res.data
 }
 
@@ -118,6 +122,11 @@ export async function getHostEarnings() {
   return res.data
 }
 
+export async function getHostEarningsSummary() {
+  const res = await http.get("/host/earnings/summary")
+  return res.data
+}
+
 export async function getHostPayouts() {
   const res = await http.get("/host/payouts")
   return res.data
@@ -128,13 +137,21 @@ export async function requestPayout(payload: { amount: number }) {
   return res.data
 }
 
-export async function getHostBookingDetail(id: number) {
-  const res = await http.get(`/host/bookings/${id}`)
+export async function getHostBookingDetail(id: number, source?: "host" | "marketplace") {
+  const res = await http.get(`/host/bookings/${id}`, { params: source ? { source } : {} })
   return res.data
 }
 
-export async function messageGuest(bookingId: number, message: string) {
-  const res = await http.post(`/host/bookings/${bookingId}/message`, { message })
+export async function messageGuest(
+  bookingId: number,
+  message: string,
+  source?: "host" | "marketplace"
+) {
+  const res = await http.post(
+    `/host/bookings/${bookingId}/message`,
+    { message },
+    { params: source ? { source } : {} }
+  )
   return res.data
 }
 

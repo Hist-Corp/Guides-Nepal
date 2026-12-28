@@ -1,6 +1,7 @@
 from .user import User as User
 from .booking import Booking as Booking
 from .booking_event import BookingEvent as BookingEvent
+from .booking_message import BookingMessage as BookingMessage
 from .booking import HostBooking as HostBooking
 from .booking import HostTour as HostTour
 from .booking import HostExperience as HostExperience
