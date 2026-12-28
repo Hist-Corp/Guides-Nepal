@@ -137,12 +137,47 @@ export interface GuideAvailabilityDay {
   price_per_person?: number | null;
   /** Bookable slots for the date (the chosen slots, else the capacity row). */
   capacity?: number | null;
+  /** True when an active lockup period blocks opening this date. */
+  locked?: boolean;
+}
+
+export interface GuideLockupInfo {
+  id: number;
+  experience_id: number;
+  experience_title: string | null;
+  lockup_days: number;
+  experience_start_date: string | null;
+  is_active: boolean;
+  window_start: string | null;
+  window_end: string | null;
+}
+
+export type GuideLockupRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+export interface GuideLockupRequest {
+  id: number;
+  lockup_id: number;
+  experience_id: number;
+  experience_title?: string | null;
+  guide_user_id: number;
+  interval_start: string;
+  interval_end: string;
+  reason: string;
+  status: GuideLockupRequestStatus;
+  approved_start?: string | null;
+  approved_end?: string | null;
+  decided_by_role?: string | null;
+  decided_at?: string | null;
+  decision_notes?: string | null;
+  created_at?: string | null;
 }
 
 export interface GuideAvailabilityCalendar {
   start: string;
   end: string;
   days: GuideAvailabilityDay[];
+  /** Lockup rule for the selected experience, when one is configured. */
+  lockup?: GuideLockupInfo | null;
 }
 
 export interface GuideOpenedDate {
@@ -316,6 +351,35 @@ export const guideDashboardApi = {
       `${API_BASE_URL}/guide/availability?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${scope}`,
     );
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to load availability.');
+    return res.json();
+  },
+  listLockupRequests: async (token: string): Promise<GuideLockupRequest[]> => {
+    const res = await authenticatedFetch(token, `${API_BASE_URL}/lockups/guide/requests`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to load lockup requests.');
+    return res.json();
+  },
+  createLockupRequest: async (
+    token: string,
+    payload: { experience_id: number; interval_start: string; interval_end: string; reason: string },
+  ): Promise<GuideLockupRequest> => {
+    const res = await authenticatedFetch(token, `${API_BASE_URL}/lockups/guide/requests`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const detail = (await res.json().catch(() => ({}))).detail;
+      const message = Array.isArray(detail)
+        ? detail.map((item: any) => item?.msg || JSON.stringify(item)).join(' ')
+        : detail;
+      throw new Error(message || 'Unable to submit the lockup exception request.');
+    }
+    return res.json();
+  },
+  cancelLockupRequest: async (token: string, id: number): Promise<GuideLockupRequest> => {
+    const res = await authenticatedFetch(token, `${API_BASE_URL}/lockups/guide/requests/${id}/cancel`, {
+      method: 'POST',
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Unable to cancel the request.');
     return res.json();
   },
   getOpenedDates: async (token: string): Promise<GuideOpenedDate[]> => {

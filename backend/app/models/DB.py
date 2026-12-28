@@ -29,6 +29,10 @@ from app.models.guide_assignment import (
     GuideExperienceAssignmentDetails as GuideExperienceAssignmentDetails,
 )
 from app.models.guide_assignment import WorkflowAuditLog as WorkflowAuditLog
+from app.models.experience_lockup import ExperienceLockup as ExperienceLockup
+from app.models.experience_lockup import (
+    LockupExceptionRequest as LockupExceptionRequest,
+)
 
 __all__ = [
     "User",
@@ -49,4 +53,6 @@ __all__ = [
     "GuideAssignmentChangeRequest",
     "GuideExperienceAssignmentDetails",
     "WorkflowAuditLog",
+    "ExperienceLockup",
+    "LockupExceptionRequest",
 ]

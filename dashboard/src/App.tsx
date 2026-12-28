@@ -43,6 +43,7 @@ const WriterGuidesContent = lazy(() => import('./writer/GuidesContent'));
 const WriterMedia = lazy(() => import('./writer/Media'));
 const WriterSeo = lazy(() => import('./writer/Seo'));
 const WriterExperienceReview = lazy(() => import('./writer/ExperienceReview'));
+const WriterLockupPeriods = lazy(() => import('./writer/LockupPeriods'));
 const RegionalHeadOverview = lazy(() => import('./regionalhead/Overview'));
 const RegionalApplications = lazy(() => import('./regionalhead/Applications'));
 const RegionalInfo = lazy(() => import('./regionalhead/Region'));
@@ -97,6 +98,7 @@ export default function App() {
             <Route path="intelligence" element={<AdminIntelligence />} />
             <Route path="customers" element={<Customers />} />
             <Route path="content" element={<AdminContent />} />
+            <Route path="lockups" element={<WriterLockupPeriods />} />
             <Route path="pages" element={<WriterPages />} />
             <Route path="blog" element={<WriterBlog />} />
             <Route path="guides-content" element={<WriterGuidesContent />} />
@@ -188,6 +190,7 @@ export default function App() {
             <Route index element={<WriterOverview />} />
             <Route path="pages" element={<WriterPages />} />
             <Route path="experiences" element={<WriterExperienceReview />} />
+            <Route path="lockups" element={<WriterLockupPeriods />} />
             <Route path="blog" element={<WriterBlog />} />
             <Route path="guides-content" element={<WriterGuidesContent />} />
             <Route

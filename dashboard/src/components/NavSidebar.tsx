@@ -167,6 +167,7 @@ export default function NavSidebar() {
             heading: "Platform",
             items: [
               { to: `${base}/content`, label: "Content", icon: "pen" },
+              { to: `${base}/lockups`, label: "Lockup Periods", icon: "calendar" },
               { to: `${base}/website-content`, label: "Website Content", icon: "globe" },
               { to: `${base}/settings`, label: "Settings", icon: "settings" },
             ],
@@ -253,6 +254,7 @@ export default function NavSidebar() {
             heading: "Content",
             items: [
               { to: `${base}/experiences`, label: "Experience Proposals", icon: "compass" },
+              { to: `${base}/lockups`, label: "Lockup Periods", icon: "calendar" },
               { to: `${base}/website-content`, label: "Website Content", icon: "globe" },
               { to: `${base}/pages`, label: "Pages", icon: "map" },
               { to: `${base}/blog`, label: "Blog", icon: "pen" },

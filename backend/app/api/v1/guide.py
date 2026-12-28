@@ -37,6 +37,7 @@ from app.schemas.guide_dashboard import (
 )
 from app.services.booking_service import BookingService
 from app.services.guide_availability_service import GuideAvailabilityService
+from app.services.lockup_service import LockupService
 from app.services.guide_assignment_service import GuideAssignmentService
 from app.services.guide_dashboard_service import GuideDashboardService
 
@@ -267,10 +268,16 @@ def guide_get_availability(
         start_date, end_date = service.parse_range(start, end)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    lockup = (
+        LockupService(db).get_lockup_info(int(experience_id))
+        if experience_id is not None
+        else None
+    )
     return {
         "start": start_date.isoformat(),
         "end": end_date.isoformat(),
         "days": service.calendar(int(guide.id), start_date, end_date, experience_id),
+        "lockup": lockup,
     }
 
 

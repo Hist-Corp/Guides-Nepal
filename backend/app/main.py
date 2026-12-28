@@ -32,6 +32,7 @@ from app.api.v1 import (
     regional_manager,
     agencies,
     operation_manager,
+    lockups,
 )
 import os
 import logging
@@ -143,6 +144,9 @@ app.include_router(
     operation_manager.router,
     prefix=settings.API_V1_STR,
     tags=["operation-manager"],
+)
+app.include_router(
+    lockups.router, prefix=settings.API_V1_STR, tags=["lockups"]
 )
 
 # Static file mounting with restrictions

@@ -40,3 +40,5 @@ from .message import MessageStatus as MessageStatus
 from .message import MessageReceipt as MessageReceipt
 from .message import UserSession as UserSession
 from .message import Notification as Notification
+from .experience_lockup import ExperienceLockup as ExperienceLockup
+from .experience_lockup import LockupExceptionRequest as LockupExceptionRequest

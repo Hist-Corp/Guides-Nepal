@@ -464,6 +464,13 @@ class GuideAvailabilityService:
         """
         opened = self._opened_days(guide_user_id, start, end, experience_id)
         capacity_rows = self._capacity_rows(guide_user_id, start, end)
+        # Dates inside an active lockup period are flagged so the guide
+        # calendar can block selection; approved overrides lift the flag.
+        from app.services.lockup_service import locked_calendar_days
+
+        locked_days = locked_calendar_days(
+            self.db, guide_user_id, experience_id, start, end
+        )
 
         by_day: dict[date, List[Booking]] = {}
         for booking in self._active_bookings(guide_user_id, start, end, experience_id):
@@ -521,6 +528,7 @@ class GuideAvailabilityService:
                     "capacity": capacity,
                     "max_slots": slots,
                     "price_per_person": price_per_person,
+                    "locked": day in locked_days,
                 }
             )
             day += timedelta(days=1)
@@ -703,6 +711,31 @@ class GuideAvailabilityService:
                 status_code=422,
                 detail=f"{days[0].isoformat()} is in the past. Only today and future dates can be changed.",
             )
+
+        if status == "available":
+            # Lockup guard: a guide cannot open a date inside the locked
+            # window unless a Content Manager approved an override for it.
+            from app.services.lockup_service import blocked_opening_dates
+
+            locked = blocked_opening_dates(
+                self.db, guide_user_id, experience_id, days
+            )
+            if locked:
+                listed = ", ".join(day.isoformat() for day in locked[:5])
+                if len(locked) > 5:
+                    listed += f" and {len(locked) - 5} more"
+                if experience_id is not None:
+                    detail = (
+                        f"{listed} fall inside a lockup period for this "
+                        "experience. Request an exception from the Content "
+                        "Manager to open them."
+                    )
+                else:
+                    detail = (
+                        f"{listed} fall inside a lockup period. Open dates for "
+                        "the specific experience, or request a lockup exception."
+                    )
+                raise HTTPException(status_code=409, detail=detail)
 
         key = None if experience_id is None else str(int(experience_id))
         by_day = {

@@ -19,6 +19,8 @@ import {
   guideDashboardApi,
   type GuideAvailabilityDay,
   type GuideListing,
+  type GuideLockupInfo,
+  type GuideLockupRequest,
 } from '../../services/guideDashboardApi';
 import {
   getCatalogueExperienceIdBySlug,
@@ -71,6 +73,16 @@ const GuideAvailabilityPage: React.FC = () => {
   const [price, setPrice] = useState('');
   // Dates clicked here are only staged; the confirm button writes them.
   const [pending, setPending] = useState<Record<string, 'available' | 'unavailable'>>({});
+  // Lockup period for the selected experience, plus the guide's own
+  // exception requests (submitted for Content Manager review).
+  const [lockupInfo, setLockupInfo] = useState<GuideLockupInfo | null>(null);
+  const [lockupRequests, setLockupRequests] = useState<GuideLockupRequest[]>([]);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestStart, setRequestStart] = useState('');
+  const [requestEnd, setRequestEnd] = useState('');
+  const [requestReason, setRequestReason] = useState('');
+  const [requestError, setRequestError] = useState('');
+  const [requestBusy, setRequestBusy] = useState(false);
 
   // Legacy assigned catalogue ids collide with city catalogue ids; resolve
   // them by slug and drop the ones with no city catalogue page.
@@ -148,6 +160,7 @@ const GuideAvailabilityPage: React.FC = () => {
           map[day.date] = day;
         });
         setDays(map);
+        setLockupInfo(data.lockup ?? null);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
       } finally {
@@ -174,6 +187,15 @@ const GuideAvailabilityPage: React.FC = () => {
     setPrice(selectedListing ? String(selectedListing.price) : '');
   }, [selectedExperienceId, selectedListing?.id, selectedListing?.max_guests, selectedListing?.price]);
 
+  const loadLockupRequests = useCallback(async () => {
+    if (!accessToken || user?.role !== 'guide') return;
+    try {
+      setLockupRequests(await guideDashboardApi.listLockupRequests(accessToken));
+    } catch {
+      setLockupRequests([]);
+    }
+  }, [accessToken, user?.role]);
+
   useEffect(() => {
     if (!accessToken || user?.role !== 'guide') return;
     guideDashboardApi
@@ -181,6 +203,72 @@ const GuideAvailabilityPage: React.FC = () => {
       .then(setListings)
       .catch(() => setListings([]));
   }, [accessToken, user?.role]);
+
+  useEffect(() => {
+    void loadLockupRequests();
+  }, [loadLockupRequests, selectedExperienceId]);
+
+  const openRequestModal = (date?: string) => {
+    const windowStart = lockupInfo?.window_start || today;
+    const windowEnd = lockupInfo?.window_end || today;
+    const preferred = date && date >= windowStart && date <= windowEnd ? date : windowStart;
+    setRequestStart(preferred);
+    setRequestEnd(preferred);
+    setRequestReason('');
+    setRequestError('');
+    setRequestOpen(true);
+  };
+
+  const submitLockupRequest = async () => {
+    if (!accessToken || !selectedExperienceId) {
+      setRequestError('Pick a listing experience first.');
+      return;
+    }
+    if (!requestStart || !requestEnd) {
+      setRequestError('Choose the first and last date to request.');
+      return;
+    }
+    if (requestEnd < requestStart) {
+      setRequestError('The last date must be on or after the first date.');
+      return;
+    }
+    if (requestReason.trim().length < 10) {
+      setRequestError('Write a formal reason of at least 10 characters.');
+      return;
+    }
+    setRequestBusy(true);
+    setRequestError('');
+    try {
+      await guideDashboardApi.createLockupRequest(accessToken, {
+        experience_id: selectedExperienceId,
+        interval_start: requestStart,
+        interval_end: requestEnd,
+        reason: requestReason.trim(),
+      });
+      setRequestOpen(false);
+      setRequestReason('');
+      setError('');
+      setNotice('Lockup exception request submitted. A Content Manager will review it.');
+      await loadLockupRequests();
+    } catch (submitError) {
+      setRequestError(
+        submitError instanceof Error ? submitError.message : 'Unable to submit the request.',
+      );
+    } finally {
+      setRequestBusy(false);
+    }
+  };
+
+  const cancelLockupRequest = async (requestId: number) => {
+    if (!accessToken) return;
+    try {
+      await guideDashboardApi.cancelLockupRequest(accessToken, requestId);
+      setNotice('Lockup exception request cancelled.');
+      await loadLockupRequests();
+    } catch (cancelError) {
+      setError(cancelError instanceof Error ? cancelError.message : 'Unable to cancel the request.');
+    }
+  };
 
   const confirmPending = async () => {
     const entries = Object.entries(pending);
@@ -256,6 +344,13 @@ const GuideAvailabilityPage: React.FC = () => {
       setError('Past dates cannot be changed.');
       return;
     }
+    if (day.locked) {
+      setError(
+        'This date is inside a lockup period. Submit an exception request for the Content Manager to open it.',
+      );
+      openRequestModal(day.date);
+      return;
+    }
     const target: 'available' | 'unavailable' =
       (pending[day.date] ?? day.status) === 'available' ? 'unavailable' : 'available';
     let dates = [day.date];
@@ -268,10 +363,15 @@ const GuideAvailabilityPage: React.FC = () => {
       // keeps the rest of the range from failing with them.
       dates = inRange
         .filter((entry) => (pending[entry.date] ?? entry.status) !== target)
+        .filter((entry) => target === 'unavailable' || !entry.locked)
         .filter((entry) => target === 'available' || entry.bookings === 0)
         .map((entry) => entry.date);
       if (dates.length === 0) {
-        setError('Those dates still have active bookings. Cancel them before closing the dates.');
+        setError(
+          target === 'available'
+            ? 'Those dates are locked or already booked. Request a lockup exception to open locked dates.'
+            : 'Those dates still have active bookings. Cancel them before closing the dates.',
+        );
         return;
       }
     }
@@ -290,7 +390,7 @@ const GuideAvailabilityPage: React.FC = () => {
 
   const openRemaining = () => {
     const dates = Object.values(days)
-      .filter((day) => day.date >= today && day.status === 'unavailable')
+      .filter((day) => day.date >= today && day.status === 'unavailable' && !day.locked)
       .map((day) => day.date);
     stageAll(dates, 'available');
   };
@@ -305,7 +405,7 @@ const GuideAvailabilityPage: React.FC = () => {
   const openWeekends = () => {
     const dates = Object.values(days)
       .filter((day) => {
-        if (day.date < today || day.status !== 'unavailable') return false;
+        if (day.date < today || day.status !== 'unavailable' || day.locked) return false;
         const d = new Date(day.date + 'T00:00:00').getDay();
         return d === 0 || d === 6;
       })
@@ -316,7 +416,7 @@ const GuideAvailabilityPage: React.FC = () => {
   const openWeekdays = () => {
     const dates = Object.values(days)
       .filter((day) => {
-        if (day.date < today || day.status !== 'unavailable') return false;
+        if (day.date < today || day.status !== 'unavailable' || day.locked) return false;
         const d = new Date(day.date + 'T00:00:00').getDay();
         return d >= 1 && d <= 5;
       })
@@ -337,9 +437,13 @@ const GuideAvailabilityPage: React.FC = () => {
   }, [anchor, days]);
 
   const stats = useMemo(() => {
-    const counts = { available: 0, unavailable: 0, booked: 0 };
+    const counts = { available: 0, unavailable: 0, booked: 0, locked: 0 };
     Object.values(days).forEach((day) => {
       if (day.date < today) return;
+      if (day.locked) {
+        counts.locked += 1;
+        return;
+      }
       counts[day.status] += 1;
     });
     return counts;
@@ -357,6 +461,7 @@ const GuideAvailabilityPage: React.FC = () => {
 
   const cellClass = (day: GuideAvailabilityDay, status: string, isPending: boolean) => {
     if (day.date < today) return 'border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed';
+    if (day.locked) return 'border-rose-200 bg-rose-50 text-rose-800 hover:border-rose-400';
     const base =
       status === 'available'
         ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-400'
@@ -426,6 +531,102 @@ const GuideAvailabilityPage: React.FC = () => {
           )}
         </div>
         )}
+
+        {!isHost && selectedExperienceId > 0 &&
+          ((lockupInfo && lockupInfo.is_active && lockupInfo.lockup_days > 0) ||
+            lockupRequests.some((item) => item.experience_id === selectedExperienceId)) && (
+            <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="flex items-center gap-2 text-sm font-bold text-rose-800">
+                    <Lock className="h-4 w-4" /> Lockup period
+                  </p>
+                  {lockupInfo && lockupInfo.is_active && lockupInfo.lockup_days > 0 ? (
+                    <p className="mt-1 max-w-2xl text-xs text-rose-700">
+                      A {lockupInfo.lockup_days}-day lockup applies to this experience. Guides
+                      cannot open dates inside the locked window
+                      {lockupInfo.window_start && lockupInfo.window_end
+                        ? ` (${lockupInfo.window_start} to ${lockupInfo.window_end})`
+                        : ''}
+                      . Click a locked date, or the button, to request an exception with a formal
+                      reason.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-rose-700">
+                      Your exception requests for this experience.
+                    </p>
+                  )}
+                </div>
+                {lockupInfo && lockupInfo.is_active && lockupInfo.lockup_days > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => openRequestModal()}
+                    className="rounded-full bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800"
+                  >
+                    Request exception
+                  </button>
+                )}
+              </div>
+              {lockupRequests.filter((item) => item.experience_id === selectedExperienceId)
+                .length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {lockupRequests
+                    .filter((item) => item.experience_id === selectedExperienceId)
+                    .map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-xl border border-rose-200 bg-white p-3 text-xs text-gray-700"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold text-gray-900">
+                            {item.interval_start} to {item.interval_end}
+                          </span>
+                          <span className="flex items-center gap-2">
+                            <span
+                              className={`rounded-full px-2 py-0.5 font-semibold ${
+                                item.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : item.status === 'pending'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : item.status === 'rejected'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-gray-200 text-gray-600'
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                            {item.status === 'pending' && (
+                              <button
+                                type="button"
+                                onClick={() => void cancelLockupRequest(item.id)}
+                                className="rounded-full border border-gray-300 px-2 py-0.5 font-semibold text-gray-600 hover:bg-gray-50"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </span>
+                        </div>
+                        <p className="mt-1">
+                          <span className="font-semibold">Reason:</span> {item.reason}
+                        </p>
+                        {item.approved_start && item.approved_end && (
+                          <p className="mt-1 text-emerald-700">
+                            <span className="font-semibold">Opened:</span> {item.approved_start} to{' '}
+                            {item.approved_end}
+                          </p>
+                        )}
+                        {item.decision_notes && (
+                          <p className="mt-1 text-gray-600">
+                            <span className="font-semibold">Manager note:</span>{' '}
+                            {item.decision_notes}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
 
         <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-bold text-gray-900">What travellers get</h2>
@@ -579,11 +780,16 @@ const GuideAvailabilityPage: React.FC = () => {
                       onClick={(event) => toggle(day, event.shiftKey)}
                       disabled={isPast || saving}
                       aria-pressed={status === 'available'}
-                      aria-label={`${day.date}: ${status}${day.bookings ? `, ${day.bookings} booking(s)` : ''}${pendingStatus ? ' (not saved yet)' : ''}`}
+                      aria-label={`${day.date}: ${day.locked ? 'locked by lockup period' : status}${day.bookings ? `, ${day.bookings} booking(s)` : ''}${pendingStatus ? ' (not saved yet)' : ''}`}
                       className={`flex min-h-24 flex-col items-start gap-1 rounded-xl border p-2 text-left transition-colors ${cellClass(day, status, Boolean(pendingStatus))}`}
                     >
                       <span className="text-sm font-bold">{Number(day.date.slice(-2))}</span>
-                      {status === 'available' && (
+                      {day.locked && (
+                        <span className="flex items-center gap-1 text-[11px] font-semibold">
+                          <Lock className="h-3 w-3" /> Locked
+                        </span>
+                      )}
+                      {!day.locked && status === 'available' && (
                         <span className="text-[11px] font-semibold">
                           {day.bookings > 0 && day.remaining !== null && day.remaining > 0
                             ? `Open · ${day.remaining} left`
@@ -592,13 +798,16 @@ const GuideAvailabilityPage: React.FC = () => {
                               : 'Open'}
                         </span>
                       )}
-                      {status === 'booked' && (
+                      {!day.locked && status === 'booked' && (
                         <span className="flex items-center gap-1 text-[11px] font-semibold">
                           <Lock className="h-3 w-3" /> Booked
                         </span>
                       )}
-                      {status === 'unavailable' && !isPast && (
+                      {!day.locked && status === 'unavailable' && !isPast && (
                         <span className="text-[11px] text-gray-400">Closed</span>
+                      )}
+                      {day.locked && (
+                        <span className="text-[10px] text-rose-600">Click to request</span>
                       )}
                       {pendingStatus && (
                         <span className="text-[10px] font-bold uppercase tracking-wide text-[#213448]">
@@ -631,12 +840,107 @@ const GuideAvailabilityPage: React.FC = () => {
               <span className="h-3 w-3 rounded-full border border-gray-300 bg-white" /> Unavailable (
               {stats.unavailable})
             </span>
+            {stats.locked > 0 && (
+              <span className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full border border-rose-300 bg-rose-50" /> Locked by
+                lockup ({stats.locked})
+              </span>
+            )}
           </div>
           <span className="inline-flex items-center gap-2 text-xs text-gray-500">
             <Info className="h-4 w-4" /> Tip: click dates to stage changes, then press Confirm. Shift-click a second date to stage the range.
           </span>
         </div>
       </main>
+      {requestOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setRequestOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-gray-100 bg-white p-5 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+                  <Lock className="h-4 w-4" /> Request lockup exception
+                </h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  Choose the dates inside the locked window and give a formal reason. A Content
+                  Manager will approve or deny the request.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRequestOpen(false)}
+                className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+              >
+                Close
+              </button>
+            </div>
+            <div className="mt-4 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-sm font-semibold text-gray-800">
+                  From
+                  <input
+                    type="date"
+                    value={requestStart}
+                    min={lockupInfo?.window_start || today}
+                    max={lockupInfo?.window_end || undefined}
+                    onChange={(event) => setRequestStart(event.target.value)}
+                    className="mt-1 w-full rounded-xl border border-gray-300 p-2.5 text-sm text-gray-800 focus:border-[#213448] focus:outline-none"
+                  />
+                </label>
+                <label className="block text-sm font-semibold text-gray-800">
+                  To
+                  <input
+                    type="date"
+                    value={requestEnd}
+                    min={lockupInfo?.window_start || today}
+                    max={lockupInfo?.window_end || undefined}
+                    onChange={(event) => setRequestEnd(event.target.value)}
+                    className="mt-1 w-full rounded-xl border border-gray-300 p-2.5 text-sm text-gray-800 focus:border-[#213448] focus:outline-none"
+                  />
+                </label>
+              </div>
+              <label className="block text-sm font-semibold text-gray-800">
+                Formal reason (required)
+                <textarea
+                  rows={4}
+                  value={requestReason}
+                  onChange={(event) => setRequestReason(event.target.value)}
+                  placeholder="Explain why these locked dates must be opened. At least 10 characters."
+                  className="mt-1 w-full rounded-xl border border-gray-300 p-2.5 text-sm text-gray-800 focus:border-[#213448] focus:outline-none"
+                />
+              </label>
+              {requestError && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {requestError}
+                </p>
+              )}
+              <div className="flex flex-wrap justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setRequestOpen(false)}
+                  disabled={requestBusy}
+                  className="rounded-full border border-gray-300 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void submitLockupRequest()}
+                  disabled={requestBusy}
+                  className="rounded-full bg-[#213448] px-4 py-2 text-sm font-bold text-white hover:bg-[#1a2a3a] disabled:opacity-50"
+                >
+                  {requestBusy ? 'Submitting…' : 'Submit request'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );

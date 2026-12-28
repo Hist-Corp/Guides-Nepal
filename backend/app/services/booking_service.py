@@ -1262,6 +1262,21 @@ class BookingService:
                 status_code=409,
                 detail="That guide is no longer taking bookings.",
             )
+        # Lockup guard: a locked night cannot take a new booking unless the
+        # Content Manager approved an override for this guide/experience.
+        from app.services.lockup_service import booking_lockup_block
+
+        locked_night = booking_lockup_block(
+            self.db, account_ids, booking_in.experience_id, nights
+        )
+        if locked_night is not None:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"{locked_night.isoformat()} is inside the lockup period for "
+                    "this experience and cannot be booked."
+                ),
+            )
         self._refuse_closed_stay(booking_in, agency_id, guide, nights, by_night)
         availability = by_night.get(
             booking_date, {"status": "unavailable", "price_per_person": None}

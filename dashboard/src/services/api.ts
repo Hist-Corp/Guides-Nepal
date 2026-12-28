@@ -362,6 +362,53 @@ export async function decideChangeRequest(
   return res.data
 }
 
+// --- Lockup periods (Content Manager / Content Writer) ---
+export async function getLockupExperiences() {
+  const res = await http.get("/lockups/experiences")
+  return res.data
+}
+
+export async function saveLockupExperience(
+  experienceId: number,
+  payload: {
+    lockup_days: number
+    experience_start_date?: string | null
+    is_active: boolean
+  }
+) {
+  const res = await http.put(`/lockups/experiences/${experienceId}`, payload)
+  return res.data
+}
+
+export async function removeLockupExperience(experienceId: number) {
+  const res = await http.delete(`/lockups/experiences/${experienceId}`)
+  return res.data
+}
+
+export async function getLockupRequests(status?: string) {
+  const params = status ? { status } : {}
+  const res = await http.get("/lockups/requests", { params })
+  return res.data
+}
+
+export async function decideLockupRequest(
+  id: number,
+  payload: {
+    action: "approve" | "deny"
+    notes?: string
+    override_start?: string
+    override_end?: string
+  }
+) {
+  const res = await http.post(`/lockups/requests/${id}/decision`, payload)
+  return res.data
+}
+
+export async function revokeLockupOverride(id: number, notes?: string) {
+  const res = await http.post(`/lockups/requests/${id}/revoke`, { notes })
+  return res.data
+}
+
 // --- Admin API functions ---
 export async function getAdminStats() {
   const res = await http.get("/admin/stats")
