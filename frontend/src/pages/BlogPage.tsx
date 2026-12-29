@@ -116,6 +116,58 @@ export const staticBlogPosts: BlogPost[] = [
     category: 'Wildlife',
     status: 'published',
   },
+  {
+    id: 8,
+    slug: 'best-places-to-visit-in-nepal',
+    title: '15 Best Places to Visit in Nepal',
+    excerpt:
+      'Discover 15 of the best places to visit in Nepal, from Kathmandu, Pokhara and Chitwan to Everest Base Camp, Lumbini, Mustang and Rara Lake.',
+    author: 'Guides Nepal Team',
+    date: '2026-11-01',
+    image:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80',
+    category: 'Travel Tips',
+    status: 'published',
+  },
+  {
+    id: 9,
+    slug: 'best-time-to-visit-nepal',
+    title: 'Best Time to Visit Nepal: Month-by-Month Guide',
+    excerpt:
+      'Find the best time to visit Nepal. Compare spring, monsoon, autumn and winter by month for trekking, wildlife, culture and sightseeing.',
+    author: 'Guides Nepal Team',
+    date: '2026-10-25',
+    image:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80',
+    category: 'Travel Tips',
+    status: 'published',
+  },
+  {
+    id: 10,
+    slug: 'complete-nepal-travel-guide',
+    title: 'Complete Nepal Travel Guide 2027',
+    excerpt:
+      'Plan your Nepal trip for 2027: best places to visit, travel seasons, local food, transport, packing tips and how a local guide helps.',
+    author: 'Guides Nepal Team',
+    date: '2026-10-20',
+    image:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80',
+    category: 'Travel Tips',
+    status: 'published',
+  },
+  {
+    id: 11,
+    slug: 'why-hire-local-guide-in-nepal',
+    title: 'Why Hire a Local Guide in Nepal: 8 Benefits',
+    excerpt:
+      'See how a local guide in Nepal improves culture, trekking, food and planning. Learn how to choose a reliable guide and when you need one.',
+    author: 'Guides Nepal Team',
+    date: '2026-11-05',
+    image:
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80',
+    category: 'Community',
+    status: 'published',
+  },
 ];
 
 const BlogPage: React.FC = () => {

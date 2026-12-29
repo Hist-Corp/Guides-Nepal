@@ -23,6 +23,10 @@ import { sustainableTravelNepalGuide } from './blogs/sustainable-travel-nepal-gu
 import { bhaktapurWalkingLivingHistory } from './blogs/bhaktapur-walking-living-history';
 import { howToBecomeLocalGuideNepal } from './blogs/how-to-become-local-guide-nepal';
 import { bardiyaNationalPark } from './blogs/bardiya-national-park';
+import { bestPlacesToVisitInNepal } from './blogs/best-places-to-visit-in-nepal';
+import { bestTimeToVisitNepal } from './blogs/best-time-to-visit-nepal';
+import { completeNepalTravelGuide } from './blogs/complete-nepal-travel-guide';
+import { whyHireLocalGuideInNepal } from './blogs/why-hire-local-guide-in-nepal';
 
 export const blogFullContent: BlogFullContent = {
   'hidden-gems-kathmandu': hiddenGemsKathmandu,
@@ -32,6 +36,10 @@ export const blogFullContent: BlogFullContent = {
   'bhaktapur-walking-living-history': bhaktapurWalkingLivingHistory,
   'how-to-become-local-guide-nepal': howToBecomeLocalGuideNepal,
   'bardiya-national-park': bardiyaNationalPark,
+  'best-places-to-visit-in-nepal': bestPlacesToVisitInNepal,
+  'best-time-to-visit-nepal': bestTimeToVisitNepal,
+  'complete-nepal-travel-guide': completeNepalTravelGuide,
+  'why-hire-local-guide-in-nepal': whyHireLocalGuideInNepal,
 };
 
 export function getBlogFaqs(content: string): { question: string; answer: string }[] {
