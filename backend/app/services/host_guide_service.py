@@ -1,14 +1,12 @@
 """Business logic for Host-managed guides (creation + experience assignment)."""
 
-from datetime import date
 from typing import List, Optional
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.enums import BookingStatus
 from app.core.security import get_password_hash, validate_password_strength
-from app.models.booking import Booking, HostExperience
+from app.models.booking import HostExperience
 from app.models.guide import Guide
 from app.models.guide_application import GuideApplication
 from app.models.host_guide import HostExperienceGuide, HostGuide
@@ -42,31 +40,7 @@ def _guide_to_payload(guide: Optional[Guide]) -> dict:
     }
 
 
-PROGRESS_LABELS = {
-    "suspended": "Suspended",
-    "profile_pending": "Profile pending",
-    "in_review": "In review",
-    "verified": "Verified",
-}
-
-
-def _row_to_response(
-    row: HostGuide,
-    guide: Optional[Guide],
-    *,
-    assigned_experiences: Optional[list] = None,
-    occupied: bool = False,
-) -> dict:
-    assigned_experiences = assigned_experiences or []
-    if row.status == "suspended":
-        progress_status = "suspended"
-    elif guide is None:
-        progress_status = "profile_pending"
-    elif guide.verified:
-        progress_status = "verified"
-    else:
-        progress_status = "in_review"
-    is_assigned = len(assigned_experiences) > 0
+def _row_to_response(row: HostGuide, guide: Optional[Guide]) -> dict:
     return {
         "id": row.id,
         "host_id": row.host_id,
@@ -80,12 +54,6 @@ def _row_to_response(
         "region": row.region,
         "documents": list(row.documents or []),
         "status": row.status,
-        "progress_status": progress_status,
-        "progress_label": PROGRESS_LABELS[progress_status],
-        "assignment_status": "assigned" if is_assigned else "unassigned",
-        "is_assigned": is_assigned,
-        "assigned_experiences": assigned_experiences,
-        "availability_status": "occupied" if occupied else "free",
         **_guide_to_payload(guide),
     }
 
@@ -107,72 +75,10 @@ class HostGuideService:
             if ids
             else {}
         )
-        assignments = (
-            self.db.query(
-                HostExperienceGuide.guide_id, HostExperienceGuide.experience_id
-            )
-            .filter(HostExperienceGuide.host_id == host_id)
-            .all()
-            if ids
-            else []
-        )
-        experience_ids: dict[int, set[int]] = {}
-        for guide_id, raw_experience_id in assignments:
-            try:
-                value = int(raw_experience_id)
-            except (TypeError, ValueError):
-                continue
-            # Assignments may store the raw row id or the public 100000 + id.
-            if 100000 <= value < 200000:
-                value -= 100000
-            experience_ids.setdefault(int(guide_id), set()).add(value)
-        all_experience_ids = set().union(*experience_ids.values()) if experience_ids else set()
-        titles = (
-            {
-                int(exp_id): title
-                for exp_id, title in self.db.query(
-                    HostExperience.id, HostExperience.title
-                )
-                .filter(HostExperience.id.in_(all_experience_ids))
-                .all()
-            }
-            if all_experience_ids
-            else {}
-        )
-        user_ids = [r.guide_user_id for r in rows if r.guide_user_id]
-        occupied_user_ids: set[int] = set()
-        if user_ids:
-            occupied_rows = (
-                self.db.query(Booking.guide_user_id)
-                .filter(
-                    Booking.guide_user_id.in_(user_ids),
-                    Booking.status.in_(
-                        (BookingStatus.upcoming, BookingStatus.accepted)
-                    ),
-                    Booking.date >= date.today(),
-                )
-                .distinct()
-                .all()
-            )
-            occupied_user_ids = {int(uid) for (uid,) in occupied_rows if uid}
-        out = []
-        for row in rows:
-            assigned = []
-            if row.guide_id:
-                for exp_id in sorted(experience_ids.get(int(row.guide_id), set())):
-                    if exp_id in titles:
-                        assigned.append({"id": exp_id, "title": titles[exp_id]})
-            out.append(
-                _row_to_response(
-                    row,
-                    guides.get(row.guide_id) if row.guide_id else None,
-                    assigned_experiences=assigned,
-                    occupied=bool(
-                        row.guide_user_id and int(row.guide_user_id) in occupied_user_ids
-                    ),
-                )
-            )
-        return out
+        return [
+            _row_to_response(r, guides.get(r.guide_id) if r.guide_id else None)
+            for r in rows
+        ]
 
     def create_guide(self, host: User, payload: HostGuideCreate) -> dict:
         email = str(payload.email).strip().lower()

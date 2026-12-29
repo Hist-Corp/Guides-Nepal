@@ -32,7 +32,7 @@ export default function PlatformOverview() {
   return (
     <PageShell
       title="Platform Overview"
-      description="Platform-wide control: users, agency applications, and support operations."
+      description="Platform-wide control: users, host applications, and support operations."
       noCard
     >
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -41,13 +41,13 @@ export default function PlatformOverview() {
         </div>
         <KPICard title="Total Users" value={loading ? "…" : stats.total_users || 0} sub="Registered users" />
         <KPICard title="Bookings" value={loading ? "…" : stats.total_bookings || 0} sub="Total bookings" />
-        <KPICard title="Agency Applications" value={loading ? "…" : apps.length} sub={`${pendingApps} pending approval`} />
+        <KPICard title="Host Applications" value={loading ? "…" : apps.length} sub={`${pendingApps} pending approval`} />
         <KPICard title="Support Tickets" value={loading ? "…" : tickets.length} sub={`${openTickets} open`} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SectionCard
-          title="Pending Agency Applications"
+          title="Pending Host Applications"
           subtitle="Applications awaiting approval"
         >
           {apps.filter((a) => a.status === "pending").length > 0 ? (

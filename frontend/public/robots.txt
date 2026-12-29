@@ -1,66 +1,13 @@
-# Guides Nepal robots.txt
-# Public pages are open to search and AI answer-discovery crawlers.
-# Private dashboard, account, checkout and auth routes are blocked.
-
 User-agent: *
 Allow: /
-Disallow: /dashboard
+Disallow: /dashboard/
 Disallow: /api/
 Disallow: /account
 Disallow: /profile
 Disallow: /bookings
-Disallow: /favorites
 Disallow: /chat
-Disallow: /messages
-Disallow: /maila-dai
-Disallow: /auth/
-Disallow: /reset-password
-Disallow: /regional/
-Disallow: /agency/
-Disallow: /guide/
-Disallow: /host/
 Disallow: /host-application
 Disallow: /become-guide
 Disallow: /guide-application
-Disallow: /experience/seo/
 
-# Search and answer-discovery crawlers (indexing and citation)
-User-agent: Googlebot
-Allow: /
-
-User-agent: Googlebot-Image
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-# Training-only crawlers: change to "Allow: /" if you want your content
-# used for model training. These are not needed for search discovery.
-User-agent: GPTBot
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Applebot-Extended
-Disallow: /
-
-Sitemap: https://guides-nepal-iota.vercel.app/sitemap.xml
+Sitemap: https://guides-nepal-nine.vercel.app/sitemap.xml

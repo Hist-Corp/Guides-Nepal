@@ -59,13 +59,6 @@ class HostGuideResponse(BaseModel):
     verified: bool = False
     rating: float = 0.0
     reviews: int = 0
-    # Live status shown in the agency "My Guides" list.
-    progress_status: str = "in_review"
-    progress_label: str = "In review"
-    assignment_status: str = "unassigned"
-    is_assigned: bool = False
-    assigned_experiences: list = Field(default_factory=list)
-    availability_status: str = "free"
 
     class Config:
         from_attributes = True

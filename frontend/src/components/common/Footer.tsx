@@ -130,21 +130,6 @@ export const Footer: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/trek-hiking" className="hover:text-primary transition-colors">
-                    Trekking &amp; hiking
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/food-tours" className="hover:text-primary transition-colors">
-                    Food tours
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/cultural-tours" className="hover:text-primary transition-colors">
-                    Cultural tours
-                  </Link>
-                </li>
-                <li>
                   <Link to="/how-it-works" className="hover:text-primary transition-colors">
                     How it works
                   </Link>

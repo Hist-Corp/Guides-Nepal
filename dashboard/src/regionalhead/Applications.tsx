@@ -17,7 +17,7 @@ export default function RegionalApplications() {
           onClick={() => setQueue("host")}
           className={`rounded-md px-3 py-1.5 ${queue === "host" ? "bg-darkBlue text-white" : "text-gray-600"}`}
         >
-          Agencies
+          Hosts
         </button>
       </div>
       {queue === "guide" ? <GuideApplicationsPanel /> : <HostApplicationsPanel />}

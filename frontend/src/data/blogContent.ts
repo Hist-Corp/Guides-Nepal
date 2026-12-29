@@ -6,8 +6,7 @@
  *
  * Body format is a lightweight markdown subset parsed by BlogDetailPage:
  * `## ` / `### ` headings (h2 builds the "In this guide" TOC), `> ` tip
- * callouts, `- ` / `1. ` lists, `**bold**`, `[link text](/internal-path)`,
- * and standalone image lines:
+ * callouts, `- ` / `1. ` lists, `**bold**`, and standalone image lines:
  * `![alt text](image-url "Optional caption")`.
  *
  * Individual blog contents live in ./blogs/ to keep each file manageable.
@@ -17,11 +16,6 @@ export interface BlogFullContent {
   [slug: string]: string;
 }
 
-export interface BlogFaq {
-  question: string;
-  answer: string;
-}
-
 import { hiddenGemsKathmandu } from './blogs/hidden-gems-kathmandu';
 import { foodieGuideNewariCuisine } from './blogs/foodie-guide-newari-cuisine';
 import { pokharaBeyondTouristTrail } from './blogs/pokhara-beyond-tourist-trail';
@@ -29,16 +23,8 @@ import { sustainableTravelNepalGuide } from './blogs/sustainable-travel-nepal-gu
 import { bhaktapurWalkingLivingHistory } from './blogs/bhaktapur-walking-living-history';
 import { howToBecomeLocalGuideNepal } from './blogs/how-to-become-local-guide-nepal';
 import { bardiyaNationalPark } from './blogs/bardiya-national-park';
-import { completeNepalTravelGuide } from './blogs/complete-nepal-travel-guide';
-import { bestPlacesToVisitInNepal } from './blogs/best-places-to-visit-in-nepal';
-import { bestTimeToVisitNepal } from './blogs/best-time-to-visit-nepal';
-import { whyHireLocalGuideInNepal } from './blogs/why-hire-local-guide-in-nepal';
 
 export const blogFullContent: BlogFullContent = {
-  'complete-nepal-travel-guide': completeNepalTravelGuide,
-  'best-places-to-visit-in-nepal': bestPlacesToVisitInNepal,
-  'best-time-to-visit-nepal': bestTimeToVisitNepal,
-  'why-hire-local-guide-in-nepal': whyHireLocalGuideInNepal,
   'hidden-gems-kathmandu': hiddenGemsKathmandu,
   'foodie-guide-newari-cuisine': foodieGuideNewariCuisine,
   'pokhara-beyond-tourist-trail': pokharaBeyondTouristTrail,
@@ -48,42 +34,22 @@ export const blogFullContent: BlogFullContent = {
   'bardiya-national-park': bardiyaNationalPark,
 };
 
-/** Pull visible FAQ pairs from a markdown article's FAQ section. */
-export function getBlogFaqs(raw: string): BlogFaq[] {
-  const lines = raw.split('\n');
-  const faqs: BlogFaq[] = [];
-  let inFaq = false;
-  let current: BlogFaq | null = null;
-
-  const flush = () => {
-    if (current?.question && current.answer.trim()) {
-      faqs.push({ question: current.question, answer: current.answer.trim() });
-    }
-    current = null;
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (line === '## Frequently Asked Questions') {
-      inFaq = true;
-      continue;
-    }
-    if (!inFaq) continue;
-    if (line.startsWith('## ')) {
-      flush();
-      break;
-    }
-    if (!line) continue;
-    const question = line.match(/^\*\*(.+?)\*\*$/);
-    if (question) {
-      flush();
-      current = { question: question[1].trim(), answer: '' };
-      continue;
-    }
-    if (current) {
-      current.answer = current.answer ? `${current.answer} ${line}` : line;
+export function getBlogFaqs(content: string): { question: string; answer: string }[] {
+  if (!content) return [];
+  const faqs: { question: string; answer: string }[] = [];
+  const lines = content.split('\n');
+  let current: { question: string; answer: string } | null = null;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^(q\d?[:\.]|\*\*q\*\*|question:)/i.test(trimmed)) {
+      if (current) faqs.push(current);
+      current = { question: trimmed.replace(/^(q\d?[:\.]|\*\*q\*\*|question:)/i, '').trim(), answer: '' };
+    } else if (/^(a\d?[:\.]|\*\*a\*\*|answer:)/i.test(trimmed)) {
+      if (current) current.answer = trimmed.replace(/^(a\d?[:\.]|\*\*a\*\*|answer:)/i, '').trim();
+    } else if (current && trimmed) {
+      current.answer = current.answer ? current.answer + ' ' + trimmed : trimmed;
     }
   }
-  flush();
+  if (current) faqs.push(current);
   return faqs;
 }

@@ -72,23 +72,17 @@ const HostExperiencesPage: React.FC = () => {
     try {
       const data = await hostApi.getExperiences(accessToken);
       // Strict filter: keep only experiences where this agency is explicitly
-      // listed as a participant (owner, host_experience_guides row, or
-      // assigned to one of its guides). Never show unrelated experiences.
+      // listed as a participant (owner or host_experience_guides row).
       const agencyId = userId;
       const scoped = data.filter((exp) => {
+        if (exp.is_participant === false) return false;
         const participants = [
           ...(exp.participant_host_ids ?? []),
           ...(exp.host_id !== undefined && exp.host_id !== null ? [exp.host_id] : []),
         ];
-        const hasOwnershipMeta =
-          exp.is_participant !== undefined ||
-          exp.participant_host_ids !== undefined ||
-          exp.host_id !== undefined;
-        if (!hasOwnershipMeta) return true; // older API: already server-scoped
-        if (exp.is_participant === false) return false;
-        if (agencyId === undefined || agencyId === null) return exp.is_participant === true;
-        if (participants.includes(agencyId)) return true;
-        return exp.is_participant === true && exp.host_id === agencyId;
+        if (agencyId === undefined || agencyId === null) return true;
+        if (participants.length === 0) return true; // older API: already scoped
+        return participants.includes(agencyId);
       });
       setExperiences(scoped);
     } catch (e) {

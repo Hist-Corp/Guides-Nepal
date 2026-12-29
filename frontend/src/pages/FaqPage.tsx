@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Header } from '../components/common/Header';
 import { Footer } from '../components/common/Footer';
 import { PageBackButton } from '../components/common/PageBackButton';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export const faqCategories = [
   {
@@ -35,6 +35,12 @@ export const faqCategories = [
 ];
 
 const FaqPage: React.FC = () => {
+  const [openItems, setOpenItems] = useState<string[]>([]);
+
+  const toggleItem = (id: string) => {
+    setOpenItems(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -58,20 +64,22 @@ const FaqPage: React.FC = () => {
                   <div className="space-y-3">
                     {category.questions.map((item, qIdx) => {
                       const id = `${catIdx}-${qIdx}`;
+                      const isOpen = openItems.includes(id);
                       return (
-                        <details
-                          key={id}
-                          open
-                          className="border border-slate-200 rounded-lg overflow-hidden group"
-                        >
-                          <summary className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                            <h3 className="font-medium text-slate-900">{item.q}</h3>
-                            <ChevronDown className="w-5 h-5 text-slate-500 shrink-0 group-open:rotate-180 transition-transform" />
-                          </summary>
-                          <div className="px-4 pb-4 text-slate-600">
-                            {item.a}
-                          </div>
-                        </details>
+                        <div key={id} className="border border-slate-200 rounded-lg overflow-hidden">
+                          <button
+                            onClick={() => toggleItem(id)}
+                            className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
+                          >
+                            <span className="font-medium text-slate-900">{item.q}</span>
+                            {isOpen ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}
+                          </button>
+                          {isOpen && (
+                            <div className="px-4 pb-4 text-slate-600">
+                              {item.a}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>

@@ -138,9 +138,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`d1-${currentCity.name}`}
                     src={currentImages[0]}
-                    alt={`${currentCity.name} highlights, Nepal`}
-                    loading="eager"
-                    fetchPriority="high"
+                    alt={`${currentCity.name} Highlights`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 animate-in fade-in zoom-in duration-500"
                   />
                 </div>
@@ -165,7 +163,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`d2-${currentCity.name}`}
                     src={currentImages[1]}
-                    alt={`Local scene in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Scene 1`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 animate-in fade-in zoom-in duration-500 delay-75"
                   />
                 </div>
@@ -173,7 +171,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`d3-${currentCity.name}`}
                     src={currentImages[2]}
-                    alt={`Street view in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Scene 2`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 animate-in fade-in zoom-in duration-500 delay-100"
                   />
                 </div>
@@ -185,7 +183,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`d4-${currentCity.name}`}
                     src={currentImages[3]}
-                    alt={`Culture in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Scene 3`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 animate-in fade-in zoom-in duration-500 delay-150"
                   />
                 </div>
@@ -193,7 +191,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`d5-${currentCity.name}`}
                     src={currentImages[4]}
-                    alt={`Travel scene in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Scene 4`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 animate-in fade-in zoom-in duration-500 delay-200"
                   />
                 </div>
@@ -208,9 +206,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`m1-${currentCity.name}`}
                     src={currentImages[0]}
-                    alt={`${currentCity.name} highlights, Nepal`}
-                    loading="eager"
-                    fetchPriority="high"
+                    alt={`${currentCity.name} Mobile 1`}
                     className="w-full h-full object-cover animate-in fade-in zoom-in duration-500"
                   />
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#FFF5E6] p-1.5 rounded-lg shadow-md scale-75">
@@ -224,7 +220,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`m2-${currentCity.name}`}
                     src={currentImages[1]}
-                    alt={`Local scene in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Mobile 2`}
                     className="w-full h-full object-cover animate-in fade-in zoom-in duration-500 delay-75"
                   />
                 </div>
@@ -236,7 +232,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`m3-${currentCity.name}`}
                     src={currentImages[2]}
-                    alt={`Landmark in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Mobile 3`}
                     className="w-full h-full object-cover animate-in fade-in zoom-in duration-500 delay-100"
                   />
                 </div>
@@ -262,7 +258,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`m4-${currentCity.name}`}
                     src={currentImages[3]}
-                    alt={`Culture in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Mobile 4`}
                     className="w-full h-full object-cover animate-in fade-in zoom-in duration-500 delay-150"
                   />
                 </div>
@@ -270,7 +266,7 @@ export const HeroSection: React.FC = () => {
                   <SafeImage
                     key={`m5-${currentCity.name}`}
                     src={currentImages[4]}
-                    alt={`Travel scene in ${currentCity.name}, Nepal`}
+                    alt={`${currentCity.name} Mobile 5`}
                     className="w-full h-full object-cover animate-in fade-in zoom-in duration-500 delay-200"
                   />
                 </div>

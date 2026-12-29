@@ -335,13 +335,6 @@ export const Header: React.FC = () => {
                           My experiences
                         </Link>
                         <Link
-                          to="/agency/guides"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary"
-                          onClick={() => setIsProfileDropdownOpen(false)}
-                        >
-                          My Guides
-                        </Link>
-                        <Link
                           to="/agency/bookings"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary"
                           onClick={() => setIsProfileDropdownOpen(false)}

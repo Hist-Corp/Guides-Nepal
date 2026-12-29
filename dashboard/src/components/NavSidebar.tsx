@@ -130,7 +130,7 @@ export default function NavSidebar() {
           {
             heading: "Marketplace",
             items: [
-              { to: `${base}/hosts`, label: "Agencies", icon: "home" },
+              { to: `${base}/hosts`, label: "Hosts", icon: "home" },
               { to: `${base}/guides`, label: "Guides", icon: "compass" },
               { to: `${base}/customers`, label: "Customers", icon: "user" },
             ],
@@ -138,7 +138,7 @@ export default function NavSidebar() {
           {
             heading: "Governance",
             items: [
-              { to: `${base}/host-applications`, label: "Agency Applications", icon: "mail" },
+              { to: `${base}/host-applications`, label: "Host Applications", icon: "mail" },
               { to: `${base}/guide-applications`, label: "Guide Applications", icon: "compass" },
               { to: `${base}/support-tickets`, label: "Support Tickets", icon: "ticket" },
               { to: `${base}/hierarchy`, label: "Role Hierarchy", icon: "shield" },
@@ -207,7 +207,7 @@ export default function NavSidebar() {
             heading: "Regional ops",
             items: [
               { to: `${base}/applications`, label: "Applications", icon: "mail" },
-              { to: `${base}/host-applications`, label: "Agency Applications", icon: "home" },
+              { to: `${base}/host-applications`, label: "Host Applications", icon: "home" },
               { to: `${base}/experiences`, label: "Guide Applications & Reviews", icon: "compass" },
               { to: `${base}/guide-experience-requests`, label: "Experience Requests", icon: "ticket" },
               { to: `${base}/assignment-changes`, label: "Assignment Changes", icon: "pen" },

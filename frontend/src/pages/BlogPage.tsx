@@ -2,11 +2,10 @@ import React from 'react';
 import { Header } from '../components/common/Header';
 import { Footer } from '../components/common/Footer';
 import { PageBackButton } from '../components/common/PageBackButton';
-import { Clock, User, ArrowRight, Calendar } from 'lucide-react';
+import { Clock, User, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getCmsBlogPosts } from '../services/cms';
-import { blogFullContent } from '../data/blogContent';
 
 function readingTime(text: string): number {
   const wordsPerMinute = 200;
@@ -14,89 +13,21 @@ function readingTime(text: string): number {
   return Math.max(1, Math.ceil(wordCount / wordsPerMinute));
 }
 
-function formatDate(date: string): string {
-  if (!date) return '';
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-export interface StaticBlogPost {
+// eslint-disable-next-line react-refresh/only-export-components
+interface BlogPost {
   id: number;
   slug: string;
   title: string;
   excerpt: string;
   author: string;
   date: string;
-  updatedAt?: string;
   image: string;
-  imageAlt?: string;
   category: string;
   status: string;
+  updatedAt?: string;
+  imageAlt?: string;
 }
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const staticBlogPosts: StaticBlogPost[] = [
-  {
-    id: 8,
-    slug: 'complete-nepal-travel-guide',
-    title: 'Nepal Travel Guide 2027: Everything You Need to Know Before Visiting Nepal',
-    excerpt:
-      'Plan your Nepal trip with one complete guide: best places to visit, travel seasons, local food, transport, packing tips and how a local guide helps.',
-    author: 'Guides Nepal Team',
-    date: '2026-12-29',
-    updatedAt: '2026-12-29',
-    image: '/images/blog/complete-nepal-travel-guide.webp',
-    imageAlt: 'Himalayan mountain panorama above a valley in Nepal',
-    category: 'Travel Guide',
-    status: 'published',
-  },
-  {
-    id: 9,
-    slug: 'best-places-to-visit-in-nepal',
-    title: '15 Best Places to Visit in Nepal for an Unforgettable Trip',
-    excerpt:
-      'Discover 15 of the best places to visit in Nepal, from Kathmandu, Pokhara and Chitwan to Everest Base Camp, Lumbini, Mustang and Rara Lake.',
-    author: 'Guides Nepal Team',
-    date: '2026-12-29',
-    updatedAt: '2026-12-29',
-    image: '/images/blog/best-places-to-visit-in-nepal.webp',
-    imageAlt: 'Historic temple square in Nepal at sunset',
-    category: 'Destinations',
-    status: 'published',
-  },
-  {
-    id: 10,
-    slug: 'best-time-to-visit-nepal',
-    title: 'Best Time to Visit Nepal: Month-by-Month Travel Guide',
-    excerpt:
-      'Compare spring, monsoon, autumn and winter in Nepal. See the best months for trekking, wildlife, culture and sightseeing.',
-    author: 'Guides Nepal Team',
-    date: '2026-12-29',
-    updatedAt: '2026-12-29',
-    image: '/images/blog/best-time-to-visit-nepal.webp',
-    imageAlt: 'Snowy Himalayan peaks at sunrise seen from Nagarkot, Nepal',
-    category: 'Travel Tips',
-    status: 'published',
-  },
-  {
-    id: 11,
-    slug: 'why-hire-local-guide-in-nepal',
-    title: 'Why Hiring a Local Guide in Nepal Makes Your Trip Better',
-    excerpt:
-      'See how a local guide in Nepal improves culture, trekking, food and planning. Learn how to choose a reliable guide and when you need one.',
-    author: 'Guides Nepal Team',
-    date: '2026-12-29',
-    updatedAt: '2026-12-29',
-    image: '/images/blog/why-hire-local-guide-in-nepal.webp',
-    imageAlt: 'Carved historic temple in the Kathmandu Valley, Nepal',
-    category: 'Travel Tips',
-    status: 'published',
-  },
+export const staticBlogPosts: BlogPost[] = [
   {
     id: 1,
     slug: 'hidden-gems-kathmandu',
@@ -273,12 +204,9 @@ const BlogPage: React.FC = () => {
                     <div className="h-48 relative overflow-hidden">
                       <img
                         src={post.image}
-                        alt={post.imageAlt || post.title}
-                        width={800}
-                        height={533}
+                        alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
-                        decoding="async"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#213448]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <span
@@ -288,22 +216,18 @@ const BlogPage: React.FC = () => {
                       </span>
                     </div>
                     <div className="p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2.5">
-                        <span className="flex items-center gap-1 text-xs text-slate-400">
+                      <div className="flex items-center justify-between mb-2.5">
+                        <span
+                          className="flex items-center gap-1 text-xs text-slate-400"
+                        >
                           <User className="w-3 h-3" />
                           {post.author}
                         </span>
                         <span className="flex items-center gap-1 text-xs text-slate-400">
                           <Clock className="w-3 h-3" />
-                          {readingTime(blogFullContent[post.slug] || post.excerpt)} min read
+                          {readingTime(post.excerpt)} min read
                         </span>
                       </div>
-                      {post.date && (
-                        <p className="mb-2 text-xs text-slate-400 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          <time dateTime={post.date}>{formatDate(post.date)}</time>
-                        </p>
-                      )}
                       <h2
                         className="font-bold text-lg mt-1 mb-2 text-slate-900 group-hover:text-primary transition-colors line-clamp-2 leading-tight"
                       >
@@ -313,7 +237,7 @@ const BlogPage: React.FC = () => {
                         {post.excerpt}
                       </p>
                       <div className="flex items-center gap-1 text-xs font-bold text-primary uppercase tracking-wide">
-                        Read more
+                        Read story
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>

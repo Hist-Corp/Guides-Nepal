@@ -61,9 +61,6 @@ const GuideAvailabilityPage: React.FC = () => {
   const { experienceId: routeExperienceId } = useParams<{ experienceId: string }>();
   const selectedExperienceId = Number(routeExperienceId) || 0;
   const [listings, setListings] = useState<GuideListing[]>([]);
-  const [hostExperiences, setHostExperiences] = useState<
-    { id: number; title: string; city: string; host_id?: number; price?: number }[]
-  >([]);
   const [anchor, setAnchor] = useState(() => startOfMonth(new Date()));
   const [days, setDays] = useState<Record<string, GuideAvailabilityDay>>({});
   const [loading, setLoading] = useState(true);
@@ -120,39 +117,13 @@ const GuideAvailabilityPage: React.FC = () => {
             label: `${experience.title} · ${experience.city}`,
           }))
       : [];
-  const hostOwnExperiences = isHost
-    ? hostExperiences
-        .filter((exp) => exp.host_id === user?.id)
-        .map((exp) => ({
-          id: exp.id,
-          label: `${exp.title} · ${exp.city}`,
-          group: 'own' as const,
-        }))
-    : [];
-  const hostAssignedExperiences = isHost
-    ? hostExperiences
-        .filter((exp) => exp.host_id !== user?.id)
-        .map((exp) => ({
-          id: exp.id,
-          label: `${exp.title} · ${exp.city}`,
-          group: 'assigned' as const,
-        }))
-    : [];
-  const experiences = (
-    isHost
-      ? [...hostOwnExperiences, ...hostAssignedExperiences]
-      : [
-          ...availableListings.map(({ listing, id }) => ({
-            id,
-            label: `${listing.title} · ${listing.city}`,
-            group: 'guide' as const,
-          })),
-          ...catalogueExperiences.map((experience) => ({
-            ...experience,
-            group: 'guide' as const,
-          })),
-        ]
-  ).filter((experience, index, all) => all.findIndex((item) => item.id === experience.id) === index);
+  const experiences = [
+    ...availableListings.map(({ listing, id }) => ({
+      id,
+      label: `${listing.title} · ${listing.city}`,
+    })),
+    ...catalogueExperiences,
+  ].filter((experience, index, all) => all.findIndex((item) => item.id === experience.id) === index);
   const selectedExperience = experiences.find((item) => item.id === selectedExperienceId);
   // The guide's own offer for the selected experience pre-fills the form; any
   // experience can still be opened at whatever slots and price they choose.
@@ -232,22 +203,6 @@ const GuideAvailabilityPage: React.FC = () => {
       .then(setListings)
       .catch(() => setListings([]));
   }, [accessToken, user?.role]);
-
-  // Agencies can open dates for their own listed experiences and for the
-  // experiences they are currently assigned to as a participant.
-  useEffect(() => {
-    if (!accessToken || user?.role !== 'host') return;
-    hostApi
-      .getExperiences(accessToken)
-      .then((rows) => setHostExperiences(Array.isArray(rows) ? rows : []))
-      .catch(() => setHostExperiences([]));
-  }, [accessToken, user?.role]);
-
-  useEffect(() => {
-    if (!isHost) return;
-    const selected = hostExperiences.find((exp) => exp.id === selectedExperienceId);
-    if (selected?.price !== undefined) setPrice(String(selected.price));
-  }, [isHost, selectedExperienceId, hostExperiences]);
 
   useEffect(() => {
     void loadLockupRequests();
@@ -549,11 +504,11 @@ const GuideAvailabilityPage: React.FC = () => {
           </Link>
         </div>
 
+        {!isHost && (
         <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <p className="mt-1 text-xs text-gray-500">
-            {isHost
-              ? 'Pick one of your listed experiences or an experience you are assigned to — the dates you open below are bookable for that experience only.'
-              : 'Pick the experience first — the dates you open below are bookable for that experience only.'}
+            Pick the experience first — the dates you open below are bookable for that experience
+            only.
           </p>
           <div className="relative w-full group max-w-xl">
             <ExperienceSelect
@@ -564,25 +519,18 @@ const GuideAvailabilityPage: React.FC = () => {
               }))}
               onChange={(id) =>
                 navigate(
-                  id
-                    ? `/${isHost ? 'agency' : 'guide'}/availability/${id}`
-                    : `/${isHost ? 'agency' : 'guide'}/availability`,
+                  id ? `/guide/availability/${id}` : '/guide/availability',
                 )
               }
-              label={isHost ? 'Agency experience' : 'Listing experience'}
-              placeholder={
-                isHost ? 'Select an experience' : 'All experiences (shared dates)'
-              }
+              label="Listing experience"
+              placeholder="All experiences (shared dates)"
             />
           </div>
           {experiences.length === 0 && (
-            <p className="mt-2 text-xs text-gray-500">
-              {isHost
-                ? 'You have no listed or assigned experiences yet.'
-                : 'You have no listing experiences yet.'}
-            </p>
+            <p className="mt-2 text-xs text-gray-500">You have no listing experiences yet.</p>
           )}
         </div>
+        )}
 
         {!isHost && selectedExperienceId > 0 &&
           ((lockupInfo && lockupInfo.is_active && lockupInfo.lockup_days > 0) ||

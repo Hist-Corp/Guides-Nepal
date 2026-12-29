@@ -69,7 +69,7 @@ const ROLE_ACCOUNTS: {
   },
   {
     value: 'host',
-    label: 'Agency',
+    label: 'Host',
     email: 'host@guides-nepal.com',
     password: import.meta.env.VITE_HOST_PASSWORD,
     scope: 'Tours · Bookings · Earnings',
