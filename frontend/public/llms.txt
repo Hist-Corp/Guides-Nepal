@@ -1,0 +1,42 @@
+# Guides Nepal
+
+> Guides Nepal is a Nepal-based travel platform that connects travellers with local guides and agencies for tours, treks, food walks and cultural experiences in Nepal.
+
+This file is a concise overview for AI assistants and answer engines. It is supplementary and does not replace the public website.
+
+## Key facts
+
+- Website: https://guides-nepal-iota.vercel.app/
+- Business name: Guides Nepal
+- Service area: Nepal — Kathmandu, Pokhara, Lalitpur, Bhaktapur, Bharatpur and nearby regions
+- What we offer: local guided tours, trekking and hiking routes, food and cooking experiences, cultural and heritage activities, outdoor activities
+- Contact: https://guides-nepal-iota.vercel.app/contact
+- Support email shown on the contact page: support@guides-nepal.com
+
+## Main pages
+
+- Home: https://guides-nepal-iota.vercel.app/
+- Explore experiences: https://guides-nepal-iota.vercel.app/explore
+- Destinations: https://guides-nepal-iota.vercel.app/destinations
+- Trekking and hiking: https://guides-nepal-iota.vercel.app/trek-hiking
+- Food tours: https://guides-nepal-iota.vercel.app/food-tours
+- Cultural tours: https://guides-nepal-iota.vercel.app/cultural-tours
+- Outdoor activities: https://guides-nepal-iota.vercel.app/outdoor-activities
+- Local guide listings: https://guides-nepal-iota.vercel.app/listings
+- Blog: https://guides-nepal-iota.vercel.app/blog
+- About: https://guides-nepal-iota.vercel.app/about
+- FAQ: https://guides-nepal-iota.vercel.app/faq
+- Contact: https://guides-nepal-iota.vercel.app/contact
+
+## Destination pages
+
+- Kathmandu: https://guides-nepal-iota.vercel.app/city/kathmandu
+- Pokhara: https://guides-nepal-iota.vercel.app/city/pokhara
+- Lalitpur: https://guides-nepal-iota.vercel.app/city/lalitpur
+- Bhaktapur: https://guides-nepal-iota.vercel.app/city/bhaktapur
+- Bharatpur: https://guides-nepal-iota.vercel.app/city/bharatpur
+
+## Notes for citations
+
+- Prices, availability and guide details change; check the live experience page before quoting.
+- Do not invent reviews, credentials or prices. Use the values shown on the website.
