@@ -17,10 +17,10 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { getCmsBlogPosts, type CmsBlogPost } from '../services/cms';
-import { staticBlogPosts } from './BlogPage';
+import { staticBlogPosts, type StaticBlogPost } from './BlogPage';
 import { blogFullContent } from '../data/blogContent';
 
-type BlogPost = (typeof staticBlogPosts)[number] & { content?: string };
+type BlogPost = StaticBlogPost & { content?: string };
 type FactRow = { label: string; value: string };
 type AuthorBio = { name: string; role: string; bio: string };
 type Block =
@@ -35,6 +35,17 @@ type Block =
   | { kind: 'author-bio'; bios: AuthorBio[] }
   | { kind: 'faq'; question: string; answer: string };
 
+function formatBlogDate(date: string): string {
+  if (!date) return '';
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
 function slugifyHeading(text: string): string {
   return text
     .toLowerCase()
@@ -45,13 +56,32 @@ function slugifyHeading(text: string): string {
 }
 
 function renderInline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
         <strong key={i} className="font-semibold text-slate-900">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (link) {
+      const label = link[1];
+      const href = link[2];
+      const className =
+        'font-semibold text-primary underline decoration-primary/30 underline-offset-2 hover:text-[#213448] hover:decoration-primary';
+      if (href.startsWith('/')) {
+        return (
+          <Link key={i} to={href} className={className}>
+            {label}
+          </Link>
+        );
+      }
+      return (
+        <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={className}>
+          {label}
+        </a>
       );
     }
     return <React.Fragment key={i}>{part}</React.Fragment>;
@@ -253,17 +283,29 @@ function parseContent(raw: string): Block[] {
 
 const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [post, setPost] = useState<BlogPost | null>(() => {
+    if (!slug) return null;
+    const staticPost = staticBlogPosts.find((p) => p.slug === slug);
+    return staticPost ? { ...staticPost, content: blogFullContent[slug] || '' } : null;
+  });
+  const [loading, setLoading] = useState(() => {
+    if (!slug) return false;
+    return !staticBlogPosts.some((p) => p.slug === slug);
+  });
 
   useEffect(() => {
-    setLoading(true);
     if (!slug) {
+      setPost(null);
       setLoading(false);
       return;
     }
 
     const staticPost = staticBlogPosts.find((p) => p.slug === slug);
+    if (staticPost) {
+      setPost({ ...staticPost, content: blogFullContent[slug] || '' });
+    } else {
+      setLoading(true);
+    }
 
     getCmsBlogPosts()
       .then((cmsPosts) => {
@@ -420,9 +462,24 @@ const BlogDetailPage: React.FC = () => {
       <Header />
       <PageBackButton />
       <main id="main-content" className="flex-grow bg-white">
-        <section className="bg-gradient-to-b from-[#213448] to-[#2c4a63] py-14 text-white">
+        <section className="bg-gradient-to-b from-[#213448] to-[#2c4a63] py-12 md:py-14 text-white">
           <div className="container mx-auto px-4 max-w-4xl text-center">
-            <div className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-4">
+            <nav aria-label="Breadcrumb" className="mb-5 text-xs text-white/70">
+              <ol className="flex flex-wrap items-center justify-center gap-1.5">
+                <li>
+                  <Link to="/" className="hover:text-white transition-colors">Home</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link to="/blog" className="hover:text-white transition-colors">Blog</Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="text-white/90 line-clamp-1 max-w-[60vw] sm:max-w-md">
+                  {post.title}
+                </li>
+              </ol>
+            </nav>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-4">
               <span className="inline-flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full">
                 <Tag className="w-3 h-3" /> {post.category}
               </span>
@@ -432,18 +489,19 @@ const BlogDetailPage: React.FC = () => {
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold leading-tight mb-4">{post.title}</h1>
             <p className="text-lg text-white/80 max-w-2xl mx-auto">{post.excerpt}</p>
-            <div className="flex items-center justify-center gap-5 mt-6 text-sm text-white/70">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-6 text-sm text-white/70">
               <span className="flex items-center gap-1.5">
                 <User className="w-4 h-4" /> {post.author}
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />{' '}
-                {new Date(post.date).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+                <time dateTime={post.date}>Published {formatBlogDate(post.date)}</time>
               </span>
+              {post.updatedAt && (
+                <span className="flex items-center gap-1.5">
+                  <time dateTime={post.updatedAt}>Updated {formatBlogDate(post.updatedAt)}</time>
+                </span>
+              )}
               <button onClick={handleShare} className="flex items-center gap-1.5 hover:text-white">
                 <Share2 className="w-4 h-4" /> Share
               </button>
@@ -454,13 +512,39 @@ const BlogDetailPage: React.FC = () => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="flex flex-col lg:flex-row gap-8">
-              <article className="lg:w-2/3">
+              <article className="lg:w-2/3 min-w-0">
+                {toc.length > 0 && (
+                  <details className="lg:hidden mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <summary className="cursor-pointer font-bold text-slate-900 text-sm flex items-center gap-2 list-none [&::-webkit-details-marker]:hidden">
+                      <FileText className="w-4 h-4 text-primary" />
+                      In this guide ({toc.length} sections)
+                      <ChevronRight className="w-4 h-4 ml-auto rotate-90" />
+                    </summary>
+                    <ol className="mt-3 space-y-1.5">
+                      {toc.map((h, idx) => (
+                        <li key={h.id}>
+                          <a
+                            href={`#${encodeURIComponent(h.id)}`}
+                            className="flex items-start gap-2 text-sm text-slate-600 hover:text-primary py-1"
+                          >
+                            <span className="text-xs font-bold text-slate-400 mt-0.5">{idx + 1}.</span>
+                            <span>{h.text}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
                 <figure className="rounded-2xl overflow-hidden mb-8 shadow-sm border border-slate-100">
                   <img
                     src={safeImage}
-                    alt={post.title}
-                    className="w-full h-72 md:h-96 object-cover"
+                    alt={post.imageAlt || post.title}
+                    width={1200}
+                    height={700}
+                    className="w-full h-64 sm:h-72 md:h-96 object-cover"
                     loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                   />
                 </figure>
                 <div className="text-slate-700 leading-relaxed text-[1.05rem]">
@@ -588,11 +672,11 @@ const BlogDetailPage: React.FC = () => {
                           key={i}
                           className="mb-6 border-b border-slate-100 pb-4 last:border-0 last:pb-0"
                         >
-                          <p className="font-bold text-slate-900 text-[0.98rem] mb-1">
+                          <h3 className="font-bold text-slate-900 text-[1rem] mb-1.5">
                             {block.question}
-                          </p>
+                          </h3>
                           <p className="text-slate-600 text-[0.95rem] leading-relaxed">
-                            {block.answer}
+                            {renderInline(block.answer)}
                           </p>
                         </div>
                       );
@@ -644,6 +728,29 @@ const BlogDetailPage: React.FC = () => {
                     );
                   })}
                 </div>
+
+                <section className="mt-10 rounded-2xl border border-[#DCE5ED] bg-[#FDF8F5] p-6 sm:p-7">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+                    Plan your Nepal trip with local guides
+                  </h2>
+                  <p className="text-slate-600 text-[0.98rem] leading-relaxed mb-5">
+                    Browse local guided experiences, or send your travel dates and questions to the Guides Nepal team.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      to="/listings"
+                      className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-[#1a2a3a] transition-colors"
+                    >
+                      Browse local guides
+                    </Link>
+                    <Link
+                      to="/contact"
+                      className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-primary hover:text-primary transition-colors"
+                    >
+                      Ask a travel question
+                    </Link>
+                  </div>
+                </section>
               </article>
 
               <aside className="lg:w-1/3 space-y-6 lg:sticky lg:top-24 self-start w-full">
@@ -721,9 +828,12 @@ const BlogDetailPage: React.FC = () => {
                         <div className="flex gap-3">
                           <img
                             src={sanitizeImageUrl(p.image)}
-                            alt={p.title}
+                            alt={p.imageAlt || p.title}
+                            width={80}
+                            height={64}
                             className="w-20 h-16 rounded-lg object-cover shrink-0"
                             loading="lazy"
+                            decoding="async"
                           />
                           <div>
                             <h4 className="font-bold text-slate-900 text-sm leading-snug group-hover:text-primary">
@@ -741,7 +851,7 @@ const BlogDetailPage: React.FC = () => {
                     Book a verified agency for the places in this story.
                   </p>
                   <Link
-                    to="/guides"
+                    to="/listings"
                     className="inline-block bg-amber-400 text-slate-900 font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-amber-300"
                   >
                     Find your guide

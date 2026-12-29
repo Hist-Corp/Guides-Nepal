@@ -50,24 +50,35 @@ export function useImagePlacement(key: string): string | null {
 export function useSeoMeta(page: string, fallbackTitle: string) {
   useEffect(() => {
     let alive = true
+    const setMeta = (selector: string, content: string) => {
+      let meta = document.head.querySelector(selector)
+      if (!meta) {
+        const [attr, value] = selector.replace(/^meta\[|\]$/g, '').split('=')
+        meta = document.createElement('meta')
+        meta.setAttribute(attr, value.replace(/["']/g, ''))
+        document.head.appendChild(meta)
+      }
+      meta.setAttribute('content', content)
+    }
     getCmsSeoEntries().then((entries) => {
       if (!alive) return
       const entry = entries.find(
         (e) => (e.page || '').toLowerCase().replace(/\s+/g, '-') === page.toLowerCase()
       )
-      if (entry) {
-        if (entry.title) document.title = entry.title
-        if (entry.description) {
-          let meta = document.querySelector('meta[name="description"]')
-          if (!meta) {
-            meta = document.createElement('meta')
-            meta.setAttribute('name', 'description')
-            document.head.appendChild(meta)
-          }
-          meta.setAttribute('content', entry.description)
-        }
-      } else {
-        document.title = fallbackTitle
+      if (!entry) {
+        // No dashboard override: keep the route SEO title set by RouteSeo.
+        if (!document.title) document.title = fallbackTitle
+        return
+      }
+      if (entry.title) {
+        document.title = entry.title
+        setMeta('meta[property="og:title"]', entry.title)
+        setMeta('meta[name="twitter:title"]', entry.title)
+      }
+      if (entry.description) {
+        setMeta('meta[name="description"]', entry.description)
+        setMeta('meta[property="og:description"]', entry.description)
+        setMeta('meta[name="twitter:description"]', entry.description)
       }
     })
     return () => {

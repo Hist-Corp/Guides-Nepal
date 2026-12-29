@@ -20,7 +20,7 @@ export default function HostOverview() {
   const earningsTotal = b.filter((x: any) => x.status === "accepted" || x.status === "completed").reduce((sum: number, x: any) => sum + Number(x.total_price || 0), 0)
   return (
     <PageShell
-      title="Host Overview"
+      title="Agency Overview"
       description="Your listings, bookings, and earnings at a glance."
       noCard
     >

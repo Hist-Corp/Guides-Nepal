@@ -9,6 +9,7 @@ import {
   Settings,
   LogOut,
   Info,
+  Users,
 } from 'lucide-react';
 import { Header } from '../../components/common/Header';
 import { Footer } from '../../components/common/Footer';
@@ -69,6 +70,12 @@ const HostDashboardPage: React.FC = () => {
       title: 'Bookings',
       description: 'Review, accept, and track upcoming and past bookings.',
       to: '/agency/bookings',
+    },
+    {
+      icon: Users,
+      title: 'My Guides',
+      description: 'See your guides and their progress, assignment, and availability.',
+      to: '/agency/guides',
     },
     {
       icon: Wallet,

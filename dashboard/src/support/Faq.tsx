@@ -10,7 +10,7 @@ export default function SupportFaq() {
     },
     {
       q: "Guide no-show",
-      a: "Collect the booking details, apologise to the customer, and coordinate with the Host to arrange a replacement or refund."
+      a: "Collect the booking details, apologise to the customer, and coordinate with the Agency to arrange a replacement or refund."
     },
     {
       q: "Refund request",

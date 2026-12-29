@@ -8,7 +8,7 @@ const HIERARCHY = [
   { role: "operation-manager", emoji: "🧭", label: "Operation Manager", note: "Analytics, payments & operations", level: 3 },
   { role: "regional-head", emoji: "🗺️", label: "Regional Head", note: "Scoped by region", level: 4 },
   { role: "customer-support", emoji: "🎧", label: "Customer Support", note: "Tickets & FAQ", level: 5 },
-  { role: "host", emoji: "🏠", label: "Host", note: "Own records", level: 6 },
+  { role: "host", emoji: "🏠", label: "Agency", note: "Own records", level: 6 },
 ];
 
 type Perm = "full" | "own" | "region" | "no";
@@ -19,12 +19,12 @@ const ROW_LABELS: Record<string, string> = {
   "operation-manager": "Operation\nManager",
   "regional-head": "Regional\nHead",
   "customer-support": "Cust.\nSupport",
-  host: "Host",
+  host: "Agency",
 };
 
 const MATRIX: { area: string; perms: Record<string, Perm> }[] = [
   { area: "Users & roles", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
-  { area: "Host applications", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "region", "customer-support": "no", host: "no" } },
+  { area: "Agency applications", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "region", "customer-support": "no", host: "no" } },
   { area: "Support tickets", perms: { admin: "full", "content-manager": "no", "operation-manager": "no", "regional-head": "no", "customer-support": "full", host: "no" } },
   { area: "Website content", perms: { admin: "full", "content-manager": "own", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },
   { area: "Pages, blog & SEO", perms: { admin: "full", "content-manager": "own", "operation-manager": "no", "regional-head": "no", "customer-support": "no", host: "no" } },

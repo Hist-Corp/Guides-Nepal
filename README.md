@@ -148,7 +148,7 @@ Admin
     ├── Operational Manager
     ├── Regional Head (by region)
     ├── Customer Support
-    └── Host
+    └── Agency
 
 Non-dashboard
     ├── Guide   (public frontend only)
@@ -164,7 +164,7 @@ Non-dashboard
 | **Operational Manager** | `/dashboard/operations/*` | Operations oversight, cross-region monitoring, system health, staff coordination |
 | **Regional Head** | `/dashboard/regional-head/*` | Manage host applications for assigned region, view regional information |
 | **Customer Support** | `/dashboard/customer-support/*` | View and manage support tickets, respond to customer inquiries |
-| **Host** | `/dashboard/host/*` | Manage own tours, view bookings, track earnings, view performance metrics |
+| **Agency** | `/dashboard/host/*` | Manage own tours, view bookings, track earnings, view performance metrics |
 | **Guide** | *none — no dashboard console* | Public frontend only. Scoped API at `GET /api/v1/guide/me` (`require_role("guide")`) returns its own record and granted capabilities |
 | **Traveler** | *none — no dashboard console* | Browse experiences, book tours, chat with guides, view profiles (default role) |
 
@@ -190,7 +190,7 @@ The system comes with the following pre-configured users for development and tes
 | `regional-6@guides-nepal.com` | Regional Head | `RegionalManager123!` | Karnali Province |
 | `regional-7@guides-nepal.com` | Regional Head | `RegionalManager123!` | Sudurpashchim Province |
 | `support@guides-nepal.com` | Customer Support | `Support@2024` | Tickets · FAQ |
-| `host@guides-nepal.com` | Host | `Host@2024` | Tours · Bookings · Earnings |
+| `host@guides-nepal.com` | Agency | `Host@2024` | Tours · Bookings · Earnings |
 | `test@guides-nepal.com` | Guide | `Test@2024` | Public frontend · **cannot sign in to the dashboard** |
 | `guide@guides-nepal.com` | Guide | `Guide@2024` | Catalog guide · **cannot sign in to the dashboard** |
 | `traveler@guides-nepal.com` | Traveler | `Traveler@2024` | Public site only · **cannot sign in to the dashboard** |

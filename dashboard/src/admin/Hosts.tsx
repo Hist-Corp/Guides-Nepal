@@ -11,9 +11,9 @@ export default function AdminHosts() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-xl font-semibold text-darkBlue">Hosts</div>
+        <div className="text-xl font-semibold text-darkBlue">Agencies</div>
         <button className="rounded-lg px-3 py-2 bg-brand-yellow text-darkBlue font-semibold" onClick={() => setOpenAdd(true)}>
-          Add host
+          Add agency
         </button>
       </div>
       <Table
@@ -65,7 +65,7 @@ export default function AdminHosts() {
       />
       <Modal
         open={openEdit !== null}
-        title="Edit host"
+        title="Edit agency"
         onClose={() => setOpenEdit(null)}
       >
         {openEdit !== null && (
@@ -84,7 +84,7 @@ export default function AdminHosts() {
           />
         )}
       </Modal>
-      <Modal open={openAdd} title="Add host" onClose={() => setOpenAdd(false)}>
+      <Modal open={openAdd} title="Add agency" onClose={() => setOpenAdd(false)}>
         <HostForm
           onSubmit={(v) => {
             setRows((prev) => [

@@ -5,6 +5,7 @@ import { PageBackButton } from '../components/common/PageBackButton';
 import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useCmsSection, useSeoMeta } from '../hooks/useCms';
 import { sendContactMessage } from '../services/publicApi';
+import { trackEvent } from '../utils/analytics';
 
 const ContactPage: React.FC = () => {
   useSeoMeta('contact', 'Contact Us | Guides Nepal');
@@ -24,6 +25,7 @@ const ContactPage: React.FC = () => {
     setSent(null);
     try {
       const result = await sendContactMessage({ name, email, subject: subject || 'General inquiry', message });
+      trackEvent('contact_form_submit', { form: 'contact', synced: result.synced });
       setSent(
         result.synced
           ? "Message sent! We'll get back to you within 24 hours."
@@ -103,27 +105,27 @@ const ContactPage: React.FC = () => {
                   <h2 className="text-2xl font-bold text-slate-900 mb-6">Send a Message</h2>
                   <form onSubmit={handleContactSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
-                      <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                      <label htmlFor="contact-name" className="block text-sm font-medium text-slate-700 mb-1">Name</label>
+                      <input id="contact-name" name="name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)}
                         className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Your name" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                      <label htmlFor="contact-email" className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                      <input id="contact-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
                         className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="your@email.com" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">Subject</label>
-                      <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
+                      <label htmlFor="contact-subject" className="block text-sm font-medium text-slate-700 mb-1">Subject</label>
+                      <input id="contact-subject" name="subject" type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
                         className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="How can we help?" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">Message</label>
-                      <textarea value={message} onChange={(e) => setMessage(e.target.value)}
+                      <label htmlFor="contact-message" className="block text-sm font-medium text-slate-700 mb-1">Message</label>
+                      <textarea id="contact-message" name="message" required value={message} onChange={(e) => setMessage(e.target.value)}
                         className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-primary h-32 resize-none" placeholder="Tell us more..." />
                     </div>
                     {sent && (
-                      <p className="text-sm bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3">{sent}</p>
+                      <p role="status" aria-live="polite" className="text-sm bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3">{sent}</p>
                     )}
                     <button type="submit" disabled={sending} className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary-hover transition-colors disabled:opacity-50">
                       {sending ? 'Sending…' : 'Send Message'}

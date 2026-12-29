@@ -27,7 +27,7 @@ export default function HostApplicationsPanel() {
   const review = async (id: number, status: "approved" | "rejected") => {
     try {
       await reviewHostApplication(id, status)
-      setMsg(`Host application #${id} ${status}`)
+      setMsg(`Agency application #${id} ${status}`)
       await load()
     } catch (e: any) {
       setMsg(e?.response?.data?.detail || "Action failed")
@@ -37,7 +37,7 @@ export default function HostApplicationsPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-xl font-semibold text-darkBlue">Host Applications</div>
+        <div className="text-xl font-semibold text-darkBlue">Agency Applications</div>
         <div className="relative">
           <select
             className="appearance-none rounded-lg border border-line bg-surface px-4 py-2 pr-9 text-sm font-medium text-main shadow-sm transition-colors hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer"
@@ -61,7 +61,7 @@ export default function HostApplicationsPanel() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-600 border-b">
-              <th className="p-3">Host</th>
+              <th className="p-3">Agency</th>
               <th className="p-3">Email</th>
               <th className="p-3">City</th>
               <th className="p-3">Region</th>
@@ -73,7 +73,7 @@ export default function HostApplicationsPanel() {
             {loading ? (
               <tr><td className="p-4 text-gray-500" colSpan={6}>Loading…</td></tr>
             ) : apps.length === 0 ? (
-              <tr><td className="p-4 text-gray-500" colSpan={6}>No host applications found</td></tr>
+              <tr><td className="p-4 text-gray-500" colSpan={6}>No agency applications found</td></tr>
             ) : (
               apps.map((a) => (
                 <tr key={a.id} className="border-b last:border-0">

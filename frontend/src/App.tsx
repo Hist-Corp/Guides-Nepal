@@ -4,6 +4,7 @@ import ScrollToTop from './components/common/ScrollToTop';
 import MailaDaiWidget from './components/common/MailaDaiWidget';
 import CookieConsent from './components/common/CookieConsent';
 import Analytics from './components/common/Analytics';
+import RouteSeo from './seo/RouteSeo';
 import PageReveal from './components/common/PageReveal';
 import CmsEditMode from './components/common/CmsEditMode';
 import CmsPreviewBridge from './components/CmsPreviewBridge';
@@ -50,6 +51,7 @@ import BecomeHostPage from './pages/host/BecomeHostPage';
 import HostApplicationWizard from './pages/host/HostApplicationWizard';
 import HostDashboardPage from './pages/host/HostDashboardPage';
 import HostExperiencesPage from './pages/host/HostExperiencesPage';
+import HostGuidesPage from './pages/host/HostGuidesPage';
 import HostBookingsPage from './pages/host/HostBookingsPage';
 import HostEarningsPage from './pages/host/HostEarningsPage';
 import HostSettingsPage from './pages/host/HostSettingsPage';
@@ -131,6 +133,7 @@ function App() {
           <CmsEditMode />
           {isCmsPreview && <CmsPreviewBridge />}
           <ScrollToTop />
+          <RouteSeo />
           <BackNavigationTracker />
           <PageReveal />
           <GlobalImageFallback />
@@ -155,7 +158,9 @@ function App() {
             <Route path="/agency-application" element={<HostApplicationWizard />} />
             <Route path="/agency/dashboard" element={<HostDashboardPage />} />
             <Route path="/agency/availability" element={<GuideAvailabilityPage />} />
+            <Route path="/agency/availability/:experienceId" element={<GuideAvailabilityPage />} />
             <Route path="/agency/experiences" element={<HostExperiencesPage />} />
+            <Route path="/agency/guides" element={<HostGuidesPage />} />
             <Route path="/agency/bookings" element={<HostBookingsPage />} />
             <Route path="/agency/earnings" element={<HostEarningsPage />} />
             <Route path="/agency/settings" element={<HostSettingsPage />} />

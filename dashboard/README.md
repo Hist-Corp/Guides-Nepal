@@ -1,7 +1,7 @@
 # Guides Nepal — Dashboard
 
 RBAC dashboard for the staff roles of Guides Nepal: **Admin, Content Manager, Regional Head,
-Customer Support, and Host**. It is a separate Vite + React 18 + TypeScript
+Customer Support, and Agency**. It is a separate Vite + React 18 + TypeScript
 app, isolated from the public website, and consumes the FastAPI backend (`/api/v1`).
 
 ## Quick start
@@ -32,10 +32,10 @@ Each role has a dedicated area under `src/` with its own routes and guards:
 | Regional Head | `src/regionalhead/` | `/regional-head/*` |
 | Customer Support | `src/support/` | `/customer-support/*` |
 | Content Manager | `src/writer/` | `/content-manager/*` |
-| Host | `src/host/` | `/host/*` |
+| Agency | `src/host/` | `/host/*` |
 
 Hierarchy (highest privilege first): **Admin > Content Manager > Regional Head >
-Customer Support > Host**. Admin implicitly passes every guard. The former
+Customer Support > Agency**. Admin implicitly passes every guard. The former
 Super Admin and Guide roles were removed; the governance pages they hosted
 (role hierarchy, host applications, support tickets, intelligence) now live under the
 Admin console.

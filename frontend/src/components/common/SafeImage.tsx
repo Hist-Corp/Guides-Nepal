@@ -24,6 +24,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       src={current}
       alt={alt}
       loading="lazy"
+      decoding="async"
       onError={(e) => {
         if (current !== fallbackSrc) {
           setCurrent(fallbackSrc);

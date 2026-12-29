@@ -25,7 +25,7 @@ export default function RegionalHeadOverview() {
   return (
     <PageShell
       title="Regional Head"
-      description="Manage host applications and operations in your region."
+      description="Manage agency applications and operations in your region."
       noCard
     >
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -36,7 +36,7 @@ export default function RegionalHeadOverview() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KPICard title="Applications" value={loading ? "…" : apps.length} sub="In your region" />
         <KPICard title="Pending" value={loading ? "…" : pending} sub="Awaiting your review" />
-        <KPICard title="Approved Hosts" value={loading ? "…" : approved} sub="Approved applications" />
+        <KPICard title="Approved Agencies" value={loading ? "…" : approved} sub="Approved applications" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SectionCard

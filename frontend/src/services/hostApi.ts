@@ -22,6 +22,31 @@ interface HostExperience {
   review_count: number;
 }
 
+interface HostGuide {
+  id: number;
+  host_id: number;
+  guide_user_id: number | null;
+  guide_id: number | null;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  region: string | null;
+  status: string;
+  name?: string | null;
+  role_title?: string | null;
+  image?: string | null;
+  verified?: boolean;
+  rating?: number;
+  reviews?: number;
+  progress_status: string;
+  progress_label: string;
+  assignment_status: 'assigned' | 'unassigned';
+  is_assigned: boolean;
+  assigned_experiences: { id: number; title: string }[];
+  availability_status: 'free' | 'occupied';
+}
+
 interface HostProfile {
   id: number;
   email: string;
@@ -121,6 +146,15 @@ interface PayoutSettings {
 }
 
 const hostApi = {
+  // Guides owned by this agency
+  async getGuides(token: string): Promise<HostGuide[]> {
+    const r = await fetch(getApiUrl('/host/guides'), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!r.ok) throw new Error('Unable to load guides.');
+    return r.json();
+  },
+
   // Experiences
   async getExperiences(token: string): Promise<HostExperience[]> {
     const r = await fetch(getApiUrl('/host/experiences'), {
@@ -388,6 +422,7 @@ const hostApi = {
 
 export default hostApi;
 export type {
+  HostGuide,
   HostExperience,
   HostProfile,
   HostExperienceCreate,

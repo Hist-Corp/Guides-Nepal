@@ -65,7 +65,7 @@ export default function OperationOverview() {
       ) : data ? (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KPICard title="Agencies" value={data.agencies} sub="Registered host agencies" accent="#2563eb" />
+            <KPICard title="Agencies" value={data.agencies} sub="Registered agencies" accent="#2563eb" />
             <KPICard title="Active guides" value={data.guides} sub="Guide accounts" accent="#34d399" />
             <KPICard title="Bookings" value={data.bookings} sub={`${data.paid_bookings} paid`} accent="#ff8a5c" />
             <KPICard
