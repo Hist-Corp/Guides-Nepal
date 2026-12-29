@@ -289,8 +289,7 @@ export const trekRoutes: TrekRoute[] = [
     highlight:
       'Cloud forest, waterfalls and hilltop Hindu and Buddhist shrines — the greenest half-day escape just north of Kathmandu.',
     price: 29,
-    image:
-      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80',
+    image: '/images/hikes/shivapuri-day-hike/shivapuri-day-hike-01.jpg',
     locals: ['Dorje', 'Tashi'],
     slug: 'shivapuri-day-hike',
   },

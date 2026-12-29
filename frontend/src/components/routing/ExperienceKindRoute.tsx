@@ -25,7 +25,7 @@ const cityExperiencePages: Record<string, React.FC> = {
  * Renders the same city experience page the slug always used, so the booking
  * workflow is unchanged; a wrong-kind URL (/trek/<hike-slug>) normalizes to
  * the correct one, and slugs outside the city catalogs fall back to the
- * legacy global experience page (e.g. shivapuri-day-hike).
+ * legacy global experience page.
  */
 export const ExperienceKindRoute: React.FC<{ kind: ExperienceKind }> = ({ kind }) => {
   const { slug = '' } = useParams<{ slug: string }>();

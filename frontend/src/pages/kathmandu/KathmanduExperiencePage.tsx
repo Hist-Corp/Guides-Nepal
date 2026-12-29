@@ -30,6 +30,14 @@ import {
   NagarkotDhulikhelMain,
 } from './NagarkotDhulikhelReference';
 import {
+  ShivapuriDayHikeSprite,
+  ShivapuriDayHikeHeading,
+  ShivapuriDayHikeStickyNav,
+  ShivapuriDayHikeGallery,
+  ShivapuriDayHikeTrustStrip,
+  ShivapuriDayHikeMain,
+} from './ShivapuriDayHikeReference';
+import {
   TastingsKathmanduSprite,
   TastingsKathmanduHeading,
   TastingsKathmanduStickyNav,
@@ -237,6 +245,14 @@ const KathmanduExperiencePage: React.FC = () => {
       Gallery: NagarkotDhulikhelGallery,
       TrustStrip: NagarkotDhulikhelTrustStrip,
       Main: NagarkotDhulikhelMain,
+    },
+    'shivapuri-day-hike': {
+      Sprite: ShivapuriDayHikeSprite,
+      Heading: ShivapuriDayHikeHeading,
+      StickyNav: ShivapuriDayHikeStickyNav,
+      Gallery: ShivapuriDayHikeGallery,
+      TrustStrip: ShivapuriDayHikeTrustStrip,
+      Main: ShivapuriDayHikeMain,
     },
     'everest-base-camp-trek': {
       Sprite: EverestSprite,

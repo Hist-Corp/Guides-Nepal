@@ -461,6 +461,50 @@ export const kathmanduRichData: RichExperienceData[] = [
     type: 'Hiking',
   },
   {
+    id: 11,
+    slug: 'shivapuri-day-hike',
+    title: 'Shivapuri National Park Hike',
+    heroImage: '/images/hikes/shivapuri-day-hike/shivapuri-day-hike-01.jpg',
+    host: {
+      name: 'Dorje',
+      image: requireGuideById(198).image,
+      type: 'Local Hiking Guide',
+    },
+    guides: [requireGuideById(198), requireGuideById(267)],
+    description:
+      'Shivapuri National Park protects the watershed above Kathmandu, and its day hike is the valley\u2019s best green escape: a climb from the Bagmati gorge through cloud forest to the park\u2019s 2,732 m peak, where a Hindu temple and Buddhist stupa share the summit and the whole Kathmandu Valley spreads out below.\n\nThe trail passes Bagdwar \u2014 the spring where the Bagmati river rises \u2014 climbs past waterfalls and fern banks, and runs along ridges frequented by leopard, barking deer and over 300 species of birds. It is an easy half-day walk on a real forest trail, cool even in summer, and the perfect way to spend a morning between temples and cities.',
+    tourStructure: {
+      steps: [
+        { name: 'Sundarijal', label: 'Trailhead' },
+        { name: 'Bagdwar', label: 'Bagmati Source' },
+        { name: 'Shivapuri Peak', label: 'Summit 2,732 m' },
+      ],
+    },
+    exploration: {
+      title: 'How we explore Shivapuri National Park',
+      description:
+        'A climb from the Bagmati gorge through cloud forest to the summit temple and stupa at 2,732 m.',
+      points: [
+        'Panorama of the Kathmandu Valley, Shivapuri Himal and Langtang from the summit',
+        'Bagdwar \u2014 the sacred source of the Bagmati river',
+        'Cloud forest with oak, laurel and fern glades',
+        'Birdlife including laughingthrush, barbets and pheasants',
+        'Summit temple and chorten shared by Hindus and Buddhists',
+        'Cool forest air \u2014 a summer escape from the city heat',
+        'Half-day walk, back in Kathmandu for lunch',
+      ],
+    },
+    atmosphere:
+      'Peaceful and green. A cool forest walk with rewarding summit views just outside the city.',
+    hiddenGems: 'The quiet ridge loop past Nagi Gumba monastery and the waterfalls below Bagdwar.',
+    city: 'Kathmandu',
+    price: 29,
+    duration: '1 day',
+    type: 'Hiking',
+    rating: 4.7,
+    reviews: 176,
+  },
+  {
     id: 21,
     slug: 'kathmandu-thamel-night-walk',
     title: 'Kathmandu Thamel Night Walk',

@@ -1,36 +1,12 @@
 {
   "items": [
     {
-      "id": 1001,
-      "filename": "c247cdf4-photo-1563492065599-3520f775eeed",
-      "original_name": "photo-1563492065599-3520f775eeed",
-      "type": "application/octet-stream",
-      "size": 30816,
-      "source_url": "https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=400"
-    },
-    {
-      "id": 1002,
-      "filename": "ce0ed5e5-photo-1506905925346-21bda4d32df4",
-      "original_name": "photo-1506905925346-21bda4d32df4",
-      "type": "application/octet-stream",
-      "size": 352305,
-      "source_url": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920"
-    },
-    {
       "id": 1003,
       "filename": "home-check.png",
       "original_name": "home-check.png",
       "type": "image/png",
       "size": 564889,
       "source_path": "home-check.png"
-    },
-    {
-      "id": 1004,
-      "filename": "logo.svg",
-      "original_name": "logo.svg",
-      "type": "image/svg+xml",
-      "size": 283,
-      "source_path": "dashboard\\public\\logo.svg"
     },
     {
       "id": 1005,
@@ -49,22 +25,6 @@
       "source_path": "dashboard\\public\\images\\categories\\cooking-classes.svg"
     },
     {
-      "id": 1007,
-      "filename": "cultural-tours.svg",
-      "original_name": "cultural-tours.svg",
-      "type": "image/svg+xml",
-      "size": 1019,
-      "source_path": "dashboard\\public\\images\\categories\\cultural-tours.svg"
-    },
-    {
-      "id": 1008,
-      "filename": "food-tours.svg",
-      "original_name": "food-tours.svg",
-      "type": "image/svg+xml",
-      "size": 1083,
-      "source_path": "dashboard\\public\\images\\categories\\food-tours.svg"
-    },
-    {
       "id": 1009,
       "filename": "outdoor-activities.svg",
       "original_name": "outdoor-activities.svg",
@@ -73,60 +33,12 @@
       "source_path": "dashboard\\public\\images\\categories\\outdoor-activities.svg"
     },
     {
-      "id": 1010,
-      "filename": "bhaktapur.svg",
-      "original_name": "bhaktapur.svg",
-      "type": "image/svg+xml",
-      "size": 781,
-      "source_path": "dashboard\\public\\images\\cities\\bhaktapur.svg"
-    },
-    {
-      "id": 1011,
-      "filename": "bharatpur.svg",
-      "original_name": "bharatpur.svg",
-      "type": "image/svg+xml",
-      "size": 901,
-      "source_path": "dashboard\\public\\images\\cities\\bharatpur.svg"
-    },
-    {
-      "id": 1012,
-      "filename": "kathmandu.svg",
-      "original_name": "kathmandu.svg",
-      "type": "image/svg+xml",
-      "size": 812,
-      "source_path": "dashboard\\public\\images\\cities\\kathmandu.svg"
-    },
-    {
-      "id": 1013,
-      "filename": "lalitpur.svg",
-      "original_name": "lalitpur.svg",
-      "type": "image/svg+xml",
-      "size": 978,
-      "source_path": "dashboard\\public\\images\\cities\\lalitpur.svg"
-    },
-    {
-      "id": 1014,
-      "filename": "pokhara.svg",
-      "original_name": "pokhara.svg",
-      "type": "image/svg+xml",
-      "size": 848,
-      "source_path": "dashboard\\public\\images\\cities\\pokhara.svg"
-    },
-    {
       "id": 1015,
       "filename": "annapurna-sunrise-trek.svg",
       "original_name": "annapurna-sunrise-trek.svg",
       "type": "image/svg+xml",
       "size": 854,
       "source_path": "dashboard\\public\\images\\experiences\\annapurna-sunrise-trek.svg"
-    },
-    {
-      "id": 1016,
-      "filename": "bhaktapur-heritage-walk.svg",
-      "original_name": "bhaktapur-heritage-walk.svg",
-      "type": "image/svg+xml",
-      "size": 957,
-      "source_path": "dashboard\\public\\images\\experiences\\bhaktapur-heritage-walk.svg"
     },
     {
       "id": 1017,
@@ -177,22 +89,6 @@
       "source_path": "dashboard\\public\\images\\experiences\\tharu-village-experience.svg"
     },
     {
-      "id": 1023,
-      "filename": "bikash-gurung.svg",
-      "original_name": "bikash-gurung.svg",
-      "type": "image/svg+xml",
-      "size": 565,
-      "source_path": "dashboard\\public\\images\\guides\\bikash-gurung.svg"
-    },
-    {
-      "id": 1024,
-      "filename": "kiran-adhikari.svg",
-      "original_name": "kiran-adhikari.svg",
-      "type": "image/svg+xml",
-      "size": 615,
-      "source_path": "dashboard\\public\\images\\guides\\kiran-adhikari.svg"
-    },
-    {
       "id": 1025,
       "filename": "maya-tamang.svg",
       "original_name": "maya-tamang.svg",
@@ -207,14 +103,6 @@
       "type": "image/svg+xml",
       "size": 565,
       "source_path": "dashboard\\public\\images\\guides\\ram-bahadur.svg"
-    },
-    {
-      "id": 1027,
-      "filename": "sita-sharma.svg",
-      "original_name": "sita-sharma.svg",
-      "type": "image/svg+xml",
-      "size": 565,
-      "source_path": "dashboard\\public\\images\\guides\\sita-sharma.svg"
     },
     {
       "id": 1028,

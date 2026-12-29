@@ -319,7 +319,7 @@ export default function NavSidebar() {
       <nav className="p-3 space-y-5">
         {groups.map((group) => (
           <div key={group.heading}>
-            <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-200/80">
               {group.heading}
             </div>
             <div className="space-y-0.5">
@@ -330,21 +330,16 @@ export default function NavSidebar() {
                   className={({ isActive }: { isActive: boolean }) =>
                     `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-brand-50/10 text-brand-700 shadow-[inset_0_0_0_1px_rgba(37,99,235,0.12)] ring-1 ring-inset ring-brand-500/20'
-                        : 'text-slate-600 hover:bg-slate-50/60 hover:text-slate-900'
+                        ? 'bg-white/10 text-[#F4B400] shadow-[inset_0_0_0_1px_rgba(244,180,0,0.08)] ring-1 ring-inset ring-[#F4B400]/30'
+                        : 'text-slate-100 hover:bg-white/10 hover:text-white'
                     }`
                   }
                   end
                 >
                   <div className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
-                    <Icon
-                      name={item.icon}
-                      className="h-5 w-5 text-slate-500 ${isActive ? 'text-brand-600' : ''}"
-                    />
+                    <Icon name={item.icon} className="h-5 w-5 text-slate-500" />
                   </div>
-                  <span className="font-medium ${isActive ? 'text-brand-700' : 'text-slate-700'}">
-                    {item.label}
-                  </span>
+                  <span className="font-medium">{item.label}</span>
                 </NavLink>
               ))}
             </div>

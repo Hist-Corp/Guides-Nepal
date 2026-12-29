@@ -837,7 +837,11 @@ export const trekRouteContent: Record<string, TrekRouteContent> = {
     ],
     meetingPoint: 'Kathmandu hotel pickup at 7:30 AM (drive of about 45 minutes to Sundarijal).',
     bestSeason: 'September–November for long views; the forest stays green and cool year-round.',
-    gallery: [G.forest, G.hills, G.nature],
+    gallery: [
+      '/images/hikes/shivapuri-day-hike/shivapuri-day-hike-02.jpg',
+      '/images/hikes/shivapuri-day-hike/shivapuri-day-hike-03.jpg',
+      '/images/hikes/shivapuri-day-hike/shivapuri-day-hike-05.jpg',
+    ],
   },
 
   'nagarkot-dhulikhel-hike': {
