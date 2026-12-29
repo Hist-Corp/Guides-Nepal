@@ -115,3 +115,30 @@ class Payout(BaseModel):
 
 class PayoutRequest(BaseModel):
     amount: float
+
+
+class NotificationSettings(BaseModel):
+    email_bookings: bool = True
+    email_messages: bool = True
+    email_reviews: bool = True
+    email_payouts: bool = True
+    email_marketing: bool = False
+    push_bookings: bool = True
+    push_messages: bool = True
+    push_reviews: bool = False
+
+
+class PayoutSettings(BaseModel):
+    method: Literal["bank_transfer", "wise", "paypal"] = "bank_transfer"
+    auto_payout: bool = True
+    min_payout_amount: float = 50
+    payout_schedule: Literal["weekly", "biweekly", "monthly"] = "weekly"
+    bank_account: dict | None = None
+    wise_account: dict | None = None
+    paypal_account: dict | None = None
+
+
+class ExperiencePublishResponse(BaseModel):
+    id: int
+    is_active: bool
+    status: str

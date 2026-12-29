@@ -19,6 +19,7 @@ from app.models.user import User
 from app.schemas.guide_availability import GuideAvailabilityUpdate
 from app.schemas.host import (
     EarningsSummaryDetail,
+    ExperiencePublishResponse,
     HostBookingCreate,
     HostBookingResponse,
     HostEarningsSummary,
@@ -26,8 +27,10 @@ from app.schemas.host import (
     HostExperienceResponse,
     HostTourCreate,
     HostTourResponse,
+    NotificationSettings,
     Payout,
     PayoutRequest,
+    PayoutSettings,
 )
 from app.services.agency_availability_service import AgencyAvailabilityService
 from app.services.booking_service import BookingService
@@ -263,6 +266,56 @@ def remove_host_experience(
     return {"status": "ok"}
 
 
+@router.post(
+    "/experiences/{experience_id}/publish", response_model=ExperiencePublishResponse
+)
+def publish_host_experience(
+    experience_id: int,
+    db: Session = Depends(get_db),
+    host: User = Depends(current_host),
+):
+    experience = (
+        db.query(HostExperience)
+        .filter(HostExperience.id == experience_id, HostExperience.host_id == host.id)
+        .first()
+    )
+    if not experience:
+        raise HTTPException(status_code=404, detail="Experience not found")
+    experience.is_active = True
+    db.commit()
+    db.refresh(experience)
+    return {
+        "id": int(experience.id),
+        "is_active": bool(experience.is_active),
+        "status": "listed" if experience.is_active else "draft",
+    }
+
+
+@router.post(
+    "/experiences/{experience_id}/unpublish", response_model=ExperiencePublishResponse
+)
+def unpublish_host_experience(
+    experience_id: int,
+    db: Session = Depends(get_db),
+    host: User = Depends(current_host),
+):
+    experience = (
+        db.query(HostExperience)
+        .filter(HostExperience.id == experience_id, HostExperience.host_id == host.id)
+        .first()
+    )
+    if not experience:
+        raise HTTPException(status_code=404, detail="Experience not found")
+    experience.is_active = False
+    db.commit()
+    db.refresh(experience)
+    return {
+        "id": int(experience.id),
+        "is_active": bool(experience.is_active),
+        "status": "listed" if experience.is_active else "draft",
+    }
+
+
 @router.get("/tours", response_model=list[HostTourResponse])
 def list_host_tours(db: Session = Depends(get_db), host: User = Depends(current_host)):
     return (
@@ -418,9 +471,7 @@ def _agency_marketplace_bookings(
             )
             if part
         ]
-        name = " ".join(parts).strip() or (
-            traveler.email if traveler else "Guest"
-        )
+        name = " ".join(parts).strip() or (traveler.email if traveler else "Guest")
         result.append(
             {
                 "id": booking.id,
@@ -543,7 +594,6 @@ def create_host_booking(
         raise HTTPException(status_code=404, detail="Experience not found")
     # Basic capacity guard: host bookings share a default ceiling per
     # experience/date so a host cannot silently over-book the same day.
-    from datetime import date as _date
 
     booking_day = payload.date.date() if hasattr(payload.date, "date") else payload.date
     existing_guests = (
@@ -590,9 +640,7 @@ def decide_host_booking(
             status_code=422,
             detail="Status must be accepted, rejected or completed",
         )
-    resolved_source, booking = _resolve_agency_booking(
-        db, host, booking_id, source
-    )
+    resolved_source, booking = _resolve_agency_booking(db, host, booking_id, source)
     if booking is None:
         raise HTTPException(status_code=404, detail="Booking not found")
     if resolved_source == "host":
@@ -602,9 +650,7 @@ def decide_host_booking(
 
     service = BookingService(db)
     from_status = (
-        booking.status.value
-        if hasattr(booking.status, "value")
-        else booking.status
+        booking.status.value if hasattr(booking.status, "value") else booking.status
     )
     if status == "rejected" and booking.status in (
         BookingStatus.upcoming,
@@ -638,9 +684,7 @@ def message_host_guest(
     text = (payload or {}).get("message")
     if not isinstance(text, str) or not text.strip():
         raise HTTPException(status_code=422, detail="Message is required")
-    resolved_source, booking = _resolve_agency_booking(
-        db, host, booking_id, source
-    )
+    resolved_source, booking = _resolve_agency_booking(db, host, booking_id, source)
     if booking is None:
         raise HTTPException(status_code=404, detail="Booking not found")
     message = BookingMessage(
@@ -740,3 +784,39 @@ def request_host_payout(
         "items": 0,
         "method": "bank_transfer",
     }
+
+
+@router.get("/settings/notifications", response_model=NotificationSettings)
+def get_host_notification_settings(
+    host: User = Depends(current_host),
+):
+    # No persistent settings table yet; return sensible defaults so the
+    # frontend renders the notifications section gracefully.
+    return NotificationSettings()
+
+
+@router.patch("/settings/notifications", response_model=NotificationSettings)
+def update_host_notification_settings(
+    payload: NotificationSettings,
+    host: User = Depends(current_host),
+):
+    # No persistent settings table yet; echo back the submitted settings.
+    return payload
+
+
+@router.get("/settings/payout", response_model=PayoutSettings)
+def get_host_payout_settings(
+    host: User = Depends(current_host),
+):
+    # No persistent settings table yet; return sensible defaults so the
+    # frontend renders the payout section gracefully.
+    return PayoutSettings()
+
+
+@router.patch("/settings/payout", response_model=PayoutSettings)
+def update_host_payout_settings(
+    payload: PayoutSettings,
+    host: User = Depends(current_host),
+):
+    # No persistent settings table yet; echo back the submitted settings.
+    return payload

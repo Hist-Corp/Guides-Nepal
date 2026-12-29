@@ -1,11 +1,15 @@
-import { useAuthStore } from "../state/authStore"
+import { useAuthStore } from '../state/authStore';
 
 export default function HeroGreeting() {
-  const { user, role } = useAuthStore()
-  const name = user ? `${user.firstName ?? ""}`.trim() || "there" : "there"
-  const area = role
-    ? role.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
-    : "Dashboard"
+  const { user, role } = useAuthStore();
+  const name = user ? `${user.firstName ?? ''}`.trim() || 'there' : 'there';
+  const roleDisplay = role === 'host' ? 'Agency' : role;
+  const area = roleDisplay
+    ? roleDisplay
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+    : 'Dashboard';
   return (
     <div className="gn-card bg-hero-grad relative h-full overflow-hidden rounded-2xl border border-line p-6">
       <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full bg-blue-500/20 blur-2xl dark:bg-amber-400/25" />
@@ -22,6 +26,5 @@ export default function HeroGreeting() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-

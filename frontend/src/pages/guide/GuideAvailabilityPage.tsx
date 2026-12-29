@@ -26,7 +26,7 @@ import {
   getCatalogueExperienceIdBySlug,
   getGuideListedExperiences,
 } from '../../data/guideListedExperiences';
-import hostApi from '../../services/hostApi';
+import hostApi, { type HostExperience } from '../../services/hostApi';
 import { formatMonthYear, toDayKey } from '../../utils/date';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -61,6 +61,7 @@ const GuideAvailabilityPage: React.FC = () => {
   const { experienceId: routeExperienceId } = useParams<{ experienceId: string }>();
   const selectedExperienceId = Number(routeExperienceId) || 0;
   const [listings, setListings] = useState<GuideListing[]>([]);
+  const [hostExperiences, setHostExperiences] = useState<HostExperience[]>([]);
   const [anchor, setAnchor] = useState(() => startOfMonth(new Date()));
   const [days, setDays] = useState<Record<string, GuideAvailabilityDay>>({});
   const [loading, setLoading] = useState(true);
@@ -103,7 +104,7 @@ const GuideAvailabilityPage: React.FC = () => {
   // Owned listings are addressed publicly as 200000 + row id; assignments
   // already carry the experience id they point at.
   const listingSlugs = new Set(
-    listings.map((listing) => listing.public_slug).filter((slug): slug is string => Boolean(slug)),
+    listings.map((listing) => listing.public_slug).filter((slug): slug is string => Boolean(slug))
   );
   // City catalogue pages list their guides in static data, so those
   // experiences are not in the API response and are read here instead.
@@ -117,19 +118,44 @@ const GuideAvailabilityPage: React.FC = () => {
             label: `${experience.title} · ${experience.city}`,
           }))
       : [];
+  // Agency experiences are the ones the agency owns or is assigned to.
+  // Host experiences use the public id (100000 + row id), matching the id
+  // travellers book against.
+  const scopedHostExperiences = hostExperiences.filter((experience) => {
+    if (experience.is_participant === false) return false;
+    const agencyId = user?.id;
+    if (agencyId === undefined || agencyId === null) return false;
+    const participants = [
+      ...(experience.participant_host_ids ?? []),
+      ...(experience.host_id !== undefined && experience.host_id !== null
+        ? [experience.host_id]
+        : []),
+    ];
+    return participants.includes(agencyId);
+  });
+  const hostExperienceOptions = isHost
+    ? scopedHostExperiences.map((experience) => ({
+        id: 100000 + experience.id,
+        label: `${experience.title} · ${experience.city}`,
+      }))
+    : [];
   const experiences = [
     ...availableListings.map(({ listing, id }) => ({
       id,
       label: `${listing.title} · ${listing.city}`,
     })),
     ...catalogueExperiences,
-  ].filter((experience, index, all) => all.findIndex((item) => item.id === experience.id) === index);
+    ...hostExperienceOptions,
+  ].filter(
+    (experience, index, all) => all.findIndex((item) => item.id === experience.id) === index
+  );
   const selectedExperience = experiences.find((item) => item.id === selectedExperienceId);
   // The guide's own offer for the selected experience pre-fills the form; any
   // experience can still be opened at whatever slots and price they choose.
-  const selectedListing = availableListings.find(
-    ({ id }) => id === selectedExperienceId,
-  )?.listing;
+  const selectedListing = availableListings.find(({ id }) => id === selectedExperienceId)?.listing;
+  const selectedHostExperience = scopedHostExperiences.find(
+    (experience) => 100000 + experience.id === selectedExperienceId
+  );
   const priceValue = Number(price);
 
   const monthStart = toDayKey(startOfMonth(anchor));
@@ -147,13 +173,13 @@ const GuideAvailabilityPage: React.FC = () => {
               accessToken,
               start,
               end,
-              selectedExperienceId || undefined,
+              selectedExperienceId || undefined
             )
           : await guideDashboardApi.getAvailability(
               accessToken,
               start,
               end,
-              selectedExperienceId || undefined,
+              selectedExperienceId || undefined
             );
         const map: Record<string, GuideAvailabilityDay> = {};
         data.days.forEach((day) => {
@@ -167,7 +193,7 @@ const GuideAvailabilityPage: React.FC = () => {
         setLoading(false);
       }
     },
-    [accessToken, selectedExperienceId, isHost],
+    [accessToken, selectedExperienceId, isHost]
   );
 
   useEffect(() => {
@@ -184,8 +210,22 @@ const GuideAvailabilityPage: React.FC = () => {
   // Each experience has its own natural defaults: its guest limit and price.
   useEffect(() => {
     setSlots(selectedListing?.max_guests ?? 10);
-    setPrice(selectedListing ? String(selectedListing.price) : '');
-  }, [selectedExperienceId, selectedListing?.id, selectedListing?.max_guests, selectedListing?.price]);
+    const hostPrice = selectedHostExperience?.price;
+    setPrice(
+      selectedListing
+        ? String(selectedListing.price)
+        : hostPrice !== undefined
+          ? String(hostPrice)
+          : ''
+    );
+  }, [
+    selectedExperienceId,
+    selectedListing?.id,
+    selectedListing?.max_guests,
+    selectedListing?.price,
+    selectedHostExperience?.id,
+    selectedHostExperience?.price,
+  ]);
 
   const loadLockupRequests = useCallback(async () => {
     if (!accessToken || user?.role !== 'guide') return;
@@ -202,6 +242,14 @@ const GuideAvailabilityPage: React.FC = () => {
       .listListings(accessToken)
       .then(setListings)
       .catch(() => setListings([]));
+  }, [accessToken, user?.role]);
+
+  useEffect(() => {
+    if (!accessToken || user?.role !== 'host') return;
+    hostApi
+      .getExperiences(accessToken)
+      .then((rows) => setHostExperiences(Array.isArray(rows) ? rows : []))
+      .catch(() => setHostExperiences([]));
   }, [accessToken, user?.role]);
 
   useEffect(() => {
@@ -252,7 +300,7 @@ const GuideAvailabilityPage: React.FC = () => {
       await loadLockupRequests();
     } catch (submitError) {
       setRequestError(
-        submitError instanceof Error ? submitError.message : 'Unable to submit the request.',
+        submitError instanceof Error ? submitError.message : 'Unable to submit the request.'
       );
     } finally {
       setRequestBusy(false);
@@ -266,7 +314,9 @@ const GuideAvailabilityPage: React.FC = () => {
       setNotice('Lockup exception request cancelled.');
       await loadLockupRequests();
     } catch (cancelError) {
-      setError(cancelError instanceof Error ? cancelError.message : 'Unable to cancel the request.');
+      setError(
+        cancelError instanceof Error ? cancelError.message : 'Unable to cancel the request.'
+      );
     }
   };
 
@@ -286,7 +336,7 @@ const GuideAvailabilityPage: React.FC = () => {
       dates: string[],
       status: 'available' | 'unavailable',
       maxSlots?: number,
-      pricePerPerson?: number,
+      pricePerPerson?: number
     ) =>
       isHost
         ? hostApi.setAvailability(
@@ -295,7 +345,7 @@ const GuideAvailabilityPage: React.FC = () => {
             status,
             selectedExperienceId || undefined,
             maxSlots,
-            pricePerPerson,
+            pricePerPerson
           )
         : guideDashboardApi.setAvailability(
             accessToken,
@@ -303,21 +353,19 @@ const GuideAvailabilityPage: React.FC = () => {
             status,
             selectedExperienceId || undefined,
             maxSlots,
-            pricePerPerson,
+            pricePerPerson
           );
     try {
       const messages: string[] = [];
       if (toOpen.length > 0) {
         const result = await save(toOpen, 'available', slots, priceValue);
         messages.push(
-          `${result.dates.length} date${result.dates.length === 1 ? '' : 's'} opened with ${slots} slot${slots === 1 ? '' : 's'} at ${priceValue.toFixed(2)} per person.`,
+          `${result.dates.length} date${result.dates.length === 1 ? '' : 's'} opened with ${slots} slot${slots === 1 ? '' : 's'} at ${priceValue.toFixed(2)} per person.`
         );
       }
       if (toClose.length > 0) {
         const result = await save(toClose, 'unavailable');
-        messages.push(
-          `${result.dates.length} date${result.dates.length === 1 ? '' : 's'} closed.`,
-        );
+        messages.push(`${result.dates.length} date${result.dates.length === 1 ? '' : 's'} closed.`);
       }
       setPending({});
       setNotice(messages.join(' '));
@@ -346,7 +394,7 @@ const GuideAvailabilityPage: React.FC = () => {
     }
     if (day.locked) {
       setError(
-        'This date is inside a lockup period. Submit an exception request for the Content Manager to open it.',
+        'This date is inside a lockup period. Submit an exception request for the Content Manager to open it.'
       );
       openRequestModal(day.date);
       return;
@@ -357,7 +405,7 @@ const GuideAvailabilityPage: React.FC = () => {
     if (shiftKey && lastClicked && lastClicked !== day.date) {
       const [from, to] = [lastClicked, day.date].sort();
       const inRange = Object.values(days).filter(
-        (entry) => entry.date >= from && entry.date <= to && entry.date >= today,
+        (entry) => entry.date >= from && entry.date <= to && entry.date >= today
       );
       // Closing a date with bookings is refused by the API; leaving those out
       // keeps the rest of the range from failing with them.
@@ -370,7 +418,7 @@ const GuideAvailabilityPage: React.FC = () => {
         setError(
           target === 'available'
             ? 'Those dates are locked or already booked. Request a lockup exception to open locked dates.'
-            : 'Those dates still have active bookings. Cancel them before closing the dates.',
+            : 'Those dates still have active bookings. Cancel them before closing the dates.'
         );
         return;
       }
@@ -492,8 +540,8 @@ const GuideAvailabilityPage: React.FC = () => {
               {isHost ? 'Agency availability calendar' : 'Availability calendar'}
             </h1>
             <p className="mt-2 max-w-2xl text-gray-600">
-              Travellers can only book dates you open here. Every new date stays closed until you mark it
-              available, and a date is locked once its bookings fill your capacity.
+              Travellers can only book dates you open here. Every new date stays closed until you
+              mark it available, and a date is locked once its bookings fill your capacity.
             </p>
           </div>
           <Link
@@ -504,7 +552,6 @@ const GuideAvailabilityPage: React.FC = () => {
           </Link>
         </div>
 
-        {!isHost && (
         <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <p className="mt-1 text-xs text-gray-500">
             Pick the experience first — the dates you open below are bookable for that experience
@@ -519,20 +566,28 @@ const GuideAvailabilityPage: React.FC = () => {
               }))}
               onChange={(id) =>
                 navigate(
-                  id ? `/guide/availability/${id}` : '/guide/availability',
+                  id
+                    ? `${isHost ? '/agency/availability' : '/guide/availability'}/${id}`
+                    : isHost
+                      ? '/agency/availability'
+                      : '/guide/availability'
                 )
               }
-              label="Listing experience"
+              label={isHost ? 'Agency experience' : 'Listing experience'}
               placeholder="All experiences (shared dates)"
             />
           </div>
           {experiences.length === 0 && (
-            <p className="mt-2 text-xs text-gray-500">You have no listing experiences yet.</p>
+            <p className="mt-2 text-xs text-gray-500">
+              {isHost
+                ? 'You have no listed or assigned experiences yet.'
+                : 'You have no listing experiences yet.'}
+            </p>
           )}
         </div>
-        )}
 
-        {!isHost && selectedExperienceId > 0 &&
+        {!isHost &&
+          selectedExperienceId > 0 &&
           ((lockupInfo && lockupInfo.is_active && lockupInfo.lockup_days > 0) ||
             lockupRequests.some((item) => item.experience_id === selectedExperienceId)) && (
             <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm">
@@ -567,8 +622,8 @@ const GuideAvailabilityPage: React.FC = () => {
                   </button>
                 )}
               </div>
-              {lockupRequests.filter((item) => item.experience_id === selectedExperienceId)
-                .length > 0 && (
+              {lockupRequests.filter((item) => item.experience_id === selectedExperienceId).length >
+                0 && (
                 <div className="mt-3 space-y-2">
                   {lockupRequests
                     .filter((item) => item.experience_id === selectedExperienceId)
@@ -631,11 +686,14 @@ const GuideAvailabilityPage: React.FC = () => {
         <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-bold text-gray-900">What travellers get</h2>
           <p className="mt-1 text-xs text-gray-500">
-            Set these before opening dates: every date you open takes this many guests and is
-            sold at this price per person. Bookings on the date use both.
+            Set these before opening dates: every date you open takes this many guests and is sold
+            at this price per person. Bookings on the date use both.
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <label htmlFor="availability-slots" className="block text-sm font-semibold text-gray-800">
+            <label
+              htmlFor="availability-slots"
+              className="block text-sm font-semibold text-gray-800"
+            >
               Slots per date
               <input
                 id="availability-slots"
@@ -650,7 +708,10 @@ const GuideAvailabilityPage: React.FC = () => {
                 Guests you can take on each opened date. Bookings beyond this are refused.
               </span>
             </label>
-            <label htmlFor="availability-price" className="block text-sm font-semibold text-gray-800">
+            <label
+              htmlFor="availability-price"
+              className="block text-sm font-semibold text-gray-800"
+            >
               Price per person (USD)
               <input
                 id="availability-price"
@@ -662,7 +723,7 @@ const GuideAvailabilityPage: React.FC = () => {
                 className="mt-2 w-full rounded-xl border border-gray-300 p-2.5 text-sm font-semibold text-gray-800 focus:border-[#213448] focus:outline-none"
               />
               <span className="mt-1 block text-xs font-normal text-gray-500">
-                {selectedListing
+                {selectedListing || selectedHostExperience
                   ? 'Pre-filled from this experience’s price. Change it to sell these dates for more or less.'
                   : 'The price travellers pay per person on the dates you open.'}
               </span>
@@ -740,12 +801,18 @@ const GuideAvailabilityPage: React.FC = () => {
         </div>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          >
             {error}
           </p>
         )}
         {notice && !error && (
-          <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+          <p
+            role="status"
+            className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700"
+          >
             {notice}
           </p>
         )}
@@ -830,25 +897,27 @@ const GuideAvailabilityPage: React.FC = () => {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm text-gray-600">
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-emerald-300 bg-emerald-50" /> Available (
-              {stats.available})
+              <span className="h-3 w-3 rounded-full border border-emerald-300 bg-emerald-50" />{' '}
+              Available ({stats.available})
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-amber-300 bg-amber-50" /> Booked ({stats.booked})
+              <span className="h-3 w-3 rounded-full border border-amber-300 bg-amber-50" /> Booked (
+              {stats.booked})
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-gray-300 bg-white" /> Unavailable (
-              {stats.unavailable})
+              <span className="h-3 w-3 rounded-full border border-gray-300 bg-white" /> Unavailable
+              ({stats.unavailable})
             </span>
             {stats.locked > 0 && (
               <span className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full border border-rose-300 bg-rose-50" /> Locked by
-                lockup ({stats.locked})
+                <span className="h-3 w-3 rounded-full border border-rose-300 bg-rose-50" /> Locked
+                by lockup ({stats.locked})
               </span>
             )}
           </div>
           <span className="inline-flex items-center gap-2 text-xs text-gray-500">
-            <Info className="h-4 w-4" /> Tip: click dates to stage changes, then press Confirm. Shift-click a second date to stage the range.
+            <Info className="h-4 w-4" /> Tip: click dates to stage changes, then press Confirm.
+            Shift-click a second date to stage the range.
           </span>
         </div>
       </main>
@@ -915,7 +984,10 @@ const GuideAvailabilityPage: React.FC = () => {
                 />
               </label>
               {requestError && (
-                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                >
                   {requestError}
                 </p>
               )}

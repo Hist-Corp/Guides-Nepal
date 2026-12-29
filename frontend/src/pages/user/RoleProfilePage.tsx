@@ -40,33 +40,33 @@ const RoleProfilePage: React.FC = () => {
   const hostCards = [
     {
       icon: LayoutDashboard,
-      title: 'Host Dashboard',
+      title: 'Agency Dashboard',
       description: 'Manage your experiences, bookings and earnings.',
-      to: '/host/dashboard',
+      to: '/agency/dashboard',
     },
     {
       icon: Book,
       title: 'My Experiences',
       description: 'Create and manage the experiences you offer.',
-      to: '/host/experiences',
+      to: '/agency/experiences',
     },
     {
       icon: Calendar,
       title: 'My Bookings',
       description: 'View upcoming and past guest bookings.',
-      to: '/host/bookings',
+      to: '/agency/bookings',
     },
     {
       icon: CreditCard,
       title: 'Earnings',
       description: 'Track your payouts and earnings summary.',
-      to: '/host/earnings',
+      to: '/agency/earnings',
     },
   ];
 
   const cards = user?.role === 'host' ? hostCards : guideCards;
-  const roleLabel = user?.role === 'host' ? 'Host' : 'Guide';
-  const dashboardTo = user?.role === 'host' ? '/host/dashboard' : '/guide/dashboard';
+  const roleLabel = user?.role === 'host' ? 'Agency' : 'Guide';
+  const dashboardTo = user?.role === 'host' ? '/agency/dashboard' : '/guide/dashboard';
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 font-sans">
@@ -134,7 +134,7 @@ const RoleProfilePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Middle/Right: Role cards (Guide & Host only) */}
+          {/* Middle/Right: Role cards (Guide & Agency only) */}
           {user?.role === 'guide' || user?.role === 'host' ? (
             <div className="lg:col-span-2">
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

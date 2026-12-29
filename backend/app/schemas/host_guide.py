@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -25,40 +24,46 @@ class HostGuideCreate(BaseModel):
     # Catalog profile fields (guides table)
     role_title: str = Field(min_length=2, max_length=120)
     bio: str = Field(min_length=30, max_length=5000)
-    languages: List[str] = Field(min_length=1)
-    cities: List[str] = Field(min_length=1)
-    lives_in: Optional[str] = Field(default=None, max_length=120)
-    image: Optional[str] = Field(default=None, max_length=2000)
-    gallery: List[str] = Field(default_factory=list)
+    languages: list[str] = Field(min_length=1)
+    cities: list[str] = Field(min_length=1)
+    lives_in: str | None = Field(default=None, max_length=120)
+    image: str | None = Field(default=None, max_length=2000)
+    gallery: list[str] = Field(default_factory=list)
     # Verification metadata (guide_applications table)
-    city: Optional[str] = Field(default=None, max_length=120)
-    region: Optional[str] = Field(default=None, max_length=120)
-    documents: List[HostGuideDocument] = Field(default_factory=list)
+    city: str | None = Field(default=None, max_length=120)
+    region: str | None = Field(default=None, max_length=120)
+    documents: list[HostGuideDocument] = Field(default_factory=list)
 
 
 class HostGuideResponse(BaseModel):
     id: int
     host_id: int
-    guide_user_id: Optional[int] = None
-    guide_id: Optional[int] = None
+    guide_user_id: int | None = None
+    guide_id: int | None = None
     full_name: str
     email: str
-    phone: Optional[str] = None
-    nin_number: Optional[str] = None
-    city: Optional[str] = None
-    region: Optional[str] = None
+    phone: str | None = None
+    nin_number: str | None = None
+    city: str | None = None
+    region: str | None = None
     documents: list = Field(default_factory=list)
     status: str
     # Joined catalog profile (for assignment pickers + previews)
-    name: Optional[str] = None
-    role_title: Optional[str] = None
-    image: Optional[str] = None
-    bio: Optional[str] = None
+    name: str | None = None
+    role_title: str | None = None
+    image: str | None = None
+    bio: str | None = None
     languages: list = Field(default_factory=list)
     cities: list = Field(default_factory=list)
     verified: bool = False
     rating: float = 0.0
     reviews: int = 0
+    # Dashboard data points for the agency's guide list.
+    progress_status: str = "pending"
+    progress_label: str = "Pending"
+    is_assigned: bool = False
+    assigned_experiences: list[dict] = Field(default_factory=list)
+    availability_status: str = "free"
 
     class Config:
         from_attributes = True
@@ -75,7 +80,7 @@ class HostExperienceGuideResponse(BaseModel):
     experience_id: int
     guide_id: int
     is_primary: bool
-    created_at: Optional[datetime] = None
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True

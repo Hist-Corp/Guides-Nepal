@@ -1,12 +1,14 @@
 """Business logic for Host-managed guides (creation + experience assignment)."""
 
-from typing import List, Optional
+from collections import defaultdict
 
 from fastapi import HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.security import get_password_hash, validate_password_strength
-from app.models.booking import HostExperience
+from app.core.time import today_local
+from app.models.booking import Booking, HostExperience
 from app.models.guide import Guide
 from app.models.guide_application import GuideApplication
 from app.models.host_guide import HostExperienceGuide, HostGuide
@@ -14,7 +16,7 @@ from app.models.user import User
 from app.schemas.host_guide import HostExperienceGuideAssign, HostGuideCreate
 
 
-def _guide_to_payload(guide: Optional[Guide]) -> dict:
+def _guide_to_payload(guide: Guide | None) -> dict:
     if not guide:
         return {
             "name": None,
@@ -40,7 +42,7 @@ def _guide_to_payload(guide: Optional[Guide]) -> dict:
     }
 
 
-def _row_to_response(row: HostGuide, guide: Optional[Guide]) -> dict:
+def _row_to_response(row: HostGuide, guide: Guide | None) -> dict:
     return {
         "id": row.id,
         "host_id": row.host_id,
@@ -62,7 +64,7 @@ class HostGuideService:
     def __init__(self, db: Session):
         self.db = db
 
-    def list_guides(self, host_id: int) -> List[dict]:
+    def list_guides(self, host_id: int) -> list[dict]:
         rows = (
             self.db.query(HostGuide)
             .filter(HostGuide.host_id == host_id)
@@ -75,10 +77,100 @@ class HostGuideService:
             if ids
             else {}
         )
-        return [
+        payloads = [
             _row_to_response(r, guides.get(r.guide_id) if r.guide_id else None)
             for r in rows
         ]
+        return self._enrich_guides(host_id, rows, payloads, guides)
+
+    def _enrich_guides(
+        self,
+        host_id: int,
+        rows: list[HostGuide],
+        payloads: list[dict],
+        guides: dict,
+    ) -> list[dict]:
+        guide_ids = [int(r.guide_id) for r in rows if r.guide_id]
+        user_ids = [int(r.guide_user_id) for r in rows if r.guide_user_id]
+
+        assignments_by_guide: dict[int, list[dict]] = defaultdict(list)
+        if guide_ids:
+            assignment_rows = (
+                self.db.query(HostExperienceGuide)
+                .filter(
+                    HostExperienceGuide.host_id == host_id,
+                    HostExperienceGuide.guide_id.in_(guide_ids),
+                )
+                .all()
+            )
+            internal_ids: set[int] = set()
+            for row in assignment_rows:
+                raw_id = int(row.experience_id)
+                internal_ids.add(raw_id - 100000 if raw_id >= 100000 else raw_id)
+            titles: dict[int, str] = {}
+            if internal_ids:
+                titles = {
+                    int(exp.id): exp.title
+                    for exp in self.db.query(HostExperience)
+                    .filter(HostExperience.id.in_(internal_ids))
+                    .all()
+                }
+            for row in assignment_rows:
+                raw_id = int(row.experience_id)
+                internal_id = raw_id - 100000 if raw_id >= 100000 else raw_id
+                assignments_by_guide[int(row.guide_id)].append(
+                    {
+                        "id": internal_id,
+                        "title": titles.get(internal_id, f"Experience #{internal_id}"),
+                        "is_primary": bool(row.is_primary),
+                    }
+                )
+
+        occupied_user_ids: set[int] = set()
+        if user_ids:
+            today = today_local()
+            busy_rows = (
+                self.db.query(Booking.guide_user_id)
+                .filter(
+                    Booking.guide_user_id.in_(user_ids),
+                    Booking.status.in_(("upcoming", "accepted")),
+                    or_(
+                        Booking.date >= today,
+                        Booking.checkout >= today,
+                    ),
+                )
+                .all()
+            )
+            occupied_user_ids = {int(uid) for (uid,) in busy_rows if uid is not None}
+
+        for row, payload in zip(rows, payloads):
+            guide = guides.get(row.guide_id) if row.guide_id else None
+            if (row.status or "").lower() == "suspended":
+                progress_status, progress_label = "suspended", "Suspended"
+            elif guide is not None and bool(guide.verified):
+                progress_status, progress_label = "verified", "Verified"
+            elif guide is not None:
+                progress_status, progress_label = "profile_pending", "Profile pending"
+            else:
+                progress_status, progress_label = "pending", "Pending"
+            assignments = (
+                assignments_by_guide.get(int(row.guide_id), []) if row.guide_id else []
+            )
+            payload.update(
+                {
+                    "progress_status": progress_status,
+                    "progress_label": progress_label,
+                    "is_assigned": bool(assignments),
+                    "assigned_experiences": assignments,
+                    "availability_status": (
+                        "occupied"
+                        if row.guide_user_id is not None
+                        and int(row.guide_user_id) in occupied_user_ids
+                        else "free"
+                    ),
+                }
+            )
+        return payloads
 
     def create_guide(self, host: User, payload: HostGuideCreate) -> dict:
         email = str(payload.email).strip().lower()
@@ -364,11 +456,3 @@ class HostGuideService:
         self.db.delete(row)
         self.db.commit()
         return {"status": "ok"}
-
-        self.db.refresh(link)
-        g = (
-            self.db.query(Guide).filter(Guide.id == link.guide_id).first()
-            if link.guide_id
-            else None
-        )
-        return _row_to_response(link, g)

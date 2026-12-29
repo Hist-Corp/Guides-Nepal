@@ -15,8 +15,9 @@ export default function Topbar() {
     reset();
     navigate('/dashboard/login', { replace: true });
   }
-  const areaLabel = role
-    ? role
+  const roleDisplay = role === 'host' ? 'Agency' : role;
+  const areaLabel = roleDisplay
+    ? roleDisplay
         .split('-')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ')
@@ -86,7 +87,7 @@ export default function Topbar() {
             <div className="text-sm font-medium text-main">
               {user ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() : 'Guest'}
             </div>
-            <div className="text-[11px] text-soft capitalize">{role ?? 'guest'}</div>
+            <div className="text-[11px] text-soft capitalize">{roleDisplay ?? 'guest'}</div>
           </div>
         </div>
         <span className="h-5 w-px bg-gray-200" aria-hidden />

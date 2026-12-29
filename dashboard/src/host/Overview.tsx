@@ -1,26 +1,28 @@
-import useFetch from "../hooks/useFetch"
-import { getHostExperiences, getHostTours, getHostBookings } from "../services/api"
-import PageShell from "../components/PageShell"
-import SectionCard from "../components/SectionCard"
-import StatCard from "../components/StatCard"
-import KPICard from "../components/KPICard"
-import HeroGreeting from "../components/HeroGreeting"
-import { WeeklyBarChart } from "../components/charts"
-import Badge from "../components/Badge"
-import SchedulePanel from "../components/SchedulePanel"
-import Table from "../components/Table"
-import { mockHostTasks, mockHostScheduleItems, weeklyBookings } from "../mock/data"
+import useFetch from '../hooks/useFetch';
+import { getHostExperiences, getHostTours, getHostBookings } from '../services/api';
+import PageShell from '../components/PageShell';
+import SectionCard from '../components/SectionCard';
+import StatCard from '../components/StatCard';
+import KPICard from '../components/KPICard';
+import HeroGreeting from '../components/HeroGreeting';
+import { WeeklyBarChart } from '../components/charts';
+import Badge from '../components/Badge';
+import SchedulePanel from '../components/SchedulePanel';
+import Table from '../components/Table';
+import { mockHostTasks, mockHostScheduleItems, weeklyBookings } from '../mock/data';
 
 export default function HostOverview() {
-  const { data: exps, loading: expsLoading } = useFetch(getHostExperiences)
-  const { data: tours, loading: toursLoading } = useFetch(getHostTours)
-  const { data: bookings, loading: bookingsLoading } = useFetch(getHostBookings)
-  const experiences = Array.isArray(exps) ? exps : []
-  const b = Array.isArray(bookings) ? bookings : []
-  const earningsTotal = b.filter((x: any) => x.status === "accepted" || x.status === "completed").reduce((sum: number, x: any) => sum + Number(x.total_price || 0), 0)
+  const { data: exps, loading: expsLoading } = useFetch(getHostExperiences);
+  const { data: tours, loading: toursLoading } = useFetch(getHostTours);
+  const { data: bookings, loading: bookingsLoading } = useFetch(getHostBookings);
+  const experiences = Array.isArray(exps) ? exps : [];
+  const b = Array.isArray(bookings) ? bookings : [];
+  const earningsTotal = b
+    .filter((x: any) => x.status === 'accepted' || x.status === 'completed')
+    .reduce((sum: number, x: any) => sum + Number(x.total_price || 0), 0);
   return (
     <PageShell
-      title="Host Overview"
+      title="Agency Overview"
       description="Your listings, bookings, and earnings at a glance."
       noCard
     >
@@ -30,10 +32,26 @@ export default function HostOverview() {
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KPICard title="Tours" value={toursLoading ? "…" : Array.isArray(tours) ? tours.length : 0} delta={{ value: "Live", positive: true }} />
-        <KPICard title="Experiences" value={expsLoading ? "…" : experiences.length} delta={{ value: "Live", positive: true }} />
-        <KPICard title="Bookings" value={bookingsLoading ? "…" : b.length} delta={{ value: "+5%", positive: true }} />
-        <KPICard title="Earnings" value={bookingsLoading ? "…" : `$${earningsTotal}`} delta={{ value: "-3%", positive: false }} />
+        <KPICard
+          title="Tours"
+          value={toursLoading ? '…' : Array.isArray(tours) ? tours.length : 0}
+          delta={{ value: 'Live', positive: true }}
+        />
+        <KPICard
+          title="Experiences"
+          value={expsLoading ? '…' : experiences.length}
+          delta={{ value: 'Live', positive: true }}
+        />
+        <KPICard
+          title="Bookings"
+          value={bookingsLoading ? '…' : b.length}
+          delta={{ value: '+5%', positive: true }}
+        />
+        <KPICard
+          title="Earnings"
+          value={bookingsLoading ? '…' : `$${earningsTotal}`}
+          delta={{ value: '-3%', positive: false }}
+        />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <SectionCard
@@ -48,7 +66,9 @@ export default function HostOverview() {
             {mockHostTasks.map((t) => (
               <li key={t.id} className="flex items-center justify-between">
                 <div className="text-sm">{t.title}</div>
-                <div className="text-xs text-gray-600">{t.due} • {t.status}</div>
+                <div className="text-xs text-gray-600">
+                  {t.due} • {t.status}
+                </div>
               </li>
             ))}
           </ul>
@@ -68,11 +88,15 @@ export default function HostOverview() {
               <div className="flex items-center gap-2 mt-2">
                 <Badge text={`$${e.price}`} />
                 <Badge text={e.duration} />
-                <Badge text={e.is_active ? "active" : "inactive"} />
+                <Badge text={e.is_active ? 'active' : 'inactive'} />
               </div>
             </div>
           ))}
-          {!experiences.length && <p className="text-sm text-soft">No experiences yet. Add one from the Experiences page.</p>}
+          {!experiences.length && (
+            <p className="text-sm text-soft">
+              No experiences yet. Add one from the Experiences page.
+            </p>
+          )}
         </SectionCard>
         <SchedulePanel items={mockHostScheduleItems} />
       </div>
@@ -95,21 +119,18 @@ export default function HostOverview() {
           </ul>
         </SectionCard>
       </div>
-      <SectionCard
-        title="Recent Bookings"
-        subtitle="Latest reservations from guests"
-      >
+      <SectionCard title="Recent Bookings" subtitle="Latest reservations from guests">
         <Table
           columns={[
-            { key: "experience_title", label: "Experience" },
-            { key: "date", label: "Date" },
-            { key: "guests", label: "Guests" },
-            { key: "status", label: "Status" },
-            { key: "total_price", label: "Price", render: (r: any) => `$${r.total_price}` }
+            { key: 'experience_title', label: 'Experience' },
+            { key: 'date', label: 'Date' },
+            { key: 'guests', label: 'Guests' },
+            { key: 'status', label: 'Status' },
+            { key: 'total_price', label: 'Price', render: (r: any) => `$${r.total_price}` },
           ]}
           rows={b}
         />
       </SectionCard>
     </PageShell>
-  )
+  );
 }

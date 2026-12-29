@@ -80,8 +80,7 @@ const HostExperiencesPage: React.FC = () => {
           ...(exp.participant_host_ids ?? []),
           ...(exp.host_id !== undefined && exp.host_id !== null ? [exp.host_id] : []),
         ];
-        if (agencyId === undefined || agencyId === null) return true;
-        if (participants.length === 0) return true; // older API: already scoped
+        if (agencyId === undefined || agencyId === null) return false;
         return participants.includes(agencyId);
       });
       setExperiences(scoped);
@@ -561,10 +560,10 @@ function ExperienceFormModal({
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
               </select>
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-yellow pointer-events-none transition-colors" />
             </div>

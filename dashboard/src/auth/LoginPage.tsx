@@ -69,7 +69,7 @@ const ROLE_ACCOUNTS: {
   },
   {
     value: 'host',
-    label: 'Host',
+    label: 'Agency',
     email: 'host@guides-nepal.com',
     password: import.meta.env.VITE_HOST_PASSWORD,
     scope: 'Tours · Bookings · Earnings',
@@ -521,9 +521,7 @@ export default function LoginPage() {
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
                 />
-                <span
-                  className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-brand-600 peer-focus:ring-offset-2 peer-checked:bg-brand-600 peer-checked:border-brand-600"
-                >
+                <span className="transition-all duration-200 ease-in-out rounded-sm border border-gray-300 bg-gray-50 w-4 h-4 peer-focus:ring-2 peer-focus:ring-brand-600 peer-focus:ring-offset-2 peer-checked:bg-brand-600 peer-checked:border-brand-600">
                   {remember ? (
                     <svg
                       className="w-3 h-3 text-white"

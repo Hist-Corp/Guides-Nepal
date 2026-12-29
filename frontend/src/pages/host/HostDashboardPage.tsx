@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import {
   Home,
+  Users,
   CalendarDays,
   Wallet,
   Star,
@@ -57,6 +58,12 @@ const HostDashboardPage: React.FC = () => {
       title: 'My Experiences',
       description: 'Create and manage the experiences you offer to travelers.',
       to: '/agency/experiences',
+    },
+    {
+      icon: Users,
+      title: 'My Guides',
+      description: 'View your guides with their progress, assignment, and availability.',
+      to: '/agency/guides',
     },
     {
       icon: CalendarDays,

@@ -61,8 +61,7 @@ const HostGuidesPage: React.FC = () => {
             <Users className="h-7 w-7" /> My Guides
           </h1>
           <p className="mt-1 text-gray-600 text-sm">
-            Guides linked to your agency, with their current progress, assignment, and
-            availability.
+            Guides linked to your agency, with their current progress, assignment, and availability.
           </p>
         </div>
 
@@ -85,7 +84,7 @@ const HostGuidesPage: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {guides.map((guide) => {
-              const progress = progressStyle(guide.progress_status);
+              const progress = progressStyle(guide.progress_status || 'pending');
               const ProgressIcon = progress.Icon;
               return (
                 <article
@@ -120,7 +119,7 @@ const HostGuidesPage: React.FC = () => {
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${progress.bg} ${progress.text}`}
                       >
                         <ProgressIcon className="h-3.5 w-3.5" />
-                        {guide.progress_label}
+                        {guide.progress_label || 'Pending'}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -161,7 +160,7 @@ const HostGuidesPage: React.FC = () => {
                       </span>
                       <span className="font-medium text-gray-800">
                         {guide.is_assigned
-                          ? guide.assigned_experiences.map((exp) => exp.title).join(', ')
+                          ? (guide.assigned_experiences ?? []).map((exp) => exp.title).join(', ')
                           : 'Not assigned to an experience'}
                       </span>
                     </div>
