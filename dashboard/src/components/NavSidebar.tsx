@@ -1,18 +1,33 @@
-import React from "react";
-import { NavLink } from "react-router-dom"
-import { Moon, Sun } from "lucide-react"
-import { useTheme } from "../hooks/useTheme"
-import { useAuthStore } from "../state/authStore"
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
+import { useAuthStore } from '../state/authStore';
 
 type IconName =
-  | "grid" | "mail" | "ticket" | "globe" | "shield" | "pen" | "map"
-  | "chat" | "home" | "compass" | "chart" | "wallet"
-  | "settings" | "calendar" | "user" | "photo" | "search" | "help"
+  | 'grid'
+  | 'mail'
+  | 'ticket'
+  | 'globe'
+  | 'shield'
+  | 'pen'
+  | 'map'
+  | 'chat'
+  | 'home'
+  | 'compass'
+  | 'chart'
+  | 'wallet'
+  | 'settings'
+  | 'calendar'
+  | 'user'
+  | 'photo'
+  | 'search'
+  | 'help';
 
-type NavItem = { to: string; label: string; icon: IconName }
-type NavGroup = { heading: string; items: NavItem[] }
+type NavItem = { to: string; label: string; icon: IconName };
+type NavGroup = { heading: string; items: NavItem[] };
 
-function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+function Icon({ name, className = 'h-4 w-4' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, React.ReactElement> = {
     grid: (
       <>
@@ -106,170 +121,198 @@ function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: str
         <path d="M12 17h.01" />
       </>
     ),
-  }
+  };
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      className={className}
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       {paths[name]}
     </svg>
-  )
+  );
 }
 export default function NavSidebar() {
-  const { role } = useAuthStore()
-  const { theme, toggleTheme } = useTheme()
-  const base = role ? `/dashboard/${role}` : "/dashboard/login"
+  const { role } = useAuthStore();
+  const { theme, toggleTheme } = useTheme();
+  const base = role ? `/dashboard/${role}` : '/dashboard/login';
   const groups: NavGroup[] =
-    role === "admin"
+    role === 'admin'
       ? [
           {
-            heading: "Overview",
+            heading: 'Overview',
             items: [
-              { to: `${base}`, label: "Dashboard", icon: "grid" },
-              { to: `${base}/platform`, label: "Platform", icon: "globe" },
+              { to: `${base}`, label: 'Dashboard', icon: 'grid' },
+              { to: `${base}/platform`, label: 'Platform', icon: 'globe' },
             ],
           },
           {
-            heading: "Marketplace",
+            heading: 'Marketplace',
             items: [
-              { to: `${base}/hosts`, label: "Hosts", icon: "home" },
-              { to: `${base}/guides`, label: "Guides", icon: "compass" },
-              { to: `${base}/customers`, label: "Customers", icon: "user" },
+              { to: `${base}/hosts`, label: 'Hosts', icon: 'home' },
+              { to: `${base}/guides`, label: 'Guides', icon: 'compass' },
+              { to: `${base}/customers`, label: 'Customers', icon: 'user' },
             ],
           },
           {
-            heading: "Governance",
+            heading: 'Governance',
             items: [
-              { to: `${base}/host-applications`, label: "Host Applications", icon: "mail" },
-              { to: `${base}/guide-applications`, label: "Guide Applications", icon: "compass" },
-              { to: `${base}/support-tickets`, label: "Support Tickets", icon: "ticket" },
-              { to: `${base}/hierarchy`, label: "Role Hierarchy", icon: "shield" },
-              { to: `${base}/administration`, label: "Administration", icon: "settings" },
+              { to: `${base}/host-applications`, label: 'Host Applications', icon: 'mail' },
+              { to: `${base}/guide-applications`, label: 'Guide Applications', icon: 'compass' },
+              { to: `${base}/support-tickets`, label: 'Support Tickets', icon: 'ticket' },
+              { to: `${base}/hierarchy`, label: 'Role Hierarchy', icon: 'shield' },
+              { to: `${base}/administration`, label: 'Administration', icon: 'settings' },
             ],
           },
           {
-            heading: "Growth",
+            heading: 'Growth',
             items: [
-              { to: `${base}/analytics`, label: "Analytics", icon: "chart" },
-              { to: `${base}/revenue`, label: "Revenue", icon: "wallet" },
-              { to: `${base}/intelligence`, label: "Intelligence", icon: "chart" },
+              { to: `${base}/analytics`, label: 'Analytics', icon: 'chart' },
+              { to: `${base}/revenue`, label: 'Revenue', icon: 'wallet' },
+              { to: `${base}/intelligence`, label: 'Intelligence', icon: 'chart' },
             ],
           },
           {
-            heading: "Content & CMS",
+            heading: 'Content & CMS',
             items: [
-              { to: `${base}/pages`, label: "Pages", icon: "map" },
-              { to: `${base}/blog`, label: "Blog", icon: "pen" },
-              { to: `${base}/guides-content`, label: "Guides Content", icon: "compass" },
-              { to: `${base}/media`, label: "Media Library", icon: "photo" },
-              { to: `${base}/seo`, label: "SEO Settings", icon: "search" },
+              { to: `${base}/pages`, label: 'Pages', icon: 'map' },
+              { to: `${base}/blog`, label: 'Blog', icon: 'pen' },
+              { to: `${base}/guides-content`, label: 'Guides Content', icon: 'compass' },
+              { to: `${base}/media`, label: 'Media Library', icon: 'photo' },
+              { to: `${base}/seo`, label: 'SEO Settings', icon: 'search' },
             ],
           },
           {
-            heading: "Platform",
+            heading: 'Platform',
             items: [
-              { to: `${base}/content`, label: "Content", icon: "pen" },
-              { to: `${base}/lockups`, label: "Lockup Periods", icon: "calendar" },
-              { to: `${base}/website-content`, label: "Website Content", icon: "globe" },
-              { to: `${base}/settings`, label: "Settings", icon: "settings" },
+              { to: `${base}/content`, label: 'Content', icon: 'pen' },
+              { to: `${base}/lockups`, label: 'Lockup Periods', icon: 'calendar' },
+              { to: `${base}/website-content`, label: 'Website Content', icon: 'globe' },
+              { to: `${base}/settings`, label: 'Settings', icon: 'settings' },
             ],
           },
         ]
-      : role === "host"
-      ? [
-          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
-          {
-            heading: "Business",
-            items: [
-              { to: `${base}/tours`, label: "Tours", icon: "map" },
-              { to: `${base}/experiences`, label: "Experiences", icon: "compass" },
-              { to: `${base}/bookings`, label: "Bookings", icon: "calendar" },
-              { to: `${base}/guides`, label: "My Guides", icon: "compass" },
-            ],
-          },
-          {
-            heading: "Money",
-            items: [
-              { to: `${base}/earnings`, label: "Earnings", icon: "wallet" },
-              { to: `${base}/performance`, label: "Performance", icon: "chart" },
-              { to: `${base}/customers`, label: "Customers", icon: "user" },
-            ],
-          },
-          {
-            heading: "Settings",
-            items: [
-              { to: `${base}/settings`, label: "Settings", icon: "settings" },
-            ],
-          },
-        ]
-      : role === "regional-head"
-      ? [
-          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
-          {
-            heading: "Regional ops",
-            items: [
-              { to: `${base}/applications`, label: "Applications", icon: "mail" },
-              { to: `${base}/host-applications`, label: "Host Applications", icon: "home" },
-              { to: `${base}/experiences`, label: "Guide Applications & Reviews", icon: "compass" },
-              { to: `${base}/guide-experience-requests`, label: "Experience Requests", icon: "ticket" },
-              { to: `${base}/assignment-changes`, label: "Assignment Changes", icon: "pen" },
-              { to: `${base}/region`, label: "My Region", icon: "map" },
-              { to: `${base}/customers`, label: "Customers", icon: "user" },
-            ],
-          },
-        ]
-      : role === "operation-manager"
-      ? [
-          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
-          {
-            heading: "Analytics",
-            items: [
-              { to: `${base}/analytics`, label: "Analytics", icon: "chart" },
-              { to: `${base}/booking-map`, label: "Booking Map", icon: "map" },
-            ],
-          },
-          {
-            heading: "Operations",
-            items: [
-              { to: `${base}/special-requests`, label: "Special Requests", icon: "ticket" },
-              { to: `${base}/payments`, label: "Payments", icon: "wallet" },
-              { to: `${base}/availability`, label: "Guide Availability", icon: "calendar" },
-            ],
-          },
-        ]
-      : role === "customer-support"
-      ? [
-          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
-          {
-            heading: "Support",
-            items: [
-              { to: `${base}/tickets`, label: "Tickets", icon: "ticket" },
-              { to: `${base}/customers`, label: "Customers", icon: "user" },
-              { to: `${base}/faq`, label: "FAQ Manager", icon: "help" },
-            ],
-          },
-        ]
-      : role === "content-manager"
-      ? [
-          { heading: "Overview", items: [{ to: `${base}`, label: "Dashboard", icon: "grid" }] },
-          {
-            heading: "Content",
-            items: [
-              { to: `${base}/experiences`, label: "Experience Proposals", icon: "compass" },
-              { to: `${base}/lockups`, label: "Lockup Periods", icon: "calendar" },
-              { to: `${base}/website-content`, label: "Website Content", icon: "globe" },
-              { to: `${base}/pages`, label: "Pages", icon: "map" },
-              { to: `${base}/blog`, label: "Blog", icon: "pen" },
-              { to: `${base}/guides-content`, label: "Guides Content", icon: "compass" },
-            ],
-          },
-          {
-            heading: "Assets & SEO",
-            items: [
-              { to: `${base}/media`, label: "Media Library", icon: "photo" },
-              { to: `${base}/seo`, label: "SEO Settings", icon: "search" },
-            ],
-          },
-        ]
-      : []
+      : role === 'host'
+        ? [
+            { heading: 'Overview', items: [{ to: `${base}`, label: 'Dashboard', icon: 'grid' }] },
+            {
+              heading: 'Business',
+              items: [
+                { to: `${base}/tours`, label: 'Tours', icon: 'map' },
+                { to: `${base}/experiences`, label: 'Experiences', icon: 'compass' },
+                { to: `${base}/bookings`, label: 'Bookings', icon: 'calendar' },
+                { to: `${base}/guides`, label: 'My Guides', icon: 'compass' },
+              ],
+            },
+            {
+              heading: 'Money',
+              items: [
+                { to: `${base}/earnings`, label: 'Earnings', icon: 'wallet' },
+                { to: `${base}/performance`, label: 'Performance', icon: 'chart' },
+                { to: `${base}/customers`, label: 'Customers', icon: 'user' },
+              ],
+            },
+            {
+              heading: 'Settings',
+              items: [{ to: `${base}/settings`, label: 'Settings', icon: 'settings' }],
+            },
+          ]
+        : role === 'regional-head'
+          ? [
+              { heading: 'Overview', items: [{ to: `${base}`, label: 'Dashboard', icon: 'grid' }] },
+              {
+                heading: 'Regional ops',
+                items: [
+                  { to: `${base}/applications`, label: 'Applications', icon: 'mail' },
+                  { to: `${base}/host-applications`, label: 'Host Applications', icon: 'home' },
+                  {
+                    to: `${base}/experiences`,
+                    label: 'Guide Applications & Reviews',
+                    icon: 'compass',
+                  },
+                  {
+                    to: `${base}/guide-experience-requests`,
+                    label: 'Experience Requests',
+                    icon: 'ticket',
+                  },
+                  { to: `${base}/assignment-changes`, label: 'Assignment Changes', icon: 'pen' },
+                  { to: `${base}/region`, label: 'My Region', icon: 'map' },
+                  { to: `${base}/customers`, label: 'Customers', icon: 'user' },
+                ],
+              },
+            ]
+          : role === 'operation-manager'
+            ? [
+                {
+                  heading: 'Overview',
+                  items: [{ to: `${base}`, label: 'Dashboard', icon: 'grid' }],
+                },
+                {
+                  heading: 'Analytics',
+                  items: [
+                    { to: `${base}/analytics`, label: 'Analytics', icon: 'chart' },
+                    { to: `${base}/booking-map`, label: 'Booking Map', icon: 'map' },
+                  ],
+                },
+                {
+                  heading: 'Operations',
+                  items: [
+                    { to: `${base}/special-requests`, label: 'Special Requests', icon: 'ticket' },
+                    { to: `${base}/payments`, label: 'Payments', icon: 'wallet' },
+                    { to: `${base}/availability`, label: 'Guide Availability', icon: 'calendar' },
+                  ],
+                },
+              ]
+            : role === 'customer-support'
+              ? [
+                  {
+                    heading: 'Overview',
+                    items: [{ to: `${base}`, label: 'Dashboard', icon: 'grid' }],
+                  },
+                  {
+                    heading: 'Support',
+                    items: [
+                      { to: `${base}/tickets`, label: 'Tickets', icon: 'ticket' },
+                      { to: `${base}/customers`, label: 'Customers', icon: 'user' },
+                      { to: `${base}/faq`, label: 'FAQ Manager', icon: 'help' },
+                    ],
+                  },
+                ]
+              : role === 'content-manager'
+                ? [
+                    {
+                      heading: 'Overview',
+                      items: [{ to: `${base}`, label: 'Dashboard', icon: 'grid' }],
+                    },
+                    {
+                      heading: 'Content',
+                      items: [
+                        {
+                          to: `${base}/experiences`,
+                          label: 'Experience Proposals',
+                          icon: 'compass',
+                        },
+                        { to: `${base}/lockups`, label: 'Lockup Periods', icon: 'calendar' },
+                        { to: `${base}/website-content`, label: 'Website Content', icon: 'globe' },
+                        { to: `${base}/pages`, label: 'Pages', icon: 'map' },
+                        { to: `${base}/blog`, label: 'Blog', icon: 'pen' },
+                        { to: `${base}/guides-content`, label: 'Guides Content', icon: 'compass' },
+                      ],
+                    },
+                    {
+                      heading: 'Assets & SEO',
+                      items: [
+                        { to: `${base}/media`, label: 'Media Library', icon: 'photo' },
+                        { to: `${base}/seo`, label: 'SEO Settings', icon: 'search' },
+                      ],
+                    },
+                  ]
+                : [];
 
   return (
     <aside className="gn-scroll flex w-60 shrink-0 flex-col bg-ink-900 overflow-y-auto">
@@ -285,16 +328,23 @@ export default function NavSidebar() {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }: { isActive: boolean }) =>
-                    `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+                    `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                       isActive
-                        ? "bg-brand-500/15 text-brand-300 shadow-[inset_0_0_0_1px_rgba(59,130,246,0.25)]"
-                        : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                        ? 'bg-brand-50/10 text-brand-700 shadow-[inset_0_0_0_1px_rgba(37,99,235,0.12)] ring-1 ring-inset ring-brand-500/20'
+                        : 'text-slate-600 hover:bg-slate-50/60 hover:text-slate-900'
                     }`
                   }
                   end
                 >
-                  <Icon name={item.icon} />
-                  {item.label}
+                  <div className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                    <Icon
+                      name={item.icon}
+                      className="h-5 w-5 text-slate-500 ${isActive ? 'text-brand-600' : ''}"
+                    />
+                  </div>
+                  <span className="font-medium ${isActive ? 'text-brand-700' : 'text-slate-700'}">
+                    {item.label}
+                  </span>
                 </NavLink>
               ))}
             </div>
@@ -309,12 +359,12 @@ export default function NavSidebar() {
           className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5"
         >
           <span className="flex items-center gap-2">
-            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-            {theme === "dark" ? "Light mode" : "Dark mode"}
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </span>
-          <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+          <span aria-hidden>{theme === 'dark' ? '☀️' : '🌙'}</span>
         </button>
       </div>
     </aside>
-  )
+  );
 }
