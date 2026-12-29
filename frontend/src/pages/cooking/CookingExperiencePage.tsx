@@ -40,6 +40,24 @@ import {
 } from '../../utils/guides';
 import { GuideAvailabilityNotice } from '../../components/common/GuideAvailabilityNotice';
 import { WhoYoullMeet } from '../../components/common/WhoYoullMeet';
+import {
+  NepaliCookingSprite,
+  NepaliCookingHeading,
+  NepaliCookingStickyNav,
+  NepaliCookingGallery,
+  NepaliCookingTrustStrip,
+  NepaliCookingMain,
+} from './NepaliCookingReference';
+import {
+  MomoWorkshopSprite,
+  MomoWorkshopHeading,
+  MomoWorkshopStickyNav,
+  MomoWorkshopGallery,
+  MomoWorkshopTrustStrip,
+  MomoWorkshopMain,
+} from './MomoWorkshopReference';
+import '../kathmandu/annapurnaTrek.css';
+
 import { useAgencySelection } from '../../hooks/useAgencySelection';
 
 interface Guide {
@@ -82,6 +100,8 @@ interface CookingExperience {
   };
   atmosphere: string;
   hiddenGems: string;
+  /** Backend experience ID used to fetch agencies for "Who you'll meet". */
+  backendExperienceId?: number;
 }
 
 export const cookingExperiencesData: CookingExperience[] = [
@@ -202,7 +222,8 @@ export const cookingExperiencesData: CookingExperience[] = [
     },
     exploration: {
       title: "What you'll learn",
-      description: 'A hands-on class in the dishes served at Newari festivals and family gatherings.',
+      description:
+        'A hands-on class in the dishes served at Newari festivals and family gatherings.',
       points: [
         'Making yomari and chatamari',
         'Balancing the spices of a Newari feast',
@@ -282,7 +303,8 @@ export const cookingExperiencesData: CookingExperience[] = [
     },
     exploration: {
       title: "What you'll learn",
-      description: 'A complete class in Nepal’s everyday meal, from the spice tempering to the pickle.',
+      description:
+        'A complete class in Nepal’s everyday meal, from the spice tempering to the pickle.',
       points: [
         'Tempering spices for dal',
         'Cooking rice without a rice cooker',
@@ -373,6 +395,36 @@ const CookingExperiencePage: React.FC = () => {
   const navigate = useNavigate();
   const goBack = useGoBack();
   const [data, setData] = useState(cookingExperiencesData.find((d) => d.slug === slug));
+  const trekPorts: Record<
+    string,
+    {
+      Sprite: React.FC;
+      Heading: React.FC;
+      StickyNav: React.FC;
+      Gallery: React.FC;
+      TrustStrip: React.FC;
+      Main: React.FC;
+    }
+  > = {
+    'nepali-cooking-class-market-visit': {
+      Sprite: NepaliCookingSprite,
+      Heading: NepaliCookingHeading,
+      StickyNav: NepaliCookingStickyNav,
+      Gallery: NepaliCookingGallery,
+      TrustStrip: NepaliCookingTrustStrip,
+      Main: NepaliCookingMain,
+    },
+    'momo-making-workshop': {
+      Sprite: MomoWorkshopSprite,
+      Heading: MomoWorkshopHeading,
+      StickyNav: MomoWorkshopStickyNav,
+      Gallery: MomoWorkshopGallery,
+      TrustStrip: MomoWorkshopTrustStrip,
+      Main: MomoWorkshopMain,
+    },
+  };
+  const port = slug ? trekPorts[slug] : undefined;
+  const isTrekPort = !!port;
 
   // Guide Selection State
   const [selectedGuide, setSelectedGuide] = useState<Guide | null>(null);
@@ -390,6 +442,7 @@ const CookingExperiencePage: React.FC = () => {
   const [checkOut, setCheckOut] = useState('');
   const [confirmPopup, setConfirmPopup] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
   // Guide whose booking just succeeded; they stay selected and visible.
   const [bookedGuideId, setBookedGuideId] = useState<number | string | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
@@ -414,7 +467,7 @@ const CookingExperiencePage: React.FC = () => {
     retry: retryGuideAvailability,
   } = useGuidesAvailableOnDate({
     accessToken,
-    experienceId: data?.id,
+    experienceId: data?.backendExperienceId ?? data?.id,
     date: checkIn,
     checkout: checkOut || undefined,
     guideIds: guidePool.map((guide) => guide.id),
@@ -455,9 +508,9 @@ const CookingExperiencePage: React.FC = () => {
     accessToken,
     guideId: selectedAgency ? null : selectedGuide?.id,
     agencyId: selectedAgency?.id ?? null,
-    experienceId: data?.id,
+    experienceId: data?.backendExperienceId ?? data?.id,
   });
-  const pickNearestDate = useNearestGuideDate(data?.id);
+  const pickNearestDate = useNearestGuideDate(data?.backendExperienceId ?? data?.id);
 
   // The selected calendar (guide or agency) can price a date differently from
   // the listing; once that date's month has loaded, show that price instead.
@@ -482,6 +535,13 @@ const CookingExperiencePage: React.FC = () => {
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
+      return false;
+    }
+    // Mobile: open the configure sheet instead of direct booking.
+    // When called from handleSheetConfirm the sheet is already open, so skip.
+    if (typeof window !== 'undefined' && window.innerWidth < 1024 && !isSheetOpen) {
+      setSheetError(null);
+      setIsSheetOpen(true);
       return false;
     }
     if (!checkIn) {
@@ -525,7 +585,16 @@ const CookingExperiencePage: React.FC = () => {
       infoElement.classList.add('hidden');
     }
 
-    if (!data) return false;
+    if (!data) {
+      const infoElement = document.getElementById('booking-info-message');
+      if (infoElement) {
+        infoElement.textContent =
+          'Unable to load experience details. Please refresh and try again.';
+        infoElement.classList.remove('hidden');
+        infoElement.classList.add('text-red-500');
+      }
+      return false;
+    }
     // Show the confirmation popup — the actual booking is persisted in
     // confirmBooking so the chef isn't reserved until the traveler confirms.
     setConfirmPopup(true);
@@ -541,6 +610,7 @@ const CookingExperiencePage: React.FC = () => {
     // Claim the guide before the request so the selection effect keeps them
     // instead of falling back while the booking lands.
     setBookedGuideId(selectedGuide?.id ?? null);
+    setBookingError(null);
     const success = await addBooking({
       id: Math.random().toString(36).substr(2, 9),
       experienceId: data.id,
@@ -564,6 +634,7 @@ const CookingExperiencePage: React.FC = () => {
       void refreshAvailability(checkIn);
     } else {
       setBookedGuideId(null);
+      setBookingError('Unable to complete your booking. Please try another guide or date.');
     }
   };
 
@@ -619,7 +690,7 @@ const CookingExperiencePage: React.FC = () => {
 
   const handleSheetConfirm = async () => {
     if (!isAuthenticated) {
-      setSheetError('Please log in to book an experience');
+      setShowLoginPrompt(true);
       return;
     }
     if (!checkIn) {
@@ -704,92 +775,129 @@ const CookingExperiencePage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-white">
       <Header />
+      {port && <port.Sprite />}
 
-      {/* Hero Section */}
-      <div className="relative min-h-[70vh] flex items-center">
-        {/* Full-bleed background image */}
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `url(${data.heroImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-          }}
-        >
-          {/* Dark overlay for text readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
-        </div>
-
-        {/* Navigation button */}
-        <div className="container mx-auto px-4 relative z-10 flex flex-col h-full justify-center">
-          <div className="absolute top-8 left-4">
-            <button
-              onClick={goBack}
-              className="flex items-center gap-2 text-white bg-black/20 hover:bg-black/30 backdrop-blur-sm px-4 py-2 rounded-full transition-colors font-bold"
+      {!isTrekPort && (
+        <>
+          {/* Hero Section */}
+          <div className="relative min-h-[70vh] flex items-center">
+            {/* Full-bleed background image */}
+            <div
+              className="absolute inset-0 z-0"
+              style={{
+                backgroundImage: `url(${data.heroImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+              }}
             >
-              <ArrowLeft className="w-5 h-5" />
-              Back
-            </button>
-          </div>
+              {/* Dark overlay for text readability */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
+            </div>
 
-          {/* Left-aligned content */}
-          <div className="max-w-2xl text-left space-y-6 mt-20">
-            <div className="flex flex-wrap gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/90 border border-gray-200 rounded-full text-sm font-medium text-gray-700 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-brand-yellow animate-pulse"></span>
-                Kathmandu • {data.host.type}
+            {/* Navigation button */}
+            <div className="container mx-auto px-4 relative z-10 flex flex-col h-full justify-center">
+              <div className="absolute top-8 left-4">
+                <button
+                  onClick={goBack}
+                  className="flex items-center gap-2 text-white bg-black/20 hover:bg-black/30 backdrop-blur-sm px-4 py-2 rounded-full transition-colors font-bold"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back
+                </button>
               </div>
-              <div className="inline-flex items-center px-3 py-1 bg-white/90 border border-gray-200 rounded-full text-sm font-medium text-gray-600 shadow-sm">
-                {data.duration}
+
+              {/* Left-aligned content */}
+              <div className="max-w-2xl text-left space-y-6 mt-20">
+                <div className="flex flex-wrap gap-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/90 border border-gray-200 rounded-full text-sm font-medium text-gray-700 shadow-sm">
+                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    Kathmandu • {data.host.type}
+                  </div>
+                  <div className="inline-flex items-center px-3 py-1 bg-white/90 border border-gray-200 rounded-full text-sm font-medium text-gray-600 shadow-sm">
+                    {data.duration}
+                  </div>
+                </div>
+
+                <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
+                  {data.title}
+                </h1>
+
+                <div className="flex items-center gap-2 text-sm text-white/80 uppercase tracking-wider font-medium">
+                  <span className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-brand-yellow text-brand-yellow" />
+                    {data.rating}
+                  </span>
+                  <span className="w-1 h-1 rounded-full bg-white/60"></span>
+                  <span>{data.reviews} reviews</span>
+                </div>
+
+                <p className="text-white/80 max-w-xl">{data.description}</p>
+
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <button
+                    onClick={() =>
+                      document
+                        .getElementById('guides-section')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="px-8 py-3.5 bg-primary hover:bg-primary-hover-hover text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                  >
+                    Meet Your Chef
+                  </button>
+                  <button
+                    onClick={() => navigate('/cooking-classes')}
+                    className="px-8 py-3.5 bg-white/90 hover:bg-white text-[#213448] font-bold rounded-full transition-all shadow-sm border border-white/50"
+                  >
+                    More Classes
+                  </button>
+                </div>
               </div>
             </div>
-
-            <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
-              {data.title}
-            </h1>
-
-            <div className="flex items-center gap-2 text-sm text-white/80 uppercase tracking-wider font-medium">
-              <span className="flex items-center gap-1">
-                <Star className="w-4 h-4 fill-brand-yellow text-brand-yellow" />
-                {data.rating}
-              </span>
-              <span className="w-1 h-1 rounded-full bg-white/60"></span>
-              <span>{data.reviews} reviews</span>
-            </div>
-
-            <p className="text-white/80 max-w-xl">{data.description}</p>
-
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button
-                onClick={() =>
-                  document.getElementById('guides-section')?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-              >
-                Meet Your Chef
-              </button>
-              <button
-                onClick={() => navigate('/cooking-classes')}
-                className="px-8 py-3.5 bg-white/90 hover:bg-white text-[#213448] font-bold rounded-full transition-all shadow-sm border border-white/50"
-              >
-                More Classes
-              </button>
-            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
 
-      <main id="main-content" className="flex-grow">
-        <div className="container mx-auto px-4 py-12 max-w-6xl">
+      <main id="main-content" className={isTrekPort ? 'flex-grow mn-tt' : 'flex-grow'}>
+        {port && <port.StickyNav />}
+        <div
+          className={
+            isTrekPort
+              ? 'container mx-auto px-4 py-12 max-w-[1320px]'
+              : 'container mx-auto px-4 py-12 max-w-6xl'
+          }
+        >
+          {isTrekPort && (
+            <>
+              <div className="mb-8">
+                <button
+                  onClick={goBack}
+                  className="flex items-center gap-2 font-bold text-gray-600 transition-colors hover:text-[#213448] hover:bg-white/20 px-4 py-2 rounded-full"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  Back
+                </button>
+              </div>
+              <div className="mb-4">
+                {port && (
+                  <>
+                    <port.Heading />
+                    <port.Gallery />
+                    <port.TrustStrip />
+                  </>
+                )}
+              </div>
+            </>
+          )}
           <div className="lg:grid lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-12">
               <div id="guides-section" className="pb-8 border-b border-gray-100">
                 <WhoYoullMeet
-                  experienceId={data?.id}
+                  experienceId={data?.backendExperienceId ?? data?.id}
                   availableGuideIds={availableGuideIds}
                   guideCount={whoGuides.length}
-                  guideHint="Select a chef to see their availability — or pick an agency and we'll assign one of its guides."
+                  guideLabel="Chefs"
+                  guideHint="Select a chef to see their availability — or pick an agency and we'll assign one of its chefs."
                   selectedAgencyId={selectedAgency?.id ?? null}
                   onSelectAgency={handleSelectAgency}
                 >
@@ -897,46 +1005,54 @@ const CookingExperiencePage: React.FC = () => {
                 </WhoYoullMeet>
               </div>
 
-              <div className="prose prose-lg max-w-none text-gray-600">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">What is this experience?</h2>
-                <p className="mb-6 leading-relaxed">{data.description}</p>
+              {isTrekPort ? (
+                port && <port.Main />
+              ) : (
+                <div className="prose prose-lg max-w-none text-gray-600">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                    What is this experience?
+                  </h2>
+                  <p className="mb-6 leading-relaxed">{data.description}</p>
 
-                <div className="my-8 p-6 bg-[#ffba0a] rounded-xl border border-[#ffba0a]">
-                  <h3 className="text-[#ffba0a] font-bold mb-2 uppercase text-sm tracking-wide">
-                    Cooking Class Structure
-                  </h3>
-                  <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
-                    {data.tourStructure.steps.map((step, index) => (
-                      <React.Fragment key={index}>
-                        <div className="bg-white p-4 rounded-lg shadow-sm w-full">
-                          <span className="block font-bold text-gray-900">{step.name}</span>
-                          <span className="text-xs text-gray-500">{step.label}</span>
-                        </div>
-                        {index < data.tourStructure.steps.length - 1 && (
-                          <ArrowRight className="text-[#ffba0a] hidden md:block" />
-                        )}
-                      </React.Fragment>
-                    ))}
+                  <div className="my-8 p-6 bg-primary rounded-xl border border-primary">
+                    <h3 className="text-primary font-bold mb-2 uppercase text-sm tracking-wide">
+                      Cooking Class Structure
+                    </h3>
+                    <div className="flex flex-col md:flex-row gap-4 justify-between items-center text-center">
+                      {data.tourStructure.steps.map((step, index) => (
+                        <React.Fragment key={index}>
+                          <div className="bg-white p-4 rounded-lg shadow-sm w-full">
+                            <span className="block font-bold text-gray-900">{step.name}</span>
+                            <span className="text-xs text-gray-500">{step.label}</span>
+                          </div>
+                          {index < data.tourStructure.steps.length - 1 && (
+                            <ArrowRight className="text-primary hidden md:block" />
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
                   </div>
+
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                    {data.exploration.title}
+                  </h2>
+                  <p className="mb-4">{data.exploration.description}</p>
+                  <ul className="space-y-3 mb-8">
+                    {data.exploration.points.map((item, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <div className="w-2 h-2 rounded-full bg-primary mt-2.5 flex-shrink-0"></div>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">Cooking Atmosphere</h3>
+                  <p className="mb-6">{data.atmosphere}</p>
+
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">Chef's Secrets</h3>
+                  <p className="mb-6">{data.hiddenGems}</p>
                 </div>
-
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{data.exploration.title}</h2>
-                <p className="mb-4">{data.exploration.description}</p>
-                <ul className="space-y-3 mb-8">
-                  {data.exploration.points.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-[#ffba0a] mt-2.5 flex-shrink-0"></div>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Cooking Atmosphere</h3>
-                <p className="mb-6">{data.atmosphere}</p>
-
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Chef's Secrets</h3>
-                <p className="mb-6">{data.hiddenGems}</p>
-              </div>
+              )}
             </div>
 
             {/* Right Column - Sidebar */}
@@ -967,9 +1083,9 @@ const CookingExperiencePage: React.FC = () => {
                     <button
                       onClick={() => {
                         setSheetError(null);
-                        setIsSheetOpen(true);
+                        handleBookNow();
                       }}
-                      className="bg-[#ffba0a] hover:bg-[#ffba0a] text-white font-bold py-3 px-6 rounded-lg uppercase tracking-wide"
+                      className="bg-primary hover:bg-primary-hover text-white font-bold py-3 px-6 rounded-lg uppercase tracking-wide"
                     >
                       Book Now
                     </button>
@@ -979,13 +1095,13 @@ const CookingExperiencePage: React.FC = () => {
                 {/* Desktop Booking Card */}
                 <div
                   id="booking-card-desktop"
-                  className="hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-6 overflow-visible relative"
+                  className="hidden lg:block bg-white rounded-2xl shadow-xl border border-gray-100 p-4 overflow-visible relative"
                 >
-                  <div className="absolute top-0 left-0 w-full h-1 bg-[#ffba0a] rounded-t-2xl"></div>
+                  <div className="absolute top-0 left-0 w-full h-1 bg-primary rounded-t-2xl"></div>
 
                   {!confirmPopup ? (
                     <>
-                      <div className="flex items-center space-x-1 mb-2">
+                      <div className="flex items-center space-x-1 mb-1">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -997,14 +1113,14 @@ const CookingExperiencePage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-baseline space-x-2 mb-6">
-                        <span className="text-3xl font-bold text-[#ffba0a]">
+                      <div className="flex items-baseline space-x-2 mb-3">
+                        <span className="text-2xl font-bold text-primary">
                           <Price amount={pricePerPerson} />
                         </span>
                         <span className="text-gray-500">/ person</span>
                       </div>
 
-                      <div className="space-y-4 mb-6">
+                      <div className="space-y-2 mb-3">
                         <BookingCalendar
                           checkIn={checkIn}
                           checkOut={checkOut}
@@ -1013,6 +1129,7 @@ const CookingExperiencePage: React.FC = () => {
                             setCheckOut(co);
                           }}
                           idPrefix="card"
+                          compact={isTrekPort}
                           disabledDates={disabledDates}
                           availability={availability}
                           onMonthChange={handleMonthChange}
@@ -1030,10 +1147,10 @@ const CookingExperiencePage: React.FC = () => {
 
                         <div className="space-y-2">
                           <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Select guide
+                            Select Chef
                           </p>
                           {selectedGuide ? (
-                            <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
+                            <div className="p-2.5 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 <img
                                   src={(() => {
@@ -1086,7 +1203,7 @@ const CookingExperiencePage: React.FC = () => {
                             >
                               <Users className="w-4 h-4 text-gray-400 shrink-0" />
                               <span className="text-sm font-semibold text-gray-900">
-                                Choose a guide
+                                Choose a chef
                               </span>
                               <span className="ml-auto text-[10px] text-gray-400">
                                 Tap to select
@@ -1096,10 +1213,10 @@ const CookingExperiencePage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="space-y-3 mb-6">
+                      <div className="space-y-2 mb-4">
                         <button
                           onClick={handleBookNow}
-                          className="w-full bg-[#ffba0a] hover:bg-[#ffba0a] text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-[#ffba0a]/20 hover:shadow-[#ffba0a]/40 active:scale-[0.98]"
+                          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98]"
                         >
                           Book Now
                         </button>
@@ -1107,19 +1224,13 @@ const CookingExperiencePage: React.FC = () => {
                           id="booking-info-message"
                           className="text-center text-xs font-medium hidden transition-all duration-300"
                         ></p>
-                        <p className="text-center text-xs text-gray-500 font-medium">
+                        <p className="text-center text-xs text-slate-500 font-medium">
                           You won't be charged yet
                         </p>
                       </div>
 
                       {/* Price Breakdown */}
-                      <div className="space-y-3 pt-6">
-                        <div className="flex justify-between text-base font-bold text-gray-900 pb-4 border-b border-gray-100">
-                          <span>Total</span>
-                          <span>
-                            <Price amount={total} />
-                          </span>
-                        </div>
+                      <div className="space-y-2 pt-3 text-sm">
                         <div className="flex justify-between text-sm text-gray-600">
                           <span className="underline decoration-gray-300 decoration-1 underline-offset-2">
                             <Price amount={pricePerPerson} /> x {guestCount} guests{' '}
@@ -1140,6 +1251,12 @@ const CookingExperiencePage: React.FC = () => {
                             Service fee
                           </span>
                           <span></span>
+                        </div>
+                        <div className="flex justify-between text-base font-bold text-gray-900 pt-3 border-t border-gray-100">
+                          <span>Total</span>
+                          <span>
+                            <Price amount={total} />
+                          </span>
                         </div>
                       </div>
                     </>
@@ -1185,7 +1302,7 @@ const CookingExperiencePage: React.FC = () => {
 
                       <button
                         onClick={() => setConfirmPopup(false)}
-                        className="text-[#ffba0a] hover:underline text-sm font-bold"
+                        className="text-primary hover:underline text-sm font-bold"
                       >
                         Make another booking
                       </button>
@@ -1228,17 +1345,17 @@ const CookingExperiencePage: React.FC = () => {
                               alt={item.title}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                             />
-                            <div className="absolute inset-0 bg-[#ffba0a]/20 mix-blend-multiply"></div>
+                            <div className="absolute inset-0 bg-primary/20 mix-blend-multiply"></div>
                           </div>
                           <div className="flex flex-col justify-between py-1">
-                            <h4 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-[#ffba0a] transition-colors line-clamp-2">
+                            <h4 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
                               {item.title}
                             </h4>
                             <div className="flex items-center gap-1 text-xs text-gray-500">
                               <Clock className="w-3 h-3" />
                               <span>{item.duration}</span>
                             </div>
-                            <span className="text-[10px] font-bold text-[#ffba0a] tracking-wider uppercase">
+                            <span className="text-[10px] font-bold text-primary tracking-wider uppercase">
                               READ MORE
                             </span>
                           </div>
@@ -1252,7 +1369,7 @@ const CookingExperiencePage: React.FC = () => {
         </div>
 
         {/* Lead Capture / Contact Section */}
-        <div id="booking" className="bg-[#ffba0a] py-16">
+        <div id="booking" className="bg-primary py-16">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               {/* Form */}
@@ -1267,7 +1384,7 @@ const CookingExperiencePage: React.FC = () => {
                   {selectedGuide && (
                     <div className="mb-6">
                       {!isChangingGuide ? (
-                        <div className="bg-white p-4 rounded-lg border border-[#ffba0a]/20 shadow-sm flex items-center gap-4">
+                        <div className="bg-white p-4 rounded-lg border border-primary/20 shadow-sm flex items-center gap-4">
                           <img
                             src={(() => {
                               try {
@@ -1284,7 +1401,7 @@ const CookingExperiencePage: React.FC = () => {
                             className="w-12 h-12 rounded-full object-cover"
                           />
                           <div>
-                            <span className="text-xs font-bold text-[#ffba0a] uppercase tracking-wider">
+                            <span className="text-xs font-bold text-primary uppercase tracking-wider">
                               Your Chef
                             </span>
                             <h3 className="font-bold text-gray-900">{selectedGuide.name}</h3>
@@ -1322,7 +1439,7 @@ const CookingExperiencePage: React.FC = () => {
                                   flex items-center gap-3 p-2 rounded-lg border text-left transition-all
                                   ${
                                     selectedGuide.id === guide.id
-                                      ? 'border-[#ffba0a] bg-[#ffba0a] ring-1 ring-[#ffba0a]'
+                                      ? 'border-primary bg-primary/10 ring-1 ring-primary'
                                       : 'border-gray-100 hover:border-gray-300 hover:bg-gray-50'
                                   }
                                 `}
@@ -1355,7 +1472,7 @@ const CookingExperiencePage: React.FC = () => {
                                   </div>
                                 </div>
                                 {selectedGuide.id === guide.id && (
-                                  <Check className="w-3 h-3 text-[#ffba0a] ml-auto" />
+                                  <Check className="w-3 h-3 text-primary ml-auto" />
                                 )}
                               </button>
                             ))}
@@ -1370,7 +1487,7 @@ const CookingExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Name</label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#ffba0a] focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="Your name"
                       />
                     </div>
@@ -1380,7 +1497,7 @@ const CookingExperiencePage: React.FC = () => {
                       </label>
                       <input
                         type="text"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#ffba0a] focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="+1 234 567 890"
                       />
                     </div>
@@ -1391,7 +1508,7 @@ const CookingExperiencePage: React.FC = () => {
                       <label className="text-xs font-bold text-gray-500 uppercase">Email</label>
                       <input
                         type="email"
-                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#ffba0a] focus:border-transparent outline-none transition-all"
+                        className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all"
                         placeholder="you@example.com"
                       />
                     </div>
@@ -1417,7 +1534,7 @@ const CookingExperiencePage: React.FC = () => {
                       Special Requests
                     </label>
                     <textarea
-                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#ffba0a] focus:border-transparent outline-none transition-all h-32 resize-none"
+                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent outline-none transition-all h-32 resize-none"
                       placeholder="Any dietary restrictions or preferences?"
                     ></textarea>
                   </div>
@@ -1433,7 +1550,7 @@ const CookingExperiencePage: React.FC = () => {
                     type="button"
                     disabled={sendingRequest || !selectedGuide}
                     onClick={handleSendRequest}
-                    className="bg-[#ffba0a] hover:bg-[#ffba0a] text-white font-bold py-3 px-8 rounded-full uppercase tracking-wider transition-all shadow-lg shadow-[#ffba0a]/30 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="bg-primary hover:bg-primary-hover text-white font-bold py-3 px-8 rounded-full uppercase tracking-wider transition-all shadow-lg shadow-primary/30 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {sendingRequest ? 'Sending…' : 'Send Request'}
                   </button>
@@ -1443,7 +1560,7 @@ const CookingExperiencePage: React.FC = () => {
               {/* Right Illustration/Profile */}
               <div className="relative hidden lg:block">
                 <div className="relative z-10 text-center">
-                  <div className="w-64 h-64 mx-auto rounded-full p-2 border-4 border-[#ffba0a] relative bg-white shadow-xl transition-all duration-500">
+                  <div className="w-64 h-64 mx-auto rounded-full p-2 border-4 border-primary relative bg-white shadow-xl transition-all duration-500">
                     <img
                       src={(() => {
                         const rawImg = selectedGuide ? selectedGuide.image : data.host.image;
@@ -1461,11 +1578,11 @@ const CookingExperiencePage: React.FC = () => {
                       className="w-full h-full rounded-full object-cover grayscale"
                     />
                     {/* Decorative elements */}
-                    <div className="absolute -top-4 -right-4 w-12 h-12 bg-[#ffba0a] rounded-full flex items-center justify-center text-white font-bold text-xs shadow-lg animate-bounce">
+                    <div className="absolute -top-4 -right-4 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xs shadow-lg animate-bounce">
                       100%
                     </div>
                     <div className="absolute top-1/2 -left-12 bg-white p-3 rounded-xl shadow-lg flex items-center gap-3">
-                      <div className="w-2 h-2 rounded-full bg-[#ffba0a]"></div>
+                      <div className="w-2 h-2 rounded-full bg-primary"></div>
                       <span className="text-xs font-bold">Verified Chef</span>
                     </div>
                   </div>
@@ -1487,14 +1604,14 @@ const CookingExperiencePage: React.FC = () => {
                         </button>
                       )}
                     </div>
-                    <p className="text-[#ffba0a] font-medium">
+                    <p className="text-primary font-medium">
                       {selectedGuide ? selectedGuide.role : data.host.type}
                     </p>
                   </div>
                 </div>
 
                 {/* Background decorative blob */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-[#ffba0a]/20 to-yellow-500/20 rounded-full blur-3xl -z-0"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-full blur-3xl -z-0"></div>
               </div>
             </div>
           </div>
@@ -1512,7 +1629,7 @@ const CookingExperiencePage: React.FC = () => {
           pricePerPerson={pricePerPerson}
           rating={data.rating || 0}
           reviews={data.reviews || 124}
-          accentClass="bg-[#ffba0a] hover:bg-[#ffba0a]"
+          accentClass="bg-primary hover:bg-primary-hover"
           checkIn={checkIn}
           checkOut={checkOut}
           onDateChange={(ci, co) => {
@@ -1621,9 +1738,9 @@ const CookingExperiencePage: React.FC = () => {
                       {viewingGuide.languages.map((lang: string, i: number) => (
                         <div
                           key={i}
-                          className="flex items-center gap-2 px-4 py-2 bg-[#ffba0a] rounded-lg text-[#ffba0a] font-bold text-sm tracking-wide"
+                          className="flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-lg text-primary font-bold text-sm tracking-wide"
                         >
-                          <Globe className="w-4 h-4 text-[#ffba0a]" />
+                          <Globe className="w-4 h-4 text-primary" />
                           {lang}
                         </div>
                       ))}
@@ -1640,7 +1757,7 @@ const CookingExperiencePage: React.FC = () => {
                       const formElement = document.querySelector('form');
                       if (formElement) formElement.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="w-full bg-[#ffba0a] hover:bg-[#ffba0a] text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#ffba0a]/20"
+                    className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
                   >
                     <Check className="w-5 h-5" />
                     Choose {viewingGuide.name} as my chef
@@ -1724,6 +1841,11 @@ const CookingExperiencePage: React.FC = () => {
               </div>
             </div>
             <div className="flex gap-3">
+              {bookingError && (
+                <p className="flex-1 text-sm text-red-600 bg-red-50 rounded-xl p-3 border border-red-100 text-center">
+                  {bookingError}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => setConfirmPopup(false)}
@@ -1734,7 +1856,7 @@ const CookingExperiencePage: React.FC = () => {
               <button
                 type="button"
                 onClick={confirmBooking}
-                className="flex-1 py-3 rounded-xl bg-[#ffba0a] hover:bg-[#ffba0a] text-white font-bold transition-colors"
+                className="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-colors"
               >
                 Confirm Booking
               </button>

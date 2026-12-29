@@ -56,6 +56,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
     id: 602,
     slug: 'pottery-making-class',
     title: 'Pottery Making Class',
+    backendExperienceId: 4,
     heroImage: '/images/hikes/pottery-making-class/pottery-making-class-01.jpg',
     host: {
       name: 'Radha',
@@ -270,11 +271,7 @@ export const bhaktapurRichData: RichExperienceData[] = [
       image: requireGuideById(267).image,
       type: 'Bhaktapur Activity Explorer',
     },
-    guides: [
-      { ...krishnaGuide, role: 'Heritage Bike Guide' },
-      radhaGuide,
-      requireGuideById(267),
-    ],
+    guides: [{ ...krishnaGuide, role: 'Heritage Bike Guide' }, radhaGuide, requireGuideById(267)],
     description:
       "Explore Bhaktapur's ancient squares, temples, and pottery lanes on two wheels. A relaxed heritage bike tour through lanes best seen by bike.",
     tourStructure: {

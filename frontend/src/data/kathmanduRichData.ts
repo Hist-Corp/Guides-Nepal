@@ -23,6 +23,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 1,
     slug: '10-tastings-kathmandu-street-food',
     title: 'The 10 Tastings of Kathmandu: Street Food',
+    backendExperienceId: 1,
     heroImage: '/images/hikes/tastings-kathmandu/tastings-kathmandu-01.jpg',
     host: {
       name: 'Apicha',
@@ -234,6 +235,7 @@ export const kathmanduRichData: RichExperienceData[] = [
     id: 6,
     slug: 'nagarkot-day-trip',
     title: 'City Escape: Nagarkot Day Trip',
+    backendExperienceId: 2,
     heroImage: '/images/hikes/nagarkot-day-trip/nagarkot-01.jpg',
     host: {
       name: 'Chef Hnoi',

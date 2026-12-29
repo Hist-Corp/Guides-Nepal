@@ -6,6 +6,7 @@ export const lalitpurRichData: RichExperienceData[] = [
     id: 201,
     slug: 'patans-hidden-courtyards',
     title: "Patan's Hidden Courtyards & Arts",
+    backendExperienceId: 3,
     heroImage: '/images/hikes/patans-hidden-courtyards/patans-hidden-courtyards-01.jpg',
     host: {
       name: 'Sujal',

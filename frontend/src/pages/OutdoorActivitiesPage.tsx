@@ -337,42 +337,52 @@ export const OutdoorActivitiesPage: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10"></div>
                 <img
                   src={activity.image}
                   alt={activity.title}
                   className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
 
-                <div className="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold text-gray-900">
+                <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold shadow-sm border border-white/20">
                   <Star className="w-3 h-3 fill-brand-yellow text-brand-yellow" />
-                  {activity.rating} ({activity.reviews})
+                  <span className="text-white">{activity.rating}</span>
+                  <span className="text-white/80 text-[10px]">({activity.reviews})</span>
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 p-8 z-20 text-white">
-                  <h3 className="text-2xl font-bold mb-2 leading-tight">{activity.title}</h3>
-                  <div className="flex items-center gap-4 text-sm font-medium text-white/90 mb-6">
-                    <span>{activity.type}</span>
-                    <span>•</span>
-                    <span>{activity.duration}</span>
-                  </div>
+                <div className="absolute inset-0 z-20 flex items-end text-white drop-shadow-md">
+                  {/* Dark glassmorphism text panel — full card width */}
+                  <div className="w-full p-8 pb-10 bg-black/40 backdrop-blur-[32px] border border-white/20 rounded-xl shadow-2xl">
+                    <h3 className="text-2xl font-bold mb-2 leading-tight">{activity.title}</h3>
+                    <div className="flex items-center gap-4 text-sm font-medium mb-6">
+                      <span className="text-white">{activity.type}</span>
+                      <span className="text-white/60">•</span>
+                      <span className="text-white">{activity.duration}</span>
+                    </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex -space-x-3">
-                        <img
-                          src={`https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&h=100&q=80`}
-                          className="w-10 h-10 rounded-full border-2 border-white object-cover"
-                        />
-                        <div className="w-10 h-10 rounded-full border-2 border-white bg-white/20 backdrop-blur-md flex items-center justify-center text-xs font-bold">
-                          +12
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex -space-x-3">
+                          <img
+                            src={`https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&h=100&q=80`}
+                            className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm"
+                          />
+                          <div className="w-10 h-10 rounded-full border-2 border-white bg-black/50 backdrop-blur-md flex items-center justify-center text-xs font-bold text-white shadow-sm">
+                            +12
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold text-white drop-shadow-sm">
+                          Choose your local
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs text-white/60 uppercase tracking-wider drop-shadow-sm">
+                          From
+                        </div>
+                        <div className="text-xl font-bold text-white drop-shadow-md">
+                          {formatPrice(activity.price, 'USD')}
                         </div>
                       </div>
-                      <span className="text-sm font-bold">Choose your local</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs opacity-80">From</div>
-                      <div className="text-xl font-bold">{formatPrice(activity.price, 'USD')}</div>
                     </div>
                   </div>
                 </div>

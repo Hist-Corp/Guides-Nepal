@@ -372,7 +372,7 @@ const FoodTourCulturePage: React.FC = () => {
       <Header />
 
       {/* Hero Section */}
-      <div className="relative min-h-[70vh] flex items-center">
+      <div className="relative min-h-[70vh] flex flex-start items-start pt-16 md:pt-20">
         {/* Full-bleed background image */}
         <div
           className="absolute inset-0 z-0"
@@ -384,19 +384,19 @@ const FoodTourCulturePage: React.FC = () => {
           }}
         >
           {/* Dark overlay for text readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-transparent"></div>
         </div>
 
-        {/* Navigation button */}
-        <button
-          onClick={goBack}
-          className="absolute top-8 left-4 z-20 flex items-center gap-2 text-white bg-black/20 hover:bg-black/30 backdrop-blur-sm px-4 py-2 rounded-full transition-colors font-bold"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          Back
-        </button>
-
         <div className="container mx-auto px-4 relative z-10 py-20 md:py-24">
+          {/* Navigation button — aligned with header logo left edge */}
+          <button
+            onClick={goBack}
+            className="absolute top-0 left-0 z-30 flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-sm hover:bg-white/30 hover:shadow-md transition-all font-bold -mt-10 ml-4"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back
+          </button>
+
           {/* Left-aligned content */}
           <div className="max-w-2xl text-left space-y-6">
             <div className="flex flex-wrap gap-3">
@@ -418,7 +418,7 @@ const FoodTourCulturePage: React.FC = () => {
               {c.keywords.slice(0, 5).map((k) => (
                 <span
                   key={k}
-                  className="px-4 py-2 bg-white/20 border border-white/30 rounded-full text-sm text-white backdrop-blur-sm"
+                  className="px-4 py-2 bg-white/30 border border-white/40 rounded-full text-sm text-white backdrop-blur-md"
                 >
                   {k}
                 </span>
@@ -430,13 +430,13 @@ const FoodTourCulturePage: React.FC = () => {
                 onClick={() =>
                   document.getElementById('experiences')?.scrollIntoView({ behavior: 'smooth' })
                 }
-                className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg shadow-brand-yellow/30 hover:shadow-brand-yellow/50 hover:-translate-y-0.5"
               >
                 Explore experiences
               </button>
               <button
                 onClick={() => navigate('/food-tours')}
-                className="px-8 py-3.5 bg-white/90 hover:bg-white text-[#213448] font-bold rounded-full transition-all shadow-sm border border-white/50"
+                className="px-8 py-3.5 border border-white/40 bg-transparent text-white hover:bg-white/20 font-bold rounded-full transition-all backdrop-blur-sm"
               >
                 Back to Food Tours
               </button>
@@ -444,6 +444,9 @@ const FoodTourCulturePage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Visual separator between hero and experiences */}
+      <div className="border-t border-white/10 bg-black/5 backdrop-blur-sm" />
 
       {/* Experiences Section */}
       <main id="experiences" className="py-20 bg-gray-50">

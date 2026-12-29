@@ -198,7 +198,7 @@ export const CookingClassesPage: React.FC = () => {
             {/* Left Content */}
             <div className="w-full md:w-1/2 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-600 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-brand-yellow animate-pulse"></span>
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
                 100% private & flexible
               </div>
 
@@ -220,7 +220,7 @@ export const CookingClassesPage: React.FC = () => {
                       .getElementById('locals-section')
                       ?.scrollIntoView({ behavior: 'smooth' })
                   }
-                  className="px-8 py-3.5 bg-brand-yellow hover:bg-[#ffba0a] text-slate-900 font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                  className="px-8 py-3.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
                 >
                   Find your cooking agency
                 </button>
@@ -556,43 +556,51 @@ export const CookingClassesPage: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'instant' });
                 }}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10"></div>
                 <img
                   src={tour.image}
                   alt={tour.title}
                   className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
 
-                <div className="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold text-gray-900">
+                <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold shadow-sm border border-white/20">
                   <Star className="w-3 h-3 fill-brand-yellow text-brand-yellow" />
-                  {tour.rating} ({tour.reviews})
+                  <span className="text-white">{tour.rating}</span>
+                  <span className="text-white/80 text-[10px]">({tour.reviews})</span>
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 p-8 z-20 text-white">
-                  <h3 className="text-2xl font-bold mb-2 leading-tight">{tour.title}</h3>
-                  <div className="flex items-center gap-4 text-sm font-medium text-white/90 mb-6">
-                    <span>{tour.type}</span>
-                    <span>•</span>
-                    <span>{tour.duration}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex -space-x-3">
-                        <img
-                          src={`https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80`}
-                          className="w-10 h-10 rounded-full border-2 border-white object-cover"
-                        />
-                        <div className="w-10 h-10 rounded-full border-2 border-white bg-white/20 backdrop-blur-md flex items-center justify-center text-xs font-bold">
-                          +12
-                        </div>
-                      </div>
-                      <span className="text-sm font-bold">Choose your local</span>
+                <div className="absolute inset-0 z-20 flex items-end text-white drop-shadow-md">
+                  {/* Dark glassmorphism text panel — full card width */}
+                  <div className="w-full p-8 pb-10 bg-black/40 backdrop-blur-[32px] border border-white/20 rounded-xl shadow-2xl">
+                    <h3 className="text-2xl font-bold mb-2 leading-tight">{tour.title}</h3>
+                    <div className="flex items-center gap-4 text-sm font-medium mb-6">
+                      <span className="text-white">{tour.type}</span>
+                      <span className="text-white/60">•</span>
+                      <span className="text-white">{tour.duration}</span>
                     </div>
-                    <div className="text-right">
-                      <div className="text-xs opacity-80">From</div>
-                      <div className="text-xl font-bold">
-                        <Price amount={tour.price} />
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex -space-x-3">
+                          <img
+                            src={`https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=128&q=80`}
+                            className="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm"
+                          />
+                          <div className="w-10 h-10 rounded-full border-2 border-white bg-black/50 backdrop-blur-md flex items-center justify-center text-xs font-bold text-white shadow-sm">
+                            +12
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold text-white drop-shadow-sm">
+                          Choose your local
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs text-white/60 uppercase tracking-wider drop-shadow-sm">
+                          From
+                        </div>
+                        <div className="text-xl font-bold text-white drop-shadow-md">
+                          <Price amount={tour.price} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -692,7 +700,7 @@ export const CookingClassesPage: React.FC = () => {
                       allGuides.find((g) => g.id === local.id)?.image ?? '/images/placeholder.svg'
                     }
                     alt={local.name}
-                    className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-brand-yellow transition-all duration-300"
+                    className="w-full h-full rounded-full object-cover border-4 border-white shadow-md group-hover:border-primary transition-all duration-300"
                   />
                   <div className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm text-xs font-bold border border-gray-100">
                     🇳🇵
@@ -715,7 +723,7 @@ export const CookingClassesPage: React.FC = () => {
           <div className="text-center mt-12">
             <Button
               onClick={() => setShowAllLocals(!showAllLocals)}
-              className="bg-transparent border border-[#213448] text-[#213448] hover:bg-brand-yellow hover:border-brand-yellow hover:text-slate-900 rounded-full px-8 py-3 font-bold transition-all"
+              className="bg-transparent border border-[#213448] text-[#213448] hover:bg-primary hover:border-primary hover:text-white rounded-full px-8 py-3 font-bold transition-all"
             >
               {showAllLocals ? 'See less' : 'Show more locals'}
             </Button>

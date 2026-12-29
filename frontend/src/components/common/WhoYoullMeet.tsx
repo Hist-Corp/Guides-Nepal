@@ -17,6 +17,8 @@ interface WhoYoullMeetProps {
   availabilityStatus?: string;
   onRetryAvailability?: () => void;
   guideCount: number;
+  /** Label used for the guides tab (e.g. "Chefs" on cooking classes). */
+  guideLabel?: string;
   guideHint?: string;
   selectedAgencyId?: number | null;
   onSelectAgency?: (agency: ExperienceAgency | null) => void;
@@ -35,6 +37,7 @@ export function WhoYoullMeet({
   experienceId,
   availableGuideIds,
   guideCount,
+  guideLabel = 'Guides',
   guideHint,
   selectedAgencyId,
   onSelectAgency,
@@ -82,8 +85,7 @@ export function WhoYoullMeet({
 
   const isAgencyAvailable = (agency: ExperienceAgency) =>
     agency.available !== false &&
-    (!availableGuideIds ||
-      agency.guide_ids.some((id) => availableGuideIds.has(String(id))));
+    (!availableGuideIds || agency.guide_ids.some((id) => availableGuideIds.has(String(id))));
 
   const choose = (agency: ExperienceAgency) => {
     if (!isAgencyAvailable(agency)) return;
@@ -113,7 +115,8 @@ export function WhoYoullMeet({
               tab === 'guides' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
             }`}
           >
-            Guides{guideCount ? ` (${guideCount})` : ''}
+            {guideLabel}
+            {guideCount ? ` (${guideCount})` : ''}
           </button>
           {agencies.length > 0 && (
             <button
@@ -132,9 +135,7 @@ export function WhoYoullMeet({
 
       {selectedAgency && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
-          <span className="font-semibold text-slate-800">
-            Booking with {selectedAgency.name}
-          </span>
+          <span className="font-semibold text-slate-800">Booking with {selectedAgency.name}</span>
           <button
             type="button"
             onClick={() => onSelectAgency?.(null)}
@@ -177,7 +178,6 @@ export function WhoYoullMeet({
                     className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-md"
                     onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
                   />
-                  <div className="font-bold text-gray-900">{agency.name}</div>
                   <div className="text-xs text-gray-500">
                     {agency.city || agency.region || 'Nepal'}
                   </div>
@@ -191,24 +191,6 @@ export function WhoYoullMeet({
                       <span className="text-xs text-slate-400">No reviews yet</span>
                     )}
                   </div>
-                  <div className="flex items-center -space-x-2">
-                    {agency.guides.slice(0, 4).map((guide) => (
-                      <img
-                        key={guide.id}
-                        src={guide.image || '/images/placeholder.svg'}
-                        alt={guide.name}
-                        title={guide.name}
-                        className="h-7 w-7 rounded-full border-2 border-white object-cover"
-                        onError={(e) => (e.currentTarget.src = '/images/placeholder.svg')}
-                      />
-                    ))}
-                  </div>
-                  <div className="text-[11px] text-gray-500">
-                    {agency.guide_count} guide{agency.guide_count === 1 ? '' : 's'}
-                    {agency.guides.length
-                      ? ` · ${agency.guides.map((guide) => guide.name).join(', ')}`
-                      : ''}
-                  </div>
                   {!available && (
                     <span className="text-[11px] font-semibold text-red-600">
                       No guide open on this date
@@ -219,17 +201,7 @@ export function WhoYoullMeet({
                   <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary">
                     <Check className="h-3 w-3" /> Selected
                   </span>
-                ) : (
-                  available && (
-                    <button
-                      type="button"
-                      onClick={() => choose(agency)}
-                      className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
-                    >
-                      Choose agency
-                    </button>
-                  )
-                )}
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void openAgencyProfile(agency)}
@@ -338,9 +310,7 @@ export function WhoYoullMeet({
                         src={guide.image || '/images/placeholder.svg'}
                         alt={guide.name}
                         className="h-8 w-8 rounded-full object-cover"
-                        onError={(event) =>
-                          (event.currentTarget.src = '/images/placeholder.svg')
-                        }
+                        onError={(event) => (event.currentTarget.src = '/images/placeholder.svg')}
                       />
                       <div className="text-xs">
                         <div className="font-bold text-slate-800">{guide.name}</div>

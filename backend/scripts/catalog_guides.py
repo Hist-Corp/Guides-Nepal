@@ -156,6 +156,42 @@ CATALOG_GUIDES = [
         "gallery": ['https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1740&q=80'],
     },
     {
+        "id": 210,
+        "name": 'Sammy',
+        "image": (
+            'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'The Good Mood Ambassador',
+        "rating": 4.97,
+        "reviews": 143,
+        "bio": (
+            'Always smiling, always welcoming. I make sure every traveler leaves Nepal with great memories and new friends.'
+        ),
+        "languages": ['English', 'Nepali', 'French', 'Spanish'],
+        "verified": True,
+        "lives_in": 'Kathmandu',
+        "cities": ['Kathmandu', 'Nagarkot'],
+        "gallery": ['https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1554188248-986adbb73be4?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
+        "id": 267,
+        "name": 'Tashi',
+        "image": (
+            'https://images.unsplash.com/photo-1500294073028-a5daa6e44c6c?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'The Eco-Tourism Guide',
+        "rating": 4.92,
+        "reviews": 78,
+        "bio": (
+            'Sustainable travel advocate. I design eco-friendly tours that support local communities and protect the environment.'
+        ),
+        "languages": ['English', 'Nepali', 'French'],
+        "verified": True,
+        "lives_in": 'Kathmandu',
+        "cities": ['Kathmandu', 'Lamjung'],
+        "gallery": ['https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
         "id": 287,
         "name": 'Pema',
         "image": (
@@ -174,6 +210,24 @@ CATALOG_GUIDES = [
         "gallery": ['https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80'],
     },
     {
+        "id": 342,
+        "name": 'Tenzin',
+        "image": (
+            'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'The Mountain Guide',
+        "rating": 4.98,
+        "reviews": 156,
+        "bio": (
+            'High-altitude mountain guide with summits across the Himalayas. I specialize in Everest Base Camp and high-pass treks.'
+        ),
+        "languages": ['English', 'Nepali', 'Sherpa'],
+        "verified": True,
+        "lives_in": 'Solukhumbu',
+        "cities": ['Lukla', 'Namche'],
+        "gallery": ['https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
         "id": 420,
         "name": 'Araya',
         "image": (
@@ -190,6 +244,24 @@ CATALOG_GUIDES = [
         "lives_in": 'Patan',
         "cities": ['Lalitpur', 'Patan', 'Kathmandu', 'Bhaktapur'],
         "gallery": ['https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
+        "id": 445,
+        "name": 'Lhakpa',
+        "image": (
+            'https://images.unsplash.com/photo-1526942288877-90568e0c3ca6?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'The Trekking Specialist',
+        "rating": 4.94,
+        "reviews": 121,
+        "bio": (
+            'Trekking route expert. From easy day hikes to challenging multi-day treks, I guide you safely through the mountains.'
+        ),
+        "languages": ['English', 'Nepali', 'Hindi'],
+        "verified": True,
+        "lives_in": 'Pokhara',
+        "cities": ['Pokhara', 'Ghorepani'],
+        "gallery": ['https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80'],
     },
     {
         "id": 814,
@@ -228,6 +300,24 @@ CATALOG_GUIDES = [
         "gallery": ['https://images.unsplash.com/photo-1516594798947-e65505dbb29d?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1740&q=80'],
     },
     {
+        "id": 1001,
+        "name": 'Sita',
+        "image": (
+            'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'The Night Market Foodie',
+        "rating": 4.85,
+        "reviews": 163,
+        "bio": (
+            'Night market specialist who knows all the best street food stalls in Kathmandu and Bhaktapur.'
+        ),
+        "languages": ['English', 'Nepali', 'Newari'],
+        "verified": True,
+        "lives_in": 'Kathmandu',
+        "cities": ['Kathmandu', 'Bhaktapur'],
+        "gallery": ['https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1516594798947-e65505dbb29d?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
         "id": 1002,
         "name": 'Chef Sita',
         "image": (
@@ -244,6 +334,24 @@ CATALOG_GUIDES = [
         "lives_in": 'Patan',
         "cities": ['Lalitpur', 'Patan', 'Kathmandu', 'Bhaktapur'],
         "gallery": ['https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1740&q=80'],
+    },
+    {
+        "id": 1004,
+        "name": 'Raju',
+        "image": (
+            'https://images.unsplash.com/photo-1530672187241-b8fb0a4c81e9?auto=format&fit=crop&w=128&q=80'
+        ),
+        "role": 'Momo Master & Street Food Guide',
+        "rating": 4.9,
+        "reviews": 334,
+        "bio": (
+            'Momo specialist who knows every dumpling stall in the valley. From steamed to jhol momo, I cover them all.'
+        ),
+        "languages": ['English', 'Nepali', 'Hindi'],
+        "verified": True,
+        "lives_in": 'Kathmandu',
+        "cities": ['Kathmandu', 'Thamel'],
+        "gallery": ['https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1740&q=80', 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1740&q=80'],
     },
     {
         "id": 9001,

@@ -231,6 +231,7 @@ const BharatpurExperiencePage: React.FC = () => {
   const [checkOut, setCheckOut] = useState('');
   const [confirmPopup, setConfirmPopup] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
   // Guide whose booking just succeeded; they stay selected and visible.
   const [bookedGuideId, setBookedGuideId] = useState<number | string | null>(null);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
@@ -270,7 +271,7 @@ const BharatpurExperiencePage: React.FC = () => {
     retry: retryGuideAvailability,
   } = useGuidesAvailableOnDate({
     accessToken,
-    experienceId: data?.id,
+    experienceId: data?.backendExperienceId ?? data?.id,
     date: checkIn,
     checkout: checkOut || undefined,
     guideIds: guidePool.map((guide) => guide.id),
@@ -311,9 +312,9 @@ const BharatpurExperiencePage: React.FC = () => {
     accessToken,
     guideId: selectedAgency ? null : selectedGuide?.id,
     agencyId: selectedAgency?.id ?? null,
-    experienceId: data?.id,
+    experienceId: data?.backendExperienceId ?? data?.id,
   });
-  const pickNearestDate = useNearestGuideDate(data?.id);
+  const pickNearestDate = useNearestGuideDate(data?.backendExperienceId ?? data?.id);
 
   // The selected calendar (guide or agency) can price a date differently from
   // the listing; once that date's month has loaded, show that price instead.
@@ -357,7 +358,9 @@ const BharatpurExperiencePage: React.FC = () => {
   // Fetch agencies for this experience on date change.
   useEffect(() => {
     let cancelled = false;
-    fetchExperienceAgencies(data?.id, { date: checkIn || undefined }).then((rows) => {
+    fetchExperienceAgencies(data?.backendExperienceId ?? data?.id, {
+      date: checkIn || undefined,
+    }).then((rows) => {
       if (!cancelled) setAgencies(rows);
     });
     return () => {
@@ -386,6 +389,13 @@ const BharatpurExperiencePage: React.FC = () => {
   const handleBookNow = async (): Promise<boolean> => {
     if (!isAuthenticated) {
       setShowLoginPrompt(true);
+      return false;
+    }
+    // Mobile: open the configure sheet instead of direct booking.
+    // When called from handleSheetConfirm the sheet is already open, so skip.
+    if (typeof window !== 'undefined' && window.innerWidth < 1024 && !isSheetOpen) {
+      setSheetError(null);
+      setIsSheetOpen(true);
       return false;
     }
     if (!checkIn) {
@@ -431,7 +441,16 @@ const BharatpurExperiencePage: React.FC = () => {
       infoElement.classList.add('hidden');
     }
 
-    if (!data) return false;
+    if (!data) {
+      const infoElement = document.getElementById('booking-info-message');
+      if (infoElement) {
+        infoElement.textContent =
+          'Unable to load experience details. Please refresh and try again.';
+        infoElement.classList.remove('hidden');
+        infoElement.classList.add('text-red-500');
+      }
+      return false;
+    }
     // Show the confirmation popup — the actual booking is persisted in
     // confirmBooking so the guide isn't reserved until the traveler confirms.
     setConfirmPopup(true);
@@ -447,6 +466,7 @@ const BharatpurExperiencePage: React.FC = () => {
     // Claim the guide before the request so the selection effect keeps them
     // instead of falling back while the booking lands.
     setBookedGuideId(selectedGuide?.id ?? null);
+    setBookingError(null);
     const success = await addBooking({
       id: Math.random().toString(36).substr(2, 9),
       experienceId: data.id,
@@ -470,12 +490,13 @@ const BharatpurExperiencePage: React.FC = () => {
       void refreshAvailability(checkIn);
     } else {
       setBookedGuideId(null);
+      setBookingError('Unable to complete your booking. Please try another guide or date.');
     }
   };
 
   const handleSheetConfirm = async () => {
     if (!isAuthenticated) {
-      setSheetError('Please log in to book an experience');
+      setShowLoginPrompt(true);
       return;
     }
     if (!checkIn) {
@@ -718,7 +739,7 @@ const BharatpurExperiencePage: React.FC = () => {
               {/* Guides Selection Section */}
               <div className="mb-12 pb-8 border-b border-gray-100">
                 <WhoYoullMeet
-                  experienceId={data?.id}
+                  experienceId={data?.backendExperienceId ?? data?.id}
                   availableGuideIds={availableGuideIds}
                   guideCount={whoGuides.length}
                   guideHint="Select a guide to see their availability — or pick an agency and we'll assign one of its guides."
@@ -959,7 +980,7 @@ const BharatpurExperiencePage: React.FC = () => {
                     <button
                       onClick={() => {
                         setSheetError(null);
-                        setIsSheetOpen(true);
+                        handleBookNow();
                       }}
                       className="bg-primary hover:bg-primary-hover text-white font-bold py-3 px-6 rounded-lg uppercase tracking-wide"
                     >
@@ -1645,6 +1666,11 @@ const BharatpurExperiencePage: React.FC = () => {
               </div>
             </div>
             <div className="flex gap-3">
+              {bookingError && (
+                <p className="flex-1 text-sm text-red-600 bg-red-50 rounded-xl p-3 border border-red-100 text-center">
+                  {bookingError}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => setConfirmPopup(false)}

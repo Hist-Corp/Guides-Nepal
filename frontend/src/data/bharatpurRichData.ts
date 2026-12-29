@@ -17,6 +17,7 @@ export const bharatpurRichData: RichExperienceData[] = [
     id: 701,
     slug: 'chitwan-jungle-safari',
     title: 'Chitwan Jungle Safari',
+    backendExperienceId: 6,
     heroImage: '/images/hikes/chitwan-jungle-safari/chitwan-jungle-safari-01.jpg',
     host: {
       name: 'Ram',

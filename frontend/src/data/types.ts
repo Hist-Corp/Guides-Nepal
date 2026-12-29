@@ -46,4 +46,6 @@ export interface RichExperienceData {
   maxGuests?: number;
   /** Currently booked guests. */
   bookedGuests?: number;
+  /** Backend experience ID used to fetch agencies for "Who you'll meet". */
+  backendExperienceId?: number;
 }
