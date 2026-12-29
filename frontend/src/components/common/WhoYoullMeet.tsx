@@ -118,18 +118,16 @@ export function WhoYoullMeet({
             {guideLabel}
             {guideCount ? ` (${guideCount})` : ''}
           </button>
-          {agencies.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setTab('agencies')}
-              aria-pressed={tab === 'agencies'}
-              className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
-                tab === 'agencies' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Agencies ({agencies.length})
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setTab('agencies')}
+            aria-pressed={tab === 'agencies'}
+            className={`rounded-lg px-5 py-1.5 text-sm font-semibold transition-colors ${
+              tab === 'agencies' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+            }`}
+          >
+            Agencies ({agencies.length})
+          </button>
         </div>
       </div>
 
